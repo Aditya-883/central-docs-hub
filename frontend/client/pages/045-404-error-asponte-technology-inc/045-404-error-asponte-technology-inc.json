@@ -1,0 +1,87 @@
+{
+  "accessibility": {
+    "buttonsWithoutAccessibleName": [],
+    "elementsWithoutAlt": [],
+    "landmarks": [
+      {
+        "ariaLabel": "Quick Links",
+        "role": null,
+        "tag": "nav",
+        "text": "Skip to Main Content"
+      }
+    ]
+  },
+  "clickableElements": [],
+  "faqs": [],
+  "forms": [],
+  "headings": [
+    {
+      "ariaLabel": null,
+      "className": "component-heading mb-0 text-break",
+      "id": null,
+      "role": null,
+      "tag": "h1",
+      "text": "Page Not Found",
+      "title": null
+    }
+  ],
+  "images": [],
+  "inputs": [],
+  "links": [
+    {
+      "ariaLabel": null,
+      "className": "d-block p-2 sr-only sr-only-focusable text-reset",
+      "href": "https://asponte-stg.nlproducts.net/my-govcon360#main-content",
+      "id": null,
+      "rel": null,
+      "role": null,
+      "target": null,
+      "text": "Skip to Main Content",
+      "title": null
+    }
+  ],
+  "navigation": [
+    {
+      "ariaLabel": "Quick Links",
+      "className": "bg-dark cadmin quick-access-nav text-center text-white",
+      "id": "ecvm_quickAccessNav",
+      "links": [
+        {
+          "ariaLabel": null,
+          "className": "d-block p-2 sr-only sr-only-focusable text-reset",
+          "href": "https://asponte-stg.nlproducts.net/my-govcon360#main-content",
+          "id": null,
+          "role": null,
+          "text": "Skip to Main Content",
+          "title": null
+        }
+      ],
+      "role": null,
+      "text": "Skip to Main Content",
+      "title": null
+    }
+  ],
+  "pageInfo": {
+    "language": "en-US",
+    "title": "404 Error - Asponte Technology Inc",
+    "url": "https://asponte-stg.nlproducts.net/my-govcon360"
+  },
+  "pageText": "Skip to Main Content Page Not Found .fragment-heading-text-colored a { color: inherit; } Error Code: 404 .component-paragraph img { max-width: 100%; } The requested address was not found on the system. Instructions Review the typed URL address and try to refresh the page. The problem may be temporary. function getValueByAttribute(node, attr) { return ( node.dataset[attr] || (node.parentElement && node.parentElement.dataset[attr]) ); } function sendDocumentDownloadedAnalyticsEvent(anchor) { var fileEntryId = getValueByAttribute( anchor, 'analyticsFileEntryId' ); var title = getValueByAttribute( anchor, 'analyticsFileEntryTitle' ); var version = getValueByAttribute( anchor, 'analyticsFileEntryVersion' ); if (fileEntryId) { Analytics.send('documentDownloaded', 'Document', { groupId: themeDisplay.getScopeGroupId(), fileEntryId, preview: !!window._com_liferay_document_library_analytics_isViewFileEntry, title, version, }); } } function handleDownloadClick(event) { if (window.Analytics) { if (event.target.nodeName.toLowerCase() === 'a') { sendDocumentDownloadedAnalyticsEvent( event.target ); } else if ( event.target.parentNode && event.target.parentNode.nodeName.toLowerCase() === 'a' ) { sendDocumentDownloadedAnalyticsEvent( event.target.parentNode ); } else { var target = event.target; var matchTextContent = target.textContent && target.textContent.toLowerCase() === 'download'; var matchTitle = target.title && target.title.toLowerCase() === 'download'; var matchAction = target.action === 'download'; var matchLexiconIcon = !!target.querySelector( '.lexicon-icon-download' ); var matchLexiconClassName = target.classList.contains( 'lexicon-icon-download' ); var matchParentTitle = target.parentNode && target.parentNode.title && target.parentNode.title.toLowerCase() === 'download'; var matchParentLexiconClassName = target.parentNode && target.parentNode.classList.contains('lexicon-icon-download'); if ( matchTextContent || matchTitle || matchParentTitle || matchAction || matchLexiconIcon || matchLexiconClassName || matchParentLexiconClassName ) { var selectedFiles = document.querySelectorAll( '.form .custom-control-input:checked' ); selectedFiles.forEach(({value}) => { var selectedFile = document.querySelector( '[data-analytics-file-entry-id=\"' + value + '\"]' ); sendDocumentDownloadedAnalyticsEvent( selectedFile ); }); } } } } Liferay.once('destroyPortlet', () => { document.body.removeEventListener( 'click', handleDownloadClick ); }); Liferay.once('portletReady', () => { document.body.addEventListener( 'click', handleDownloadClick ); }); (function() {var $ = AUI.$;var _ = AUI._; var onShare = function (data) { if (window.Analytics) { Analytics.send('shared', 'SocialBookmarks', { className: data.className, classPK: data.classPK, type: data.type, url: data.url, }); } }; var onDestroyPortlet = function () { Liferay.detach('socialBookmarks:share', onShare); Liferay.detach('destroyPortlet', onDestroyPortlet); }; Liferay.on('socialBookmarks:share', onShare); Liferay.on('destroyPortlet', onDestroyPortlet); })(); (function() {var $ = AUI.$;var _ = AUI._; var onVote = function (event) { if (window.Analytics) { let title = event.contentTitle; if (!title) { const dmNode = document.querySelector( '[data-analytics-file-entry-id=\"' + event.classPK + '\"]' ); if (dmNode) { title = dmNode.dataset.analyticsFileEntryTitle; } } Analytics.send('VOTE', 'Ratings', { className: event.className, classPK: event.classPK, ratingType: event.ratingType, score: event.score, title, }); } }; var onDestroyPortlet = function () { Liferay.detach('ratings:vote', onVote); Liferay.detach('destroyPortlet', onDestroyPortlet); }; Liferay.on('ratings:vote', onVote); Liferay.on('destroyPortlet', onDestroyPortlet); })(); (function() {var $ = AUI.$;var _ = AUI._; var onDestroyPortlet = function () { Liferay.detach('messagePosted', onMessagePosted); Liferay.detach('destroyPortlet', onDestroyPortlet); }; Liferay.on('destroyPortlet', onDestroyPortlet); var onMessagePosted = function (event) { if (window.Analytics) { const eventProperties = { className: event.className, classPK: event.classPK, commentId: event.commentId, text: event.text, }; const blogNode = document.querySelector( '[data-analytics-asset-id=\"' + event.classPK + '\"]' ); const dmNode = document.querySelector( '[data-analytics-file-entry-id=\"' + event.classPK + '\"]' ); if (blogNode) { eventProperties.title = blogNode.dataset.analyticsAssetTitle; } else if (dmNode) { eventProperties.title = dmNode.dataset.analyticsFileEntryTitle; } Analytics.send('posted', 'Comment', eventProperties); } }; Liferay.on('messagePosted', onMessagePosted); })(); (function() {var $ = AUI.$;var _ = AUI._; function showDialog(uri, title) { Liferay.Util.openModal({ id: 'sharingDialog', iframeBodyCssClass: 'sharing-dialog', height: '475px', size: 'md', title: title, url: uri, }); } var Sharing = { copyLink: function (link) { navigator.clipboard.writeText(link); Liferay.Util.openToast({ message: 'Copied link to the clipboard.', }); }, manageCollaborators: function (classNameId, classPK) { var manageCollaboratorsParameters = { classNameId: classNameId, classPK: classPK, }; var manageCollaboratorsURL = Liferay.Util.PortletURL.createPortletURL( 'https://asponte-stg.nlproducts.net/group/asponte-technology-inc-2/~/control_panel/manage?p_p_id=com_liferay_sharing_web_portlet_ManageCollaboratorsPortlet&p_p_lifecycle=0&p_p_state=pop_up&p_p_auth=1JVwYhR0', manageCollaboratorsParameters ); showDialog( manageCollaboratorsURL.toString(), 'Manage Collaborators' ); }, share: function (classNameId, classPK, title) { var sharingParameters = { classNameId: classNameId, classPK: classPK, }; var sharingURL = Liferay.Util.PortletURL.createPortletURL( 'https://asponte-stg.nlproducts.net/group/asponte-technology-inc-2/~/control_panel/manage?p_p_id=com_liferay_sharing_web_portlet_SharingPortlet&p_p_lifecycle=0&p_p_state=pop_up&p_p_auth=BIqATH0v', sharingParameters ); showDialog(sharingURL.toString(), title); }, }; Liferay.Sharing = Sharing; })(); if (window.svg4everybody && Liferay.Data.ICONS_INLINE_SVG) { svg4everybody( { polyfill: true, validate: function (src, svg, use) { return !src || !src.startsWith('#'); } } ); } (function() {var $ = AUI.$;var _ = AUI._; Liferay.Util.delegate( document, 'focusin', '.portlet', function(event) { event.delegateTarget.closest('.portlet').classList.add('open'); } ); Liferay.Util.delegate( document, 'focusout', '.portlet', function(event) { event.delegateTarget.closest('.portlet').classList.remove('open'); } ); })(); // <![CDATA[ Liferay.currentURL = '\\x2fmy-govcon360'; Liferay.currentURLEncoded = '\\x252Fmy-govcon360'; // ]]> (function() {var $ = AUI.$;var _ = AUI._; import(Liferay.ThemeDisplay.getPathContext() + '/o/frontend-js-web/__liferay__/index.js').then( ({openToast}) => { AUI().use( 'liferay-session', function () { Liferay.Session = new Liferay.SessionBase( { autoExtend: false, redirectOnExpire: true, redirectUrl: 'https\\x3a\\x2f\\x2fasponte-stg\\x2enlproducts\\x2enet\\x2fweb\\x2fguest', sessionLength: 7200, sessionTimeoutOffset: 70, warningLength: 60 } ); Liferay.Session.plug( Liferay.SessionDisplay, { openToast, } ); } ); } ) })(); import {InfoItemActionHandler as ComponentModule} from '/o/layout-taglib/__liferay__/index.js'; AUI().use( 'liferay-menu', function(A) { { Liferay.component('infoItemActionComponent', new ComponentModule({\"executeInfoItemActionURL\":\"https:\\/\\/asponte-stg.nlproducts.net\\/c\\/portal\\/execute_info_item_action?p_l_mode=view&plid=670\",\"namespace\":\"\",\"spritemap\":\"https:\\/\\/asponte-stg.nlproducts.net\\/o\\/classic-theme\\/images\\/clay\\/icons.svg\"}), { destroyOnNavigate: true, portletId: ''}); } (function() { var $ = AUI.$;var _ = AUI._; new Liferay.Menu(); var liferayNotices = Liferay.Data.notices; for (var i = 0; i < liferayNotices.length; i++) { Liferay.Util.openToast(liferayNotices[i]); } })(); }); import {main} from '/o/frontend-js-alert-support-web/__liferay__/index.js'; { main(); } import {main} from '/o/frontend-js-tabs-support-web/__liferay__/index.js'; { main(); } import {main} from '/o/frontend-js-dropdown-support-web/__liferay__/index.js'; { main(); } import {main} from '/o/frontend-js-tooltip-support-web/__liferay__/index.js'; { main(); } import {main} from '/o/frontend-js-collapse-support-web/__liferay__/index.js'; { main(); } Liferay.CustomDialogs = {enabled: false}; import {runThirdPartyCookiesInterval} from '/o/cookies-banner-web/__liferay__/index.js'; { runThirdPartyCookiesInterval(); }",
+  "paragraphs": [],
+  "sections": [],
+  "seo": {
+    "author": null,
+    "canonical": null,
+    "description": null,
+    "keywords": null,
+    "openGraph": {
+      "description": null,
+      "image": null,
+      "title": null,
+      "url": null
+    },
+    "robots": null
+  },
+  "structuredData": [],
+  "tables": []
+}
