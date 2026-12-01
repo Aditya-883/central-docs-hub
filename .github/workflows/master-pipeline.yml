@@ -147,7 +147,7 @@ jobs:
             exit 1
           fi
 
-      # --- Run Frontend (Docker --network host) & Liferay (Host) in Parallel with True Live Logs ---
+      # --- Run Frontend (Docker -t --network host) & Liferay (Host) in Parallel with Live Logs ---
       - name: Run Frontend Crawlers & Liferay Analyzer in Parallel
         env:
           RUN_FE: ${{ steps.tasks.outputs.run_fe }}
@@ -166,35 +166,7 @@ jobs:
           LIFERAY_CLIENT_PORTAL_ID: ${{ secrets.LIFERAY_CLIENT_OAUTH_ID }}
           LIFERAY_CLIENT_PORTAL_SECRET: ${{ secrets.LIFERAY_CLIENT_OAUTH_SECRET }}
         run: |
-          FE_PID=""
           LR_PID=""
-
-          if [ "$RUN_FE" = "true" ]; then
-            (
-              docker run --rm --network host \
-                -v "${{ github.workspace }}/frontend-repo:/work" \
-                -w /work \
-                -e PUBLIC_URL \
-                -e ADMIN_URL \
-                -e CLIENT_URL \
-                -e ADMIN_USERNAME \
-                -e ADMIN_PASSWORD \
-                -e CLIENT_USERNAME \
-                -e CLIENT_PASSWORD \
-                mcr.microsoft.com/playwright:v1.65.1-noble \
-                xvfb-run --auto-servernum bash -c '
-                  (script -q -f -e -c "node crawler.js public" /dev/null 2>&1 | sed -u "s/\r//g; s/^/[FE-PUBLIC] /"; exit "${PIPESTATUS[0]}") & P1=$!
-                  (script -q -f -e -c "node crawler.js client" /dev/null 2>&1 | sed -u "s/\r//g; s/^/[FE-CLIENT] /"; exit "${PIPESTATUS[0]}") & P2=$!
-                  (script -q -f -e -c "node crawler.js admin"  /dev/null 2>&1 | sed -u "s/\r//g; s/^/[FE-ADMIN]  /"; exit "${PIPESTATUS[0]}") & P3=$!
-                  F=0
-                  wait $P1 || F=1
-                  wait $P2 || F=1
-                  wait $P3 || F=1
-                  exit $F
-                '
-            ) &
-            FE_PID=$!
-          fi
 
           if [ "$RUN_LR" = "true" ]; then
             (
@@ -234,10 +206,39 @@ jobs:
             LR_PID=$!
           fi
 
-          FAIL=0
-          if [ -n "$LR_PID" ]; then wait "$LR_PID" || FAIL=1; fi
-          if [ -n "$FE_PID" ]; then wait "$FE_PID" || FAIL=1; fi
-          exit "$FAIL"
+          FE_EXIT=0
+          if [ "$RUN_FE" = "true" ]; then
+            docker run --rm -t --network host \
+              -v "${{ github.workspace }}/frontend-repo:/work" \
+              -w /work \
+              -e PUBLIC_URL \
+              -e ADMIN_URL \
+              -e CLIENT_URL \
+              -e ADMIN_USERNAME \
+              -e ADMIN_PASSWORD \
+              -e CLIENT_USERNAME \
+              -e CLIENT_PASSWORD \
+              mcr.microsoft.com/playwright:v1.65.1-noble \
+              xvfb-run --auto-servernum bash -c '
+                node crawler.js public & P1=$!
+                node crawler.js client & P2=$!
+                node crawler.js admin  & P3=$!
+                F=0
+                wait $P1 || F=1
+                wait $P2 || F=1
+                wait $P3 || F=1
+                exit $F
+              ' || FE_EXIT=$?
+          fi
+
+          LR_EXIT=0
+          if [ -n "$LR_PID" ]; then
+            wait "$LR_PID" || LR_EXIT=$?
+          fi
+
+          if [ "$FE_EXIT" -ne 0 ] || [ "$LR_EXIT" -ne 0 ]; then
+            exit 1
+          fi
 
       - name: Disconnect OpenVPN & Fix Permissions
         if: always()
