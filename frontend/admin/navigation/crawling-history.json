@@ -1,4 +1,47 @@
 {
-  "events": [],
+  "events": [
+    {
+      "isNew": true,
+      "navigationMethod": "page.goto",
+      "navigationType": "landing-page",
+      "pageId": "page-3b25cf6b5fd3",
+      "pageTitle": "Login - GovCon 360 Internal - Liferay",
+      "parentPageId": null,
+      "portal": "admin",
+      "sequence": 1,
+      "timestamp": "2026-12-01T13:44:16.619Z",
+      "triggerText": null,
+      "type": "page_visit",
+      "url": "https://platform.nlproducts.net/"
+    },
+    {
+      "isNew": true,
+      "navigationMethod": "click",
+      "navigationType": "authentication",
+      "pageId": "page-0e756ca3d77a",
+      "pageTitle": "Sign Up - GovCon 360 Internal - Liferay",
+      "parentPageId": "page-3b25cf6b5fd3",
+      "portal": "admin",
+      "sequence": 2,
+      "timestamp": "2026-12-01T13:44:18.544Z",
+      "triggerText": "Sign Up",
+      "type": "page_visit",
+      "url": "https://platform.nlproducts.net/sign-up"
+    },
+    {
+      "isNew": true,
+      "navigationMethod": "click",
+      "navigationType": "authentication",
+      "pageId": "page-7a7b4c85d54e",
+      "pageTitle": "Login - GovCon 360 Internal - Liferay",
+      "parentPageId": "page-0e756ca3d77a",
+      "portal": "admin",
+      "sequence": 3,
+      "timestamp": "2026-12-01T13:44:19.593Z",
+      "triggerText": "Login",
+      "type": "page_visit",
+      "url": "https://platform.nlproducts.net/login"
+    }
+  ],
   "portal": "admin"
 }

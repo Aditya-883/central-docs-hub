@@ -1,5 +1,46 @@
 {
-  "menus": [],
-  "pageRelationships": [],
+  "menus": [
+    {
+      "label": "Quick Links",
+      "links": [
+        {
+          "label": "Skip to Main Content",
+          "pageId": "page-3b25cf6b5fd3",
+          "url": "https://platform.nlproducts.net/"
+        },
+        {
+          "label": "Skip to Main Content",
+          "pageId": "page-0e756ca3d77a",
+          "url": "https://platform.nlproducts.net/sign-up"
+        },
+        {
+          "label": "Skip to Main Content",
+          "pageId": "page-7a7b4c85d54e",
+          "url": "https://platform.nlproducts.net/login"
+        }
+      ],
+      "origin": "https://platform.nlproducts.net"
+    }
+  ],
+  "pageRelationships": [
+    {
+      "actionType": "landing-page",
+      "childPageId": "page-3b25cf6b5fd3",
+      "parentPageId": null,
+      "triggerText": null
+    },
+    {
+      "actionType": "authentication",
+      "childPageId": "page-0e756ca3d77a",
+      "parentPageId": "page-3b25cf6b5fd3",
+      "triggerText": "Sign Up"
+    },
+    {
+      "actionType": "authentication",
+      "childPageId": "page-7a7b4c85d54e",
+      "parentPageId": "page-0e756ca3d77a",
+      "triggerText": "Login"
+    }
+  ],
   "portal": "admin"
 }

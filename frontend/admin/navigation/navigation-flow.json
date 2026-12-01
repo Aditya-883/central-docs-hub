@@ -1,5 +1,64 @@
 {
-  "pages": [],
+  "pages": [
+    {
+      "discoveryLabel": "Skip to Main Content",
+      "pageId": "page-3b25cf6b5fd3",
+      "title": "Login - GovCon 360 Internal - Liferay",
+      "url": "https://platform.nlproducts.net/",
+      "visited": true
+    },
+    {
+      "discoveryLabel": "Sign Up",
+      "pageId": "page-0e756ca3d77a",
+      "title": "Sign Up - GovCon 360 Internal - Liferay",
+      "url": "https://platform.nlproducts.net/sign-up",
+      "visited": true
+    },
+    {
+      "discoveryLabel": "Login",
+      "pageId": "page-7a7b4c85d54e",
+      "title": "Login - GovCon 360 Internal - Liferay",
+      "url": "https://platform.nlproducts.net/login",
+      "visited": true
+    }
+  ],
   "portal": "admin",
-  "relationships": []
+  "relationships": [
+    {
+      "actionType": "landing-page",
+      "elementType": null,
+      "fromPageId": null,
+      "navigationMethod": "page.goto",
+      "relationshipId": "edge-a2fabdf80e7f",
+      "sequence": 1,
+      "timestamp": "2026-12-01T13:44:13.886Z",
+      "toPageId": "page-3b25cf6b5fd3",
+      "traversed": true,
+      "triggerText": null
+    },
+    {
+      "actionType": "authentication",
+      "elementType": "link-or-button",
+      "fromPageId": "page-3b25cf6b5fd3",
+      "navigationMethod": "click",
+      "relationshipId": "edge-93ea91e47dfb",
+      "sequence": 2,
+      "timestamp": "2026-12-01T13:44:18.479Z",
+      "toPageId": "page-0e756ca3d77a",
+      "traversed": true,
+      "triggerText": "Sign Up"
+    },
+    {
+      "actionType": "authentication",
+      "elementType": "link-or-button",
+      "fromPageId": "page-0e756ca3d77a",
+      "navigationMethod": "click",
+      "relationshipId": "edge-13eb5dd9e6e2",
+      "sequence": 3,
+      "timestamp": "2026-12-01T13:44:19.533Z",
+      "toPageId": "page-7a7b4c85d54e",
+      "traversed": true,
+      "triggerText": "Login"
+    }
+  ]
 }

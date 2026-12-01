@@ -202265,7 +202265,6 @@
       "type": "object"
     },
     "NlAccountRelationship.v1.0.AccountRelationship": {
-      "description": "Array of account relationships for the current page",
       "properties": {
         "accountRelationshipAudits": {
           "description": "Add-attempt events, oldest first; included only when includeAudit is true.",
@@ -203004,6 +203003,11 @@
     },
     "NlAssetDisplayPageResolver.v1.0.SetAssetDisplayPageRequest": {
       "description": "Request body for creating or updating a display page template assignment for an asset.",
+      "enum": [
+        "className",
+        "classPK",
+        "mode"
+      ],
       "properties": {
         "className": {
           "description": "Fully-qualified class name of the asset, e.g. com.liferay.journal.model.JournalArticle.",
@@ -210684,6 +210688,7 @@
       "type": "object"
     },
     "NlSamGov.v1.0.SamGovSolicitation": {
+      "description": "The SAM Gov solicitation object if successful, or the original input if failed",
       "properties": {
         "createdDate": {
           "description": "Timestamp when this solicitation was created",

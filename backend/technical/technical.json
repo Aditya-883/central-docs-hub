@@ -449,7 +449,7 @@
         "GRADLE": 3,
         "HTML": 34,
         "JAVASCRIPT": 326,
-        "JSON": 446,
+        "JSON": 447,
         "MARKDOWN": 39,
         "OTHER": 277,
         "PYTHON": 67,
@@ -496,7 +496,7 @@
       "HTML": 201,
       "JAVA": 1243,
       "JAVASCRIPT": 537,
-      "JSON": 1055,
+      "JSON": 1056,
       "JSP": 27,
       "MARKDOWN": 48,
       "OTHER": 354,
@@ -782,7 +782,7 @@
       "modules/govcon360/nl-govcon-api-admin/src/main/resources/META-INF/resources/css/main.scss",
       "modules/govcon360/nl-govcon-datalake/src/main/resources/META-INF/resources/css/main.scss"
     ],
-    "totalFiles": 4534
+    "totalFiles": 4535
   },
   "frontendAnalysis": [
     {

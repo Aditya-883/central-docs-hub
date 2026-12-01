@@ -1,4 +1,90 @@
 {
   "portal": "admin",
-  "sections": []
+  "sections": [
+    {
+      "guideOrder": 1,
+      "name": "Website Landing Page",
+      "subsections": [
+        {
+          "guideOrder": 1,
+          "name": null,
+          "pages": [
+            {
+              "childPages": [
+                "Sign Up - GovCon 360 Internal - Liferay"
+              ],
+              "guideOrder": 1,
+              "interactions": [],
+              "jsonFiles": [
+                "login/001-homepage/001-homepage.json"
+              ],
+              "navigationPath": [
+                "Login - GovCon 360 Internal - Liferay"
+              ],
+              "pageId": "page-3b25cf6b5fd3",
+              "pageName": "Login - GovCon 360 Internal - Liferay",
+              "parentPage": null,
+              "screenshots": [
+                "login/001-homepage/screenshot.png"
+              ],
+              "url": "https://platform.nlproducts.net/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "guideOrder": 2,
+      "name": "Authentication",
+      "subsections": [
+        {
+          "guideOrder": 1,
+          "name": null,
+          "pages": [
+            {
+              "childPages": [],
+              "guideOrder": 2,
+              "interactions": [],
+              "jsonFiles": [
+                "login/003-login/003-login.json"
+              ],
+              "navigationPath": [
+                "Login - GovCon 360 Internal - Liferay",
+                "Sign Up - GovCon 360 Internal - Liferay",
+                "Login - GovCon 360 Internal - Liferay"
+              ],
+              "pageId": "page-7a7b4c85d54e",
+              "pageName": "Login - GovCon 360 Internal - Liferay",
+              "parentPage": "Sign Up - GovCon 360 Internal - Liferay",
+              "screenshots": [
+                "login/003-login/screenshot.png"
+              ],
+              "url": "https://platform.nlproducts.net/login"
+            },
+            {
+              "childPages": [
+                "Login - GovCon 360 Internal - Liferay"
+              ],
+              "guideOrder": 3,
+              "interactions": [],
+              "jsonFiles": [
+                "login/002-sign-up/002-sign-up.json"
+              ],
+              "navigationPath": [
+                "Login - GovCon 360 Internal - Liferay",
+                "Sign Up - GovCon 360 Internal - Liferay"
+              ],
+              "pageId": "page-0e756ca3d77a",
+              "pageName": "Sign Up - GovCon 360 Internal - Liferay",
+              "parentPage": "Login - GovCon 360 Internal - Liferay",
+              "screenshots": [
+                "login/002-sign-up/screenshot.png"
+              ],
+              "url": "https://platform.nlproducts.net/sign-up"
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }
