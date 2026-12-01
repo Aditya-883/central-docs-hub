@@ -1,0 +1,696 @@
+name: Master Docs Pipeline (All-in-One)
+
+on:
+  # schedule:
+  #   - cron: '30 18 * * *' # Roz 12:00 AM IST (1 hafte manual testing ke baad uncomment karein)
+  push:
+    branches: [main]
+    paths:
+      - 'docusaurus/**' # Manual doc edits seedha deploy karenge
+  workflow_dispatch:
+    inputs:
+      start_from:
+        description: 'Kya run karna hai?'
+        type: choice
+        default: 'all'
+        options:
+          - all            # P1 + P2 -> Sync -> P3 -> P4
+          - frontend-only  # Sirf P1 -> Sync -> P3 -> P4
+          - backend-only   # Sirf P2 -> Sync -> P3 -> P4
+          - generate       # Sirf P3 (AI MDX) -> P4
+          - deploy         # Sirf P4 (Build & Deploy)
+      force_ai:
+        description: 'Force rebuild all MDX (ignore .sync-manifest.json)'
+        type: boolean
+        default: false
+      mock_ai:
+        description: 'Mock mode (Gemini API call nahi hogi, commit/deploy skip hoga)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: master-docs-pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # ====================================================================
+  # STAGE 1A: PIPELINE 1 - FRONTEND CRAWLER (3 Parallel Portals)
+  # ====================================================================
+  p1-frontend-crawl:
+    if: >-
+      github.event_name != 'push' &&
+      (inputs.start_from == 'all' || inputs.start_from == 'frontend-only' || inputs.start_from == '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        portal: [public, client, admin]
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --cap-add=NET_ADMIN --device=/dev/net/tun
+    steps:
+      - name: Checkout Frontend Crawler Repo
+        uses: actions/checkout@v4
+        with:
+          repository: Shruti1235/USER_GUIDE
+          token: ${{ secrets.FRONTEND_REPO_PAT }}
+
+      - name: Cache node_modules
+        id: cache-deps
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-p1-node-modules-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Dependencies (Only on Cache Miss)
+        if: steps.cache-deps.outputs.cache-hit != 'true'
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: npm ci --prefer-offline --no-audit --no-fund
+
+      - name: Connect to OpenVPN
+        if: matrix.portal != 'public'
+        env:
+          VPN_CONFIG_BASE64: ${{ secrets.VPN_CONFIG_BASE64 }}
+          VPN_USERNAME: ${{ secrets.VPN_USERNAME }}
+          VPN_PASSWORD: ${{ secrets.VPN_PASSWORD }}
+        run: |
+          apt-get update -qq && apt-get install -y -qq openvpn iproute2
+          echo "$VPN_CONFIG_BASE64" | base64 -d > /tmp/client.ovpn
+          sed -i '/block-outside-dns/d' /tmp/client.ovpn
+          printf "%s\n" "$VPN_PASSWORD" > /tmp/keypass.txt
+          chmod 600 /tmp/keypass.txt
+
+          if grep -q "auth-user-pass" /tmp/client.ovpn && [ -n "$VPN_USERNAME" ]; then
+            printf "%s\n%s\n" "$VPN_USERNAME" "$VPN_PASSWORD" > /tmp/auth.txt
+            chmod 600 /tmp/auth.txt
+            openvpn --config /tmp/client.ovpn --askpass /tmp/keypass.txt --auth-user-pass /tmp/auth.txt --daemon --writepid /tmp/openvpn.pid --log /tmp/openvpn.log
+          else
+            openvpn --config /tmp/client.ovpn --askpass /tmp/keypass.txt --daemon --writepid /tmp/openvpn.pid --log /tmp/openvpn.log
+          fi
+
+          for i in $(seq 1 15); do
+            if ip link show tun0 >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          if ! ip link show tun0 >/dev/null 2>&1; then
+            cat /tmp/openvpn.log
+            exit 1
+          fi
+
+      - name: Run Playwright Crawler (${{ matrix.portal }})
+        env:
+          PORTAL: ${{ matrix.portal }}
+          PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+          ADMIN_URL: ${{ vars.ADMIN_URL }}
+          CLIENT_URL: ${{ vars.CLIENT_URL }}
+          ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          CLIENT_USERNAME: ${{ secrets.CLIENT_USERNAME }}
+          CLIENT_PASSWORD: ${{ secrets.CLIENT_PASSWORD }}
+        run: xvfb-run --auto-servernum node crawler.js "$PORTAL"
+
+      - name: Disconnect OpenVPN
+        if: always() && matrix.portal != 'public'
+        run: |
+          if [ -f /tmp/openvpn.pid ]; then kill -TERM "$(cat /tmp/openvpn.pid)" || true; fi
+          rm -f /tmp/client.ovpn /tmp/auth.txt /tmp/keypass.txt /tmp/openvpn.log /tmp/openvpn.pid
+
+      - name: Upload Frontend Artifact (${{ matrix.portal }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-${{ matrix.portal }}-${{ github.run_id }}
+          path: output/
+          retention-days: 1
+          overwrite: true
+
+  # ====================================================================
+  # STAGE 1B: PIPELINE 2 - BACKEND ANALYZERS
+  # ====================================================================
+  p2-springboot:
+    if: >-
+      github.event_name != 'push' &&
+      (inputs.start_from == 'all' || inputs.start_from == 'backend-only' || inputs.start_from == '') &&
+      vars.PUBLIC_SWAGGER_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: harshh122/backend-docs-parser
+          token: ${{ secrets.BACKEND_REPO_PAT }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+          cache-dependency-path: api-documentation-generator/pom.xml
+
+      - name: Build & Run api-documentation-generator
+        working-directory: ./api-documentation-generator
+        env:
+          PUBLIC_SWAGGER_URL: ${{ vars.PUBLIC_SWAGGER_URL }}
+          PUBLIC_PROJECT_NAME: ${{ vars.PUBLIC_PROJECT_NAME }}
+          PUBLIC_SWAGGER_TOKEN: ${{ secrets.PUBLIC_SWAGGER_TOKEN }}
+        run: |
+          mvn -B package -DskipTests -Daether.connector.http.retryHandler.count=5
+          JAR_FILE=$(find target -maxdepth 1 -name "*.jar" ! -name "*original*" | head -n 1)
+          java -jar "$JAR_FILE" > /tmp/app.log 2>&1 &
+          APP_PID=$!
+
+          for i in $(seq 1 30); do
+            if curl -s -o /dev/null http://localhost:8082; then break; fi
+            if ! kill -0 "$APP_PID" 2>/dev/null; then cat /tmp/app.log; exit 1; fi
+            sleep 1
+          done
+
+          if [ -n "$PUBLIC_SWAGGER_TOKEN" ]; then
+            PAYLOAD=$(jq -n --arg url "$PUBLIC_SWAGGER_URL" --arg name "${PUBLIC_PROJECT_NAME:-SpringBoot API}" --arg tok "$PUBLIC_SWAGGER_TOKEN" \
+              '{sourceUrl: $url, projectName: $name, authentication: {type: "BEARER", token: $tok}}')
+          else
+            PAYLOAD=$(jq -n --arg url "$PUBLIC_SWAGGER_URL" --arg name "${PUBLIC_PROJECT_NAME:-SpringBoot API}" \
+              '{sourceUrl: $url, projectName: $name}')
+          fi
+
+          curl -f --max-time 180 -X POST "http://localhost:8082/api/v1/documentation/generate/url" \
+            -H "Content-Type: application/json" -d "$PAYLOAD" || { cat /tmp/app.log; kill -TERM "$APP_PID" || true; exit 1; }
+
+          kill -TERM "$APP_PID" || true
+          cp "$(ls -t generated/*.json | head -n 1)" springboot.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backend-springboot-${{ github.run_id }}
+          path: api-documentation-generator/springboot.json
+          retention-days: 1
+          overwrite: true
+
+  p2-liferay:
+    # Agar p1 aur p2-liferay mein OpenVPN clash ho, toh neeche wali line uncomment karein:
+    # needs: [p1-frontend-crawl]
+    if: >-
+      !cancelled() &&
+      github.event_name != 'push' &&
+      (inputs.start_from == 'all' || inputs.start_from == 'backend-only' || inputs.start_from == '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: harshh122/backend-docs-parser
+          token: ${{ secrets.BACKEND_REPO_PAT }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+          cache-dependency-path: liferay-api-analyzer/pom.xml
+
+      - name: Build liferay-api-analyzer
+        working-directory: ./liferay-api-analyzer
+        run: mvn -B package -DskipTests -Daether.connector.http.retryHandler.count=5
+
+      - name: Connect to OpenVPN
+        env:
+          VPN_CONFIG_BASE64: ${{ secrets.VPN_CONFIG_BASE64 }}
+          VPN_PASSWORD: ${{ secrets.VPN_PASSWORD }}
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends openvpn
+          printf "%s" "$VPN_CONFIG_BASE64" | tr -d '[:space:]' | base64 -d > /tmp/vpn.ovpn
+          sed -i 's/\r$//; /block-outside-dns/d; /redirect-gateway/d' /tmp/vpn.ovpn
+          printf "%s\n" "$VPN_PASSWORD" > /tmp/vpn-pass.txt
+          chmod 600 /tmp/vpn-pass.txt
+
+          sudo openvpn --config /tmp/vpn.ovpn --askpass /tmp/vpn-pass.txt --disable-dco \
+            --providers legacy default --pull-filter ignore "redirect-gateway" \
+            --log /tmp/openvpn.log < /dev/null &
+
+          for i in $(seq 1 30); do
+            if ip a show tun0 >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          if ! ip a show tun0 >/dev/null 2>&1; then sudo cat /tmp/openvpn.log; exit 1; fi
+
+      - name: Run liferay-api-analyzer (Admin & Client)
+        working-directory: ./liferay-api-analyzer
+        env:
+          LIFERAY_ADMIN_BASE_URL: ${{ vars.ADMIN_URL }}
+          LIFERAY_ADMIN_CLIENT_ID: ${{ secrets.LIFERAY_ADMIN_OAUTH_ID }}
+          LIFERAY_ADMIN_CLIENT_SECRET: ${{ secrets.LIFERAY_ADMIN_OAUTH_SECRET }}
+          LIFERAY_CLIENT_BASE_URL: ${{ vars.CLIENT_URL }}
+          LIFERAY_CLIENT_PORTAL_ID: ${{ secrets.LIFERAY_CLIENT_OAUTH_ID }}
+          LIFERAY_CLIENT_PORTAL_SECRET: ${{ secrets.LIFERAY_CLIENT_OAUTH_SECRET }}
+        run: |
+          JAR_FILE=$(find target -maxdepth 1 -name "*.jar" ! -name "*original*" | head -n 1)
+          mkdir -p out
+
+          run_scan() {
+            local name="$1" url="$2" cid="$3" csec="$4"
+            echo "=== Scanning Liferay ($name) ==="
+            rm -rf generated/*.json
+            LIFERAY_BASE_URL="$url" LIFERAY_CLIENT_ID="$cid" LIFERAY_CLIENT_SECRET="$csec" \
+              java -jar "$JAR_FILE" > "/tmp/app-${name}.log" 2>&1 &
+            local pid=$!
+
+            for i in $(seq 1 30); do
+              if curl -s -o /dev/null http://localhost:8082; then break; fi
+              if ! kill -0 "$pid" 2>/dev/null; then cat "/tmp/app-${name}.log"; exit 1; fi
+              sleep 1
+            done
+
+            curl -f --max-time 180 -X POST "http://localhost:8082/api/analyzer/discover/generate" \
+              || { cat "/tmp/app-${name}.log"; kill -TERM "$pid" || true; exit 1; }
+
+            kill -TERM "$pid" || true
+            wait "$pid" 2>/dev/null || true
+            cp "$(ls -t generated/*.json | head -n 1)" "out/liferay-${name}.json"
+          }
+
+          run_scan "admin" "$LIFERAY_ADMIN_BASE_URL" "$LIFERAY_ADMIN_CLIENT_ID" "$LIFERAY_ADMIN_CLIENT_SECRET"
+          run_scan "client" "$LIFERAY_CLIENT_BASE_URL" "$LIFERAY_CLIENT_PORTAL_ID" "$LIFERAY_CLIENT_PORTAL_SECRET"
+
+      - name: Disconnect OpenVPN
+        if: always()
+        run: |
+          sudo killall openvpn || true
+          rm -f /tmp/vpn.ovpn /tmp/vpn-pass.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backend-liferay-${{ github.run_id }}
+          path: liferay-api-analyzer/out/
+          retention-days: 1
+          overwrite: true
+
+  p2-technical:
+    if: >-
+      github.event_name != 'push' &&
+      (inputs.start_from == 'all' || inputs.start_from == 'backend-only' || inputs.start_from == '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: harshh122/backend-docs-parser
+          token: ${{ secrets.BACKEND_REPO_PAT }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+          cache-dependency-path: source-code-analyzer/pom.xml
+
+      - name: Clone Azure Repo (Safe Header Auth) & Build Analyzer
+        working-directory: ./source-code-analyzer
+        env:
+          AZURE_USERNAME: ${{ secrets.AZURE_USERNAME }}
+          AZURE_PASSWORD: ${{ secrets.AZURE_PASSWORD }}
+          AZURE_REPO_URL: ${{ vars.AZURE_REPO_URL }}
+        run: |
+          AUTH_HEADER=$(printf "%s:%s" "$AZURE_USERNAME" "$AZURE_PASSWORD" | base64 -w 0)
+          echo "::add-mask::${AUTH_HEADER}"
+          git -c http.extraheader="AUTHORIZATION: basic ${AUTH_HEADER}" clone --depth 1 "https://${AZURE_REPO_URL}" /tmp/azure-source-code &
+          CLONE_PID=$!
+
+          mvn -B package -DskipTests -Daether.connector.http.retryHandler.count=5
+          wait "$CLONE_PID"
+
+          JAR_FILE=$(find target -maxdepth 1 -name "*.jar" ! -name "*original*" | head -n 1)
+          java -jar "$JAR_FILE" > /tmp/app.log 2>&1 &
+          APP_PID=$!
+
+          for i in $(seq 1 30); do
+            if curl -s -o /dev/null http://localhost:8080; then break; fi
+            if ! kill -0 "$APP_PID" 2>/dev/null; then cat /tmp/app.log; exit 1; fi
+            sleep 1
+          done
+
+          curl -f --max-time 180 -X POST "http://localhost:8080/api/analyzer/scan" \
+            -H "Content-Type: application/json" -d '{"repositoryPath": "/tmp/azure-source-code/"}' \
+            -o technical.json || { cat /tmp/app.log; kill -TERM "$APP_PID" || true; exit 1; }
+
+          kill -TERM "$APP_PID" || true
+
+      - name: Cleanup Cloned Source
+        if: always()
+        run: rm -rf /tmp/azure-source-code
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backend-technical-${{ github.run_id }}
+          path: source-code-analyzer/technical.json
+          retention-days: 1
+          overwrite: true
+
+  # ====================================================================
+  # STAGE 2: FAN-IN (Validate JSON, Strip Volatile Fields & Atomic Commit)
+  # ====================================================================
+  sync-json-data:
+    needs: [p1-frontend-crawl, p2-springboot, p2-liferay, p2-technical]
+    if: >-
+      !cancelled() &&
+      github.event_name != 'push' &&
+      (inputs.start_from == 'all' || inputs.start_from == 'frontend-only' || inputs.start_from == 'backend-only' || inputs.start_from == '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.dedup.outputs.changed }}
+      sha: ${{ steps.dedup.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Warn on partial extraction
+        if: contains(needs.*.result, 'failure')
+        run: echo "::warning::Kuch extraction jobs fail hue. Sirf successful jobs ka data sync hoga (partial update)."
+
+      - name: Download All Frontend & Backend Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: incoming
+
+      - name: Normalize JSON & Single Atomic Commit
+        id: dedup
+        run: |
+          mkdir -p frontend backend/api/springboot backend/api/liferay backend/client-api backend/technical
+          FE_JSON_CHANGED=0
+          JQ_NORM='if type == "object" then del(.generatedAt, .timestamp, .runId, .crawledAt) else . end'
+
+          # 1. Frontend JSONs & Screenshots
+          for dir in incoming/frontend-*; do
+            [ -d "$dir" ] || continue
+            while IFS= read -r file; do
+              rel="${file#$dir/}"
+              dest="frontend/$rel"
+              mkdir -p "$(dirname "$dest")"
+              if ! jq -S "$JQ_NORM" "$file" > /tmp/norm.json 2>/dev/null; then
+                echo "::warning::Invalid JSON skipped: $file"
+                continue
+              fi
+              if [ ! -f "$dest" ] || ! cmp -s /tmp/norm.json "$dest"; then
+                cp /tmp/norm.json "$dest"
+                FE_JSON_CHANGED=1
+              fi
+            done < <(find "$dir" -type f -name "*.json")
+
+            while IFS= read -r file; do
+              rel="${file#$dir/}"
+              dest="frontend/$rel"
+              mkdir -p "$(dirname "$dest")"
+              if [ "$FE_JSON_CHANGED" -eq 1 ] || [ ! -f "$dest" ]; then
+                cp "$file" "$dest"
+              fi
+            done < <(find "$dir" -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.webp" \))
+          done
+
+          # 2. Backend JSONs
+          sync_be() {
+            local src="$1" dest="$2"
+            [ -f "$src" ] || return 0
+            if ! jq -S "$JQ_NORM" "$src" > /tmp/norm.json 2>/dev/null; then
+              echo "::warning::Invalid backend JSON skipped: $src"
+              return 0
+            fi
+            if [ ! -f "$dest" ] || ! cmp -s /tmp/norm.json "$dest"; then
+              cp /tmp/norm.json "$dest"
+            fi
+          }
+          sync_be "incoming/backend-springboot-${{ github.run_id }}/springboot.json" "backend/api/springboot/springboot.json"
+          sync_be "incoming/backend-liferay-${{ github.run_id }}/liferay-admin.json" "backend/api/liferay/liferay.json"
+          sync_be "incoming/backend-liferay-${{ github.run_id }}/liferay-client.json" "backend/client-api/liferay-client.json"
+          sync_be "incoming/backend-technical-${{ github.run_id }}/technical.json" "backend/technical/technical.json"
+          rm -f /tmp/norm.json
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add frontend backend
+          if git diff --staged --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "### JSON sync: koi change nahi" >> "$GITHUB_STEP_SUMMARY"
+          else
+            git commit -m "chore: sync frontend & backend JSON [run:${{ github.run_id }}] [skip ci]"
+            git pull --rebase origin main
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "### JSON sync: changes commit hue"
+              echo '```'
+              git show --stat --oneline HEAD | head -n 40
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  # ====================================================================
+  # STAGE 3: PIPELINE 3 - AI MDX GENERATOR (Artifact Only, No Commit Yet)
+  # ====================================================================
+  p3-generate-mdx:
+    needs: [sync-json-data]
+    if: >-
+      !cancelled() &&
+      !contains(needs.*.result, 'failure') &&
+      github.event_name != 'push' &&
+      inputs.start_from != 'deploy' &&
+      (needs.sync-json-data.outputs.changed == 'true' ||
+       inputs.start_from == 'generate' ||
+       inputs.force_ai == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      mdx_changed: ${{ steps.check_mdx.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.sync-json-data.outputs.sha || github.sha }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: 'requirements.txt'
+
+      - name: Install Tesseract & Python Deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends tesseract-ocr
+          pip install -r requirements.txt
+
+      - name: Offline Self-Test
+        if: inputs.mock_ai != true
+        run: |
+          python3 scripts/compile_mdx.py \
+            --project-dir . --mock --limit 1 \
+            --docs-root /tmp/test-docs --static-root /tmp/test-static \
+            --manifest /tmp/test-manifest.json
+
+      - name: Compile JSON to MDX (Parallel AI Calls)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          FORCE_AI: ${{ inputs.force_ai }}
+          MOCK_AI: ${{ inputs.mock_ai }}
+        run: |
+          EXTRA_FLAGS=""
+          if [ "$FORCE_AI" = "true" ]; then EXTRA_FLAGS="$EXTRA_FLAGS --force"; fi
+          if [ "$MOCK_AI" = "true" ]; then EXTRA_FLAGS="$EXTRA_FLAGS --mock"; fi
+
+          set +e
+          python3 scripts/compile_mdx.py \
+            --project-dir . \
+            --docs-root ./docusaurus/docs \
+            --static-root ./docusaurus/static \
+            --manifest ./.sync-manifest.json \
+            --concurrency 3 \
+            $EXTRA_FLAGS
+          EXIT_CODE=$?
+          set -e
+
+          if [ "$EXIT_CODE" -eq 1 ]; then
+            echo "::warning::Partial MDX compilation (exit code 1). Kuch files skip hui hain, logs check karein."
+          elif [ "$EXIT_CODE" -gt 1 ]; then
+            echo "::error::Fatal compiler error ($EXIT_CODE)."
+            exit "$EXIT_CODE"
+          fi
+
+      - name: Check If MDX Changed
+        id: check_mdx
+        run: |
+          git add docusaurus/docs docusaurus/static .sync-manifest.json
+          if git diff --staged --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "### MDX changes"
+              echo '```'
+              git diff --staged --stat | tail -n 40
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload Generated MDX Artifact
+        if: steps.check_mdx.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-mdx-${{ github.run_id }}
+          path: |
+            docusaurus/docs/
+            docusaurus/static/
+            .sync-manifest.json
+          retention-days: 1
+          overwrite: true
+          include-hidden-files: true
+
+  # ====================================================================
+  # STAGE 4: VALIDATE ALL 3 PORTALS -> COMMIT MDX -> DEPLOY PAGES
+  # ====================================================================
+  p4-build-portals:
+    needs: [sync-json-data, p3-generate-mdx]
+    if: >-
+      !cancelled() &&
+      !contains(needs.*.result, 'failure') &&
+      (github.event_name == 'push' ||
+       inputs.start_from == 'deploy' ||
+       needs.p3-generate-mdx.outputs.mdx_changed == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        portal: [user, client, admin]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.sync-json-data.outputs.sha || github.sha }}
+
+      - name: Overlay Generated MDX Artifact
+        if: needs.p3-generate-mdx.outputs.mdx_changed == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: generated-mdx-${{ github.run_id }}
+          path: .
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: docusaurus/package-lock.json
+
+      - name: Build & Validate ${{ matrix.portal }} Portal
+        working-directory: ./docusaurus
+        env:
+          DOCS_PORTAL: ${{ matrix.portal }}
+        run: |
+          npm ci --prefer-offline
+          npx docusaurus build --out-dir build-${{ matrix.portal }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ matrix.portal }}-${{ github.run_id }}
+          path: docusaurus/build-${{ matrix.portal }}
+          retention-days: 1
+          overwrite: true
+          include-hidden-files: true
+
+  p4-commit-mdx:
+    needs: [p3-generate-mdx, p4-build-portals]
+    if: >-
+      !cancelled() &&
+      needs.p4-build-portals.result == 'success' &&
+      needs.p3-generate-mdx.outputs.mdx_changed == 'true' &&
+      inputs.mock_ai != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download Validated MDX Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: generated-mdx-${{ github.run_id }}
+          path: .
+
+      - name: Commit & Push Validated MDX
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docusaurus/docs docusaurus/static .sync-manifest.json
+          if ! git diff --staged --quiet; then
+            git commit -m "docs: sync AI-generated MDX [run:${{ github.run_id }}] [skip ci]"
+            git pull --rebase origin main
+            git push
+          fi
+
+  p4-package-pages:
+    needs: [p4-build-portals]
+    if: >-
+      !cancelled() &&
+      needs.p4-build-portals.result == 'success' &&
+      inputs.mock_ai != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: 'build-user-${{ github.run_id }}', path: build-all/user }
+      - uses: actions/download-artifact@v4
+        with: { name: 'build-client-${{ github.run_id }}', path: build-all/client }
+      - uses: actions/download-artifact@v4
+        with: { name: 'build-admin-${{ github.run_id }}', path: build-all/admin }
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./build-all
+
+  p4-deploy:
+    needs: [p4-package-pages, p4-commit-mdx]
+    if: >-
+      !cancelled() &&
+      !contains(needs.*.result, 'failure') &&
+      needs.p4-package-pages.result == 'success' &&
+      inputs.mock_ai != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  # ====================================================================
+  # FAILURE ALERT (Slack Webhook)
+  # ====================================================================
+  notify-failure:
+    needs: [p1-frontend-crawl, p2-springboot, p2-liferay, p2-technical, sync-json-data, p3-generate-mdx, p4-build-portals, p4-commit-mdx, p4-package-pages, p4-deploy]
+    if: failure()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Send Slack Alert
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          if [ -z "$SLACK_WEBHOOK_URL" ]; then
+            echo "::warning::SLACK_WEBHOOK_URL secret set nahi hai, alert skip ho gaya."
+            exit 0
+          fi
+          curl -X POST -H 'Content-type: application/json' \
+            --data "{\"text\":\"❌ *Master Docs Pipeline Failed* (Run ID: \`${{ github.run_id }}\`)\nLogs: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" \
+            "$SLACK_WEBHOOK_URL"
