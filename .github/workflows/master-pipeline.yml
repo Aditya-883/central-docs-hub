@@ -183,9 +183,9 @@ jobs:
                 -e CLIENT_PASSWORD \
                 mcr.microsoft.com/playwright:v1.65.1-noble \
                 xvfb-run --auto-servernum bash -c '
-                  (script -q -e -c "node crawler.js public" /dev/null 2>&1 | tr -d "\r" | sed -u "s/^/[FE-PUBLIC] /"; exit "${PIPESTATUS[0]}") & P1=$!
-                  (script -q -e -c "node crawler.js client" /dev/null 2>&1 | tr -d "\r" | sed -u "s/^/[FE-CLIENT] /"; exit "${PIPESTATUS[0]}") & P2=$!
-                  (script -q -e -c "node crawler.js admin"  /dev/null 2>&1 | tr -d "\r" | sed -u "s/^/[FE-ADMIN]  /"; exit "${PIPESTATUS[0]}") & P3=$!
+                  (script -q -f -e -c "node crawler.js public" /dev/null 2>&1 | sed -u "s/\r//g; s/^/[FE-PUBLIC] /"; exit "${PIPESTATUS[0]}") & P1=$!
+                  (script -q -f -e -c "node crawler.js client" /dev/null 2>&1 | sed -u "s/\r//g; s/^/[FE-CLIENT] /"; exit "${PIPESTATUS[0]}") & P2=$!
+                  (script -q -f -e -c "node crawler.js admin"  /dev/null 2>&1 | sed -u "s/\r//g; s/^/[FE-ADMIN]  /"; exit "${PIPESTATUS[0]}") & P3=$!
                   F=0
                   wait $P1 || F=1
                   wait $P2 || F=1
