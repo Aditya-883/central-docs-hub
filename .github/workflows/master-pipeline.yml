@@ -1,5 +1,4 @@
 name: Master Docs Pipeline (All-in-One)
-
 on:
   # schedule:
   #   - cron: '30 18 * * *' # Roz 12:00 AM IST (1 hafte manual testing ke baad uncomment karein)
@@ -27,14 +26,11 @@ on:
         description: 'Mock mode (Gemini API call nahi hogi, commit/deploy skip hoga)'
         type: boolean
         default: false
-
 concurrency:
   group: master-docs-pipeline
   cancel-in-progress: false
-
 permissions:
   contents: read
-
 jobs:
   # ====================================================================
   # STAGE 1A: SINGLE VPN JOB -> FRONTEND (DOCKER) + LIFERAY (HOST) PARALLEL
@@ -44,12 +40,13 @@ jobs:
       github.event_name != 'push' &&
       (inputs.start_from == 'all' || inputs.start_from == 'frontend-only' || inputs.start_from == 'backend-only' || inputs.start_from == '')
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - name: Determine Active Tasks
         id: tasks
+        env:
+          START: ${{ inputs.start_from }}
         run: |
-          START="${{ inputs.start_from }}"
           if [ -z "$START" ] || [ "$START" = "all" ]; then
             echo "run_fe=true" >> "$GITHUB_OUTPUT"
             echo "run_lr=true" >> "$GITHUB_OUTPUT"
@@ -60,7 +57,6 @@ jobs:
             echo "run_fe=false" >> "$GITHUB_OUTPUT"
             echo "run_lr=true" >> "$GITHUB_OUTPUT"
           fi
-
       # --- Prepare Frontend (Before VPN) ---
       - name: Checkout Frontend Crawler Repo
         if: steps.tasks.outputs.run_fe == 'true'
@@ -69,7 +65,6 @@ jobs:
           repository: Shruti1235/USER_GUIDE
           token: ${{ secrets.FRONTEND_REPO_PAT }}
           path: frontend-repo
-
       - name: Cache Frontend node_modules
         if: steps.tasks.outputs.run_fe == 'true'
         id: cache-fe-deps
@@ -77,18 +72,15 @@ jobs:
         with:
           path: frontend-repo/node_modules
           key: ${{ runner.os }}-p1-node-modules-${{ hashFiles('frontend-repo/package-lock.json') }}
-
       - name: Install Frontend Dependencies (Cache Miss Only)
         if: steps.tasks.outputs.run_fe == 'true' && steps.cache-fe-deps.outputs.cache-hit != 'true'
         working-directory: ./frontend-repo
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
         run: npm ci --prefer-offline --no-audit --no-fund
-
       - name: Pull Playwright Docker Image (Before VPN)
         if: steps.tasks.outputs.run_fe == 'true'
         run: docker pull mcr.microsoft.com/playwright:v1.65.1-noble
-
       # --- Prepare Liferay Analyzer (Before VPN) ---
       - name: Checkout Backend Parser Repo
         if: steps.tasks.outputs.run_lr == 'true'
@@ -97,7 +89,6 @@ jobs:
           repository: harshh122/backend-docs-parser
           token: ${{ secrets.BACKEND_REPO_PAT }}
           path: backend-repo
-
       - name: Setup Java 21 for Liferay Analyzer
         if: steps.tasks.outputs.run_lr == 'true'
         uses: actions/setup-java@v4
@@ -106,12 +97,10 @@ jobs:
           java-version: '21'
           cache: 'maven'
           cache-dependency-path: backend-repo/liferay-api-analyzer/pom.xml
-
       - name: Build liferay-api-analyzer
         if: steps.tasks.outputs.run_lr == 'true'
         working-directory: ./backend-repo/liferay-api-analyzer
         run: mvn -B package -DskipTests -Daether.connector.http.retryHandler.count=5
-
       # --- Connect Single Host OpenVPN ---
       - name: Connect to OpenVPN (Host)
         env:
@@ -125,7 +114,6 @@ jobs:
           sed -i 's/\r$//; /block-outside-dns/d; /redirect-gateway/d' /tmp/vpn.ovpn
           printf "%s\n" "$VPN_PASSWORD" > /tmp/vpn-pass.txt
           chmod 600 /tmp/vpn-pass.txt
-
           if grep -q "auth-user-pass" /tmp/vpn.ovpn && [ -n "$VPN_USERNAME" ]; then
             printf "%s\n%s\n" "$VPN_USERNAME" "$VPN_PASSWORD" > /tmp/vpn-auth.txt
             chmod 600 /tmp/vpn-auth.txt
@@ -137,7 +125,6 @@ jobs:
               --disable-dco --providers legacy default --pull-filter ignore "redirect-gateway" \
               --daemon --writepid /tmp/openvpn.pid --log /tmp/openvpn.log
           fi
-
           for i in $(seq 1 30); do
             if ip link show tun0 >/dev/null 2>&1; then break; fi
             sleep 1
@@ -146,9 +133,35 @@ jobs:
             sudo cat /tmp/openvpn.log
             exit 1
           fi
-
-      # --- Run Frontend (Docker --init --ipc=host --network host) & Liferay (Host) in Parallel ---
+          echo "VPN connected (tun0 is up)"
+      # --- Docker preflight (diagnostic only, never blocks the run) ---
+      - name: Docker Preflight (Debug)
+        if: steps.tasks.outputs.run_fe == 'true'
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          CLIENT_URL: ${{ vars.CLIENT_URL }}
+        run: |
+          IMG=mcr.microsoft.com/playwright:v1.65.1-noble
+          HOST=$(printf "%s" "$CLIENT_URL" | sed -E 's#^[a-z]+://##; s#[/:].*$##')
+          echo "--- 1. container starts?"
+          timeout 60 docker run --rm --network host "$IMG" bash -c 'echo container-ok; node -v' \
+            || echo "FAILED: container start"
+          echo "--- 2. headless Chromium launches? (no xvfb)"
+          timeout 90 docker run --rm --init --ipc=host --network host -v "$GITHUB_WORKSPACE/frontend-repo:/work" -w /work "$IMG" \
+            node -e "require('playwright').chromium.launch({headless:true}).then(async b=>{console.log('chromium-ok', b.version());await b.close()}).catch(e=>{console.error(e.message);process.exit(1)})" \
+            || echo "FAILED: headless chromium"
+          echo "--- Headless mode selected; Xvfb is not required"
+          echo "--- 3. DNS resolves $HOST inside container?"
+          timeout 60 docker run --rm --network host "$IMG" getent hosts "$HOST" \
+            || echo "FAILED: DNS"
+          echo "--- 4. site reachable through VPN?"
+          timeout 60 docker run --rm --network host -e CLIENT_URL "$IMG" \
+            curl -sS -o /dev/null -m 20 -w "HTTP %{http_code}\n" "$CLIENT_URL" \
+            || echo "FAILED: network"
+      # --- Run Frontend (Docker --network host) & Liferay (Host) in Parallel ---
       - name: Run Frontend Crawlers & Liferay Analyzer in Parallel
+        timeout-minutes: 32
         env:
           RUN_FE: ${{ steps.tasks.outputs.run_fe }}
           RUN_LR: ${{ steps.tasks.outputs.run_lr }}
@@ -167,14 +180,22 @@ jobs:
           LIFERAY_CLIENT_PORTAL_SECRET: ${{ secrets.LIFERAY_CLIENT_OAUTH_SECRET }}
         run: |
           LR_PID=""
-
+          HB_PID=""
+          # Host heartbeat: proves the step is alive and shows container state
+          (
+            while true; do
+              sleep 60
+              echo "[HOST] $(date -u +%T) alive | containers: $(docker ps --format '{{.Names}}:{{.Status}}' | tr '\n' ' ')"
+            done
+          ) &
+          HB_PID=$!
+          trap '[ -n "$HB_PID" ] && kill "$HB_PID" 2>/dev/null || true' EXIT
           if [ "$RUN_LR" = "true" ]; then
             (
               (
                 cd backend-repo/liferay-api-analyzer
                 JAR_FILE=$(find target -maxdepth 1 -name "*.jar" ! -name "*original*" | head -n 1)
                 mkdir -p out
-
                 run_scan() {
                   local name="$1" url="$2" cid="$3" csec="$4"
                   echo "=== Scanning Liferay ($name) ==="
@@ -182,22 +203,19 @@ jobs:
                   LIFERAY_BASE_URL="$url" LIFERAY_CLIENT_ID="$cid" LIFERAY_CLIENT_SECRET="$csec" \
                     java -jar "$JAR_FILE" > "/tmp/app-${name}.log" 2>&1 &
                   local pid=$!
-
                   for i in $(seq 1 30); do
                     if curl -s -o /dev/null http://localhost:8082; then break; fi
                     if ! kill -0 "$pid" 2>/dev/null; then cat "/tmp/app-${name}.log"; exit 1; fi
                     sleep 1
                   done
-
                   curl -sS -f --max-time 180 -X POST "http://localhost:8082/api/analyzer/discover/generate" \
                     || { cat "/tmp/app-${name}.log"; kill -TERM "$pid" || true; exit 1; }
-
                   echo ""
                   kill -TERM "$pid" || true
                   wait "$pid" 2>/dev/null || true
                   cp "$(ls -t generated/*.json | head -n 1)" "out/liferay-${name}.json"
+                  echo "=== Liferay ($name) DONE ==="
                 }
-
                 run_scan "admin" "$LIFERAY_ADMIN_BASE_URL" "$LIFERAY_ADMIN_CLIENT_ID" "$LIFERAY_ADMIN_CLIENT_SECRET"
                 run_scan "client" "$LIFERAY_CLIENT_BASE_URL" "$LIFERAY_CLIENT_PORTAL_ID" "$LIFERAY_CLIENT_PORTAL_SECRET"
               ) 2>&1 | sed -u 's/^/[LIFERAY]   /'
@@ -205,11 +223,11 @@ jobs:
             ) &
             LR_PID=$!
           fi
-
           FE_EXIT=0
           if [ "$RUN_FE" = "true" ]; then
             echo "[HOST] starting frontend container at $(date -u +%T)"
-            timeout 28m docker run --rm --init --ipc=host --network host \
+            timeout --signal=TERM 28m docker run --rm --init --ipc=host --network host \
+              --name fe-crawler \
               -v "${{ github.workspace }}/frontend-repo:/work" \
               -w /work \
               -e PUBLIC_URL \
@@ -222,11 +240,11 @@ jobs:
               -e HEADLESS=true \
               mcr.microsoft.com/playwright:v1.65.1-noble \
               bash -c '
+                echo "[FE-STATUS] Headless mode enabled (HEADLESS=true)"
                 echo "[FE-STATUS] Starting 3 crawlers (public, client, admin)..."
                 node crawler.js public & P1=$!
                 node crawler.js client & P2=$!
                 node crawler.js admin  & P3=$!
-
                 while kill -0 $P1 2>/dev/null || kill -0 $P2 2>/dev/null || kill -0 $P3 2>/dev/null; do
                   sleep 30
                   ACTIVE=""
@@ -237,25 +255,27 @@ jobs:
                   IMG_CNT=$(find output -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.webp" \) 2>/dev/null | wc -l)
                   echo "[FE-STATUS] Active:${ACTIVE:- none} | Saved -> JSON: $JSON_CNT, Screenshots: $IMG_CNT"
                 done
-
                 F=0
                 wait $P1 || F=1
                 wait $P2 || F=1
                 wait $P3 || F=1
                 exit $F
               ' || FE_EXIT=$?
-            echo "[HOST] frontend container exited with ${FE_EXIT} at $(date -u +%T)"
+            echo "[HOST] frontend container exited with code $FE_EXIT at $(date -u +%T)"
+            if [ "$FE_EXIT" -eq 124 ]; then
+              echo "::error::Frontend crawl hit the 28 minute timeout"
+            fi
+            docker rm -f fe-crawler >/dev/null 2>&1 || true
           fi
-
           LR_EXIT=0
           if [ -n "$LR_PID" ]; then
             wait "$LR_PID" || LR_EXIT=$?
+            echo "[HOST] liferay finished with code $LR_EXIT"
           fi
-
           if [ "$FE_EXIT" -ne 0 ] || [ "$LR_EXIT" -ne 0 ]; then
+            echo "::error::Failed -> frontend exit=$FE_EXIT, liferay exit=$LR_EXIT"
             exit 1
           fi
-
       - name: Disconnect OpenVPN & Fix Permissions
         if: always()
         run: |
@@ -265,7 +285,6 @@ jobs:
           if [ -d frontend-repo/output ]; then
             sudo chown -R "$(id -u):$(id -g)" frontend-repo/output
           fi
-
       - name: Upload Frontend Artifact
         if: ${{ !cancelled() && steps.tasks.outputs.run_fe == 'true' }}
         uses: actions/upload-artifact@v4
@@ -275,7 +294,6 @@ jobs:
           retention-days: 1
           overwrite: true
           if-no-files-found: ignore
-
       - name: Upload Liferay Artifact
         if: ${{ !cancelled() && steps.tasks.outputs.run_lr == 'true' }}
         uses: actions/upload-artifact@v4
@@ -285,7 +303,6 @@ jobs:
           retention-days: 1
           overwrite: true
           if-no-files-found: ignore
-
   # ====================================================================
   # STAGE 1B: PIPELINE 2 - NON-VPN BACKEND ANALYZERS (Parallel)
   # ====================================================================
@@ -301,14 +318,12 @@ jobs:
         with:
           repository: harshh122/backend-docs-parser
           token: ${{ secrets.BACKEND_REPO_PAT }}
-
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
           cache: 'maven'
           cache-dependency-path: api-documentation-generator/pom.xml
-
       - name: Build & Run api-documentation-generator
         working-directory: ./api-documentation-generator
         env:
@@ -320,13 +335,11 @@ jobs:
           JAR_FILE=$(find target -maxdepth 1 -name "*.jar" ! -name "*original*" | head -n 1)
           java -jar "$JAR_FILE" > /tmp/app.log 2>&1 &
           APP_PID=$!
-
           for i in $(seq 1 30); do
             if curl -s -o /dev/null http://localhost:8082; then break; fi
             if ! kill -0 "$APP_PID" 2>/dev/null; then cat /tmp/app.log; exit 1; fi
             sleep 1
           done
-
           if [ -n "$PUBLIC_SWAGGER_TOKEN" ]; then
             PAYLOAD=$(jq -n --arg url "$PUBLIC_SWAGGER_URL" --arg name "${PUBLIC_PROJECT_NAME:-SpringBoot API}" --arg tok "$PUBLIC_SWAGGER_TOKEN" \
               '{sourceUrl: $url, projectName: $name, authentication: {type: "BEARER", token: $tok}}')
@@ -334,20 +347,16 @@ jobs:
             PAYLOAD=$(jq -n --arg url "$PUBLIC_SWAGGER_URL" --arg name "${PUBLIC_PROJECT_NAME:-SpringBoot API}" \
               '{sourceUrl: $url, projectName: $name}')
           fi
-
           curl -sS -f --max-time 180 -X POST "http://localhost:8082/api/v1/documentation/generate/url" \
             -H "Content-Type: application/json" -d "$PAYLOAD" || { cat /tmp/app.log; kill -TERM "$APP_PID" || true; exit 1; }
-
           kill -TERM "$APP_PID" || true
           cp "$(ls -t generated/*.json | head -n 1)" springboot.json
-
       - uses: actions/upload-artifact@v4
         with:
           name: backend-springboot-${{ github.run_id }}
           path: api-documentation-generator/springboot.json
           retention-days: 1
           overwrite: true
-
   p2-technical:
     if: >-
       github.event_name != 'push' &&
@@ -359,14 +368,12 @@ jobs:
         with:
           repository: harshh122/backend-docs-parser
           token: ${{ secrets.BACKEND_REPO_PAT }}
-
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
           cache: 'maven'
           cache-dependency-path: source-code-analyzer/pom.xml
-
       - name: Clone Azure Repo (Safe Header Auth) & Build Analyzer
         working-directory: ./source-code-analyzer
         env:
@@ -378,37 +385,29 @@ jobs:
           echo "::add-mask::${AUTH_HEADER}"
           git -c http.extraheader="AUTHORIZATION: basic ${AUTH_HEADER}" clone --depth 1 "https://${AZURE_REPO_URL}" /tmp/azure-source-code &
           CLONE_PID=$!
-
           mvn -B package -DskipTests -Daether.connector.http.retryHandler.count=5
           wait "$CLONE_PID"
-
           JAR_FILE=$(find target -maxdepth 1 -name "*.jar" ! -name "*original*" | head -n 1)
           java -jar "$JAR_FILE" > /tmp/app.log 2>&1 &
           APP_PID=$!
-
           for i in $(seq 1 30); do
             if curl -s -o /dev/null http://localhost:8080; then break; fi
             if ! kill -0 "$APP_PID" 2>/dev/null; then cat /tmp/app.log; exit 1; fi
             sleep 1
           done
-
           curl -sS -f --max-time 180 -X POST "http://localhost:8080/api/analyzer/scan" \
             -H "Content-Type: application/json" -d '{"repositoryPath": "/tmp/azure-source-code/"}' \
             -o technical.json || { cat /tmp/app.log; kill -TERM "$APP_PID" || true; exit 1; }
-
           kill -TERM "$APP_PID" || true
-
       - name: Cleanup Cloned Source
         if: always()
         run: rm -rf /tmp/azure-source-code
-
       - uses: actions/upload-artifact@v4
         with:
           name: backend-technical-${{ github.run_id }}
           path: source-code-analyzer/technical.json
           retention-days: 1
           overwrite: true
-
   # ====================================================================
   # STAGE 2: FAN-IN (Validate JSON, Strip Volatile Fields & Atomic Commit)
   # ====================================================================
@@ -429,23 +428,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-
       - name: Warn on partial extraction
         if: contains(needs.*.result, 'failure')
         run: echo "::warning::Kuch extraction jobs fail hue. Sirf successful jobs ka data sync hoga (partial update)."
-
       - name: Download All Frontend & Backend Artifacts
         uses: actions/download-artifact@v4
         with:
           path: incoming
-
       - name: Normalize JSON & Single Atomic Commit
         id: dedup
         run: |
           mkdir -p frontend backend/api/springboot backend/api/liferay backend/client-api backend/technical
           FE_JSON_CHANGED=0
           JQ_NORM='if type == "object" then del(.generatedAt, .timestamp, .runId, .crawledAt) else . end'
-
           # 1. Frontend JSONs & Screenshots
           for dir in incoming/frontend-*; do
             [ -d "$dir" ] || continue
@@ -462,7 +457,6 @@ jobs:
                 FE_JSON_CHANGED=1
               fi
             done < <(find "$dir" -type f -name "*.json")
-
             while IFS= read -r file; do
               rel="${file#$dir/}"
               dest="frontend/$rel"
@@ -472,7 +466,6 @@ jobs:
               fi
             done < <(find "$dir" -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.webp" \))
           done
-
           # 2. Backend JSONs
           sync_be() {
             local src="$1" dest="$2"
@@ -490,7 +483,6 @@ jobs:
           sync_be "incoming/backend-liferay-${{ github.run_id }}/liferay-client.json" "backend/client-api/liferay-client.json"
           sync_be "incoming/backend-technical-${{ github.run_id }}/technical.json" "backend/technical/technical.json"
           rm -f /tmp/norm.json
-
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add frontend backend
@@ -510,7 +502,6 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-
   # ====================================================================
   # STAGE 3: PIPELINE 3 - AI MDX GENERATOR (Artifact Only, No Commit Yet)
   # ====================================================================
@@ -532,19 +523,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.sync-json-data.outputs.sha || github.sha }}
-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: 'pip'
           cache-dependency-path: 'requirements.txt'
-
       - name: Install Tesseract & Python Deps
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends tesseract-ocr
           pip install -r requirements.txt
-
       - name: Offline Self-Test
         if: inputs.mock_ai != true
         run: |
@@ -552,7 +540,6 @@ jobs:
             --project-dir . --mock --limit 1 \
             --docs-root /tmp/test-docs --static-root /tmp/test-static \
             --manifest /tmp/test-manifest.json
-
       - name: Compile JSON to MDX (Parallel AI Calls)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -563,7 +550,6 @@ jobs:
           EXTRA_FLAGS=""
           if [ "$FORCE_AI" = "true" ]; then EXTRA_FLAGS="$EXTRA_FLAGS --force"; fi
           if [ "$MOCK_AI" = "true" ]; then EXTRA_FLAGS="$EXTRA_FLAGS --mock"; fi
-
           set +e
           python3 scripts/compile_mdx.py \
             --project-dir . \
@@ -574,14 +560,12 @@ jobs:
             $EXTRA_FLAGS
           EXIT_CODE=$?
           set -e
-
           if [ "$EXIT_CODE" -eq 1 ]; then
             echo "::warning::Partial MDX compilation (exit code 1). Kuch files skip hui hain, logs check karein."
           elif [ "$EXIT_CODE" -gt 1 ]; then
             echo "::error::Fatal compiler error ($EXIT_CODE)."
             exit "$EXIT_CODE"
           fi
-
       - name: Check If MDX Changed
         id: check_mdx
         run: |
@@ -597,7 +581,6 @@ jobs:
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           fi
-
       - name: Upload Generated MDX Artifact
         if: steps.check_mdx.outputs.changed == 'true'
         uses: actions/upload-artifact@v4
@@ -610,7 +593,6 @@ jobs:
           retention-days: 1
           overwrite: true
           include-hidden-files: true
-
   # ====================================================================
   # STAGE 4: VALIDATE ALL 3 PORTALS -> COMMIT MDX -> DEPLOY PAGES
   # ====================================================================
@@ -632,20 +614,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.sync-json-data.outputs.sha || github.sha }}
-
       - name: Overlay Generated MDX Artifact
         if: needs.p3-generate-mdx.outputs.mdx_changed == 'true'
         uses: actions/download-artifact@v4
         with:
           name: generated-mdx-${{ github.run_id }}
           path: .
-
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: 'npm'
           cache-dependency-path: docusaurus/package-lock.json
-
       - name: Build & Validate ${{ matrix.portal }} Portal
         working-directory: ./docusaurus
         env:
@@ -653,7 +632,6 @@ jobs:
         run: |
           npm ci --prefer-offline
           npx docusaurus build --out-dir build-${{ matrix.portal }}
-
       - uses: actions/upload-artifact@v4
         with:
           name: build-${{ matrix.portal }}-${{ github.run_id }}
@@ -661,7 +639,6 @@ jobs:
           retention-days: 1
           overwrite: true
           include-hidden-files: true
-
   p4-commit-mdx:
     needs: [p3-generate-mdx, p4-build-portals]
     if: >-
@@ -677,13 +654,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-
       - name: Download Validated MDX Artifact
         uses: actions/download-artifact@v4
         with:
           name: generated-mdx-${{ github.run_id }}
           path: .
-
       - name: Commit & Push Validated MDX
         run: |
           git config user.name "github-actions[bot]"
@@ -694,7 +669,6 @@ jobs:
             git pull --rebase origin main
             git push
           fi
-
   p4-package-pages:
     needs: [p4-build-portals]
     if: >-
@@ -713,7 +687,6 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./build-all
-
   p4-deploy:
     needs: [p4-package-pages, p4-commit-mdx]
     if: >-
@@ -732,7 +705,6 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
-
   # ====================================================================
   # FAILURE ALERT (Slack Webhook)
   # ====================================================================
