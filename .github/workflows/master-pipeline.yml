@@ -85,6 +85,10 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
         run: npm ci --prefer-offline --no-audit --no-fund
 
+      - name: Pull Playwright Docker Image (Before VPN)
+        if: steps.tasks.outputs.run_fe == 'true'
+        run: docker pull mcr.microsoft.com/playwright:v1.65.1-noble
+
       # --- Prepare Liferay Analyzer (Before VPN) ---
       - name: Checkout Backend Parser Repo
         if: steps.tasks.outputs.run_lr == 'true'
@@ -143,7 +147,7 @@ jobs:
             exit 1
           fi
 
-      # --- Run Frontend (Docker --network host) & Liferay (Host) in Parallel with Live Logs ---
+      # --- Run Frontend (Docker --network host) & Liferay (Host) in Parallel with True Live Logs ---
       - name: Run Frontend Crawlers & Liferay Analyzer in Parallel
         env:
           RUN_FE: ${{ steps.tasks.outputs.run_fe }}
@@ -179,9 +183,9 @@ jobs:
                 -e CLIENT_PASSWORD \
                 mcr.microsoft.com/playwright:v1.65.1-noble \
                 xvfb-run --auto-servernum bash -c '
-                  (stdbuf -oL -eL node crawler.js public 2>&1 | sed -u "s/^/[FE-PUBLIC] /"; exit "${PIPESTATUS[0]}") & P1=$!
-                  (stdbuf -oL -eL node crawler.js client 2>&1 | sed -u "s/^/[FE-CLIENT] /"; exit "${PIPESTATUS[0]}") & P2=$!
-                  (stdbuf -oL -eL node crawler.js admin  2>&1 | sed -u "s/^/[FE-ADMIN]  /"; exit "${PIPESTATUS[0]}") & P3=$!
+                  (script -q -e -c "node crawler.js public" /dev/null 2>&1 | tr -d "\r" | sed -u "s/^/[FE-PUBLIC] /"; exit "${PIPESTATUS[0]}") & P1=$!
+                  (script -q -e -c "node crawler.js client" /dev/null 2>&1 | tr -d "\r" | sed -u "s/^/[FE-CLIENT] /"; exit "${PIPESTATUS[0]}") & P2=$!
+                  (script -q -e -c "node crawler.js admin"  /dev/null 2>&1 | tr -d "\r" | sed -u "s/^/[FE-ADMIN]  /"; exit "${PIPESTATUS[0]}") & P3=$!
                   F=0
                   wait $P1 || F=1
                   wait $P2 || F=1
