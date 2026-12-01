@@ -44,7 +44,7 @@ jobs:
       github.event_name != 'push' &&
       (inputs.start_from == 'all' || inputs.start_from == 'frontend-only' || inputs.start_from == '')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --cap-add=NET_ADMIN --device=/dev/net/tun
