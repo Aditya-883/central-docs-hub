@@ -44,12 +44,13 @@ jobs:
       github.event_name != 'push' &&
       (inputs.start_from == 'all' || inputs.start_from == 'frontend-only' || inputs.start_from == 'backend-only' || inputs.start_from == '')
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - name: Determine Active Tasks
         id: tasks
+        env:
+          START: ${{ inputs.start_from }}
         run: |
-          START="${{ inputs.start_from }}"
           if [ -z "$START" ] || [ "$START" = "all" ]; then
             echo "run_fe=true" >> "$GITHUB_OUTPUT"
             echo "run_lr=true" >> "$GITHUB_OUTPUT"
@@ -146,9 +147,39 @@ jobs:
             sudo cat /tmp/openvpn.log
             exit 1
           fi
+          echo "VPN connected (tun0 is up)"
 
-      # --- Run Frontend (Docker -t --network host) & Liferay (Host) in Parallel with Live Heartbeat ---
+      # --- Docker preflight (diagnostic only, never blocks the run) ---
+      - name: Docker Preflight (Debug)
+        if: steps.tasks.outputs.run_fe == 'true'
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          CLIENT_URL: ${{ vars.CLIENT_URL }}
+        run: |
+          IMG=mcr.microsoft.com/playwright:v1.65.1-noble
+          HOST=$(printf "%s" "$CLIENT_URL" | sed -E 's#^[a-z]+://##; s#[/:].*$##')
+
+          echo "--- 1. container starts?"
+          timeout 60 docker run --rm --network host "$IMG" bash -c 'echo container-ok; node -v' \
+            || echo "FAILED: container start"
+
+          echo "--- 2. xvfb-run works?"
+          timeout 60 docker run --rm --network host "$IMG" xvfb-run --auto-servernum bash -c 'echo xvfb-ok' \
+            || echo "FAILED: xvfb-run"
+
+          echo "--- 3. DNS resolves $HOST inside container?"
+          timeout 60 docker run --rm --network host "$IMG" getent hosts "$HOST" \
+            || echo "FAILED: DNS"
+
+          echo "--- 4. site reachable through VPN?"
+          timeout 60 docker run --rm --network host -e CLIENT_URL "$IMG" \
+            curl -sS -o /dev/null -m 20 -w "HTTP %{http_code}\n" "$CLIENT_URL" \
+            || echo "FAILED: network"
+
+      # --- Run Frontend (Docker --network host) & Liferay (Host) in Parallel ---
       - name: Run Frontend Crawlers & Liferay Analyzer in Parallel
+        timeout-minutes: 32
         env:
           RUN_FE: ${{ steps.tasks.outputs.run_fe }}
           RUN_LR: ${{ steps.tasks.outputs.run_lr }}
@@ -167,6 +198,17 @@ jobs:
           LIFERAY_CLIENT_PORTAL_SECRET: ${{ secrets.LIFERAY_CLIENT_OAUTH_SECRET }}
         run: |
           LR_PID=""
+          HB_PID=""
+
+          # Host heartbeat: proves the step is alive and shows container state
+          (
+            while true; do
+              sleep 60
+              echo "[HOST] $(date -u +%T) alive | containers: $(docker ps --format '{{.Names}}:{{.Status}}' | tr '\n' ' ')"
+            done
+          ) &
+          HB_PID=$!
+          trap '[ -n "$HB_PID" ] && kill "$HB_PID" 2>/dev/null || true' EXIT
 
           if [ "$RUN_LR" = "true" ]; then
             (
@@ -196,6 +238,7 @@ jobs:
                   kill -TERM "$pid" || true
                   wait "$pid" 2>/dev/null || true
                   cp "$(ls -t generated/*.json | head -n 1)" "out/liferay-${name}.json"
+                  echo "=== Liferay ($name) DONE ==="
                 }
 
                 run_scan "admin" "$LIFERAY_ADMIN_BASE_URL" "$LIFERAY_ADMIN_CLIENT_ID" "$LIFERAY_ADMIN_CLIENT_SECRET"
@@ -208,7 +251,9 @@ jobs:
 
           FE_EXIT=0
           if [ "$RUN_FE" = "true" ]; then
-            docker run --rm -t --network host \
+            echo "[HOST] starting frontend container at $(date -u +%T)"
+            timeout --signal=TERM 28m docker run --rm --init --ipc=host --network host \
+              --name fe-crawler \
               -v "${{ github.workspace }}/frontend-repo:/work" \
               -w /work \
               -e PUBLIC_URL \
@@ -242,14 +287,21 @@ jobs:
                 wait $P3 || F=1
                 exit $F
               ' || FE_EXIT=$?
+            echo "[HOST] frontend container exited with code $FE_EXIT at $(date -u +%T)"
+            if [ "$FE_EXIT" -eq 124 ]; then
+              echo "::error::Frontend crawl hit the 28 minute timeout"
+            fi
+            docker rm -f fe-crawler >/dev/null 2>&1 || true
           fi
 
           LR_EXIT=0
           if [ -n "$LR_PID" ]; then
             wait "$LR_PID" || LR_EXIT=$?
+            echo "[HOST] liferay finished with code $LR_EXIT"
           fi
 
           if [ "$FE_EXIT" -ne 0 ] || [ "$LR_EXIT" -ne 0 ]; then
+            echo "::error::Failed -> frontend exit=$FE_EXIT, liferay exit=$LR_EXIT"
             exit 1
           fi
 
@@ -258,7 +310,7 @@ jobs:
         run: |
           if [ -f /tmp/openvpn.pid ]; then sudo kill -TERM "$(cat /tmp/openvpn.pid)" || true; fi
           sudo killall openvpn 2>/dev/null || true
-          rm -f /tmp/vpn.ovpn /tmp/vpn-pass.txt /tmp/vpn-auth.txt /tmp/openvpn.log /tmp/openvpn.pid
+          sudo rm -f /tmp/vpn.ovpn /tmp/vpn-pass.txt /tmp/vpn-auth.txt /tmp/openvpn.log /tmp/openvpn.pid
           if [ -d frontend-repo/output ]; then
             sudo chown -R "$(id -u):$(id -g)" frontend-repo/output
           fi
@@ -440,6 +492,7 @@ jobs:
         id: dedup
         run: |
           mkdir -p frontend backend/api/springboot backend/api/liferay backend/client-api backend/technical
+
           FE_JSON_CHANGED=0
           JQ_NORM='if type == "object" then del(.generatedAt, .timestamp, .runId, .crawledAt) else . end'
 
