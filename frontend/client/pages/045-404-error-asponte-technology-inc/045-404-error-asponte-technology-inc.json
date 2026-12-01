@@ -12,6 +12,18 @@
     ]
   },
   "clickableElements": [],
+  "documentationMetadata": {
+    "accessType": "authenticated",
+    "childPages": [],
+    "guideOrder": 29,
+    "journeyStage": "application-features",
+    "navigationPath": [],
+    "pageId": "page-e07f6834dde2",
+    "pageName": "404 Error - Asponte Technology Inc",
+    "parentPage": "Dashboard - Asponte Technology Inc",
+    "section": "Website Navigation & Features",
+    "subsection": null
+  },
   "faqs": [],
   "forms": [],
   "headings": [
@@ -44,7 +56,7 @@
     {
       "ariaLabel": "Quick Links",
       "className": "bg-dark cadmin quick-access-nav text-center text-white",
-      "id": "hccq_quickAccessNav",
+      "id": "fsop_quickAccessNav",
       "links": [
         {
           "ariaLabel": null,

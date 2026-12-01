@@ -231354,7 +231354,6 @@
       "type": "object"
     },
     "NlSamGov.v1.0.SamGovSolicitation": {
-      "description": "The SAM Gov solicitation object if successful, or the original input if failed",
       "properties": {
         "createdDate": {
           "description": "Timestamp when this solicitation was created",
@@ -232395,15 +232394,15 @@
     },
     "NlUserProvisioningRest.v1.0.UserCapacity": {
       "properties": {
-        "adminCount": {
+        "adminSeatCount": {
           "format": "int64",
           "type": "integer"
         },
-        "availableAdminSlots": {
+        "availableAdminSeatCount": {
           "format": "int32",
           "type": "integer"
         },
-        "availableSeats": {
+        "availableUserSeatCount": {
           "format": "int32",
           "type": "integer"
         },
@@ -232414,19 +232413,19 @@
         "overageEligible": {
           "type": "boolean"
         },
-        "overageSeats": {
+        "overageSeatCount": {
           "format": "int64",
           "type": "integer"
         },
-        "totalAdminSlots": {
+        "totalAdminSeatCount": {
           "format": "int32",
           "type": "integer"
         },
-        "totalSeats": {
+        "totalUserSeatCount": {
           "format": "int32",
           "type": "integer"
         },
-        "userCount": {
+        "userSeatCount": {
           "format": "int64",
           "type": "integer"
         },
