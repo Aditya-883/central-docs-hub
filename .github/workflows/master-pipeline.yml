@@ -147,7 +147,7 @@ jobs:
             exit 1
           fi
 
-      # --- Run Frontend (Docker -t --network host) & Liferay (Host) in Parallel with Live Logs ---
+      # --- Run Frontend (Docker -t --network host) & Liferay (Host) in Parallel with Live Heartbeat ---
       - name: Run Frontend Crawlers & Liferay Analyzer in Parallel
         env:
           RUN_FE: ${{ steps.tasks.outputs.run_fe }}
@@ -220,9 +220,22 @@ jobs:
               -e CLIENT_PASSWORD \
               mcr.microsoft.com/playwright:v1.65.1-noble \
               xvfb-run --auto-servernum bash -c '
+                echo "[FE-STATUS] Starting 3 crawlers (public, client, admin)..."
                 node crawler.js public & P1=$!
                 node crawler.js client & P2=$!
                 node crawler.js admin  & P3=$!
+
+                while kill -0 $P1 2>/dev/null || kill -0 $P2 2>/dev/null || kill -0 $P3 2>/dev/null; do
+                  sleep 30
+                  ACTIVE=""
+                  kill -0 $P1 2>/dev/null && ACTIVE="$ACTIVE public"
+                  kill -0 $P2 2>/dev/null && ACTIVE="$ACTIVE client"
+                  kill -0 $P3 2>/dev/null && ACTIVE="$ACTIVE admin"
+                  JSON_CNT=$(find output -type f -name "*.json" 2>/dev/null | wc -l)
+                  IMG_CNT=$(find output -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.webp" \) 2>/dev/null | wc -l)
+                  echo "[FE-STATUS] Active:${ACTIVE:- none} | Saved -> JSON: $JSON_CNT, Screenshots: $IMG_CNT"
+                done
+
                 F=0
                 wait $P1 || F=1
                 wait $P2 || F=1
