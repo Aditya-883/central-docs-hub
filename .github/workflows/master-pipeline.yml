@@ -37,18 +37,14 @@ permissions:
 
 jobs:
   # ====================================================================
-  # STAGE 1A: PIPELINE 1 - FRONTEND CRAWLER (3 Parallel Portals)
+  # STAGE 1A: PIPELINE 1 - FRONTEND CRAWLER (1 VPN + 3 Parallel Crawlers)
   # ====================================================================
   p1-frontend-crawl:
     if: >-
       github.event_name != 'push' &&
       (inputs.start_from == 'all' || inputs.start_from == 'frontend-only' || inputs.start_from == '')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        portal: [public, client, admin]
+    timeout-minutes: 20
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --cap-add=NET_ADMIN --device=/dev/net/tun
@@ -73,15 +69,14 @@ jobs:
         run: npm ci --prefer-offline --no-audit --no-fund
 
       - name: Connect to OpenVPN
-        if: matrix.portal != 'public'
         env:
           VPN_CONFIG_BASE64: ${{ secrets.VPN_CONFIG_BASE64 }}
           VPN_USERNAME: ${{ secrets.VPN_USERNAME }}
           VPN_PASSWORD: ${{ secrets.VPN_PASSWORD }}
         run: |
           apt-get update -qq && apt-get install -y -qq openvpn iproute2
-          echo "$VPN_CONFIG_BASE64" | base64 -d > /tmp/client.ovpn
-          sed -i '/block-outside-dns/d' /tmp/client.ovpn
+          printf "%s" "$VPN_CONFIG_BASE64" | tr -d '[:space:]' | base64 -d > /tmp/client.ovpn
+          sed -i 's/\r$//; /block-outside-dns/d' /tmp/client.ovpn
           printf "%s\n" "$VPN_PASSWORD" > /tmp/keypass.txt
           chmod 600 /tmp/keypass.txt
 
@@ -102,9 +97,8 @@ jobs:
             exit 1
           fi
 
-      - name: Run Playwright Crawler (${{ matrix.portal }})
+      - name: Run Playwright Crawlers in Parallel (Public, Client, Admin)
         env:
-          PORTAL: ${{ matrix.portal }}
           PUBLIC_URL: ${{ vars.PUBLIC_URL }}
           ADMIN_URL: ${{ vars.ADMIN_URL }}
           CLIENT_URL: ${{ vars.CLIENT_URL }}
@@ -112,18 +106,29 @@ jobs:
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           CLIENT_USERNAME: ${{ secrets.CLIENT_USERNAME }}
           CLIENT_PASSWORD: ${{ secrets.CLIENT_PASSWORD }}
-        run: xvfb-run --auto-servernum node crawler.js "$PORTAL"
+        run: |
+          xvfb-run --auto-servernum bash -c '
+            node crawler.js public & PID1=$!
+            node crawler.js client & PID2=$!
+            node crawler.js admin  & PID3=$!
+            FAIL=0
+            wait $PID1 || FAIL=1
+            wait $PID2 || FAIL=1
+            wait $PID3 || FAIL=1
+            exit $FAIL
+          '
 
       - name: Disconnect OpenVPN
-        if: always() && matrix.portal != 'public'
+        if: always()
         run: |
           if [ -f /tmp/openvpn.pid ]; then kill -TERM "$(cat /tmp/openvpn.pid)" || true; fi
           rm -f /tmp/client.ovpn /tmp/auth.txt /tmp/keypass.txt /tmp/openvpn.log /tmp/openvpn.pid
 
-      - name: Upload Frontend Artifact (${{ matrix.portal }})
+      - name: Upload Frontend Artifact
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: frontend-${{ matrix.portal }}-${{ github.run_id }}
+          name: frontend-all-${{ github.run_id }}
           path: output/
           retention-days: 1
           overwrite: true
@@ -191,8 +196,7 @@ jobs:
           overwrite: true
 
   p2-liferay:
-    # Agar p1 aur p2-liferay mein OpenVPN clash ho, toh neeche wali line uncomment karein:
-    # needs: [p1-frontend-crawl]
+    needs: [p1-frontend-crawl]
     if: >-
       !cancelled() &&
       github.event_name != 'push' &&
