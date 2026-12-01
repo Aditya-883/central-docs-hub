@@ -164,9 +164,10 @@ jobs:
           timeout 60 docker run --rm --network host "$IMG" bash -c 'echo container-ok; node -v' \
             || echo "FAILED: container start"
 
-          echo "--- 2. xvfb-run works?"
-          timeout 60 docker run --rm --network host "$IMG" xvfb-run --auto-servernum bash -c 'echo xvfb-ok' \
-            || echo "FAILED: xvfb-run"
+          echo "--- 2. headless Chromium launches? (no xvfb)"
+          timeout 90 docker run --rm --init --ipc=host --network host -v "$GITHUB_WORKSPACE/frontend-repo:/work" -w /work "$IMG" \
+            node -e "require('playwright').chromium.launch({headless:true}).then(async b=>{console.log('chromium-ok', b.version());await b.close()}).catch(e=>{console.error(e.message);process.exit(1)})" \
+            || echo "FAILED: headless chromium"
 
           echo "--- 3. DNS resolves $HOST inside container?"
           timeout 60 docker run --rm --network host "$IMG" getent hosts "$HOST" \
@@ -264,7 +265,7 @@ jobs:
               -e CLIENT_USERNAME \
               -e CLIENT_PASSWORD \
               mcr.microsoft.com/playwright:v1.65.1-noble \
-              xvfb-run --auto-servernum bash -c '
+              bash -c '
                 echo "[FE-STATUS] Starting 3 crawlers (public, client, admin)..."
                 node crawler.js public & P1=$!
                 node crawler.js client & P2=$!
