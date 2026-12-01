@@ -1,26 +1,5 @@
 {
-  "pages": [
-    {
-      "discoveryLabel": "Login",
-      "pageId": "page-a9cd528e58b2",
-      "title": null,
-      "url": "https://asponte-stg.nlproducts.net/",
-      "visited": false
-    }
-  ],
+  "pages": [],
   "portal": "client",
-  "relationships": [
-    {
-      "actionType": "authentication",
-      "elementType": "form",
-      "fromPageId": null,
-      "navigationMethod": "page.goto",
-      "relationshipId": "edge-36114ef7400b",
-      "sequence": 1,
-      "timestamp": "2026-12-01T13:32:05.795Z",
-      "toPageId": "page-a9cd528e58b2",
-      "traversed": false,
-      "triggerText": "Login"
-    }
-  ]
+  "relationships": []
 }
