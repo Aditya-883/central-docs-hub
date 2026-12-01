@@ -143,7 +143,7 @@ jobs:
             exit 1
           fi
 
-      # --- Run Frontend (Docker --network host) & Liferay (Host) in Parallel ---
+      # --- Run Frontend (Docker --network host) & Liferay (Host) in Parallel with Live Logs ---
       - name: Run Frontend Crawlers & Liferay Analyzer in Parallel
         env:
           RUN_FE: ${{ steps.tasks.outputs.run_fe }}
@@ -179,64 +179,60 @@ jobs:
                 -e CLIENT_PASSWORD \
                 mcr.microsoft.com/playwright:v1.65.1-noble \
                 xvfb-run --auto-servernum bash -c '
-                  node crawler.js public & P1=$!
-                  node crawler.js client & P2=$!
-                  node crawler.js admin  & P3=$!
+                  (stdbuf -oL -eL node crawler.js public 2>&1 | sed -u "s/^/[FE-PUBLIC] /"; exit "${PIPESTATUS[0]}") & P1=$!
+                  (stdbuf -oL -eL node crawler.js client 2>&1 | sed -u "s/^/[FE-CLIENT] /"; exit "${PIPESTATUS[0]}") & P2=$!
+                  (stdbuf -oL -eL node crawler.js admin  2>&1 | sed -u "s/^/[FE-ADMIN]  /"; exit "${PIPESTATUS[0]}") & P3=$!
                   F=0
                   wait $P1 || F=1
                   wait $P2 || F=1
                   wait $P3 || F=1
                   exit $F
                 '
-            ) > /tmp/frontend.log 2>&1 &
+            ) &
             FE_PID=$!
           fi
 
           if [ "$RUN_LR" = "true" ]; then
             (
-              cd backend-repo/liferay-api-analyzer
-              JAR_FILE=$(find target -maxdepth 1 -name "*.jar" ! -name "*original*" | head -n 1)
-              mkdir -p out
+              (
+                cd backend-repo/liferay-api-analyzer
+                JAR_FILE=$(find target -maxdepth 1 -name "*.jar" ! -name "*original*" | head -n 1)
+                mkdir -p out
 
-              run_scan() {
-                local name="$1" url="$2" cid="$3" csec="$4"
-                echo "=== Scanning Liferay ($name) ==="
-                rm -rf generated/*.json
-                LIFERAY_BASE_URL="$url" LIFERAY_CLIENT_ID="$cid" LIFERAY_CLIENT_SECRET="$csec" \
-                  java -jar "$JAR_FILE" > "/tmp/app-${name}.log" 2>&1 &
-                local pid=$!
+                run_scan() {
+                  local name="$1" url="$2" cid="$3" csec="$4"
+                  echo "=== Scanning Liferay ($name) ==="
+                  rm -rf generated/*.json
+                  LIFERAY_BASE_URL="$url" LIFERAY_CLIENT_ID="$cid" LIFERAY_CLIENT_SECRET="$csec" \
+                    java -jar "$JAR_FILE" > "/tmp/app-${name}.log" 2>&1 &
+                  local pid=$!
 
-                for i in $(seq 1 30); do
-                  if curl -s -o /dev/null http://localhost:8082; then break; fi
-                  if ! kill -0 "$pid" 2>/dev/null; then cat "/tmp/app-${name}.log"; exit 1; fi
-                  sleep 1
-                done
+                  for i in $(seq 1 30); do
+                    if curl -s -o /dev/null http://localhost:8082; then break; fi
+                    if ! kill -0 "$pid" 2>/dev/null; then cat "/tmp/app-${name}.log"; exit 1; fi
+                    sleep 1
+                  done
 
-                curl -f --max-time 180 -X POST "http://localhost:8082/api/analyzer/discover/generate" \
-                  || { cat "/tmp/app-${name}.log"; kill -TERM "$pid" || true; exit 1; }
+                  curl -sS -f --max-time 180 -X POST "http://localhost:8082/api/analyzer/discover/generate" \
+                    || { cat "/tmp/app-${name}.log"; kill -TERM "$pid" || true; exit 1; }
 
-                kill -TERM "$pid" || true
-                wait "$pid" 2>/dev/null || true
-                cp "$(ls -t generated/*.json | head -n 1)" "out/liferay-${name}.json"
-              }
+                  echo ""
+                  kill -TERM "$pid" || true
+                  wait "$pid" 2>/dev/null || true
+                  cp "$(ls -t generated/*.json | head -n 1)" "out/liferay-${name}.json"
+                }
 
-              run_scan "admin" "$LIFERAY_ADMIN_BASE_URL" "$LIFERAY_ADMIN_CLIENT_ID" "$LIFERAY_ADMIN_CLIENT_SECRET"
-              run_scan "client" "$LIFERAY_CLIENT_BASE_URL" "$LIFERAY_CLIENT_PORTAL_ID" "$LIFERAY_CLIENT_PORTAL_SECRET"
-            ) > /tmp/liferay.log 2>&1 &
+                run_scan "admin" "$LIFERAY_ADMIN_BASE_URL" "$LIFERAY_ADMIN_CLIENT_ID" "$LIFERAY_ADMIN_CLIENT_SECRET"
+                run_scan "client" "$LIFERAY_CLIENT_BASE_URL" "$LIFERAY_CLIENT_PORTAL_ID" "$LIFERAY_CLIENT_PORTAL_SECRET"
+              ) 2>&1 | sed -u 's/^/[LIFERAY]   /'
+              exit "${PIPESTATUS[0]}"
+            ) &
             LR_PID=$!
           fi
 
           FAIL=0
-          if [ -n "$LR_PID" ]; then
-            wait "$LR_PID" || FAIL=1
-            echo "================ LIFERAY LOGS ================"
-            cat /tmp/liferay.log
-          fi
-          if [ -n "$FE_PID" ]; then
-            wait "$FE_PID" || FAIL=1
-            echo "================ FRONTEND LOGS ================"
-            cat /tmp/frontend.log
-          fi
+          if [ -n "$LR_PID" ]; then wait "$LR_PID" || FAIL=1; fi
+          if [ -n "$FE_PID" ]; then wait "$FE_PID" || FAIL=1; fi
           exit "$FAIL"
 
       - name: Disconnect OpenVPN & Fix Permissions
@@ -318,7 +314,7 @@ jobs:
               '{sourceUrl: $url, projectName: $name}')
           fi
 
-          curl -f --max-time 180 -X POST "http://localhost:8082/api/v1/documentation/generate/url" \
+          curl -sS -f --max-time 180 -X POST "http://localhost:8082/api/v1/documentation/generate/url" \
             -H "Content-Type: application/json" -d "$PAYLOAD" || { cat /tmp/app.log; kill -TERM "$APP_PID" || true; exit 1; }
 
           kill -TERM "$APP_PID" || true
@@ -375,7 +371,7 @@ jobs:
             sleep 1
           done
 
-          curl -f --max-time 180 -X POST "http://localhost:8080/api/analyzer/scan" \
+          curl -sS -f --max-time 180 -X POST "http://localhost:8080/api/analyzer/scan" \
             -H "Content-Type: application/json" -d '{"repositoryPath": "/tmp/azure-source-code/"}' \
             -o technical.json || { cat /tmp/app.log; kill -TERM "$APP_PID" || true; exit 1; }
 
