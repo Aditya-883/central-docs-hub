@@ -403,7 +403,7 @@
         "configurationFiles": 179,
         "frontendFiles": 61,
         "frontendModules": 6,
-        "javaClasses": 1243
+        "javaClasses": 1260
       },
       "description": "Detailed analysis of modules",
       "fileCountsByType": {
@@ -413,7 +413,7 @@
         "GIT": 43,
         "GRADLE": 106,
         "HTML": 1,
-        "JAVA": 1243,
+        "JAVA": 1260,
         "JAVASCRIPT": 14,
         "JSON": 274,
         "JSP": 27,
@@ -494,7 +494,7 @@
       "GIT": 46,
       "GRADLE": 113,
       "HTML": 201,
-      "JAVA": 1243,
+      "JAVA": 1260,
       "JAVASCRIPT": 537,
       "JSON": 1056,
       "JSP": 27,
@@ -782,7 +782,7 @@
       "modules/govcon360/nl-govcon-api-admin/src/main/resources/META-INF/resources/css/main.scss",
       "modules/govcon360/nl-govcon-datalake/src/main/resources/META-INF/resources/css/main.scss"
     ],
-    "totalFiles": 4535
+    "totalFiles": 4552
   },
   "frontendAnalysis": [
     {
@@ -15900,7 +15900,7 @@
   "gradleAnalysis": {
     "workspaceGradleFiles": [
       {
-        "buildFilePath": "file:///home/runner/work/central-docs-hub/central-docs-hub/source-code-analyzer/build.gradle",
+        "buildFilePath": "file:///home/runner/work/central-docs-hub/central-docs-hub/backend-repo/source-code-analyzer/build.gradle",
         "group": "build",
         "moduleName": "azure-source-code",
         "plugins": [
@@ -17535,12 +17535,12 @@
     "description": "Remaining repository information and analysis of folders that are not part of a detailed analysis file. Detailed analysis of the folders listed in detailedAnalysisReferences is only in the referenced files (relativePath, relative to the directory of this file); fileDiscovery counts cover the whole repository."
   },
   "repositoryInfo": {
-    "clientExtensionsDirectory": "file:///home/runner/work/central-docs-hub/central-docs-hub/source-code-analyzer/client-extensions",
-    "configsDirectory": "file:///home/runner/work/central-docs-hub/central-docs-hub/source-code-analyzer/configs",
+    "clientExtensionsDirectory": "file:///home/runner/work/central-docs-hub/central-docs-hub/backend-repo/source-code-analyzer/client-extensions",
+    "configsDirectory": "file:///home/runner/work/central-docs-hub/central-docs-hub/backend-repo/source-code-analyzer/configs",
     "liferayWorkspace": true,
-    "modulesDirectory": "file:///home/runner/work/central-docs-hub/central-docs-hub/source-code-analyzer/modules",
+    "modulesDirectory": "file:///home/runner/work/central-docs-hub/central-docs-hub/backend-repo/source-code-analyzer/modules",
     "repositoryName": "azure-source-code",
-    "repositoryPath": "file:///home/runner/work/central-docs-hub/central-docs-hub/source-code-analyzer/./"
+    "repositoryPath": "file:///home/runner/work/central-docs-hub/central-docs-hub/backend-repo/source-code-analyzer/./"
   },
   "schemaVersion": "1.0"
 }
