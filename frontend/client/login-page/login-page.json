@@ -34,7 +34,7 @@
       "ariaLabel": "Show password",
       "className": "password-visibility-btn",
       "disabled": false,
-      "formAction": "https://iam.nlproducts.net/realms/govcon360-stg-asponte/login-actions/authenticate?session_code=kxo5Zbps4v2Gr5eFVQ4NNM-F1OqXK7lUq62aX9uVz28&execution=cd2319a3-7e90-44b3-9020-63dd2b1bb3c4&client_id=b2b-stg-asponte&tab_id=4iAVEHhgNM8&client_data=eyJydSI6Imh0dHBzOi8vYXNwb250ZS1zdGcubmxwcm9kdWN0cy5uZXQvYy9wb3J0YWwvbG9naW4vb3BlbmlkY29ubmVjdCIsInJ0IjoiY29kZSIsInN0IjoiRE43ZFFHXy0zYkFaSlJKQXRJS0RvODg3b3RjWGlZVjFkRjJnQ1pVZVdVdyJ9",
+      "formAction": "https://iam.nlproducts.net/realms/govcon360-stg-asponte/login-actions/authenticate?session_code=i5lJXShYGoKGmAxuuOHI-kVJrDmqeLl4w5Suhm3fP-I&execution=cd2319a3-7e90-44b3-9020-63dd2b1bb3c4&client_id=b2b-stg-asponte&tab_id=9mkjdBA5SPU&client_data=eyJydSI6Imh0dHBzOi8vYXNwb250ZS1zdGcubmxwcm9kdWN0cy5uZXQvYy9wb3J0YWwvbG9naW4vb3BlbmlkY29ubmVjdCIsInJ0IjoiY29kZSIsInN0IjoiNWpja3Z2Q2FqZ2xnekRWejlPLS0xR0FBLXBNT1ZFS0tXMkc0dHM2TXBfTSJ9",
       "href": null,
       "id": "password-show-password",
       "purpose": null,
@@ -48,7 +48,7 @@
       "ariaLabel": null,
       "className": "pf-v5-c-button pf-m-primary pf-m-block btn btn-primary submit_btn",
       "disabled": false,
-      "formAction": "https://iam.nlproducts.net/realms/govcon360-stg-asponte/login-actions/authenticate?session_code=kxo5Zbps4v2Gr5eFVQ4NNM-F1OqXK7lUq62aX9uVz28&execution=cd2319a3-7e90-44b3-9020-63dd2b1bb3c4&client_id=b2b-stg-asponte&tab_id=4iAVEHhgNM8&client_data=eyJydSI6Imh0dHBzOi8vYXNwb250ZS1zdGcubmxwcm9kdWN0cy5uZXQvYy9wb3J0YWwvbG9naW4vb3BlbmlkY29ubmVjdCIsInJ0IjoiY29kZSIsInN0IjoiRE43ZFFHXy0zYkFaSlJKQXRJS0RvODg3b3RjWGlZVjFkRjJnQ1pVZVdVdyJ9",
+      "formAction": "https://iam.nlproducts.net/realms/govcon360-stg-asponte/login-actions/authenticate?session_code=i5lJXShYGoKGmAxuuOHI-kVJrDmqeLl4w5Suhm3fP-I&execution=cd2319a3-7e90-44b3-9020-63dd2b1bb3c4&client_id=b2b-stg-asponte&tab_id=9mkjdBA5SPU&client_data=eyJydSI6Imh0dHBzOi8vYXNwb250ZS1zdGcubmxwcm9kdWN0cy5uZXQvYy9wb3J0YWwvbG9naW4vb3BlbmlkY29ubmVjdCIsInJ0IjoiY29kZSIsInN0IjoiNWpja3Z2Q2FqZ2xnekRWejlPLS0xR0FBLXBNT1ZFS0tXMkc0dHM2TXBfTSJ9",
       "href": null,
       "id": "kc-login",
       "purpose": null,
@@ -67,7 +67,7 @@
     "guideOrder": 1,
     "journeyStage": "authentication",
     "navigationPath": [],
-    "pageId": "page-98a686045bd0",
+    "pageId": "page-d650b2534ce2",
     "pageName": "Sign in to GOVCON360 Stage - Asponte",
     "parentPage": null,
     "section": "Authentication",
@@ -76,7 +76,7 @@
   "faqs": [],
   "forms": [
     {
-      "action": "https://iam.nlproducts.net/realms/govcon360-stg-asponte/login-actions/authenticate?session_code=kxo5Zbps4v2Gr5eFVQ4NNM-F1OqXK7lUq62aX9uVz28&execution=cd2319a3-7e90-44b3-9020-63dd2b1bb3c4&client_id=b2b-stg-asponte&tab_id=4iAVEHhgNM8&client_data=eyJydSI6Imh0dHBzOi8vYXNwb250ZS1zdGcubmxwcm9kdWN0cy5uZXQvYy9wb3J0YWwvbG9naW4vb3BlbmlkY29ubmVjdCIsInJ0IjoiY29kZSIsInN0IjoiRE43ZFFHXy0zYkFaSlJKQXRJS0RvODg3b3RjWGlZVjFkRjJnQ1pVZVdVdyJ9",
+      "action": "https://iam.nlproducts.net/realms/govcon360-stg-asponte/login-actions/authenticate?session_code=i5lJXShYGoKGmAxuuOHI-kVJrDmqeLl4w5Suhm3fP-I&execution=cd2319a3-7e90-44b3-9020-63dd2b1bb3c4&client_id=b2b-stg-asponte&tab_id=9mkjdBA5SPU&client_data=eyJydSI6Imh0dHBzOi8vYXNwb250ZS1zdGcubmxwcm9kdWN0cy5uZXQvYy9wb3J0YWwvbG9naW4vb3BlbmlkY29ubmVjdCIsInJ0IjoiY29kZSIsInN0IjoiNWpja3Z2Q2FqZ2xnekRWejlPLS0xR0FBLXBNT1ZFS0tXMkc0dHM2TXBfTSJ9",
       "ariaLabel": null,
       "className": "d-grid gap-3",
       "fields": [
@@ -203,11 +203,11 @@
     },
     {
       "alt": "GOVCON360 Identity (Stage) - Asponte ",
-      "height": 75,
+      "height": 400,
       "loading": "auto",
       "src": "https://asponte-stg.nlproducts.net/documents/d/asponte-technology-inc-2/asponte-logo",
       "title": null,
-      "width": null
+      "width": 400
     }
   ],
   "inputs": [
@@ -268,7 +268,7 @@
     {
       "ariaLabel": null,
       "className": "",
-      "href": "https://iam.nlproducts.net/realms/govcon360-stg-asponte/login-actions/reset-credentials?client_id=b2b-stg-asponte&tab_id=4iAVEHhgNM8&client_data=eyJydSI6Imh0dHBzOi8vYXNwb250ZS1zdGcubmxwcm9kdWN0cy5uZXQvYy9wb3J0YWwvbG9naW4vb3BlbmlkY29ubmVjdCIsInJ0IjoiY29kZSIsInN0IjoiRE43ZFFHXy0zYkFaSlJKQXRJS0RvODg3b3RjWGlZVjFkRjJnQ1pVZVdVdyJ9",
+      "href": "https://iam.nlproducts.net/realms/govcon360-stg-asponte/login-actions/reset-credentials?client_id=b2b-stg-asponte&tab_id=9mkjdBA5SPU&client_data=eyJydSI6Imh0dHBzOi8vYXNwb250ZS1zdGcubmxwcm9kdWN0cy5uZXQvYy9wb3J0YWwvbG9naW4vb3BlbmlkY29ubmVjdCIsInJ0IjoiY29kZSIsInN0IjoiNWpja3Z2Q2FqZ2xnekRWejlPLS0xR0FBLXBNT1ZFS0tXMkc0dHM2TXBfTSJ9",
       "id": null,
       "rel": null,
       "role": null,
@@ -303,7 +303,7 @@
   "pageInfo": {
     "language": "en",
     "title": "Sign in to GOVCON360 Stage - Asponte",
-    "url": "https://iam.nlproducts.net/realms/govcon360-stg-asponte/protocol/openid-connect/auth?ui_locales=en-US&scope=openid+email+profile&response_type=code&redirect_uri=https%3A%2F%2Fasponte-stg.nlproducts.net%2Fc%2Fportal%2Flogin%2Fopenidconnect&state=DN7dQG_-3bAZJRJAtIKDo887otcXiYV1dF2gCZUeWUw&code_challenge_method=S256&nonce=rUIXcRYTjlHr3LXehTbivWRQ-YqFzsuutP3ypnEFYsc&client_id=b2b-stg-asponte&code_challenge=F-KKEAuc4CNwNX6JN3AWuIhK2F-3ghCerN1Nh1qGKXs"
+    "url": "https://iam.nlproducts.net/realms/govcon360-stg-asponte/protocol/openid-connect/auth?ui_locales=en-US&scope=openid+email+profile&response_type=code&redirect_uri=https%3A%2F%2Fasponte-stg.nlproducts.net%2Fc%2Fportal%2Flogin%2Fopenidconnect&state=5jckvvCajglgzDVz9O--1GAA-pMOVEKKW2G4ts6Mp_M&code_challenge_method=S256&nonce=mFC1tac5tczxO8XmPRo7SDbAO2mw4aP55dwVW-T6zws&client_id=b2b-stg-asponte&code_challenge=ZmeBv_phYr9Y7Xj8AIDW5nv7A4pN4R3t2xTJZo_VaHk"
   },
   "pageText": "Smarter Insights. Stronger Wins. Discover Opportunities Find and qualify high potential government contracts. Manage Pursuits Track tasks, collaborate with your team and never miss a deadline. Win More Contracts Make data driven decisions and improve your win rate. Log in to your account Email Address Password Remember me Forgot Password? Sign In © 2026 GovCon360 Privacy policy Terms of service",
   "paragraphs": [
