@@ -1,21 +1,30 @@
 # Docusaurus
+
 node_modules/
+
 .docusaurus/
+
 build/
 
-# Python
-.venv/
-__pycache__/
-
-# Secrets and local files
-.env
-.env.*
-compile_mdx.log
-.repo-cache/
-.tmp_*
-.DS_Store
-
-docusaurus/docs 
-docusaurus/static
-.sync-manifest.json
 docusaurus/build-all
+ 
+# Python
+
+.venv/
+
+__pycache__/
+ 
+# Secrets and local files
+
+.env
+
+.env.*
+
+compile_mdx.log
+
+.repo-cache/
+
+.tmp_*
+
+.DS_Store
+ 
