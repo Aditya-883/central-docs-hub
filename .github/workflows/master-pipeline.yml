@@ -34,9 +34,9 @@ permissions:
 jobs:
   # ====================================================================
   # STAGE 1: SINGLE VPN JOB
-  #   Pehle (VPN se pehle): checkout, deps, Maven builds, docker pull,
-  #                         public IP pin, (try) Azure clone
-  #   Phir VPN connect -> Frontend(Docker) + Liferay + SpringBoot + Technical parallel
+  #   Before VPN : checkout, deps, Maven builds, docker pull, (try) Azure clone
+  #   VPN connect -> public-portal network diagnosis + route/pin
+  #   Then        : Frontend(Docker) + Liferay + SpringBoot + Technical in parallel
   # ====================================================================
   vpn-extract-all:
     if: >-
@@ -101,27 +101,6 @@ jobs:
       - name: Pull Playwright Docker Image (Before VPN)
         if: steps.tasks.outputs.run_fe == 'true'
         run: docker pull mcr.microsoft.com/playwright:v1.65.1-noble
-
-      # --- Public portal IP ko public IP par force karo (split-horizon fix) ---
-      - name: Pin Public Site IP (split-horizon fix)
-        if: steps.tasks.outputs.run_fe == 'true'
-        continue-on-error: true
-        env:
-          PUBLIC_URL: ${{ vars.PUBLIC_URL }}
-          PUBLIC_IP: ${{ vars.PUBLIC_IP }}
-        run: |
-          HOST=$(printf "%s" "$PUBLIC_URL" | sed -E 's#^[a-z]+://##; s#[/:?].*$##')
-          echo "runner DNS answer : $(getent hosts "$HOST" | awk '{print $1; exit}')"
-          if [ -z "$PUBLIC_IP" ]; then
-            PUBLIC_IP=$(dig +short "$HOST" @8.8.8.8 | grep -E '^[0-9.]+$' | head -n 1)
-          fi
-          if [ -z "$PUBLIC_IP" ] || [[ "$PUBLIC_IP" =~ ^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|127\.) ]]; then
-            echo "::warning::Public IP nahi mila ya private hai ('$PUBLIC_IP'). Site internet par nahi hai; public crawl fail ho sakta hai. VPN admin se 10.20.4.0/24 ka route chahiye."
-            exit 1
-          fi
-          echo "$PUBLIC_IP $HOST" | sudo tee -a /etc/hosts
-          echo "Pinned: $HOST -> $PUBLIC_IP"
-          curl -sS -o /dev/null -m 20 -w "pin check: http=%{http_code} total=%{time_total}s\n" "$PUBLIC_URL" || echo "pin check FAILED"
 
       # --- Backend prep (Liferay + Spring Boot + Technical) ---
       - name: Checkout Backend Parser Repo
@@ -225,6 +204,92 @@ jobs:
             echo "$NAME ($HOST -> $IP): $(ip route get "$IP" | head -n 1)"
           done
 
+      # ================= PUBLIC PORTAL: diagnose + route + pin (runs AFTER VPN) =================
+      # Root cause being handled: www.* DNS returns private 10.20.x.x IPs (rotating),
+      # and the VPN pushes no route to them. This step finds out whether the VPN
+      # server can carry that traffic, and if so routes + pins one working IP.
+      - name: Public Portal Network Diagnosis & Route Fix
+        id: public_net
+        if: steps.tasks.outputs.run_fe == 'true'
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+          PUBLIC_IP: ${{ vars.PUBLIC_IP }}
+        run: |
+          set +e
+          HOST=$(printf "%s" "$PUBLIC_URL" | sed -E 's#^[a-z]+://##; s#[/:?].*$##')
+          PORT=443; case "$PUBLIC_URL" in http://*) PORT=80;; esac
+          echo "ok=false" >> "$GITHUB_OUTPUT"
+
+          echo "=== 1. What the VPN server pushed to us ==="
+          sudo grep "PUSH_REPLY" /tmp/openvpn.log | head -n 2 || echo "(no PUSH_REPLY found in log)"
+          echo "--- route/dns directives in the .ovpn file:"
+          grep -E "^(route|route-nopull|pull-filter|dhcp-option)" /tmp/vpn.ovpn || echo "(none)"
+          echo "--- routes via tun0:"
+          ip route | grep tun0 || echo "(none)"
+          echo "--- runner DNS servers:"
+          grep nameserver /etc/resolv.conf
+          VPN_DNS=$(sudo grep "PUSH_REPLY" /tmp/openvpn.log | grep -oE "dhcp-option DNS [0-9.]+" | awk '{print $3}' | head -n 1)
+          echo "--- VPN-pushed DNS: ${VPN_DNS:-none}"
+
+          echo "=== 2. IPs that $HOST resolves to (5 rounds, to catch rotation) ==="
+          CANDS=$( {
+            for i in 1 2 3 4 5; do
+              dig +short +time=3 +tries=1 "$HOST" | grep -E '^[0-9.]+$'
+              dig +short +time=3 +tries=1 "$HOST" @8.8.8.8 | grep -E '^[0-9.]+$'
+              if [ -n "$VPN_DNS" ]; then dig +short +time=3 +tries=1 "$HOST" @"$VPN_DNS" | grep -E '^[0-9.]+$'; fi
+            done
+            if [ -n "$PUBLIC_IP" ]; then echo "$PUBLIC_IP"; fi
+          } | sort -u )
+          echo "$CANDS"
+          if [ -z "$CANDS" ]; then echo "::warning::$HOST did not resolve at all."; exit 0; fi
+
+          echo "=== 3. TCP $PORT test per IP (direct, then via tun0) ==="
+          tcp_ok() { timeout 6 bash -c "exec 3<>/dev/tcp/$1/$PORT" 2>/dev/null; }
+          OK=false; USED=""; METHOD=""
+          for IP in $CANDS; do
+            echo "--- candidate $IP"
+            echo "route before : $(ip route get "$IP" | head -n 1)"
+            if tcp_ok "$IP"; then
+              METHOD="direct (no VPN route needed)"
+            else
+              echo "direct TCP $PORT failed -> adding route $IP/32 via tun0"
+              sudo ip route replace "$IP/32" dev tun0
+              echo "route after  : $(ip route get "$IP" | head -n 1)"
+              if tcp_ok "$IP"; then
+                METHOD="via tun0 (VPN server forwards to this IP)"
+              else
+                echo "TCP $PORT still unreachable via tun0"
+                sudo ip route del "$IP/32" dev tun0 2>/dev/null
+                continue
+              fi
+            fi
+            echo "TCP $PORT reachable: $METHOD -> pinning $IP for $HOST"
+            echo "$IP $HOST" | sudo tee -a /etc/hosts >/dev/null
+            CODE=$(curl -sS -o /dev/null -m 20 -w "%{http_code}" "$PUBLIC_URL" 2>/tmp/curl-err.txt)
+            echo "curl: http=$CODE $(cat /tmp/curl-err.txt)"
+            if [ "$CODE" != "000" ]; then OK=true; USED="$IP"; break; fi
+            sudo sed -i "/^$IP $HOST\$/d" /etc/hosts
+          done
+
+          if [ "$OK" = "true" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+            echo "RESULT: public portal reachable at $USED, $METHOD"
+            echo "### Public portal network: OK ($USED, $METHOD)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Public portal ($HOST) is not reachable from the runner. DNS gives private IPs and the VPN server does not forward to them. Ask the VPN admin to push + forward the subnets listed above (candidate IPs)."
+            {
+              echo "### Public portal network: NOT reachable"
+              echo "Resolved private IPs:"
+              echo '```'
+              echo "$CANDS"
+              echo '```'
+              echo "VPN server did not carry TCP $PORT to any of them. Needs a VPN-side route/forward, a self-hosted runner, or a different PUBLIC_URL."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit 0
+
       - name: Docker Preflight (Debug)
         if: steps.tasks.outputs.run_fe == 'true'
         continue-on-error: true
@@ -257,6 +322,8 @@ jobs:
           RUN_LR: ${{ steps.tasks.outputs.run_lr }}
           RUN_SB: ${{ steps.tasks.outputs.run_sb }}
           RUN_TC: ${{ steps.tasks.outputs.run_tc }}
+          PUBLIC_OK: ${{ steps.public_net.outputs.ok }}
+          PUBLIC_REQUIRED: ${{ vars.PUBLIC_REQUIRED }}
           PUBLIC_URL: ${{ vars.PUBLIC_URL }}
           ADMIN_URL: ${{ vars.ADMIN_URL }}
           CLIENT_URL: ${{ vars.CLIENT_URL }}
@@ -391,10 +458,10 @@ jobs:
             TC_PID=$!
           fi
 
-          # ---------- Frontend (docker, --network host => host /etc/hosts pin bhi dikhta hai) ----------
+          # ---------- Frontend (docker, --network host => host /etc/hosts pin + tun0 routes visible) ----------
           FE_EXIT=0
           if [ "$RUN_FE" = "true" ]; then
-            echo "[HOST] starting frontend container at $(date -u +%T)"
+            echo "[HOST] starting frontend container at $(date -u +%T) (PUBLIC_OK=${PUBLIC_OK:-false})"
             timeout --signal=TERM 30m docker run --rm --init --ipc=host --network host \
               --name fe-crawler \
               -v "${{ github.workspace }}/frontend-repo:/work" \
@@ -406,26 +473,33 @@ jobs:
               -e ADMIN_PASSWORD \
               -e CLIENT_USERNAME \
               -e CLIENT_PASSWORD \
+              -e PUBLIC_OK \
               -e HEADLESS=true \
               mcr.microsoft.com/playwright:v1.65.1-noble \
               bash -c '
                 echo "[FE-STATUS] Headless mode enabled (HEADLESS=true)"
-                echo "[FE-STATUS] Starting 3 crawlers (public, client, admin)..."
-                node crawler.js public & P1=$!
+                P1=""
+                if [ "$PUBLIC_OK" = "true" ]; then
+                  echo "[FE-STATUS] Starting 3 crawlers (public, client, admin)..."
+                  node crawler.js public & P1=$!
+                else
+                  echo "[FE-STATUS] Public portal NOT reachable from runner - skipping public crawler. Starting 2 crawlers (client, admin)..."
+                fi
                 node crawler.js client & P2=$!
                 node crawler.js admin  & P3=$!
-                while kill -0 $P1 2>/dev/null || kill -0 $P2 2>/dev/null || kill -0 $P3 2>/dev/null; do
+                alive() { [ -n "$1" ] && kill -0 "$1" 2>/dev/null; }
+                while alive "$P1" || alive "$P2" || alive "$P3"; do
                   sleep 30
                   ACTIVE=""
-                  kill -0 $P1 2>/dev/null && ACTIVE="$ACTIVE public"
-                  kill -0 $P2 2>/dev/null && ACTIVE="$ACTIVE client"
-                  kill -0 $P3 2>/dev/null && ACTIVE="$ACTIVE admin"
+                  alive "$P1" && ACTIVE="$ACTIVE public"
+                  alive "$P2" && ACTIVE="$ACTIVE client"
+                  alive "$P3" && ACTIVE="$ACTIVE admin"
                   JSON_CNT=$(find output -type f -name "*.json" 2>/dev/null | wc -l)
                   IMG_CNT=$(find output -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.webp" \) 2>/dev/null | wc -l)
                   echo "[FE-STATUS] Active:${ACTIVE:- none} | Saved -> JSON: $JSON_CNT, Screenshots: $IMG_CNT"
                 done
                 F=0
-                wait $P1 || F=1
+                if [ -n "$P1" ]; then wait $P1 || F=1; fi
                 wait $P2 || F=1
                 wait $P3 || F=1
                 exit $F
@@ -435,6 +509,14 @@ jobs:
               echo "::error::Frontend crawl hit the 30 minute timeout"
             fi
             docker rm -f fe-crawler >/dev/null 2>&1 || true
+            if [ "$PUBLIC_OK" != "true" ]; then
+              if [ "$PUBLIC_REQUIRED" = "true" ]; then
+                echo "::error::Public portal was unreachable and PUBLIC_REQUIRED=true"
+                FE_EXIT=1
+              else
+                echo "::warning::Public crawler was skipped (portal unreachable). Existing public JSON stays as-is. Set PUBLIC_REQUIRED=true to make this fatal."
+              fi
+            fi
           fi
 
           LR_EXIT=0
