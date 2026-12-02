@@ -1,0 +1,55 @@
+---
+id: "get-api-master-v1-contract-vehicle"
+title: "GET /api/master/v1/contract-vehicle"
+sidebar_position: 11
+description: "Retrieves the list of contract vehicles with optional keyword-based searching."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
+
+## Endpoints
+
+### GET `/api/master/v1/contract-vehicle`
+
+Retrieves the list of contract vehicles. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all contract vehicles are returned.
+
+| Property | Value |
+| :--- | :--- |
+| **Authentication** | Required (`true`) |
+| **Controller / Tag** | `Master APIs` |
+| **Response Schema** | `Wrapper` |
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `keyword` | `query` | `string` | No | Search term to filter contract vehicles. |
+| `search_option` | `query` | `string` | No | Matching rule (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
+
+#### Response Example
+
+```json
+{
+  "success": true,
+  "status": 200,
+  "message": "Contract vehicles retrieved successfully.",
+  "data": [
+    {
+      "id": "cv-001",
+      "name": "SEWP V",
+      "description": "Solutions for Enterprise-Wide Procurement V"
+    },
+    {
+      "id": "cv-002",
+      "name": "Alliant 2",
+      "description": "GSA Alliant 2 Government-Wide Acquisition Contract"
+    }
+  ]
+}
+```
+
+#### Error Codes
+
+| Code | Description |
+| :--- | :--- |
+| `500` | Internal server error |

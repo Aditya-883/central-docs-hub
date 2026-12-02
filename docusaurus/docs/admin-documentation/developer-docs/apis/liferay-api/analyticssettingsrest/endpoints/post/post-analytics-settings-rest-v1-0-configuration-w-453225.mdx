@@ -1,0 +1,51 @@
+---
+id: "post-analytics-settings-rest-v1-0-configuration-w-453225"
+title: "POST /analytics-settings-rest/v1.0/configuration/wizard-mode"
+sidebar_position: 2
+description: "Configure wizard mode settings for analytics via the Global REST API."
+---
+
+Back to [Method Overview](./post-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | Liferay DXP / Global REST API |
+| Endpoints | 1 |
+| Base path | `https://platform.nlproducts.net/o` |
+
+## Endpoints
+
+### POST `/analytics-settings-rest/v1.0/configuration/wizard-mode`
+
+`[AnalyticsDXPEntityBatchExporter] AnalyticsSettingsRest.v1.0.postConfigurationWizardMode`
+
+:::note[Authentication]
+This endpoint requires authentication (`auth_required: true`).
+:::
+
+#### Parameters
+
+*None*
+
+#### Request Body
+
+This endpoint accepts payloads in `application/json` or `application/xml` format.
+
+```json
+{
+  "wizardModeEnabled": true
+}
+```
+
+#### Responses
+
+| Code | Description | Media Type |
+| :--- | :--- | :--- |
+| `200` | default response | `application/json`, `application/xml` |
+
+```json
+{
+  "status": "success",
+  "message": "Wizard mode configuration updated successfully."
+}
+```

@@ -1,0 +1,50 @@
+---
+id: "post-api-misc-v1-business-types"
+title: "POST /api/misc/v1/business-types"
+sidebar_position: 5
+description: "Fetches a list of all unique business types of vendors."
+---
+
+Back to [Method Overview](./post-overview.mdx) | [API Overview](../../miscellaneous-apis-overview.mdx)
+
+## Endpoints
+
+### POST `/api/misc/v1/business-types`
+
+Fetches a list of all unique business types of vendors.
+
+| Property | Value |
+| :--- | :--- |
+| **Authentication** | Required (`true`) |
+| **Controller / Tag** | Miscellaneous APIs |
+| **Response Schema** | `DataList` |
+
+#### Query Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `page` | `query` | `integer(int32)` | Yes | Page number |
+| `limit` | `query` | `integer(int32)` | Yes | Items per page |
+
+#### Response Example
+
+```json
+{
+  "content": [
+    "Small Business",
+    "Minority Owned",
+    "Woman Owned",
+    "Veteran Owned"
+  ],
+  "page": 0,
+  "limit": 10,
+  "totalElements": 4,
+  "totalPages": 1
+}
+```
+
+#### Error Codes
+
+| Code | Description |
+| :--- | :--- |
+| `500` | Internal server error |

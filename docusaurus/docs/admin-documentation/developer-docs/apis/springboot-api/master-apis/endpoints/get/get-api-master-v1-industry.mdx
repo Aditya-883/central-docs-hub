@@ -1,0 +1,52 @@
+---
+id: "get-api-master-v1-industry"
+title: "GET /api/master/v1/industry"
+sidebar_position: 10
+description: "Retrieve self industry master list via GovCon API."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### GET `/api/master/v1/industry`
+
+Retrieves the list of industry. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all contract key are returned.
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `keyword` | query | string | No | Search keyword for filtering industries. |
+| `search_option` | query | string | No | Search matching option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
+
+#### Response Example (`200 OK`)
+
+```json
+{
+  "success": true,
+  "message": "Industries retrieved successfully.",
+  "data": [
+    {
+      "id": 101,
+      "name": "Information Technology",
+      "code": "IT"
+    },
+    {
+      "id": 102,
+      "name": "Defense and Aerospace",
+      "code": "DA"
+    }
+  ]
+}
+```
+
+#### Error Codes
+
+- `500`: Internal server error

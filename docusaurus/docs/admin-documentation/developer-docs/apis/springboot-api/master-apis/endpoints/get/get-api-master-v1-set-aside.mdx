@@ -1,0 +1,58 @@
+---
+id: "get-api-master-v1-set-aside"
+title: "GET /api/master/v1/set-aside"
+sidebar_position: 4
+description: "Retrieve the list of set-asides with optional keyword-based searching."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
+
+## Endpoints
+
+### GET `/api/master/v1/set-aside`
+
+Retrieves the list of set-asides. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all set-asides are returned.
+
+| Property | Value |
+| :--- | :--- |
+| **Authentication** | Required (`true`) |
+| **Controller / Tag** | `Master APIs` |
+| **Response Schema** | `Wrapper` |
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `keyword` | query | string | No | Search term to filter set-asides. |
+| `search_option` | query | string | No | Search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
+
+#### Request Example
+
+```http
+GET /api/master/v1/set-aside?keyword=Small%20Business&search_option=CONTAINS HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Authorization: Bearer <token>
+```
+
+#### Response Example
+
+```json
+{
+  "success": true,
+  "status": 200,
+  "message": "Set-asides retrieved successfully",
+  "data": [
+    {
+      "id": "1",
+      "code": "SBA",
+      "name": "Small Business Administration Set-Aside"
+    }
+  ]
+}
+```
+
+#### Error Codes
+
+| Status Code | Description |
+| :--- | :--- |
+| `500` | Internal server error |

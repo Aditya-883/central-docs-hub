@@ -1,0 +1,56 @@
+---
+id: "get-api-misc-v1-agency-resolve"
+title: "GET /api/misc/v1/agency/resolve"
+sidebar_position: 7
+description: "Resolve an agency name to its org_key"
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../miscellaneous-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### GET `/api/misc/v1/agency/resolve`
+
+Resolves a plain-English agency name, short name or code to a single canonical agency. Exact matches are returned directly; otherwise candidates are ranked by lexical similarity and, when the leader is not clear-cut, an LLM picks one from that list. The LLM can only choose an agency that was already retrieved from the database, never invent one.
+
+The result entry is always present. When nothing was resolved its fields are blank and status.message is NO_MATCH (nothing resembled the input), AMBIGUOUS (several equally valid agencies, e.g. the many 'Office of Inspector General' rows - pass the 'parent' hint to disambiguate) or LLM_UNAVAILABLE.
+
+Resolved lookups are remembered, so repeating a name that once needed the LLM is answered from the cache without a model call. Only the org_key is cached: the agency record is always re-read, so a cached answer reflects the current data and is indistinguishable from a freshly resolved one. The cache is keyed on the name together with the 'parent' and 'include_offices' arguments, and only successful resolutions are kept.
+
+**Authentication:** Required (`true`)
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `name` | query | string | **Yes** | Agency name, short name or code |
+| `parent` | query | string | No | Optional parent agency hint (name or org_key) used to break ties |
+| `include_offices` | query | boolean | No | Widen the search from departments/sub-agencies to contracting offices |
+
+#### Response
+
+- **Schema:** `DataList`
+
+```json
+{
+  "status": {
+    "message": "SUCCESS"
+  },
+  "data": [
+    {
+      "org_key": "12345",
+      "agency_name": "Department of Defense"
+    }
+  ]
+}
+```
+
+#### Error Codes
+
+- `500`: Internal server error

@@ -1,0 +1,67 @@
+---
+id: "post-api-vendor-v1-ordered-vendors"
+title: "POST /api/vendor/v1/ordered-vendors"
+sidebar_position: 6
+description: "Get vendors in the same order as input UEIs."
+---
+
+Back to [Method Overview](./post-overview.mdx) | [API Overview](../../vendor-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### POST `/api/vendor/v1/ordered-vendors`
+
+Get vendors in the same order as input UEIs. Ignores other filters and returns vendors ordered exactly as the UEIs are provided in the request body.
+
+#### Authentication
+- Authentication is required (`true`).
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `page` | query | `integer(int32)` | Yes | Page number (0-based) |
+| `limit` | query | `integer(int32)` | Yes | Items per page |
+
+#### Request Body Schema
+- Type: `VendorInput`
+
+```json
+{
+  "ueis": [
+    "ABC123XYZ789",
+    "DEF456UVW012"
+  ]
+}
+```
+
+#### Response Schema
+- Type: `DataList`
+
+```json
+{
+  "content": [
+    {
+      "uei": "ABC123XYZ789",
+      "vendorName": "Example Vendor Inc."
+    },
+    {
+      "uei": "DEF456UVW012",
+      "vendorName": "Sample Corp."
+    }
+  ],
+  "page": 0,
+  "limit": 10,
+  "totalElements": 2
+}
+```
+
+#### Error Codes
+- `400`: Invalid input parameters
+- `500`: Internal server error

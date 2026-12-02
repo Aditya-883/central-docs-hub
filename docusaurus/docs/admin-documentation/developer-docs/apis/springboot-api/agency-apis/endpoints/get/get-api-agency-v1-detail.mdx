@@ -1,0 +1,73 @@
+---
+id: "get-api-agency-v1-detail"
+title: "GET /api/agency/v1/detail"
+sidebar_position: 3
+description: "Retrieve a single agency detail wrapped in paginated format using org_key."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../agency-apis-overview.mdx)
+
+## Endpoints
+
+### GET `/api/agency/v1/detail`
+
+Fetch a single agency detail wrapped in paginated format using `org_key`.
+
+| Property | Value |
+| :--- | :--- |
+| **Authentication** | Required (`true`) |
+| **Controller / Tag** | `Agency APIs` |
+| **Response Schema** | `DataList` |
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `org_key` | query | `integer(int64)` | Yes | Agency org_key |
+
+#### Response Example
+
+```json
+{
+  "content": [
+    {
+      "org_key": 12345,
+      "agency_name": "Example Agency",
+      "agency_code": "EXA",
+      "status": "Active"
+    }
+  ],
+  "pageable": {
+    "pageNumber": 0,
+    "pageSize": 1,
+    "sort": {
+      "sorted": true,
+      "unsorted": false,
+      "empty": false
+    },
+    "offset": 0,
+    "paged": true,
+    "unpaged": false
+  },
+  "totalElements": 1,
+  "totalPages": 1,
+  "last": true,
+  "size": 1,
+  "number": 0,
+  "sort": {
+    "sorted": true,
+    "unsorted": false,
+    "empty": false
+  },
+  "numberOfElements": 1,
+  "first": true,
+  "empty": false
+}
+```
+
+#### Error Codes
+
+| Code | Description |
+| :--- | :--- |
+| `404` | Agency not found for the given `org_key` |
+| `500` | Internal server error |

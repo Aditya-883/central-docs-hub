@@ -1,0 +1,64 @@
+---
+id: "post-api-contract-v1-vehicles"
+title: "POST /api/contract/v1/vehicles"
+sidebar_position: 3
+description: "Search IDV Group data based on ceiling range criteria."
+---
+
+Back to [Method Overview](./post-overview.mdx) | [API Overview](../../contract-vehicle-apis-overview.mdx)
+
+## Endpoints
+
+### POST `/api/contract/v1/vehicles`
+
+Search IDV Group data based on ceiling range criteria.
+
+| Property | Value |
+| :--- | :--- |
+| **Authentication** | Required |
+| **Request Schema** | `IDVGroupInput` |
+| **Response Schema** | `DataList` |
+
+#### Query Parameters
+
+| Name | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `page` | `integer(int32)` | Yes | Page number |
+| `limit` | `integer(int32)` | Yes | Number of records per page |
+
+#### Request Body Example
+
+```json
+{
+  "minCeiling": 1000000,
+  "maxCeiling": 50000000,
+  "groupType": "IDV"
+}
+```
+
+#### Response Example
+
+```json
+{
+  "totalRecords": 2,
+  "page": 1,
+  "limit": 10,
+  "data": [
+    {
+      "idvGroupId": "GRP-001",
+      "groupName": "Enterprise IT IDV",
+      "ceilingAmount": 25000000
+    },
+    {
+      "idvGroupId": "GRP-002",
+      "groupName": "Professional Services IDV",
+      "ceilingAmount": 15000000
+    }
+  ]
+}
+```
+
+#### Error Codes
+
+- `400`: Invalid input or paging parameters
+- `500`: Server error

@@ -1,0 +1,67 @@
+---
+id: "post-api-agency-v1-hierarchy"
+title: "POST /api/agency/v1/hierarchy"
+sidebar_position: 5
+description: "Retrieve agency hierarchy details with ancestors and immediate children via POST."
+---
+
+Back to [Method Overview](./post-overview.mdx) | [API Overview](../../agency-apis-overview.mdx)
+
+## Endpoints
+
+### POST `/api/agency/v1/hierarchy`
+
+Get agency hierarchy with ancestors and immediate children.
+
+Returns agency details along with its ancestors and immediate children for the given agency code.
+
+#### Authentication
+- **Required**: Yes
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `org_key` | query | `integer(int64)` | Yes | Agency org_key |
+
+#### Request Body
+*None* (Parameters are passed via query string).
+
+#### Response
+- **Schema**: `DataList`
+
+```json
+{
+  "success": true,
+  "status": 200,
+  "message": "Agency hierarchy retrieved successfully",
+  "data": [
+    {
+      "org_key": 1001,
+      "agency_code": "AGY-01",
+      "agency_name": "Sample Federal Agency",
+      "ancestors": [
+        {
+          "org_key": 1000,
+          "agency_code": "GOV-ROOT",
+          "agency_name": "Department of Government"
+        }
+      ],
+      "children": [
+        {
+          "org_key": 1002,
+          "agency_code": "SUB-01",
+          "agency_name": "Sub-Agency Alpha"
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Error Codes
+
+| Code | Description |
+| :--- | :--- |
+| `404` | Agency not found |
+| `500` | Internal server error |

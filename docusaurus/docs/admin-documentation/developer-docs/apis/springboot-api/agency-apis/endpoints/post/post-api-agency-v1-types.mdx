@@ -1,0 +1,47 @@
+---
+id: "post-api-agency-v1-types"
+title: "POST /api/agency/v1/types"
+sidebar_position: 2
+description: "Fetches a list of all unique agency types available in the Agency data."
+---
+
+Back to [Method Overview](./post-overview.mdx) | [API Overview](../../agency-apis-overview.mdx)
+
+## Endpoints
+
+### POST `/api/agency/v1/types`
+
+Fetches a list of all unique agency types available in the Agency data.
+
+| Property | Value |
+| :--- | :--- |
+| **Method** | `POST` |
+| **Path** | `/api/agency/v1/types` |
+| **Authentication** | Required (`true`) |
+| **Response Schema** | `DataList` |
+
+#### Query Parameters
+
+| Name | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `page` | `integer(int32)` | Yes | Page number |
+| `limit` | `integer(int32)` | Yes | Items per page |
+
+#### Response Example
+
+```json
+{
+  "content": [
+    "Federal",
+    "State",
+    "Local"
+  ],
+  "page": 1,
+  "limit": 10,
+  "totalElements": 3
+}
+```
+
+#### Error Codes
+
+- `500`: Internal server error

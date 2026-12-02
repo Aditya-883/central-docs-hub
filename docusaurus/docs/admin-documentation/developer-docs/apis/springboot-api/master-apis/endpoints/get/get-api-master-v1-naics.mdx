@@ -1,0 +1,59 @@
+---
+id: "get-api-master-v1-naics"
+title: "GET /api/master/v1/naics"
+sidebar_position: 9
+description: "Retrieve NAICS master list"
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### GET `/api/master/v1/naics`
+
+Retrieves the list of NAICS (North American Industry Classification System) codes and descriptions. With `search_option` CONTAINS, STARTS_WITH, PREFIX, FUZZY, PHRASE or ALL the keyword is a typeahead search: a partly typed code (`5415`) lists the codes that start with it, shortest first; words match the description in any order, the last word as a prefix and with typos allowed, six-digit industries ranked first. `EXACT`, `ENDS_WITH` and the other options keep their literal SQL meaning. `page` (0-based) and `limit` page the results; without a limit up to 1000 rows are returned.
+
+#### Authentication
+- Required: `true`
+
+#### Parameters
+
+| Name | Location | Data Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `keyword` | query | string | No | Search keyword for NAICS codes or descriptions |
+| `search_option` | query | string | No | Search matching strategy (`CONTAINS`, `STARTS_WITH`, `PREFIX`, `FUZZY`, `PHRASE`, `ALL`, `EXACT`, `ENDS_WITH`) |
+| `page` | query | integer(int32) | No | 0-based page index for pagination |
+| `limit` | query | integer(int32) | No | Maximum number of rows to return (up to 1000 without limit) |
+
+#### Response Example
+
+```json
+{
+  "content": [
+    {
+      "code": "541511",
+      "description": "Custom Computer Programming Services"
+    },
+    {
+      "code": "541512",
+      "description": "Computer Systems Design Services"
+    }
+  ],
+  "pageable": {
+    "pageNumber": 0,
+    "pageSize": 20
+  },
+  "totalElements": 2,
+  "totalPages": 1
+}
+```
+
+#### Error Codes
+
+- `500`: Internal server error

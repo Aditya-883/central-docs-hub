@@ -1,0 +1,65 @@
+---
+id: "post-api-award-v1-psc-summary"
+title: "POST /api/award/v1/psc-summary"
+sidebar_position: 5
+description: "Retrieve Product Service Code (PSC) summary data for a specified recipient via UEI."
+---
+
+Back to [Method Overview](./post-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
+
+## Endpoints
+
+### POST /api/award/v1/psc-summary
+
+Get PSC summary for a recipient.
+
+| Property | Value |
+| :--- | :--- |
+| **Authentication** | Required |
+| **Request Schema** | `Psc` |
+| **Response Schema** | `DataList` |
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `uei` | query | string | **Yes** | Recipient UEI |
+| `page` | query | integer(int32) | No | Page number for pagination |
+| `limit` | query | integer(int32) | No | Number of results per page |
+
+#### Request Body Example
+
+```json
+{
+  "pscCodes": [
+    "1234",
+    "5678"
+  ]
+}
+```
+
+#### Response Example
+
+```json
+{
+  "total": 2,
+  "page": 1,
+  "limit": 10,
+  "data": [
+    {
+      "pscCode": "1234",
+      "description": "Special Purpose IT and Telecom",
+      "totalObligation": 1500000.00,
+      "awardCount": 5
+    }
+  ]
+}
+```
+
+#### Error Codes
+
+| Status Code | Description |
+| :--- | :--- |
+| `400` | Bad Request - Missing or invalid `uei` parameter. |
+| `401` | Unauthorized - Missing or invalid authentication token. |
+| `500` | Internal Server Error - An unexpected error occurred on the server. |

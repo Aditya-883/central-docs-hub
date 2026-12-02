@@ -1,0 +1,63 @@
+---
+id: "get-api-master-v1-certification"
+title: "GET /api/master/v1/certification"
+sidebar_position: 14
+description: "Retrieve certification master list via the GovCon API."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### GET /api/master/v1/certification
+
+Retrieves the list of certification. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all contract key are returned.
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `keyword` | query | string | No | Keyword to search for |
+| `search_option` | query | string | No | Search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`) |
+
+#### Request Example
+
+```http
+GET /api/master/v1/certification?keyword=SBA&search_option=STARTS_WITH HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Authorization: Bearer <token>
+```
+
+#### Response Example
+
+```json
+{
+  "success": true,
+  "status": 200,
+  "message": "Certifications retrieved successfully",
+  "data": [
+    {
+      "id": "cert-001",
+      "certification_name": "SBA 8(a) Business Development Program",
+      "code": "8A"
+    },
+    {
+      "id": "cert-002",
+      "certification_name": "HUBZone Certification",
+      "code": "HUBZONE"
+    }
+  ]
+}
+```
+
+#### Error Codes
+
+| Code | Description |
+| :--- | :--- |
+| `500` | Internal server error |

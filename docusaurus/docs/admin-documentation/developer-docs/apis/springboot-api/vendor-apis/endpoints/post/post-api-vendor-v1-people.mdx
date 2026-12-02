@@ -1,0 +1,65 @@
+---
+id: "post-api-vendor-v1-people"
+title: "POST /api/vendor/v1/people"
+sidebar_position: 5
+description: "Create or retrieve vendor contact people records."
+---
+
+Back to [Method Overview](./post-overview.mdx) | [API Overview](../../vendor-apis-overview.mdx)
+
+## Endpoints
+
+### POST `/api/vendor/v1/people`
+
+Get Vendors people data
+
+| Property | Value |
+| :--- | :--- |
+| **Authentication Required** | `true` |
+| **Controller / Tag** | `Vendor APIs` |
+| **Request Body Schema** | `PeopleSearchCriteria` |
+| **Response Schema** | `DataList` |
+
+#### Query Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `page` | `query` | `integer(int32)` | Yes | Page number (0-based) |
+| `limit` | `query` | `integer(int32)` | Yes | Items per page |
+
+#### Request Body Example
+
+```json
+{
+  "searchCriteria": {
+    "vendorId": "12345",
+    "status": "ACTIVE"
+  }
+}
+```
+
+#### Response Example
+
+```json
+{
+  "content": [
+    {
+      "id": "pers_01HXYZ",
+      "firstName": "Jane",
+      "lastName": "Doe",
+      "email": "jane.doe@example.com",
+      "phone": "555-0199"
+    }
+  ],
+  "page": 0,
+  "limit": 10,
+  "totalElements": 1
+}
+```
+
+#### Error Codes
+
+| Code | Description |
+| :--- | :--- |
+| `400` | Invalid input parameters |
+| `500` | Internal server error |

@@ -1,0 +1,56 @@
+---
+id: "get-api-master-v1-psc"
+title: "GET /api/master/v1/psc"
+sidebar_position: 7
+description: "Retrieve PSC master list"
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | `GovCon API` |
+| Endpoints | `1` |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### GET `/api/master/v1/psc`
+
+Retrieves the list of PSC (Product Service Code) identifiers and descriptions. With search_option CONTAINS, STARTS_WITH, PREFIX, FUZZY, PHRASE or ALL the keyword is a typeahead search: a partly typed code containing a digit (da0, r4) lists the codes that start with it; words match the short and full PSC names in any order, the last word as a prefix and with typos allowed. EXACT, ENDS_WITH and the other options keep their literal SQL meaning. page (0-based) and limit page the results; without a limit up to 1000 rows are returned.
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `keyword` | `query` | `string` | No | Search keyword for typeahead or literal matching |
+| `search_option` | `query` | `string` | No | Search strategy (e.g., CONTAINS, STARTS_WITH, EXACT) |
+| `page` | `query` | `integer(int32)` | No | 0-based page index for pagination |
+| `limit` | `query` | `integer(int32)` | No | Number of rows to return (up to 1000) |
+
+#### Authentication
+
+`auth_required`: `true`
+
+#### Response Example
+
+```json
+{
+  "content": [
+    {
+      "code": "R425",
+      "name": "Support- Professional: Engineering/Technical"
+    }
+  ],
+  "pageable": {
+    "pageNumber": 0,
+    "pageSize": 20
+  },
+  "totalElements": 1,
+  "totalPages": 1
+}
+```
+
+#### Error Codes
+
+- `500`: Internal server error

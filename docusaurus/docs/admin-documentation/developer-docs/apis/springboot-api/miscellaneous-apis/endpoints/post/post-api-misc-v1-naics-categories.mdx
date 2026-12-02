@@ -1,0 +1,51 @@
+---
+id: "post-api-misc-v1-naics-categories"
+title: "POST /api/misc/v1/naics/categories"
+sidebar_position: 4
+description: "Retrieve all unique NAICS codes and descriptions."
+---
+
+Back to [Method Overview](./post-overview.mdx) | [API Overview](../../miscellaneous-apis-overview.mdx)
+
+## Endpoints
+
+### POST `/api/misc/v1/naics/categories`
+
+Get all unique NAICS codes and descriptions.
+
+| Property | Value |
+| :--- | :--- |
+| Authentication | Required (`true`) |
+| Controller / Tag | `Miscellaneous APIs` |
+| Request Body Schema | `NaicsInput` |
+| Response Schema | `DataList` |
+
+#### Query Parameters
+
+| Parameter | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `is_autocomplete` | query | boolean | false | - |
+| `page` | query | integer(int32) | true | Page number |
+| `limit` | query | integer(int32) | true | Items per page |
+
+#### Request Body Example
+
+```json
+{
+  "search": "string"
+}
+```
+
+#### Response Example
+
+```json
+{
+  "data": [
+    {
+      "naics_code": "541512",
+      "naics_description": "Computer Systems Design Services"
+    }
+  ],
+  "total": 1
+}
+```

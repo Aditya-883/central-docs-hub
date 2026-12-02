@@ -1,0 +1,67 @@
+---
+id: "get-api-agency-v1-regional-locations"
+title: "GET /api/agency/v1/regional-locations"
+sidebar_position: 2
+description: "Retrieve regional office locations for a specified agency org_key."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../agency-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | `GovCon API` |
+| Endpoints | `1` |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### GET `/api/agency/v1/regional-locations`
+
+Returns regional office locations (title, region, phone, address) for the given agency `org_key`.
+
+| Parameter | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `org_key` | query | integer(int64) | Yes | Agency org_key |
+| `page` | query | integer(int32) | No | Page number (0-based) |
+| `limit` | query | integer(int32) | No | Items per page |
+
+#### Authentication
+
+`org_key` query parameter authentication required.
+
+#### Request Example
+
+```http
+GET /api/agency/v1/regional-locations?org_key=10042&page=0&limit=10 HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Accept: application/json
+```
+
+#### Response Example
+
+```json
+{
+  "content": [
+    {
+      "id": 501,
+      "org_key": 10042,
+      "title": "Northeast Regional Office",
+      "region": "Region 1",
+      "phone": "555-019-2834",
+      "address": "100 Federal Street, Boston, MA 02110"
+    }
+  ],
+  "pageable": {
+    "pageNumber": 0,
+    "pageSize": 10,
+    "offset": 0
+  },
+  "totalElements": 1,
+  "totalPages": 1
+}
+```
+
+#### Error Codes
+
+- `404`: No locations found for the given org_key
+- `500`: Internal server error

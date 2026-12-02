@@ -1,0 +1,55 @@
+---
+id: "get-api-master-v1-award-id"
+title: "GET /api/master/v1/award-id"
+sidebar_position: 17
+description: "Retrieve Award ID master list endpoint documentation."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### GET `/api/master/v1/award-id`
+
+Retrieves the list of award IDs. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all award IDs are returned.
+
+#### Authentication
+`Bearer` token required.
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `keyword` | query | string | No | Search term to filter award IDs. |
+| `search_option` | query | string | No | Search behavior (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
+
+#### Response
+
+| Status | Type | Description |
+| :--- | :--- | :--- |
+| `200 OK` | `Wrapper` | Successful retrieval of the award ID list. |
+| `500 Internal Server Error` | `string` | Internal server error. |
+
+```json
+{
+  "success": true,
+  "status": 200,
+  "message": "Award IDs retrieved successfully",
+  "data": [
+    {
+      "id": "AWARD-2023-001",
+      "name": "Defense Logistics Modernization"
+    },
+    {
+      "id": "AWARD-2023-002",
+      "name": "Cloud Migration Services"
+    }
+  ]
+}
+```

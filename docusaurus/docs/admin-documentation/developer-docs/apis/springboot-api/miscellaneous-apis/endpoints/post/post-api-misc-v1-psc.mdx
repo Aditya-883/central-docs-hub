@@ -1,0 +1,69 @@
+---
+id: "post-api-misc-v1-psc"
+title: "POST /api/misc/v1/psc"
+sidebar_position: 3
+description: "Retrieve all PSC entries with full metadata."
+---
+
+Back to [Method Overview](./post-overview.mdx) | [API Overview](../../miscellaneous-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### POST `/api/misc/v1/psc`
+
+Get all PSC entries with full metadata.
+
+- **Authentication Required:** `true`
+- **Controller/Tag:** `Miscellaneous APIs`
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `page` | `query` | `integer(int32)` | No | Page number for pagination |
+| `limit` | `query` | `integer(int32)` | No | Number of records to return per page |
+
+#### Request Body
+
+- **Schema:** `PscInput`
+
+```json
+{
+  "filter": {},
+  "search": ""
+}
+```
+
+#### Response
+
+- **Schema:** `DataList`
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "code": "1000",
+      "description": "Sample PSC Entry",
+      "metadata": {}
+    }
+  ],
+  "total": 1,
+  "page": 1,
+  "limit": 10
+}
+```
+
+#### Error Codes
+
+| Code | Description |
+| :--- | :--- |
+| `400` | Bad Request - Invalid parameters or request body |
+| `401` | Unauthorized - Authentication token is missing or invalid |
+| `500` | Internal Server Error - An unexpected error occurred on the server |

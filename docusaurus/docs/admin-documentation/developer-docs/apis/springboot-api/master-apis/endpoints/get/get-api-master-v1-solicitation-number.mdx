@@ -1,0 +1,53 @@
+---
+id: "get-api-master-v1-solicitation-number"
+title: "GET /api/master/v1/solicitation-number"
+sidebar_position: 3
+description: "Retrieve the list of solicitation numbers with optional keyword-based filtering."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### GET `/api/master/v1/solicitation-number`
+
+Retrieves the list of solicitation numbers. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all solicitation numbers are returned.
+
+#### Parameters
+
+| Parameter | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `keyword` | query | string | No | Search keyword to filter solicitation numbers. |
+| `search_option` | query | string | No | Matching strategy (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
+
+#### Response
+
+```json
+{
+  "status": "success",
+  "code": 200,
+  "message": "Solicitation numbers retrieved successfully",
+  "data": [
+    {
+      "id": "sol-001",
+      "solicitation_number": "FA8732-21-R-0001",
+      "agency": "Department of the Air Force"
+    },
+    {
+      "id": "sol-002",
+      "solicitation_number": "W912HQ-22-R-0010",
+      "agency": "Department of the Army"
+    }
+  ]
+}
+```
+
+#### Error Codes
+
+- `500: Internal server error`

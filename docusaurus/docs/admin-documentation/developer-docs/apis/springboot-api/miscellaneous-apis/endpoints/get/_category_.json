@@ -1,0 +1,9 @@
+{
+  "label": "GET",
+  "position": 1,
+  "link": {
+    "type": "generated-index",
+    "title": "GET",
+    "description": "Miscellaneous APIs GET endpoints."
+  }
+}

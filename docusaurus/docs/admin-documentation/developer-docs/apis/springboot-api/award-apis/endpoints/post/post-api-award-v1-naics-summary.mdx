@@ -1,0 +1,64 @@
+---
+id: "post-api-award-v1-naics-summary"
+title: "POST /api/award/v1/naics-summary"
+sidebar_position: 6
+description: "Retrieve NAICS summary information for a specific recipient by UEI."
+---
+
+Back to [Method Overview](./post-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
+
+## Endpoints
+
+### POST `/api/award/v1/naics-summary`
+
+Get NAICS summary for a recipient.
+
+| Property | Value |
+| :--- | :--- |
+| **Method** | `POST` |
+| **Path** | `/api/award/v1/naics-summary` |
+| **Authentication** | Required |
+
+#### Query Parameters
+
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `uei` | `string` | **Yes** | Recipient UEI |
+| `page` | `integer(int32)` | No | Page number for pagination |
+| `limit` | `integer(int32)` | No | Maximum number of results per page |
+
+#### Request Body Schema (`Naics`)
+
+```json
+{
+  "naicsCode": "string",
+  "description": "string"
+}
+```
+
+#### Response Schema (`DataList`)
+
+```json
+{
+  "page": 1,
+  "limit": 10,
+  "total": 1,
+  "data": [
+    {
+      "naicsCode": "541512",
+      "description": "Computer Systems Design Services",
+      "totalAwards": 15,
+      "totalObligatedAmount": 4500000.00
+    }
+  ]
+}
+```
+
+#### Error Codes
+
+| Status Code | Description |
+| :--- | :--- |
+| `400` | Bad Request — Missing or invalid query parameters. |
+| `401` | Unauthorized — Missing or invalid authentication token. |
+| `404` | Not Found — No NAICS summary data found for the provided UEI. |
+| `500` | Internal Server Error — An unexpected error occurred on the server. |

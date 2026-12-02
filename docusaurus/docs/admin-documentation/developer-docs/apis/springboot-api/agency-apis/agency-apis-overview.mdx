@@ -1,0 +1,40 @@
+---
+id: "agency-apis-overview"
+title: "Agency APIs Overview"
+sidebar_position: 1
+description: "Overview and configuration reference for the Agency APIs module."
+---
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 8 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Architecture
+
+```mermaid
+flowchart TD
+    Caller["API Client / Caller"] -->|"HTTP Request"| Gateway["API Gateway / Auth"]
+    Gateway -->|"Validates Token"| Controller["GovCon API Controller"]
+    Controller -->|"Invokes Service"| Service["Agency Service Layer"]
+    Service -->|"Queries"| DB[("Database / External Store")]
+    DB -->|"Returns Data"| Service
+    Service -->|"Returns Response"| Controller
+    Controller -->|"HTTP Response"| Caller
+```
+
+## Configuration
+
+- **Authentication**: Required (`auth_required: true`)
+- **Base URL**: `https://nl-govcon-agency-api-qa-internal.nlproducts.net`
+
+## Data
+
+- **Schemas Referenced**: `DataList`, `PeopleSearchCriteria`, `AgencyInput`, `Wrapper`
+
+## Endpoint Overviews
+
+For detailed endpoint documentation, please refer to the following method overviews:
+- [GET Overview](./endpoints/get/get-overview.mdx)
+- [POST Overview](./endpoints/post/post-overview.mdx)

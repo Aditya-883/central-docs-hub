@@ -1,0 +1,61 @@
+---
+id: "get-analytics-settings-rest-v1-0-contacts-configuration"
+title: "GET /analytics-settings-rest/v1.0/contacts/configuration"
+sidebar_position: 5
+description: "Retrieve contact configuration details for the analytics settings platform."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | Global REST API - OpenAPI |
+| Endpoints | 1 |
+| Base path | `https://platform.nlproducts.net/o` |
+
+## Endpoints
+
+### GET `/analytics-settings-rest/v1.0/contacts/configuration`
+
+`[ContactConfiguration] AnalyticsSettingsRest.v1.0.getContactConfiguration`
+
+Retrieves the current contact configuration settings for the analytics platform.
+
+#### Authentication
+
+| Type | Required | Description |
+| :--- | :--- | :--- |
+| Bearer Token / API Key | Yes | Must provide valid platform credentials to access this resource. |
+
+#### Parameters
+
+*None*
+
+#### Request Example
+
+```http
+GET /analytics-settings-rest/v1.0/contacts/configuration HTTP/1.1
+Host: platform.nlproducts.net
+Authorization: Bearer <token>
+Accept: application/json
+```
+
+#### Response
+
+| Status | Description | Schema |
+| :--- | :--- | :--- |
+| `200 OK` | Successful retrieval of contact configuration. | `AnalyticsSettingsRest.v1.0.ContactConfiguration` |
+| `401 Unauthorized` | Authentication token is missing or invalid. | Standard Error |
+| `500 Internal Server Error` | Unexpected server-side error. | Standard Error |
+
+```json
+{
+  "enabled": true,
+  "contactEmail": "support@nlproducts.net",
+  "notificationChannels": [
+    "email",
+    "webhook"
+  ],
+  "retentionDays": 90
+}
+```

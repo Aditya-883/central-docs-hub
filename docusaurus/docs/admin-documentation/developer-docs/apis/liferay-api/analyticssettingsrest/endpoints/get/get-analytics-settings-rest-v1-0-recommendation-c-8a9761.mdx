@@ -1,0 +1,41 @@
+---
+id: "get-analytics-settings-rest-v1-0-recommendation-c-8a9761"
+title: "GET /analytics-settings-rest/v1.0/recommendation/configuration"
+sidebar_position: 13
+description: "Retrieve recommendation configuration settings for analytics."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | Global REST API - OpenAPI |
+| Endpoints | 1 |
+| Base path | `https://platform.nlproducts.net/o` |
+
+## Endpoints
+
+### GET `/analytics-settings-rest/v1.0/recommendation/configuration`
+
+Retrieve recommendation configuration settings for analytics.
+
+| Parameter | Type | In | Description |
+| :--- | :--- | :--- | :--- |
+| `Authorization` | string | header | Required. Bearer token for API authentication. |
+
+:::note[Authentication]
+This endpoint requires authentication (`auth_required: true`).
+:::
+
+#### Response
+
+`AnalyticsSettingsRest.v1.0.RecommendationConfiguration`
+
+```json
+{
+  "recommendationEnabled": true,
+  "modelType": "collaborative-filtering",
+  "maxRecommendations": 10,
+  "updatedDate": "2023-10-01T12:00:00Z"
+}
+```

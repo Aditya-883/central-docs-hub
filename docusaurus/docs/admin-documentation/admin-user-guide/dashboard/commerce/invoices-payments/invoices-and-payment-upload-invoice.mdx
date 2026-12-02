@@ -1,0 +1,36 @@
+---
+id: "invoices-and-payment-upload-invoice"
+title: "Invoices And Payment Upload Invoice"
+sidebar_position: 2
+description: "Initiate the invoice upload process by selecting a recipient and automatically loading their billing terms."
+---
+
+Manage invoices, track payment status, and keep all billing information organized in one place for B2B customers. Access this feature directly from your [Commerce](./commerce.mdx) workspace.
+
+![Invoices And Payment Upload Invoice](/img/admin/012-invoices-and-payment-upload-invoice-screenshot.png)
+
+## Select recipient modal
+
+When you click **Upload Invoice**, the **Select Recipient** modal opens to begin the creation workflow. Pick the recipient name first so that payment terms and seat details fill in automatically.
+
+| Field | Type | Required | Notes |
+| :--- | :--- | :--- | :--- |
+| **Recipient name** | Dropdown / Select | Yes | Select the B2B customer recipient to auto-populate billing terms. |
+
+## Modal actions
+
+| Button | Action |
+| :--- | :--- |
+| **Cancel** | Closes the modal and returns to the main invoices table. |
+| **Continue** | Proceeds to the invoice details form using the selected recipient's profile. |
+
+## Invoice management and filters
+
+The main invoice dashboard organizes billing records by status summary cards (**Outstanding**, **Overdue**, and **Draft**) alongside powerful filter controls.
+
+| Filter / Control | Type | Purpose |
+| :--- | :--- | :--- |
+| **Search by recipient name or invoice number** | Text input | Filter records by entering specific recipient names or invoice numbers. |
+| **All Status** | Dropdown | Filter records by invoice lifecycle status. |
+| **All Payment Method** | Dropdown | Filter records by payment method (such as ACH). |
+| **Upload Invoice** | Button | Opens the **Select Recipient** modal to upload a new invoice. |

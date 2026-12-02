@@ -1,0 +1,63 @@
+---
+id: "post-api-agency-v1-agencies"
+title: "POST /api/agency/v1/agencies"
+sidebar_position: 6
+description: "Get Agency details by searching agencies using filters like agency type and active status."
+---
+
+Back to [Method Overview](./post-overview.mdx) | [API Overview](../../agency-apis-overview.mdx)
+
+## Endpoints
+
+### POST `/api/agency/v1/agencies`
+
+Get Agency details
+
+Search agencies using filters like agency type and active status.
+
+| Property | Value |
+| :--- | :--- |
+| **Authentication** | Required (`true`) |
+| **Controller / Tag** | `Agency APIs` |
+| **Request Schema** | `AgencyInput` |
+| **Response Schema** | `DataList` |
+
+#### Query Parameters
+
+| Parameter | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `page` | `query` | `integer(int32)` | Yes | Page number |
+| `limit` | `query` | `integer(int32)` | Yes | Items per page |
+
+#### Request Body
+
+```json
+{
+  "agencyType": "string",
+  "activeStatus": "boolean"
+}
+```
+
+#### Response Example
+
+```json
+{
+  "page": 1,
+  "limit": 10,
+  "total": 1,
+  "data": [
+    {
+      "agencyId": "string",
+      "agencyName": "string",
+      "agencyType": "string",
+      "activeStatus": true
+    }
+  ]
+}
+```
+
+#### Error Codes
+
+| Status Code | Description |
+| :--- | :--- |
+| `500` | Internal server error |

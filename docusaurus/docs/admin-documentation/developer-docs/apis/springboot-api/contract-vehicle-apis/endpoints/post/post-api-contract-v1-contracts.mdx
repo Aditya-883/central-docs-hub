@@ -1,0 +1,61 @@
+---
+id: "post-api-contract-v1-contracts"
+title: "POST /api/contract/v1/contracts"
+sidebar_position: 4
+description: "Search contract vehicle records based on input filters like parent vendor name etc."
+---
+
+Back to [Method Overview](./post-overview.mdx) | [API Overview](../../contract-vehicle-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### POST `/api/contract/v1/contracts`
+
+Search contract vehicle records based on input filters like parent vendor name etc.
+
+**Authentication:** Required
+
+#### Query Parameters
+
+| Name | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `page` | `integer (int32)` | Yes | Page number |
+| `limit` | `integer (int32)` | Yes | Number of records per page |
+
+#### Request Body (`ContractVehicleInput`)
+
+```json
+{
+  "parentVendorName": "Example Vendor Inc.",
+  "status": "ACTIVE"
+}
+```
+
+#### Response (`DataList`)
+
+```json
+{
+  "data": [
+    {
+      "contractId": "CV-10023",
+      "parentVendorName": "Example Vendor Inc.",
+      "vehicleName": "SEWP V",
+      "status": "ACTIVE"
+    }
+  ],
+  "page": 1,
+  "limit": 10,
+  "totalRecords": 1
+}
+```
+
+#### Error Codes
+
+- `400`: Invalid request body or parameters
+- `500`: Internal server error

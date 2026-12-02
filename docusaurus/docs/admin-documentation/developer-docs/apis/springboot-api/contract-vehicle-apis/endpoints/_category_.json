@@ -1,0 +1,9 @@
+{
+  "label": "Endpoints",
+  "position": 2,
+  "link": {
+    "type": "generated-index",
+    "title": "Endpoints",
+    "description": "Contract Vehicle APIs REST endpoints by HTTP method."
+  }
+}

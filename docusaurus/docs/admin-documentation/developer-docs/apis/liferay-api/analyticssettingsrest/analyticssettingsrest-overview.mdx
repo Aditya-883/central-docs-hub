@@ -1,0 +1,70 @@
+---
+id: "analyticssettingsrest-overview"
+title: "AnalyticsSettingsRest Overview"
+sidebar_position: 1
+description: "High-level overview and architecture for the AnalyticsSettingsRest API module."
+---
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | Global REST API - OpenAPI |
+| Endpoints | 24 |
+| Base path | `https://platform.nlproducts.net/o` |
+
+## Architecture
+
+```mermaid
+flowchart TD
+    subgraph Client["Client Application"]
+        C["Caller"]
+    end
+
+    subgraph Gateway["GovCon360 Gateway"]
+        Auth["Authentication & Security"]
+    end
+
+    subgraph Service["AnalyticsSettingsRest Service"]
+        Controller["API Controller"]
+        Logic["Business Logic Handler"]
+    end
+
+    subgraph Storage["Data Tier"]
+        DB[("Database / Store")]
+    end
+
+    C -->|"HTTPS Request"| Auth
+    Auth -->|"Validates Token"| Controller
+    Controller -->|"Executes"| Logic
+    Logic -->|"Reads / Writes"| DB
+    DB -->|"Returns Data"| Logic
+    Logic -->|"Response"| C
+```
+
+## Configuration
+
+- `auth_required`: `true` (Requires valid API or user session credentials)
+- `Base URL`: `https://platform.nlproducts.net/o`
+
+## Data
+
+The following schemas are referenced within the AnalyticsSettingsRest API module:
+
+- `AnalyticsSettingsRest.v1.0.PageChannel`
+- `AnalyticsSettingsRest.v1.0.Channel`
+- `AnalyticsSettingsRest.v1.0.PageCommerceChannel`
+- `AnalyticsSettingsRest.v1.0.PageContactAccountGroup`
+- `AnalyticsSettingsRest.v1.0.ContactConfiguration`
+- `AnalyticsSettingsRest.v1.0.PageContactOrganization`
+- `AnalyticsSettingsRest.v1.0.PageContactUserGroup`
+- `AnalyticsSettingsRest.v1.0.DataSourceToken`
+- `AnalyticsSettingsRest.v1.0.PageField`
+- `array`
+- `AnalyticsSettingsRest.v1.0.FieldSummary`
+- `AnalyticsSettingsRest.v1.0.RecommendationConfiguration`
+- `AnalyticsSettingsRest.v1.0.PageSite`
+
+## Endpoints
+
+For detailed method specifications, please refer to the respective method overviews:
+- [GET Overview](./endpoints/get/get-overview.mdx)
+- [POST Overview](./endpoints/post/post-overview.mdx)

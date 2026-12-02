@@ -1,0 +1,50 @@
+---
+id: "invoices-and-payment-published"
+title: "Invoices And Payment Published"
+sidebar_position: 5
+description: "Review and publish customer invoices, manage billing details, and verify seat allocations."
+---
+
+![Invoices And Payment Published](/img/admin/015-invoices-and-payment-published-screenshot.png)
+
+The Upload Invoice screen allows you to review, configure, and publish customer invoices with pre-calculated seat allocations and billing periods. Access this page from the **Invoices & Payments** section to generate billing documents.
+
+## Recipient and contract details
+
+Configure the recipient organization and review contract parameters before generating the invoice.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| **Name** | Dropdown | No | Selects the target organization account. |
+| **Contract terms** | Text | No | Displays the agreed contract duration (e.g., 1 year). |
+| **Committed seats** | Text | No | Shows the total number of committed seats. |
+| **Billing period** | Text | No | Defines the billing frequency (e.g., Quarterly). |
+
+## Invoice details and dates
+
+Specify the reference numbers and active dates for the billing cycle.
+
+| Field | Type | Required | Placeholder / Default |
+| --- | --- | --- | --- |
+| **Invoice number** | Text | No | `INV-2026-1318` |
+| **Invoice date** | Date | No | Current date |
+| **Due date** | Date | No | Payment due date |
+| **Billing period start** | Date | No | Start date of the billing window |
+| **Billing period end** | Date | No | End date of the billing window |
+
+## Seats and billing contacts
+
+Review seat allocations and assigned contacts associated with the invoice.
+
+- **Seats:** Displays committed seats and provides a shortcut link to manage users via [User Management](../../../user-profile-account-settings/user-management/user-profile.mdx).
+- **Extra Seats:** Indicates whether any extra seats were added during the billing period.
+- **Billing Contacts:** Lists the designated contacts who receive billing notifications and statements.
+
+## Invoice summary and actions
+
+Review the automated cost calculations and complete your invoice workflow using the action buttons.
+
+- **Invoice Summary:** Pre-fills totals based on committed seats and prorated extra seats. Edit the billing period to automatically recalculate totals.
+- **Cancel:** Discards changes and returns to the previous view.
+- **Save as Draft:** Saves the current invoice configuration without publishing it.
+- **Publish Invoice:** Finalizes and publishes the invoice for the client.

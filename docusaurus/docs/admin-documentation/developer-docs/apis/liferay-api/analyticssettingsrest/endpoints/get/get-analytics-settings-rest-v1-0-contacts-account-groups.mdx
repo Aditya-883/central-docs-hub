@@ -1,0 +1,55 @@
+---
+id: "get-analytics-settings-rest-v1-0-contacts-account-groups"
+title: "GET /analytics-settings-rest/v1.0/contacts/account-groups"
+sidebar_position: 4
+description: "Retrieve a paginated list of contact account groups."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
+
+## GET `/analytics-settings-rest/v1.0/contacts/account-groups`
+
+Retrieves a paginated list of contact account groups based on optional search keywords, sorting parameters, and pagination criteria.
+
+### Authentication
+- **Required**: Yes
+- **Type**: Bearer Token / OAuth2 (Managed via platform gateway)
+
+### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `keywords` | query | string | No | Search keywords to filter contact account groups. |
+| `page` | query | string | No | The page number to return (zero-indexed or one-indexed depending on implementation). |
+| `pageSize` | query | string | No | The number of items to include per page. |
+| `sort` | query | string | No | Sorting criteria in the format `property,direction` (e.g., `name,asc`). |
+
+### Response
+
+- **Status**: `200 OK`
+- **Schema**: `AnalyticsSettingsRest.v1.0.PageContactAccountGroup`
+
+```json
+{
+  "items": [
+    {
+      "id": "12345",
+      "name": "Enterprise Accounts",
+      "description": "Account group for enterprise-tier contacts",
+      "dateCreated": "2023-01-15T09:30:00Z",
+      "dateModified": "2023-06-20T14:15:00Z"
+    }
+  ],
+  "page": "1",
+  "pageSize": "20",
+  "totalCount": 1
+}
+```
+
+### Error Codes
+
+| Status Code | Description |
+| :--- | :--- |
+| `401 Unauthorized` | Authentication token is missing, expired, or invalid. |
+| `403 Forbidden` | The authenticated user lacks permissions to view contact account groups. |
+| `500 Internal Server Error` | An unexpected error occurred on the server while processing the request. |

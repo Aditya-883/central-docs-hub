@@ -1,0 +1,59 @@
+---
+id: "post-api-contract-v1-vendors"
+title: "POST /api/contract/v1/vendors"
+sidebar_position: 2
+description: "Fetch top vendors for a given contract vehicle program based on total award amount."
+---
+
+Back to [Method Overview](./post-overview.mdx) | [API Overview](../../contract-vehicle-apis-overview.mdx)
+
+## Endpoints
+
+### POST `/api/contract/v1/vendors`
+
+Fetch top vendors for a given contract vehicle program based on total award amount.
+
+| Property | Value |
+| :--- | :--- |
+| **Authentication** | Required (`true`) |
+| **Response Schema** | `DataList` |
+
+#### Query Parameters
+
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `program_acronym` | `string` | Yes | Program acronym to search vendors for |
+| `page` | `integer(int32)` | Yes | Page number |
+| `limit` | `integer(int32)` | Yes | Number of records per page |
+
+#### Request Example
+
+```json
+{
+  "program_acronym": "OASIS",
+  "page": 1,
+  "limit": 10
+}
+```
+
+#### Response Example
+
+```json
+{
+  "totalRecords": 1,
+  "page": 1,
+  "limit": 10,
+  "data": [
+    {
+      "vendorName": "Acme Federal Solutions LLC",
+      "totalAwardAmount": 145000000.00,
+      "programAcronym": "OASIS"
+    }
+  ]
+}
+```
+
+#### Error Codes
+
+- `400`: Invalid program acronym or paging parameters
+- `500`: Server error

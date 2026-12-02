@@ -1,0 +1,46 @@
+---
+id: "get-api-master-v1-self-certification"
+title: "GET /api/master/v1/self-certification"
+sidebar_position: 5
+description: "Retrieve self-certification master list endpoint for GovCon API."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
+
+## Endpoints
+
+### GET `/api/master/v1/self-certification`
+
+Retrieves the list of self certification. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all contract key are returned.
+
+| Property | Value |
+| :--- | :--- |
+| **Authentication** | `Required` |
+| **Base Path** | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `keyword` | query | string | No | Optional keyword for filtering results. |
+| `search_option` | query | string | No | Search matching rule (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
+
+#### Response Example
+
+```json
+{
+  "success": true,
+  "status": 200,
+  "data": [
+    {
+      "id": "1",
+      "code": "SBA_8A",
+      "name": "SBA 8(a) Program"
+    }
+  ]
+}
+```
+
+#### Error Codes
+
+- `500`: Internal server error

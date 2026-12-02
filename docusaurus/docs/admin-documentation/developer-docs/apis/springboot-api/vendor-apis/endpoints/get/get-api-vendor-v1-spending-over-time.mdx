@@ -1,0 +1,74 @@
+---
+id: "get-api-vendor-v1-spending-over-time"
+title: "GET /api/vendor/v1/spending-over-time"
+sidebar_position: 3
+description: "Retrieve vendor spending over time by UEI and type."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../vendor-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### GET /api/vendor/v1/spending-over-time
+
+Get agencies vendor by org key.
+
+:::note[Authentication]
+This endpoint requires authentication (`auth_required: true`).
+:::
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `uei` | query | string | Yes | Unique Entity Identifier (UEI) of the vendor. |
+| `type` | query | string | Yes | The spending metric type to filter by. |
+
+#### Request Example
+
+```http
+GET /api/vendor/v1/spending-over-time?uei=ABC123XYZ456&type=obligation HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Authorization: Bearer <token>
+```
+
+#### Response Example
+
+```json
+{
+  "status": "success",
+  "data": {
+    "uei": "ABC123XYZ456",
+    "type": "obligation",
+    "spending_history": [
+      {
+        "fiscal_year": 2021,
+        "amount": 1500000.00
+      },
+      {
+        "fiscal_year": 2022,
+        "amount": 2300000.00
+      },
+      {
+        "fiscal_year": 2023,
+        "amount": 3100000.00
+      }
+    ]
+  }
+}
+```
+
+#### Error Codes
+
+| Status Code | Description |
+| :--- | :--- |
+| `400 Bad Request` | Missing or invalid query parameters (`uei` or `type`). |
+| `401 Unauthorized` | Missing or invalid authentication credentials. |
+| `404 Not Found` | No spending data found for the specified UEI and type. |
+| `500 Internal Server Error` | An unexpected error occurred on the server. |

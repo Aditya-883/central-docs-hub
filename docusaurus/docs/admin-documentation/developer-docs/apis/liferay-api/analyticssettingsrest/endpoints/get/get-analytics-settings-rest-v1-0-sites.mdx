@@ -1,0 +1,46 @@
+---
+id: "get-analytics-settings-rest-v1-0-sites"
+title: "GET /analytics-settings-rest/v1.0/sites"
+sidebar_position: 14
+description: "Retrieve a paginated list of sites via the AnalyticsSettingsRest API."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | Global REST API - OpenAPI |
+| Endpoints | 1 |
+| Base path | `https://platform.nlproducts.net/o` |
+
+## Endpoints
+
+### GET `/analytics-settings-rest/v1.0/sites`
+
+Retrieves a paginated list of sites based on optional search keywords, pagination, and sorting parameters.
+
+| Parameter | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `keywords` | `query` | `string` | No | Search keywords to filter sites |
+| `page` | `query` | `string` | No | Page number for pagination |
+| `pageSize` | `query` | `string` | No | Number of items per page |
+| `sort` | `query` | `string` | No | Sorting criteria for the results |
+
+#### Response
+
+`AnalyticsSettingsRest.v1.0.PageSite`
+
+```json
+{
+  "items": [
+    {
+      "id": 101,
+      "name": "Default Site",
+      "siteKey": "default"
+    }
+  ],
+  "page": 1,
+  "pageSize": 20,
+  "totalCount": 1
+}
+```

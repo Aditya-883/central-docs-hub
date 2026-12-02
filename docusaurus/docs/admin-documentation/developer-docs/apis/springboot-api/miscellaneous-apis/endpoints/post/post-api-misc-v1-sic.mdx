@@ -1,0 +1,61 @@
+---
+id: "post-api-misc-v1-sic"
+title: "POST /api/misc/v1/sic"
+sidebar_position: 2
+description: "Fetches a paginated list of SIC records using the POST /api/misc/v1/sic endpoint."
+---
+
+Back to [Method Overview](./post-overview.mdx) | [API Overview](../../miscellaneous-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### POST `/api/misc/v1/sic`
+
+Fetches a paginated list of SIC records (Standard Industrial Classification).
+
+**Authentication:** Required (`true`)
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `page` | query | integer(int32) | Yes | Page number |
+| `limit` | query | integer(int32) | Yes | Items per page |
+
+#### Request Body
+
+- **Schema:** `SicInput`
+
+```json
+{
+  "search": "technology"
+}
+```
+
+#### Response
+
+- **Schema:** `DataList`
+
+```json
+{
+  "total": 1,
+  "page": 1,
+  "limit": 10,
+  "data": [
+    {
+      "code": "7371",
+      "description": "Computer Programming Services"
+    }
+  ]
+}
+```
+
+#### Error Codes
+
+- `500`: Internal server error

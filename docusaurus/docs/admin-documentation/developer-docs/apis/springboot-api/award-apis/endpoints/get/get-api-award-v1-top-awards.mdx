@@ -1,0 +1,59 @@
+---
+id: "get-api-award-v1-top-awards"
+title: "GET /api/award/v1/top/awards"
+sidebar_position: 3
+description: "Retrieve top awards for a specified recipient by UEI."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
+
+## Endpoints
+
+### GET `/api/award/v1/top/awards`
+
+Get top awards for a specified recipient using their Unique Entity Identifier (UEI).
+
+| Property | Value |
+| :--- | :--- |
+| **Authentication** | Required (`Bearer Token`) |
+| **Response Schema** | `Wrapper` |
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `uei` | query | `string` | Yes | Recipient Unique Entity Identifier (UEI) |
+
+#### Example Request
+
+```http
+GET /api/award/v1/top/awards?uei=ABC123XYZ789 HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Authorization: Bearer <token>
+```
+
+#### Example Response
+
+```json
+{
+  "success": true,
+  "status": 200,
+  "message": "Top awards retrieved successfully",
+  "data": [
+    {
+      "awardId": "AWARD-2023-001",
+      "title": "Enterprise Cloud Migration",
+      "agency": "Department of Defense",
+      "amount": 1500000.00,
+      "awardDate": "2023-05-15"
+    },
+    {
+      "awardId": "AWARD-2023-002",
+      "title": "Cybersecurity Assessment Support",
+      "agency": "Department of Homeland Security",
+      "amount": 750000.00,
+      "awardDate": "2023-08-20"
+    }
+  ]
+}
+```

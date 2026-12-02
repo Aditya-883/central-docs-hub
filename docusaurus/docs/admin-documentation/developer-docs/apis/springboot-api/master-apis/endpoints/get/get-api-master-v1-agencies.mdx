@@ -1,0 +1,53 @@
+---
+id: "get-api-master-v1-agencies"
+title: "GET /api/master/v1/agencies"
+sidebar_position: 18
+description: "Retrieve Agency master list via the GovCon API."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### GET /api/master/v1/agencies
+
+Retrieves the list of agencies. With `search_option` `CONTAINS`, `STARTS_WITH`, `PREFIX`, `FUZZY`, `PHRASE` or `ALL` the keyword is a typeahead search: the last word matches as a prefix, words may contain typos, the full agency name and acronym (DOD, NASA) also match, and results are ranked best first with departments ahead of sub-agencies. `EXACT`, `ENDS_WITH` and the other options keep their literal SQL meaning. `page` (0-based) and `limit` page the results; without a limit up to 1000 rows are returned. If no keyword is provided, departments come first.
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `keyword` | query | string | No | Search keyword for filtering agencies. |
+| `search_option` | query | string | No | Search matching strategy (`CONTAINS`, `STARTS_WITH`, `PREFIX`, `FUZZY`, `PHRASE`, `ALL`, `EXACT`, `ENDS_WITH`). |
+| `page` | query | integer(int32) | No | 0-based page index for pagination. |
+| `limit` | query | integer(int32) | No | Maximum number of records to return (defaults up to 1000). |
+
+#### Response
+
+`ResponseEntity<Wrapper>`
+
+```json
+{
+  "content": [
+    {
+      "id": "1",
+      "name": "Department of Defense",
+      "acronym": "DOD",
+      "type": "Department"
+    }
+  ],
+  "page": 0,
+  "limit": 20,
+  "totalElements": 1
+}
+```
+
+#### Error Codes
+
+- `500`: Internal server error

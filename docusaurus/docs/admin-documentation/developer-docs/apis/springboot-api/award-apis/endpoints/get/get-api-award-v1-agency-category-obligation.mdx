@@ -1,0 +1,42 @@
+---
+id: "get-api-award-v1-agency-category-obligation"
+title: "GET /api/award/v1/agency-category-obligation"
+sidebar_position: 18
+description: "Retrieve category obligation (PG) by agency organization key."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### GET `/api/award/v1/agency-category-obligation`
+
+Get category obligation (PG) by agency org key.
+
+:::note[Authentication]
+This endpoint requires authentication (`auth_required: true`).
+:::
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `org_key` | query | integer(int64) | **Yes** | Organization key identifier |
+| `agency_type` | query | string | **Yes** | Type of agency |
+| `agency_tier` | query | string | **Yes** | Tier level of agency |
+
+#### Response
+
+```json
+{
+  "status": "success",
+  "code": 200,
+  "data": {}
+}
+```

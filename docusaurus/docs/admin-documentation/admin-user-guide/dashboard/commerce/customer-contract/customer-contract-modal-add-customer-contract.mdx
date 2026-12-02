@@ -1,0 +1,31 @@
+---
+id: "customer-contract-modal-add-customer-contract"
+title: "Customer Contract Modal Add Customer Contract"
+sidebar_position: 2
+description: "Use the Add Customer Contract modal to define pricing, seat allocations, and billing terms for client accounts."
+---
+
+![Customer Contract Modal Add Customer Contract](/img/admin/010-customer-contract-modal-add-customer-contract-screenshot.png)
+
+The **Add Customer Contract** modal allows administrators to establish new contractual agreements, seat allocations, and pricing structures for client accounts managed within [⚙️ Accounts](../../accounts/accounts-home.mdx). 
+
+## Add Customer Contract fields
+
+Complete the form fields within the modal to create a new contract:
+
+| Field | Type | Required | Notes |
+| :--- | :--- | :--- | :--- |
+| **Recipient Name** | Dropdown | Yes | Select the target customer or account recipient for the contract. |
+| **Start Date** | Date Picker | Yes | The calendar start date for the contract term (**mm/dd/yyyy**). |
+| **End Date** | Date Picker | Yes | The calendar expiration date for the contract term (**mm/dd/yyyy**). |
+| **Committed Seats** | Number | Yes | Total number of user seats allocated under the agreement. |
+| **Billing Frequency** | Dropdown | Yes | Select the recurring billing interval (e.g., **Quarterly**). |
+| **Free trial (customer does not pay invoices)** | Checkbox | No | Enable if the contract period is a complimentary trial. |
+| **Committed Price / Seat / Quarter** | Number | No | The standard rate billed per committed seat per quarter. |
+| **Extra Price / Seat / Quarter** | Number | No | The rate billed for any seats exceeding the committed allocation. |
+| **Prorated Price / Seat / Day** | Number | No | Daily rate applied for mid-term seat adjustments. |
+
+## Contract actions
+
+1. Review the entered terms and pricing details for accuracy.
+2. Click **Add Customer Contract** to save and apply the new agreement, or click **Cancel** to discard the changes and return to the main contract list.

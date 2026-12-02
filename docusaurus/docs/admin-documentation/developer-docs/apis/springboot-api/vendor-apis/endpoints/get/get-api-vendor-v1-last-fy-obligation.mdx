@@ -1,0 +1,60 @@
+---
+id: "get-api-vendor-v1-last-fy-obligation"
+title: "GET /api/vendor/v1/last-fy-obligation"
+sidebar_position: 4
+description: "Retrieve the last fiscal year obligation details for a vendor."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../vendor-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### GET `/api/vendor/v1/last-fy-obligation`
+
+Get vendor last fy obligation
+
+**Authentication:** Required (`Bearer` token)
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `uei` | query | string | Yes | Unique Entity Identifier (UEI) of the vendor. |
+
+#### Request Example
+
+```http
+GET /api/vendor/v1/last-fy-obligation?uei=ABC123XYZ890 HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Authorization: Bearer <token>
+```
+
+#### Response Example
+
+```json
+{
+  "status": "success",
+  "code": 200,
+  "data": {
+    "uei": "ABC123XYZ890",
+    "fiscalYear": 2023,
+    "totalObligation": 1250000.00,
+    "currency": "USD"
+  }
+}
+```
+
+#### Error Codes
+
+| Status Code | Description |
+| :--- | :--- |
+| `400 Bad Request` | Missing or invalid `uei` query parameter. |
+| `401 Unauthorized` | Missing or invalid authentication token. |
+| `404 Not Found` | Vendor not found for the provided UEI. |
+| `500 Internal Server Error` | An unexpected error occurred on the server. |

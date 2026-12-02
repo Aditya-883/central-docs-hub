@@ -1,0 +1,49 @@
+---
+id: "get-api-master-v1-contract-key"
+title: "GET /api/master/v1/contract-key"
+sidebar_position: 13
+description: "Retrieve Contract key master list endpoint documentation."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
+
+## Endpoints
+
+### GET `/api/master/v1/contract-key`
+
+Retrieves the list of contract key. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all contract key are returned.
+
+#### Authentication
+- **Required**: `true`
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `keyword` | `query` | `string` | No | Optional keyword-based search string. |
+| `search_option` | `query` | `string` | No | Search option such as `EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`. |
+
+#### Response
+
+- **Schema**: `Wrapper`
+
+```json
+{
+  "success": true,
+  "code": 200,
+  "message": "Success",
+  "data": [
+    {
+      "contractKeyId": "CK-1001",
+      "contractName": "Enterprise Software Licensing",
+      "agency": "Department of Defense"
+    }
+  ]
+}
+```
+
+#### Error Codes
+
+| Status Code | Description |
+| :--- | :--- |
+| `500` | Internal server error |

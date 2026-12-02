@@ -1,0 +1,43 @@
+---
+id: "get-api-award-v1-subawards-total-amount"
+title: "GET /api/award/v1/subawards/total-amount"
+sidebar_position: 4
+description: "Retrieve the total subaward amount for a parent award PIID."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### GET `/api/award/v1/subawards/total-amount`
+
+Get total subaward amount for a parent award PIID (PG).
+
+**Authentication:** Required (`true`)
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `parent_award_pi_id` | query | string | Yes | Parent Award PIID |
+| `page` | query | integer(int32) | No | - |
+| `limit` | query | integer(int32) | No | - |
+
+#### Response
+
+**Schema:** `DataList`
+
+```json
+{
+  "data": [],
+  "total": 0,
+  "page": 1,
+  "limit": 10
+}
+```

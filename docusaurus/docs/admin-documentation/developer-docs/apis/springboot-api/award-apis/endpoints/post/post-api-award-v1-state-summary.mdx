@@ -1,0 +1,61 @@
+---
+id: "post-api-award-v1-state-summary"
+title: "POST /api/award/v1/state-summary"
+sidebar_position: 4
+description: "Retrieve state summary metrics for a recipient UEI."
+---
+
+Back to [Method Overview](./post-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### POST `/api/award/v1/state-summary`
+
+Get state summary for a recipient UEI (awards)
+
+- **Authentication:** Required (`Bearer` token)
+- **Controller/Tag:** `Award APIs`
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `uei` | query | `string` | Yes | Recipient UEI |
+| `page` | query | `integer(int32)` | No | - |
+| `limit` | query | `integer(int32)` | No | - |
+
+#### Request Body
+
+- **Schema:** `State`
+
+```json
+{
+  "state": "VA",
+  "fiscalYear": 2024
+}
+```
+
+#### Response
+
+- **Schema:** `DataList`
+
+```json
+{
+  "total": 1,
+  "page": 1,
+  "limit": 10,
+  "data": [
+    {
+      "state": "VA",
+      "totalAwards": 45,
+      "totalObligationAmount": 1250000.00
+    }
+  ]
+}
+```

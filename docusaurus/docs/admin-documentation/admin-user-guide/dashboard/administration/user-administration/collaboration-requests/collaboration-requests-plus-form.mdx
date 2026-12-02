@@ -1,0 +1,41 @@
+---
+id: "collaboration-requests-plus-form"
+title: "Collaboration Requests Plus Form"
+sidebar_position: 2
+description: "Manage individual collaboration requests using detailed contact and status tracking fields."
+---
+
+![Collaboration Requests Plus Form](/img/admin/024-collaboration-requests-plus-form-screenshot.png)
+
+Review and update incoming collaboration requests through the **Administration** menu under **Collaboration Requests**.
+
+## General information fields
+
+The **General** section captures the submitter's contact details and inquiry message.
+
+| Field | Type | Required | Notes |
+| :--- | :--- | :--- | :--- |
+| **First Name** | Text | No | Submitter's given name. |
+| **Last Name** | Text | No | Submitter's family name. |
+| **Company Name** | Text | No | Organization associated with the request. |
+| **Email Address** | Text | No | Submitter's contact email. |
+| **Phone Number** | Text | No | Submitter's contact telephone number. |
+| **Message** | Textarea | No | Submitter's inquiry or notes (up to 1000 characters). |
+
+## Action status and metadata
+
+The **Actions** section and record metadata allow administrators to track request status and timestamps.
+
+| Field / Button | Type | Required | Notes |
+| :--- | :--- | :--- | :--- |
+| **Application Status** | Dropdown | Yes | Current status of the request (e.g., **Pending**). |
+| **ID** | Text | No | System-generated unique record identifier. |
+| **Create Date** | Date | No | Timestamp indicating when the record was created. |
+| **Modified Date** | Date | No | Timestamp indicating when the record was last updated. |
+
+## Form actions
+
+Use the buttons at the bottom of the form to manage your changes:
+
+* **Save**: Commits updates made to the collaboration request.
+* **Cancel**: Discards unsaved changes and returns to the previous view.

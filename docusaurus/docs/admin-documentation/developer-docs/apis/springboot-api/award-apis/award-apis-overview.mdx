@@ -1,0 +1,66 @@
+---
+id: "award-apis-overview"
+title: "Award APIs Overview"
+sidebar_position: 1
+description: "High-level overview of the GovCon360 Award APIs module architecture, configuration, and data structures."
+---
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | `GovCon API` |
+| Endpoints | `25` |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Architecture
+
+```mermaid
+flowchart TD
+    subgraph Client["API Caller"]
+        C["Client Application"]
+    end
+
+    subgraph Gateway["GovCon Gateway"]
+        G["API Gateway & Auth"]
+    end
+
+    subgraph Service["GovCon API Service"]
+        S["Award Controller (Python / Spring)"]
+    end
+
+    subgraph Storage["Data Tier"]
+        DB[("GovCon Database")]
+    end
+
+    C -->|"HTTP Request (Bearer Token)"| G
+    G -->|"Authenticates & Routes"| S
+    S -->|"Queries"| DB
+    DB -->|"Returns Data"| S
+    S -->|"HTTP Response"| C
+```
+
+## Configuration
+
+- **Authentication**: Requires a valid Bearer token for all requests (`auth_required: true`).
+- **Base URL**: `https://nl-govcon-agency-api-qa-internal.nlproducts.net`
+- **Headers**: Standard `Authorization: Bearer <token>` and `Content-Type: application/json` required.
+
+## Data
+
+The Award APIs module references the following schemas and data structures:
+
+- `SubAwardInput`
+- `DataList`
+- `State`
+- `Psc`
+- `Naics`
+- `AwardInput`
+- `AgencyVendor`
+- `AgencyCode`
+- `Wrapper`
+
+## Endpoint Method Overviews
+
+For detailed information on individual endpoints, consult the method-specific overviews:
+
+- [GET Overview](./endpoints/get/get-overview.mdx)
+- [POST Overview](./endpoints/post/post-overview.mdx)

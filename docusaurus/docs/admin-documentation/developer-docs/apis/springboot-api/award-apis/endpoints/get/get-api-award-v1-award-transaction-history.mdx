@@ -1,0 +1,59 @@
+---
+id: "get-api-award-v1-award-transaction-history"
+title: "GET /api/award/v1/award-transaction-history"
+sidebar_position: 13
+description: "Retrieve award transaction history by contract number."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
+
+## Endpoints
+
+### GET `/api/award/v1/award-transaction-history`
+
+Get award transactions by contract number.
+
+| Property | Value |
+| :--- | :--- |
+| **Authentication** | Required (`Bearer Token`) |
+| **Base Path** | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `award_id` | query | string | **Yes** | Contract Number |
+| `page` | query | integer (int32) | No | Page number for pagination |
+| `limit` | query | integer (int32) | No | Number of records per page |
+
+#### Response
+
+| Status | Type | Description |
+| :--- | :--- | :--- |
+| `200 OK` | `DataList` | Successful retrieval of award transaction history. |
+| `400 Bad Request` | `Error` | Missing or invalid query parameters. |
+| `401 Unauthorized` | `Error` | Authentication token is missing or expired. |
+
+```json
+{
+  "page": 1,
+  "limit": 10,
+  "total": 2,
+  "items": [
+    {
+      "transaction_id": "TRX-2023-001",
+      "award_id": "CONT-998877",
+      "action_date": "2023-01-15",
+      "obligation_amount": 150000.00,
+      "description": "Initial funding obligation"
+    },
+    {
+      "transaction_id": "TRX-2023-002",
+      "award_id": "CONT-998877",
+      "action_date": "2023-06-20",
+      "obligation_amount": 50000.00,
+      "description": "Option period funding modification"
+    }
+  ]
+}
+```

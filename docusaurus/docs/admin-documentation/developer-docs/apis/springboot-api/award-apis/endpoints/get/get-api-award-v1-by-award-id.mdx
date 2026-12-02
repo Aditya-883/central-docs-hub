@@ -1,0 +1,59 @@
+---
+id: "get-api-award-v1-by-award-id"
+title: "GET /api/award/v1/by-award-id"
+sidebar_position: 12
+description: "Fetch full award details for a specific PIID (Procurement Instrument Identifier)."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+| Endpoints | `1` |
+
+## Endpoints
+
+### GET `/api/award/v1/by-award-id`
+
+Fetch full award details for a specific PIID (Procurement Instrument Identifier).
+
+:::note[Authentication Required]
+This endpoint requires authentication. Include your bearer token in the `Authorization` header.
+:::
+
+#### Query Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `award-id` | `query` | `string` | **Yes** | Award Id |
+
+#### Example Request
+
+```bash
+curl -X GET "https://nl-govcon-agency-api-qa-internal.nlproducts.net/api/award/v1/by-award-id?award-id=123456789" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+#### Example Response
+
+```json
+{
+  "data": [
+    {
+      "awardId": "123456789",
+      "piid": "ABC123456789",
+      "agency": "Department of Example",
+      "amount": 150000.00,
+      "status": "Active"
+    }
+  ]
+}
+```
+
+#### Error Codes
+
+| Code | Description |
+| :--- | :--- |
+| `400` | Missing or invalid PIID |
+| `500` | Server error |

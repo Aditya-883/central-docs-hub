@@ -1,0 +1,67 @@
+---
+id: "get-api-award-v1-pop-timeline"
+title: "GET /api/award/v1/pop-timeline"
+sidebar_position: 7
+description: "Retrieve the Period of Performance timeline for a specific contract and award type."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### GET `/api/award/v1/pop-timeline`
+
+Get Period of Performance Timeline.
+
+:::note[Authentication]
+This endpoint requires authentication (`auth_required: true`).
+:::
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `contract_number` | query | string | Yes | The contract number to query. |
+| `award_type` | query | string | Yes | The type of award. |
+
+#### Request Example
+
+```http
+GET /api/award/v1/pop-timeline?contract_number=GS-35F-0119Y&award_type=CONTRACT HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Authorization: Bearer <token>
+```
+
+#### Response Example
+
+```json
+{
+  "status": "SUCCESS",
+  "code": 200,
+  "data": {
+    "contract_number": "GS-35F-0119Y",
+    "award_type": "CONTRACT",
+    "start_date": "2020-01-01",
+    "end_date": "2025-12-31",
+    "total_duration_months": 72,
+    "timeline_milestones": [
+      {
+        "phase": "Base Period",
+        "start_date": "2020-01-01",
+        "end_date": "2020-12-31"
+      },
+      {
+        "phase": "Option Period 1",
+        "start_date": "2021-01-01",
+        "end_date": "2021-12-31"
+      }
+    ]
+  }
+}
+```

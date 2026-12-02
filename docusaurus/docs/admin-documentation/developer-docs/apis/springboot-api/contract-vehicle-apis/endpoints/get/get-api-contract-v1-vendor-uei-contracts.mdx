@@ -1,0 +1,47 @@
+---
+id: "get-api-contract-v1-vendor-uei-contracts"
+title: "GET /api/contract/v1/vendor/{uei}/contracts"
+sidebar_position: 2
+description: "Retrieve distinct contract numbers, keys, and titles for a vendor by UEI."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../contract-vehicle-apis-overview.mdx)
+
+## `GET` `/api/contract/v1/vendor/{uei}/contracts`
+
+Get distinct contract number, key and title for a vendor by UEI.
+
+| Property | Value |
+| :--- | :--- |
+| Authentication | Required |
+| Controller / Tag | Contract Vehicle APIs |
+| Response Schema | `Wrapper` |
+
+### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `uei` | path | string | Yes | Vendor UEI |
+
+### Response Example
+
+```json
+{
+  "success": true,
+  "data": [
+    {
+      "contractNumber": "GS-35F-0143N",
+      "contractKey": "CNT-987654",
+      "contractTitle": "Enterprise IT Solutions Schedule"
+    }
+  ],
+  "error": null
+}
+```
+
+### Error Codes
+
+| Code | Description |
+| :--- | :--- |
+| `400` | Invalid UEI |
+| `500` | Server error |

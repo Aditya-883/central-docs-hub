@@ -1,0 +1,49 @@
+---
+id: "get-api-award-v1-recipient-unique-awards-summary"
+title: "GET /api/award/v1/recipient-unique-awards-summary"
+sidebar_position: 5
+description: "Retrieve the unique award count and total obligation for a recipient by UEI."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### GET `/api/award/v1/recipient-unique-awards-summary`
+
+Returns the total number of unique award IDs and the sum of total obligations for the given recipient UEI.
+
+:::note[Authentication Required]
+This endpoint requires a valid authentication token.
+:::
+
+#### Parameters
+
+| Parameter | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `uei` | query | string | Yes | Recipient UEI |
+
+#### Response Example
+
+```json
+{
+  "data": [
+    {
+      "uniqueAwardCount": 15,
+      "totalObligation": 4500000.00
+    }
+  ]
+}
+```
+
+#### Error Codes
+
+| Error Code | Description |
+| :--- | :--- |
+| `400` | Missing or invalid UEI |
+| `500` | Server error |

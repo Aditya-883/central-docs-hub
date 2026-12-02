@@ -1,0 +1,46 @@
+---
+id: "get-analytics-settings-rest-v1-0-commerce-channels"
+title: "GET /analytics-settings-rest/v1.0/commerce-channels"
+sidebar_position: 3
+description: "Retrieve a paginated list of commerce channels for analytics settings."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
+
+## Endpoints
+
+### GET `/analytics-settings-rest/v1.0/commerce-channels`
+
+Retrieve a paginated list of commerce channels for analytics settings.
+
+- **Summary**: `[CommerceChannel] AnalyticsSettingsRest.v1.0.getCommerceChannelsPage`
+- **Authentication**: Required (`true`)
+- **Controller/Tag**: `AnalyticsSettingsRest`
+
+#### Parameters
+
+| Name | Location | Data Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `keywords` | `query` | `string` | No | Search keywords to filter commerce channels. |
+| `page` | `query` | `string` | No | Page number for pagination. |
+| `pageSize` | `query` | `string` | No | Number of items per page. |
+| `sort` | `query` | `string` | No | Sorting criteria for the results. |
+
+#### Response
+
+- **Schema**: `AnalyticsSettingsRest.v1.0.PageCommerceChannel`
+
+```json
+{
+  "items": [
+    {
+      "id": 101,
+      "name": "Main Storefront Channel",
+      "channelType": "B2C"
+    }
+  ],
+  "page": 1,
+  "pageSize": 20,
+  "totalCount": 1
+}
+```

@@ -1,0 +1,32 @@
+---
+id: "post-api-vendor-v1-countries"
+title: "POST /api/vendor/v1/countries"
+sidebar_position: 7
+description: "Fetch a list of unique countries where vendors are located."
+---
+
+Back to [Method Overview](./post-overview.mdx) | [API Overview](../../vendor-apis-overview.mdx)
+
+## Endpoints
+
+### POST `/api/vendor/v1/countries`
+
+Fetch a list of unique countries where vendors are located.
+
+| Property | Value |
+| :--- | :--- |
+| Authentication | Required (`true`) |
+| Response Schema | `DataList` |
+
+#### Query Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `page` | `query` | `integer(int32)` | Yes | Page number |
+| `limit` | `query` | `integer(int32)` | Yes | Items per page |
+
+#### Error Codes
+
+| Status Code | Description |
+| :--- | :--- |
+| `500` | Internal server error |

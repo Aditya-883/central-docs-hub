@@ -1,0 +1,56 @@
+---
+id: "get-api-contract-v1-agency-summary"
+title: "GET /api/contract/v1/agency-summary"
+sidebar_position: 8
+description: "Retrieve contract summary by funding agency top-tier org key."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../contract-vehicle-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### GET /api/contract/v1/agency-summary
+
+Group contract vehicle data by contract key and title, showing total obligations and record count.
+
+#### Authentication
+- Required: `true`
+
+#### Query Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `funding_org_key` | query | `integer(int32)` | Yes | Funding agency top-tier org key |
+| `page` | query | `integer(int32)` | Yes | Page number |
+| `limit` | query | `integer(int32)` | Yes | Number of records per page |
+
+#### Response
+
+- Schema: `DataList`
+
+```json
+{
+  "total_records": 15,
+  "page": 1,
+  "limit": 10,
+  "data": [
+    {
+      "contract_key": 10452,
+      "contract_title": "Enterprise IT Support Services",
+      "total_obligations": 4525000.00,
+      "record_count": 3
+    }
+  ]
+}
+```
+
+#### Error Codes
+
+- `400`: Invalid input or parameters
+- `500`: Internal server error

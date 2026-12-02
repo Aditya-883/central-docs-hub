@@ -1,0 +1,69 @@
+---
+id: "post-api-agency-v1-people"
+title: "POST /api/agency/v1/people"
+sidebar_position: 3
+description: "Retrieve vendor contacts and people data."
+---
+
+Back to [Method Overview](./post-overview.mdx) | [API Overview](../../agency-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### POST `/api/agency/v1/people`
+
+Get Vendor Contacts
+
+Get Vendors people data.
+
+- **Authentication Required**: `true`
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `page` | query | integer(int32) | Yes | Page number (0-based) |
+| `limit` | query | integer(int32) | Yes | Items per page |
+
+#### Request Body Schema
+
+`PeopleSearchCriteria`
+
+```json
+{
+  "vendorId": "string",
+  "name": "string",
+  "active": true
+}
+```
+
+#### Response
+
+`DataList`
+
+```json
+{
+  "content": [
+    {
+      "id": "string",
+      "firstName": "string",
+      "lastName": "string",
+      "email": "string",
+      "phone": "string"
+    }
+  ],
+  "page": 0,
+  "limit": 10,
+  "totalElements": 1
+}
+```
+
+#### Error Codes
+
+- `400`: Invalid input parameters
+- `500`: Internal server error

@@ -1,0 +1,45 @@
+---
+id: "get-api-contract-v1-contract"
+title: "GET /api/contract/v1/contract"
+sidebar_position: 7
+description: "Fetch contract vehicle details using the Procurement Instrument Identifier (PIID)."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../contract-vehicle-apis-overview.mdx)
+
+## Endpoints
+
+### GET `/api/contract/v1/contract`
+
+Fetch contract vehicle details using the Procurement Instrument Identifier (PIID).
+
+| Property | Value |
+| :--- | :--- |
+| **Authentication** | Required (`true`) |
+| **Response Schema** | `DataList` |
+
+#### Query Parameters
+
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `piid` | `string` | Yes | Procurement Instrument Identifier (PIID) |
+
+#### Error Codes
+
+- `400`: Invalid PIID
+- `500`: Internal server error
+
+#### Response Example (`200 OK`)
+
+```json
+{
+  "status": "success",
+  "data": {
+    "piid": "GS00F000AA",
+    "contractName": "Enterprise IT Support Services",
+    "agency": "Department of Defense",
+    "effectiveDate": "2023-01-01",
+    "expirationDate": "2028-12-31"
+  }
+}
+```

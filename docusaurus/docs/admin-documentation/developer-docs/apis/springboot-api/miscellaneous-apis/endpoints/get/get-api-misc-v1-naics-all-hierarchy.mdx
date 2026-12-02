@@ -1,0 +1,63 @@
+---
+id: "get-api-misc-v1-naics-all-hierarchy"
+title: "GET /api/misc/v1/naics/all/hierarchy"
+sidebar_position: 6
+description: "Retrieve the complete NAICS hierarchy as a tree structure."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../miscellaneous-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### GET /api/misc/v1/naics/all/hierarchy
+
+Retrieves the complete NAICS (North American Industry Classification System) hierarchy as a tree structure. Each node contains its child NAICS classifications based on the parent-child relationship.
+
+**Authentication:** Required (`Bearer` token)
+
+#### Parameters
+
+*None*
+
+#### Request Example
+
+```http
+GET /api/misc/v1/naics/all/hierarchy HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Authorization: Bearer <token>
+```
+
+#### Response Example
+
+```json
+{
+  "success": true,
+  "status": 200,
+  "message": "NAICS hierarchy retrieved successfully",
+  "data": [
+    {
+      "code": "11",
+      "title": "Agriculture, Forestry, Fishing and Hunting",
+      "children": [
+        {
+          "code": "111",
+          "title": "Crop Production",
+          "children": []
+        }
+      ]
+    }
+  ]
+}
+```
+
+#### Error Codes
+
+| Code | Description |
+| :--- | :--- |
+| `500` | Internal server error |

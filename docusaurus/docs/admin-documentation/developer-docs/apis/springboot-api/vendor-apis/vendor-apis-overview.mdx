@@ -1,0 +1,42 @@
+---
+id: "vendor-apis-overview"
+title: "Vendor APIs Overview"
+sidebar_position: 1
+description: "High-level overview of the GovCon API Vendor module architecture, configuration, and schemas."
+---
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 12 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Architecture
+
+```mermaid
+flowchart TD
+    Caller["API Client"] --> Gateway["API Gateway & Auth"]
+    Gateway --> Controller["Vendor Controller"]
+    Controller --> Service["Vendor Service Layer"]
+    Service --> Database[("Database / External Store")]
+    Database --> Service
+    Service --> Controller
+    Controller --> Gateway
+    Gateway --> Caller
+```
+
+## Configuration
+
+- Authentication: Required (`auth_required: true`)
+- Base URL: `https://nl-govcon-agency-api-qa-internal.nlproducts.net`
+
+## Data
+
+- Schemas: `VendorInput`, `DataList`, `Wrapper`, `SbaEntities`, `PeopleSearchCriteria`
+- Sample Paths: `/api/vendor/v1/vendors`, `/api/vendor/v1/states`, `/api/vendor/v1/sba-entities`, `/api/vendor/v1/people`, `/api/vendor/v1/ordered-vendors`, `/api/vendor/v1/countries`, `/api/vendor/v1/cities`, `/api/vendor/v1/associates`, `/api/vendor/v1/spending-over-time`, `/api/vendor/v1/last-fy-obligation`
+
+## Method Overviews
+
+For detailed endpoint breakdowns, please refer to the following method overviews:
+- [GET Overview](./endpoints/get/get-overview.mdx)
+- [POST Overview](./endpoints/post/post-overview.mdx)

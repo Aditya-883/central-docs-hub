@@ -1,0 +1,47 @@
+---
+id: "get-analytics-settings-rest-v1-0-fields-orders"
+title: "GET /analytics-settings-rest/v1.0/fields/orders"
+sidebar_position: 9
+description: "Retrieve a paginated list of order fields using the AnalyticsSettingsRest API."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
+
+## Endpoints
+
+### GET `/analytics-settings-rest/v1.0/fields/orders`
+
+Retrieve a paginated list of order fields for analytics configuration.
+
+| Property | Value |
+| :--- | :--- |
+| **Authentication** | `Bearer Token` (`auth_required: true`) |
+| **Controller** | `AnalyticsSettingsRest` |
+| **Response Schema** | `AnalyticsSettingsRest.v1.0.PageField` |
+
+#### Query Parameters
+
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `keyword` | `string` | No | Search keyword to filter order fields. |
+| `page` | `string` | No | Page number for pagination. |
+| `pageSize` | `string` | No | Number of items per page. |
+| `sort` | `string` | No | Sorting criteria for the results. |
+
+#### Response Example
+
+```json
+{
+  "page": 1,
+  "pageSize": 20,
+  "totalCount": 1,
+  "items": [
+    {
+      "id": "field_order_1",
+      "name": "OrderDate",
+      "label": "Order Date",
+      "type": "datetime"
+    }
+  ]
+}
+```

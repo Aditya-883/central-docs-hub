@@ -1,0 +1,44 @@
+---
+id: "get-api-contract-v1-vehicle-classification"
+title: "GET /api/contract/v1/vehicle/classification"
+sidebar_position: 4
+description: "Retrieve contract vehicle classification data by contract key."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../contract-vehicle-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | `Internal Gateway` |
+| Endpoints | `1` |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### GET `/api/contract/v1/vehicle/classification`
+
+Get contract vehicle classification.
+
+- **Authentication Required:** `true`
+
+#### Query Parameters
+
+| Name | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `idv_group` | `string` | **Yes** | Contract key |
+
+#### Response
+
+- **Schema:** `Wrapper`
+
+```json
+{
+  "success": true,
+  "status": 200,
+  "message": "Success",
+  "data": {
+    "classification": "IDIQs",
+    "idv_group": "GS00Q16WD0001"
+  }
+}
+```

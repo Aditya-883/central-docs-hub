@@ -1,0 +1,51 @@
+---
+id: "get-api-master-v1-cage-code"
+title: "GET /api/master/v1/cage-code"
+sidebar_position: 15
+description: "Retrieve cage code master list."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### GET `/api/master/v1/cage-code`
+
+Retrieves the list of cage code. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all cage codes are returned.
+
+:::note[Authentication]
+This endpoint requires authentication (`auth_required: true`).
+:::
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `keyword` | query | string | No | Keyword to search for within cage codes. |
+| `search_option` | query | string | No | Search option: `EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`. |
+
+#### Response Example
+
+```json
+{
+  "status": "SUCCESS",
+  "data": [
+    {
+      "cageCode": "12345",
+      "entityName": "Acme Corporation"
+    }
+  ]
+}
+```
+
+#### Error Codes
+
+| Code | Description |
+| :--- | :--- |
+| `500` | Internal server error |

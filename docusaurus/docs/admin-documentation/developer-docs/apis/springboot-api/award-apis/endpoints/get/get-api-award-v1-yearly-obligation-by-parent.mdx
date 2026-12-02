@@ -1,0 +1,50 @@
+---
+id: "get-api-award-v1-yearly-obligation-by-parent"
+title: "GET /api/award/v1/yearly-obligation-by-parent"
+sidebar_position: 2
+description: "Retrieve year-wise total obligation for a parent award PIID."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
+
+## Endpoints
+
+### GET `/api/award/v1/yearly-obligation-by-parent`
+
+Get year-wise total obligation for a parent award PIID i.e. contract_number.
+
+| Property | Value |
+| :--- | :--- |
+| **Authentication Required** | `true` |
+| **Response Schema** | `DataList` |
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `parent_award_pi_id` | query | `string` | **Yes** | Parent Award PIID |
+| `page` | query | `integer(int32)` | No | Page number for pagination |
+| `limit` | query | `integer(int32)` | No | Number of records to return per page |
+
+#### Response Example
+
+```json
+{
+  "status": "success",
+  "data": [
+    {
+      "fiscal_year": 2023,
+      "total_obligation": 1500000.00
+    },
+    {
+      "fiscal_year": 2024,
+      "total_obligation": 2300000.50
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "limit": 10,
+    "total_records": 2
+  }
+}
+```

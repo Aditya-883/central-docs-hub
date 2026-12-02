@@ -1,0 +1,66 @@
+---
+id: "post-api-contract-v1-contract-awardees"
+title: "POST /api/contract/v1/contract-awardees"
+sidebar_position: 5
+description: "Get the list of contract awardees under a given contract vehicle program."
+---
+
+Back to [Method Overview](./post-overview.mdx) | [API Overview](../../contract-vehicle-apis-overview.mdx)
+
+## Endpoints
+
+### POST `/api/contract/v1/contract-awardees`
+
+Get contract awardees by program acronym.
+
+| Property | Value |
+| :--- | :--- |
+| Authentication | Required |
+| Response Schema | `DataList` |
+
+#### Query Parameters
+
+| Name | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `program_acronym` | `string` | Yes | Program acronym to fetch awardees for |
+| `page` | `integer(int32)` | Yes | Page number |
+| `limit` | `integer(int32)` | Yes | Number of records per page |
+
+#### Request Example
+
+```json
+{
+  "program_acronym": "OASIS",
+  "page": 1,
+  "limit": 10
+}
+```
+
+#### Response Example
+
+```json
+{
+  "total": 2,
+  "page": 1,
+  "limit": 10,
+  "items": [
+    {
+      "awardee_name": "Acme Solutions Inc.",
+      "uei": "ABC123XYZ789",
+      "cage_code": "12345"
+    },
+    {
+      "awardee_name": "Federal Tech Partners",
+      "uei": "DEF456UVW012",
+      "cage_code": "67890"
+    }
+  ]
+}
+```
+
+#### Error Codes
+
+| Code | Description |
+| :--- | :--- |
+| `400` | Invalid request parameters |
+| `500` | Server error |

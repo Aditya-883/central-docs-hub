@@ -1,0 +1,57 @@
+---
+id: "get-api-award-v1-agency-monthly-obligation"
+title: "GET /api/award/v1/agency-monthly-obligation"
+sidebar_position: 17
+description: "Retrieve monthly obligation data by agency organization key and parameters."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### GET `/api/award/v1/agency-monthly-obligation`
+
+Get monthly obligation (PG) by agency org key.
+
+:::note[Authentication]
+This endpoint requires authentication (`auth_required: true`).
+:::
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `org_key` | query | integer(int64) | Yes | Organization key for the agency |
+| `agency_type` | query | string | Yes | Type of the agency |
+| `agency_tier` | query | string | Yes | Tier classification of the agency |
+| `year_group` | query | string | Yes | Grouping of years for the obligation data |
+
+#### Response Example (`200 OK`)
+
+```json
+{
+  "status": "success",
+  "data": {
+    "org_key": 12345,
+    "agency_type": "CFO",
+    "agency_tier": "Tier 1",
+    "year_group": "2023-2024",
+    "monthly_obligations": [
+      {
+        "month": "October",
+        "obligation_amount": 1500000.00
+      },
+      {
+        "month": "November",
+        "obligation_amount": 2300000.00
+      }
+    ]
+  }
+}
+```

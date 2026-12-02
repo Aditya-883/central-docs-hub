@@ -1,0 +1,51 @@
+---
+id: "get-api-award-v1-award-amount"
+title: "GET /api/award/v1/award-amount"
+sidebar_position: 14
+description: "Retrieve federal account balances by generated unique award ID."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
+
+## Endpoints
+
+### GET `/api/award/v1/award-amount`
+
+Get federal account balances
+
+| Property | Value |
+| :--- | :--- |
+| **Authentication Required** | `true` |
+| **Response Schema** | `Wrapper` |
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `generated_unique_award_id` | query | string | true | Type (e.g., Generated Unique Award Id) |
+
+#### Example Request
+
+```http
+GET /api/award/v1/award-amount?generated_unique_award_id=AWARD-12345 HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Accept: application/json
+```
+
+#### Example Response
+
+```json
+{
+  "status": "success",
+  "data": {
+    "generated_unique_award_id": "AWARD-12345",
+    "federal_account_balances": [
+      {
+        "account_title": "Operations and Maintenance",
+        "budget_function": "National Defense",
+        "amount": 1500000.00
+      }
+    ]
+  }
+}
+```

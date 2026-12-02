@@ -1,0 +1,51 @@
+---
+id: "get-analytics-settings-rest-v1-0-fields-products"
+title: "GET /analytics-settings-rest/v1.0/fields/products"
+sidebar_position: 11
+description: "Retrieve a paginated list of product analytics fields."
+---
+
+Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | Global REST API - OpenAPI |
+| Endpoints | 1 |
+| Base path | `https://platform.nlproducts.net/o` |
+
+## Endpoints
+
+### GET `/analytics-settings-rest/v1.0/fields/products`
+
+Retrieve a paginated list of product analytics fields.
+
+#### Authentication
+- Required: `true`
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `keyword` | query | string | No | Search keyword to filter fields. |
+| `page` | query | string | No | Page number for pagination. |
+| `pageSize` | query | string | No | Number of items per page. |
+| `sort` | query | string | No | Sorting criteria for the results. |
+
+#### Response
+
+- Schema: `AnalyticsSettingsRest.v1.0.PageField`
+
+```json
+{
+  "page": 1,
+  "pageSize": 20,
+  "totalCount": 1,
+  "items": [
+    {
+      "id": "field_prod_01",
+      "name": "Product Category",
+      "type": "string"
+    }
+  ]
+}
+```

@@ -1,0 +1,44 @@
+---
+id: "task-orders"
+title: "Task Orders"
+sidebar_position: 11
+description: "View and filter task orders associated with a specific contract."
+---
+
+Explore task orders linked to a specific contract, review award details, and search records. Access this view by selecting a contract and clicking **Task Orders** in the sidebar.
+
+![Task Orders]( /img/public/048-data-sidebar-task-orders-screenshot.png )
+
+## Contract details and summary
+
+The top section provides key metadata regarding the parent contract, including its identification number, description, timeline, recipient, and awarding agency.
+
+| Field / Attribute | Description |
+| :--- | :--- |
+| **Contract #** | Unique contract identifier (e.g., `N0024404D0014`). |
+| **Start Date / End Date** | Active duration of the contract vehicle. |
+| **Recipient Name** | Prime vendor awarded the contract (e.g., [Arise Scaffolding & Equipment, Inc.](./vendor.mdx)). |
+| **Solicitation #** | Associated solicitation reference number, if applicable. |
+| **Agencies** | Awarding and funding entities (e.g., [Department of Defense](./agency.mdx)). |
+
+## Searching and filtering task orders
+
+Use the search and filtering tools above the data table to narrow down task orders.
+
+1. Type keywords or specific identifiers into the **Type Vehicle, Contract, Award Id, Awarding Office, Funding Office, Recipient** search box.
+2. Select an operator from the dropdown menu (such as **Contains**) to refine string matching.
+3. Click **Apply** to execute the search filter.
+4. Click **Filter** to configure advanced filter clauses and criteria.
+
+## Task orders table
+
+The table lists all task orders associated with the contract. 
+
+| Column Header | Description |
+| :--- | :--- |
+| **Vehicle** | Associated award vehicle (e.g., [USN-IDV_B-FY2004-41](./vehicle.mdx)). |
+| **Contract #** | Parent contract identifier. |
+| **Award ID** | Unique identifier assigned to the specific award record (e.g., [NUDD](./award.mdx)). |
+| **Total Obligation** | Total obligated funding amount committed under the award. |
+| **Parent Recipient Name** | Ultimate parent organization of the recipient. |
+| **Recipient** | Entity receiving the task order funds. |

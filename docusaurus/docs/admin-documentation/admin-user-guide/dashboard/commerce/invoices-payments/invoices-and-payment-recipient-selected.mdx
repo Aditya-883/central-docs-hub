@@ -1,0 +1,54 @@
+---
+id: "invoices-and-payment-recipient-selected"
+title: "Invoices And Payment Recipient Selected"
+sidebar_position: 3
+description: "Manage invoices, track payment status, and organize billing information for B2B customers."
+---
+
+![Invoices And Payment Recipient Selected](/img/admin/013-invoices-and-payment-recipient-selected-screenshot.png)
+
+Manage invoices, track payment status, and keep all billing information organized in one place for B2B customers. Reach this view by navigating to **Commerce → Invoices and Payment**.
+
+## Invoice metrics and management
+
+The top metrics cards provide a quick summary of your billing pipeline, while the primary action lets you add new documents to the system.
+
+| Element | What it does |
+| :--- | :--- |
+| **Outstanding** | Displays the total financial amount currently outstanding. |
+| **Overdue** | Tracks the number and total amount of overdue payments. |
+| **Draft** | Shows the count of unsubmitted or draft invoices. |
+| **Upload Invoice** | Opens the workflow to upload and create a new invoice. |
+
+## Filtering and search options
+
+Use the search bar and dropdown filters to narrow down the invoice list by specific criteria.
+
+| Field | Type | Required | Notes |
+| :--- | :--- | :--- | :--- |
+| **Search by recipient name or invoice numnber** | Text | No | Enter a recipient name or specific invoice number to filter results. |
+| **All Status** | Select | No | Filter invoices by their current status (e.g., Paid, Invoice Sent). |
+| **All Payment Method** | Select | No | Filter invoices by payment type such as ACH. |
+
+## Select recipient modal
+
+When uploading or generating an invoice, the modal prompts you to select a recipient before proceeding.
+
+1. Click **Upload Invoice** to open the recipient selection prompt.
+2. Select or enter the **recipientName** in the **Recipient name** field. Payment terms and seat details fill in automatically once selected.
+3. Click **Continue** to advance, or **Cancel** to abort the selection.
+
+## Invoice records table
+
+The main table lists all existing B2B billing records across the following columns:
+
+| Column Header | Description |
+| :--- | :--- |
+| **Name** | Recipient company or organization name. |
+| **Invoice Number** | Unique system identifier for the invoice. |
+| **Invoice Date** | Date the invoice was issued. |
+| **Due date** | Payment due date. |
+| **Billing piriod** | Covered billing cycle or period. |
+| **Amount** | Total monetary value of the invoice. |
+| **Payment Method** | Method designated for payment (e.g., ACH). |
+| **Status** | Current state of the invoice (e.g., Paid, Invoice Sent). |
