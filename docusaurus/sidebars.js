@@ -5,46 +5,38 @@ import {fileURLToPath} from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-/**
- * Isolated portal sidebars with dynamic folder auto-discovery.
- *
- * Reads DOCS_PORTAL (CI/CD) or PORTAL (local), default 'user':
- *   - user (alias: public, govcon360) -> docs/govcon360-system-documentation/user-guide
- *   - client                          -> docs/client-documentation/user-guide
- *   - admin                           -> docs/admin-documentation
- * Optional DOCS_PATH overrides the folder (must match docusaurus.config.js).
- */
 const RAW_PORTAL = (process.env.DOCS_PORTAL || process.env.PORTAL || 'user').toLowerCase();
 
-/** @type {Record<string, 'user' | 'client' | 'admin'>} */
+/** @type {Record<string, 'user' | 'client' | 'admin' | 'all'>} */
 const PORTAL_ALIASES = {
   user: 'user',
   public: 'user',
   govcon360: 'user',
   client: 'client',
   admin: 'admin',
+  all: 'all',
 };
 const PORTAL = PORTAL_ALIASES[RAW_PORTAL];
 
 const ENV_DOCS_PATH = process.env.DOCS_PATH;
 
-/** @type {Record<'user' | 'client' | 'admin', string>} */
+/** @type {Record<'user' | 'client' | 'admin' | 'all', string>} */
 const DOCS_ROOT_BY_PORTAL = {
   user: path.resolve(__dirname, ENV_DOCS_PATH || 'docs/govcon360-system-documentation/user-guide'),
   client: path.resolve(__dirname, ENV_DOCS_PATH || 'docs/client-documentation/user-guide'),
   admin: path.resolve(__dirname, ENV_DOCS_PATH || 'docs/admin-documentation'),
+  all: path.resolve(__dirname, ENV_DOCS_PATH || 'docs'),
 };
 
 if (!PORTAL || !DOCS_ROOT_BY_PORTAL[PORTAL]) {
   throw new Error(
-    `Invalid DOCS_PORTAL/PORTAL="${RAW_PORTAL}" in sidebars.js. Expected one of: user, client, admin`
+    `Invalid DOCS_PORTAL/PORTAL="${RAW_PORTAL}" in sidebars.js. Expected one of: user, client, admin, all`
   );
 }
 
 const docsRoot = DOCS_ROOT_BY_PORTAL[PORTAL];
 
 /**
- * Check whether a folder exists and contains at least one .md or .mdx file.
  * @param {string} relDir
  * @returns {boolean}
  */
@@ -68,7 +60,7 @@ function hasDocs(relDir) {
 }
 
 /**
- * "market-intel" -> "marketIntelSidebar"
+ * "market-intel" -> "marketIntelSidebar" (MUST match docusaurus.config.js)
  * @param {string} dirName
  * @returns {string}
  */
@@ -84,7 +76,7 @@ function toSidebarId(dirName) {
 }
 
 /**
- * Guarantee unique sidebar IDs (must match the logic in docusaurus.config.js).
+ * Guarantee unique sidebar IDs (MUST match docusaurus.config.js).
  * @template {{sidebarId: string}} T
  * @param {T[]} list
  * @returns {T[]}
@@ -101,16 +93,35 @@ function assignUniqueIds(list) {
 }
 
 /**
- * Auto-discover top-level section folders under docsRoot, sorted by `_category_.json` position.
- * @returns {Array<{sidebarId: string, dirName: string, position: number}>}
+ * Resolve root index.mdx/index.md doc ID (handles `id: "welcome"` or default `index`).
+ * @returns {string | null}
  */
-function discoverPortalSections() {
+function getRootIndexDocId() {
+  for (const name of ['index.mdx', 'index.md']) {
+    const indexPath = path.join(docsRoot, name);
+    if (fs.existsSync(indexPath)) {
+      const head = fs.readFileSync(indexPath, 'utf8').slice(0, 400);
+      const match = head.match(/^id:\s*["']?([^"'\r\n]+)["']?/m);
+      return match ? match[1].trim() : 'index';
+    }
+  }
+  return null;
+}
+
+/**
+ * Auto-discover top-level folders in docsRoot (same ordering & IDs as docusaurus.config.js).
+ * @param {string[]} [excludeDirs]
+ * @returns {Array<{sidebarId: string, dirName: string}>}
+ */
+function discoverSections(excludeDirs = []) {
   if (!fs.existsSync(docsRoot)) return [];
-  /** @type {Array<{sidebarId: string, dirName: string, position: number}>} */
-  let sections = [];
+  /** @type {Array<{sidebarId: string, position: number, dirName: string}>} */
+  let discovered = [];
   for (const entry of fs.readdirSync(docsRoot, {withFileTypes: true})) {
     if (!entry.isDirectory() || entry.name.startsWith('.') || entry.name === 'node_modules') continue;
+    if (excludeDirs.includes(entry.name)) continue;
     if (!hasDocs(entry.name)) continue;
+
     let position = 50;
     const catJson = path.join(docsRoot, entry.name, '_category_.json');
     if (fs.existsSync(catJson)) {
@@ -121,25 +132,12 @@ function discoverPortalSections() {
         // ignore malformed _category_.json
       }
     }
-    sections.push({sidebarId: toSidebarId(entry.name), dirName: entry.name, position});
+    discovered.push({sidebarId: toSidebarId(entry.name), position, dirName: entry.name});
   }
-  sections.sort((a, b) => a.position - b.position || a.dirName.localeCompare(b.dirName));
-  return assignUniqueIds(sections);
-}
 
-/**
- * Resolve the doc ID of the root index (index.mdx or index.md),
- * handling both `id: "welcome"` and the default `index`.
- * @returns {string | null}
- */
-function getRootIndexDocId() {
-  const file = ['index.mdx', 'index.md']
-    .map((f) => path.join(docsRoot, f))
-    .find((p) => fs.existsSync(p));
-  if (!file) return null;
-  const head = fs.readFileSync(file, 'utf8').slice(0, 2000);
-  const match = head.match(/^id:\s*["']?([^"'\r\n]+)["']?/m);
-  return match ? match[1].trim() : 'index';
+  discovered.sort((a, b) => a.position - b.position || a.dirName.localeCompare(b.dirName));
+  discovered = assignUniqueIds(discovered);
+  return discovered.map(({sidebarId, dirName}) => ({sidebarId, dirName}));
 }
 
 /**
@@ -153,7 +151,7 @@ function buildSectionSidebars(sections, includeRootIndexInFirst = true) {
   let attachedRoot = false;
 
   for (const {sidebarId, dirName} of sections) {
-    /** @type {Array<any>} */
+    /** @type {Array<string | {type: 'autogenerated', dirName: string}>} */
     const items = [];
     if (includeRootIndexInFirst && !attachedRoot) {
       const rootId = getRootIndexDocId();
@@ -169,26 +167,25 @@ function buildSectionSidebars(sections, includeRootIndexInFirst = true) {
       result[sidebarId] = items;
     }
   }
-
-  // Safety net: never export an empty sidebar config (keeps startup alive
-  // when the docs folder is empty, missing, or has only flat files).
-  if (Object.keys(result).length === 0) {
-    result.defaultSidebar = [{type: 'autogenerated', dirName: '.'}];
-  }
   return result;
 }
 
-/** @type {Array<{sidebarId: string, dirName: string}>} */
-const activeSections =
-  PORTAL === 'admin'
-    ? [
-        {sidebarId: 'adminGuideSidebar', dirName: 'admin-user-guide'},
-        {sidebarId: 'apisSidebar', dirName: 'developer-docs/apis'},
-        {sidebarId: 'technicalSidebar', dirName: 'developer-docs/technical'},
-      ]
-    : discoverPortalSections();
-
-/** @type {import('@docusaurus/plugin-content-docs').SidebarsConfig} */
-const sidebars = buildSectionSidebars(activeSections, PORTAL !== 'admin');
+let sidebars;
+if (PORTAL === 'all') {
+  sidebars = {
+    allDocsSidebar: [{type: 'autogenerated', dirName: '.'}],
+  };
+} else if (PORTAL === 'admin') {
+  const adminSections = [
+    {sidebarId: 'adminGuideSidebar', dirName: 'admin-user-guide'},
+    {sidebarId: 'apisSidebar', dirName: 'developer-docs/apis'},
+    {sidebarId: 'technicalSidebar', dirName: 'developer-docs/technical'},
+    ...discoverSections(['admin-user-guide', 'developer-docs']),
+  ];
+  sidebars = buildSectionSidebars(adminSections, false);
+} else {
+  // 'user' and 'client' auto-discover every folder
+  sidebars = buildSectionSidebars(discoverSections(), true);
+}
 
 export default sidebars;
