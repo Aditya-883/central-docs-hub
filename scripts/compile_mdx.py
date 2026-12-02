@@ -31,6 +31,8 @@ async def amain(argv: list[str] | None = None) -> int:
     p.add_argument("--model", default=DEFAULT_MODEL)
     p.add_argument("--limit", type=int, default=0)
     p.add_argument("--force", action="store_true")
+    p.add_argument("--only-missing", action="store_true",
+                   help="Skip any .mdx file that already exists on disk and re-sync its manifest hash.")
     p.add_argument("--mock", action="store_true")
     p.add_argument("--concurrency", type=int, default=GEMINI_CONCURRENCY,
                    help="Gemini calls at the same time (1 = one after another).")
@@ -59,6 +61,7 @@ async def amain(argv: list[str] | None = None) -> int:
         compiler=compiler,
         force_rebuild=args.force,
         limit=args.limit,
+        only_missing=args.only_missing,
     )
     logger.info("Using manifest: %s (%d cached entries)", manifest_path, len(pipeline.manifest))
 

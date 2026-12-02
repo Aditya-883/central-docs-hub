@@ -181,6 +181,20 @@ def sanitize_mdx_for_docusaurus_v3(
     else:
         body = cleaned
 
+    # 0. Strip stray `description: "..."` line if Gemini echoed it at the top of the body outside frontmatter
+    body = re.sub(r'^\s*description:\s*["\'].*?["\']\s*\r?\n+', "", body.lstrip(), count=1)
+
+    # 0b. Strip duplicate `## <Exact Page Title>` heading that repeats the Docusaurus H1 title
+    norm_title = re.sub(r"\s+", " ", (title or "").strip()).lower()
+    if norm_title:
+        cleaned_lines: list[str] = []
+        for ln in body.splitlines():
+            m_h2 = re.match(r"^\s*##\s+(.+?)\s*$", ln)
+            if m_h2 and re.sub(r"\s+", " ", m_h2.group(1).strip()).lower() == norm_title:
+                continue
+            cleaned_lines.append(ln)
+        body = "\n".join(cleaned_lines)
+
     # 1. Convert <Tabs>/<TabItem> into pure Markdown (avoids @theme/TabItem & JSX brace crashes)
     body = _unwrap_tabs_to_markdown(body)
     # 2. Clean accidental double-backtick wrappers like `` `https://...` ``

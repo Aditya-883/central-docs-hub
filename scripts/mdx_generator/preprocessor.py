@@ -57,12 +57,9 @@ TITLE_SUFFIX_RE = re.compile(
 )
 
 TITLE_NORMALIZATIONS: dict[str, str] = {
-    "login": "Signing in",
-    "sign in": "Signing in",
-    "home": "Welcome",
+    "home": "Home",
 }
 
-# Top-level technical JSON keys that add frontend/styling noise and should be excluded
 IGNORED_TECHNICAL_KEYS = frozenset({
     "cssAnalysis",
     "scssAnalysis",
@@ -83,6 +80,20 @@ ARCHITECTURAL_JAVA_ANNOTATIONS = frozenset({
     "Provider",
     "OpenAPIDefinition",
 })
+
+EXTERNAL_IMPORT_PREFIXES = (
+    "com.liferay.",
+    "org.osgi.",
+    "javax.ws.rs.",
+    "jakarta.ws.rs.",
+    "javax.portlet.",
+    "org.keycloak.",
+    "com.fasterxml.",
+    "io.swagger.",
+    "org.apache.",
+    "com.amazonaws.",
+    "software.amazon.",
+)
 
 
 def slugify(value: str) -> str:
@@ -163,34 +174,148 @@ def _is_noise_text(text: str) -> bool:
     return False
 
 
+def _as_text(val: Any) -> str:
+    """Safely coerce a crawler value (str, list, dict, or scalar) to a stripped string."""
+    if val is None:
+        return ""
+    if isinstance(val, str):
+        return val.strip()
+    if isinstance(val, list):
+        parts = [_as_text(v) for v in val]
+        return " ".join(p for p in parts if p).strip()
+    if isinstance(val, dict):
+        for k in ("text", "label", "title", "value", "content"):
+            if k in val:
+                s = _as_text(val[k])
+                if s:
+                    return s
+        return ""
+    return str(val).strip()
+
+
+def _extract_clean_strings(items: Any, limit: int = 120) -> list[str]:
+    out: list[str] = []
+    seen: set[str] = set()
+    if not isinstance(items, list):
+        return out
+    for item in items:
+        text = ""
+        if isinstance(item, str):
+            text = item.strip()
+        elif isinstance(item, dict):
+            text = _as_text(item)
+        if not text or _is_noise_text(text):
+            continue
+        key = " ".join(text.lower().split())
+        if key not in seen:
+            seen.add(key)
+            out.append(text)
+            if len(out) >= limit:
+                break
+    return out
+
+
 def extract_structured_frontend_fields(rec: dict[str, Any]) -> dict[str, Any]:
-    """Extract clean headings, paragraphs, buttons, and form fields from raw crawler JSON."""
+    """Extract all sanitized Playwright crawler content (headings, paragraphs, sections, lists, tables, breadcrumbs, buttons, forms)."""
     headings_out: list[str] = []
     raw_headings = rec.get("headings")
     if isinstance(raw_headings, dict):
         for level in ("h1", "h2", "h3", "h4", "h5", "h6"):
             for h in raw_headings.get(level) or []:
-                if isinstance(h, str) and not _is_noise_text(h) and h not in headings_out:
+                if isinstance(h, str) and not _is_noise_text(h) and h.strip() not in headings_out:
                     headings_out.append(h.strip())
     elif isinstance(raw_headings, list):
-        for h in raw_headings:
-            if isinstance(h, str) and not _is_noise_text(h) and h not in headings_out:
-                headings_out.append(h.strip())
+        headings_out = _extract_clean_strings(raw_headings, limit=80)
 
+    # Paragraphs & body copy from standard Playwright crawler keys
     paragraphs_out: list[str] = []
-    for p in rec.get("paragraphs") or []:
-        if isinstance(p, str) and not _is_noise_text(p) and p not in paragraphs_out:
-            paragraphs_out.append(p.strip())
+    seen_p: set[str] = set()
+    for key in ("paragraphs", "bodyParagraphs", "textBlocks", "content"):
+        val = rec.get(key)
+        if isinstance(val, list):
+            for p in _extract_clean_strings(val, limit=120):
+                k = " ".join(p.lower().split())
+                if k not in seen_p:
+                    seen_p.add(k)
+                    paragraphs_out.append(p)
+        elif isinstance(val, str) and val.strip():
+            for line in val.splitlines():
+                line = line.strip()
+                if line and not _is_noise_text(line):
+                    k = " ".join(line.lower().split())
+                    if k not in seen_p:
+                        seen_p.add(k)
+                        paragraphs_out.append(line)
 
-    buttons_out: list[str] = []
-    for el in rec.get("clickableElements") or []:
-        if not isinstance(el, dict):
+    # Bullet/list items
+    list_items_out: list[str] = []
+    seen_li: set[str] = set()
+    for key in ("lists", "listItems", "bullets"):
+        val = rec.get(key)
+        if not isinstance(val, list):
             continue
-        label = (el.get("text") or el.get("ariaLabel") or el.get("title") or "").strip()
-        if label and not _is_noise_text(label) and not label.isdigit() and len(label) > 2:
-            if label not in buttons_out:
-                buttons_out.append(label)
+        for entry in val:
+            candidates = entry.get("items") if isinstance(entry, dict) else [entry]
+            for li in _extract_clean_strings(candidates if isinstance(candidates, list) else [], limit=100):
+                k = " ".join(li.lower().split())
+                if k not in seen_li:
+                    seen_li.add(k)
+                    list_items_out.append(li)
 
+    # Structured sections (preserve crawler sections if provided, else synthesize from paragraphs + list items)
+    sections_out: list[dict[str, Any]] = []
+    for sec in rec.get("sections") or []:
+        if not isinstance(sec, dict):
+            continue
+        s_head = str(sec.get("heading") or sec.get("title") or "").strip()
+        s_paras = _extract_clean_strings(sec.get("paragraphs") or sec.get("texts") or [], limit=60)
+        s_lists = _extract_clean_strings(sec.get("listItems") or sec.get("items") or sec.get("list_items") or [], limit=60)
+        if s_head and _is_noise_text(s_head):
+            s_head = ""
+        if s_paras or s_lists:
+            sections_out.append({"heading": s_head, "paragraphs": s_paras, "list_items": s_lists})
+    if not sections_out and (paragraphs_out or list_items_out):
+        sections_out.append({
+            "heading": headings_out[0] if headings_out else "",
+            "paragraphs": paragraphs_out[:80],
+            "list_items": list_items_out[:80],
+        })
+
+    # Table headers (column names only — avoids leaking row-level customer/tenant records)
+    table_headers_out: list[str] = []
+    seen_th: set[str] = set()
+    for th in _extract_clean_strings(rec.get("tableHeaders") or [], limit=60):
+        k = th.lower()
+        if k not in seen_th:
+            seen_th.add(k)
+            table_headers_out.append(th)
+    for tbl in rec.get("tables") or []:
+        if isinstance(tbl, dict):
+            hdrs = tbl.get("headers") or tbl.get("columns") or []
+            for th in _extract_clean_strings(hdrs if isinstance(hdrs, list) else [], limit=40):
+                k = th.lower()
+                if k not in seen_th:
+                    seen_th.add(k)
+                    table_headers_out.append(th)
+
+    # Breadcrumbs
+    breadcrumbs_out = _extract_clean_strings(rec.get("breadcrumbs") or [], limit=12)
+
+    # Buttons & clickable controls
+    buttons_out: list[str] = []
+    for src_key in ("clickableElements", "buttons"):
+        for el in rec.get(src_key) or []:
+            if isinstance(el, str):
+                label = el.strip()
+            elif isinstance(el, dict):
+                label = _as_text(el.get("text")) or _as_text(el.get("ariaLabel")) or _as_text(el.get("title"))
+            else:
+                continue
+            if label and not _is_noise_text(label) and not label.isdigit() and len(label) > 2:
+                if label not in buttons_out:
+                    buttons_out.append(label)
+
+    # Form fields
     form_fields_out: list[dict[str, Any]] = []
     seen_fields: set[str] = set()
     raw_inputs = list(rec.get("inputs") or [])
@@ -201,11 +326,17 @@ def extract_structured_frontend_fields(rec: dict[str, Any]) -> dict[str, Any]:
     for field in raw_inputs:
         if not isinstance(field, dict):
             continue
-        ftype = (field.get("type") or "text").lower()
-        name = (field.get("name") or "").strip()
+        ftype = (_as_text(field.get("type")) or "text").lower()
+        name = _as_text(field.get("name"))
         if ftype in ("hidden", "submit", "button") or "recaptcha" in name.lower():
             continue
-        label = (field.get("ariaLabel") or field.get("placeholder") or name or field.get("id") or "").strip()
+        label = (
+            _as_text(field.get("label"))
+            or _as_text(field.get("ariaLabel"))
+            or _as_text(field.get("placeholder"))
+            or name
+            or _as_text(field.get("id"))
+        )
         if not label or _is_noise_text(label):
             continue
         key = label.lower()
@@ -216,20 +347,40 @@ def extract_structured_frontend_fields(rec: dict[str, Any]) -> dict[str, Any]:
             "label": label,
             "field_type": ftype,
             "required": bool(field.get("required", False)),
-            "placeholder": (field.get("placeholder") or "").strip(),
+            "placeholder": _as_text(field.get("placeholder")),
         })
 
-    # Build a clean summary from pageDescription (stripped of Liferay/cookie noise)
-    desc_lines = [
-        line.strip()
-        for line in (rec.get("pageDescription") or "").splitlines()
-        if line.strip() and not _is_noise_text(line)
-    ]
-    summary_text = " | ".join(dict.fromkeys(desc_lines))[:1500]
+    # Deduplicate summary_text against headings/sections so we never send the same copy twice (saves ~40-50% tokens)
+    already_captured: set[str] = {
+        " ".join(h.lower().split()) for h in headings_out
+    }
+    for sec in sections_out:
+        for p in sec.get("paragraphs", []):
+            already_captured.add(" ".join(p.lower().split()))
+        for li in sec.get("list_items", []):
+            already_captured.add(" ".join(li.lower().split()))
+
+    desc_lines: list[str] = []
+    for text_key in ("pageDescription", "textContent", "bodyText", "mainText", "fullText"):
+        raw_txt = rec.get(text_key)
+        if isinstance(raw_txt, str) and raw_txt.strip():
+            for line in raw_txt.splitlines():
+                line = line.strip()
+                norm_line = " ".join(line.lower().split())
+                if line and not _is_noise_text(line) and norm_line not in already_captured:
+                    already_captured.add(norm_line)
+                    desc_lines.append(line)
+
+    # Tight cap when structured sections already carry the page body; wider cap only if sections is empty
+    summary_cap = 2500 if sections_out else 6000
+    summary_text = " | ".join(desc_lines)[:summary_cap]
 
     return {
         "headings": headings_out,
         "paragraphs": paragraphs_out,
+        "sections": sections_out,
+        "table_headers": table_headers_out,
+        "breadcrumbs": breadcrumbs_out,
         "buttons": buttons_out,
         "form_fields": form_fields_out,
         "summary_text": summary_text,
@@ -239,17 +390,14 @@ def extract_structured_frontend_fields(rec: dict[str, Any]) -> dict[str, Any]:
 # --- Liferay OpenAPI v2.0 Detection & Normalization ---
 
 def is_liferay_openapi_json(raw: Any) -> bool:
-    """Detect Liferay Global REST OpenAPI v2.0 JSON (api + resources + schemas/parameters)."""
     if not isinstance(raw, dict):
         return False
-    # Never misclassify Spring Boot / standard OpenAPI payloads that already use standard keys
     if any(k in raw for k in ("endpoints", "apis", "modules", "paths")):
         return False
     return isinstance(raw.get("api"), dict) and isinstance(raw.get("resources"), list)
 
 
 def compact_schema_object(schema_obj: dict[str, Any], max_props: int = 30) -> dict[str, Any]:
-    """Compact an OpenAPI schema definition so it stays token-safe for LLM MDX generation."""
     if not isinstance(schema_obj, dict):
         return {}
     out: dict[str, Any] = {}
@@ -292,7 +440,6 @@ def compact_schema_object(schema_obj: dict[str, Any], max_props: int = 30) -> di
 
 
 def _compact_liferay_openapi_json(raw: dict[str, Any], category: str, stem: str) -> dict[str, Any]:
-    """Summarize Liferay Global REST OpenAPI v2.0 JSON without blowing token limits."""
     api_meta = raw.get("api") or {}
     resources = raw.get("resources") or []
 
@@ -368,21 +515,71 @@ def _compact_liferay_openapi_json(raw: dict[str, Any], category: str, stem: str)
 # --- Technical Source-Code AST Compaction Helpers ---
 
 def _extract_repo_module(file_path: str) -> str:
-    """Normalize a source path to a concise module identifier (e.g. modules/common/nl-keycloak)."""
     clean = re.sub(r"^file://", "", (file_path or "").strip()).replace("\\", "/")
-    for marker in ("/modules/", "/client-extensions/", "/packages/", "/configs/", "/scripts/", "/groovy/"):
-        if marker in clean:
-            rel = marker.lstrip("/") + clean.split(marker, 1)[1]
-            parts = rel.split("/")
-            return "/".join(parts[:3]) if parts[0] in ("modules", "client-extensions") and len(parts) >= 3 else "/".join(parts[:2])
+    norm = "/" + clean.lstrip("/")
+    for marker in ("/modules/", "/client-extensions/", "/packages/", "/configs/", "/scripts/", "/groovy/", "/tools/"):
+        if marker in norm:
+            rel = marker.lstrip("/") + norm.split(marker, 1)[1]
+            parts = [p for p in rel.split("/") if p]
+            if parts[0] in ("modules", "client-extensions") and len(parts) >= 3:
+                return "/".join(parts[:3])
+            return "/".join(parts[:2]) if len(parts) >= 2 else parts[0]
     parts = [p for p in clean.split("/") if p]
-    return "/".join(parts[-3:-1]) if len(parts) >= 3 else (parts[0] if parts else "root")
+    return "/".join(parts[:2]) if len(parts) >= 2 else (parts[0] if parts else "root")
 
 
-def _compact_java_analysis(java_analysis: dict[str, Any], max_classes: int = 120) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+def _rank_method_role(m: dict[str, Any]) -> tuple[int, str]:
+    """Rank methods by architectural importance: REST -> @Meta.AD -> OSGi lifecycle -> @Reference -> public -> other."""
+    anns = set(str(a) for a in (m.get("annotations") or []))
+    name = str(m.get("methodName") or "")
+    if anns & {"Path", "javax.ws.rs.Path", "GET", "POST", "PUT", "PATCH", "DELETE"}:
+        return (0, name)
+    if "Meta.AD" in anns:
+        return (1, name)
+    if anns & {"Activate", "Modified", "Deactivate"}:
+        return (2, name)
+    if "Reference" in anns:
+        return (3, name)
+    if m.get("accessModifier") == "public":
+        # Push simple bean getters/setters below substantive business methods
+        if re.match(r"^(?:get|set|is)[A-Z]", name) and not (m.get("parameters") or []):
+            return (5, name)
+        return (4, name)
+    return (6, name)
+
+
+def _format_method_signature(m: dict[str, Any]) -> str:
+    name = str(m.get("methodName") or "")
+    params = [str(p).strip() for p in (m.get("parameters") or []) if p]
+    param_str = ", ".join(params[:4]) + (", ..." if len(params) > 4 else "")
+    ret = str(m.get("returnType") or "void").strip()
+    anns = [str(a) for a in (m.get("annotations") or []) if a and a != "Override"]
+    ann_prefix = f"@{anns[0]} " if anns else ""
+    return f"{ann_prefix}{name}({param_str}) -> {ret}"
+
+
+def _extract_module_external_imports(imports: list[Any], pkg_set: set[str]) -> None:
+    for imp in imports:
+        s = str(imp or "").strip()
+        if not s:
+            continue
+        if any(s.startswith(pref) for pref in EXTERNAL_IMPORT_PREFIXES):
+            parts = s.split(".")
+            pkg_set.add(".".join(parts[:3]) if len(parts) >= 3 else s)
+
+
+def _compact_java_analysis(
+    java_analysis: dict[str, Any],
+    max_per_module: int = 12,
+    max_methods_per_class: int = 8,
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     """
-    Compact javaAnalysis by stripping massive `dependencies` / `imports` / `annotationDetails`
-    blobs and rolling up `@Generated` Liferay REST Builder classes into module-level summaries.
+    Compact javaAnalysis per Java/Liferay architect feedback:
+    - Drop 65 MB line-level `dependencies`, retain class `relationships` & `@Reference` / `@Context` fields.
+    - Deduplicate external framework `imports` at the module level.
+    - Separate `@Generated` classes into per-module `apiContracts` (*Resource) and `dtoModels` vs boilerplate.
+    - Use per-module quotas (`max_per_module`) so all 30 modules stay represented.
+    - Rank methods by architectural role and preserve parameter + return types.
     """
     classes = java_analysis.get("classes") or []
     total_java_files = java_analysis.get("totalJavaFiles", len(classes))
@@ -396,11 +593,21 @@ def _compact_java_analysis(java_analysis: dict[str, Any], max_classes: int = 120
 
     class_type_counts: Counter[str] = Counter()
     annotation_counts: Counter[str] = Counter()
-    module_stats: dict[str, dict[str, int]] = defaultdict(
-        lambda: {"total": 0, "custom": 0, "generated": 0, "components": 0, "restResources": 0, "osgiConfigs": 0}
+    module_stats: dict[str, dict[str, Any]] = defaultdict(
+        lambda: {
+            "total": 0,
+            "custom": 0,
+            "generated": 0,
+            "components": 0,
+            "restResources": 0,
+            "osgiConfigs": 0,
+            "apiContracts": [],
+            "dtoModels": [],
+            "externalFrameworks": set(),
+        }
     )
 
-    priority_classes: list[tuple[int, dict[str, Any]]] = []
+    by_module_ranked: dict[str, list[tuple[int, dict[str, Any]]]] = defaultdict(list)
     generated_count = 0
 
     for cls in classes:
@@ -428,51 +635,98 @@ def _compact_java_analysis(java_analysis: dict[str, Any], max_classes: int = 120
         if "Meta.OCD" in ann_set:
             mstat["osgiConfigs"] += 1
 
-        # Skip @Generated REST Builder boilerplate from per-class payload (already summarized per module)
+        _extract_module_external_imports(cls.get("imports") or [], mstat["externalFrameworks"])
+
+        cname = str(cls.get("className") or "")
         if is_generated:
+            if "Resource" in cname and ctype == "INTERFACE" and len(mstat["apiContracts"]) < 12:
+                mstat["apiContracts"].append(cname)
+            elif (ann_set & {"GraphQLName", "XmlRootElement"}) and len(mstat["dtoModels"]) < 15:
+                mstat["dtoModels"].append(cname)
             continue
 
-        # Prioritize REST endpoints, OSGi configs, and @Component services
-        if "Path" in ann_set or "javax.ws.rs.Path" in ann_set or "RestController" in ann_set:
+        # Tier ranking for custom classes
+        if ann_set & {"Path", "javax.ws.rs.Path", "RestController"}:
             priority = 0
-        elif "Meta.OCD" in ann_set or "ExtendedObjectClassDefinition" in ann_set:
+        elif ann_set & {"Meta.OCD", "ExtendedObjectClassDefinition"}:
             priority = 1
-        elif "Component" in ann_set or "Service" in ann_set or "Configuration" in ann_set:
+        elif ann_set & {"Component", "Service", "Configuration"}:
             priority = 2
         else:
             priority = 3
 
-        methods = cls.get("methods") or []
-        key_methods: list[str] = []
-        for m in methods:
-            if not isinstance(m, dict):
+        # Extract @Reference / @Context service injections and non-trivial fields
+        injected_services: list[str] = []
+        key_fields: list[str] = []
+        for fld in cls.get("fields") or []:
+            if not isinstance(fld, dict):
                 continue
-            mname = m.get("methodName") or ""
-            if not mname:
+            fname = str(fld.get("fieldName") or "").strip()
+            ftype = str(fld.get("fieldType") or "").strip()
+            fanns = set(str(a) for a in (fld.get("annotations") or []))
+            if not fname or not ftype:
                 continue
-            ret = m.get("returnType") or "void"
-            key_methods.append(f"{mname}() -> {ret}")
-            if len(key_methods) >= 6:
-                break
+            if fanns & {"Reference", "Context"}:
+                injected_services.append(f"{fname}: {ftype}")
+            elif len(key_fields) < 6 and fld.get("accessModifier") in ("public", "protected"):
+                key_fields.append(f"{fname}: {ftype}")
 
-        compact_cls = {
-            "className": cls.get("className", ""),
+        # Extract class inheritance / implemented interfaces
+        rels_raw = cls.get("relationships") if isinstance(cls.get("relationships"), dict) else {}
+        rel_summary: dict[str, Any] = {}
+        if rels_raw.get("extendedClass"):
+            rel_summary["extends"] = rels_raw["extendedClass"]
+        impls = [x for x in (rels_raw.get("implementedInterfaces") or []) if x and x != "Serializable"]
+        if impls:
+            rel_summary["implements"] = impls[:6]
+
+        # Role-rank methods and keep full parameter + return type signatures
+        raw_methods = [m for m in (cls.get("methods") or []) if isinstance(m, dict) and m.get("methodName")]
+        raw_methods.sort(key=_rank_method_role)
+        key_methods = [_format_method_signature(m) for m in raw_methods[:max_methods_per_class]]
+
+        compact_cls: dict[str, Any] = {
+            "className": cname,
             "classType": ctype,
             "module": mod,
             "packageName": cls.get("packageName", ""),
             "annotations": [a for a in anns if a in ARCHITECTURAL_JAVA_ANNOTATIONS][:8],
-            "methodCount": len(methods),
+            "methodCount": len(raw_methods),
             "keyMethods": key_methods,
-            "fieldCount": len(cls.get("fields") or []),
         }
-        priority_classes.append((priority, compact_cls))
+        if injected_services:
+            compact_cls["injectedServices"] = injected_services[:12]
+        if key_fields:
+            compact_cls["keyFields"] = key_fields
+        if rel_summary:
+            compact_cls["relationships"] = rel_summary
 
-    priority_classes.sort(key=lambda item: (item[0], item[1]["module"], item[1]["className"]))
-    selected_classes = [item[1] for item in priority_classes[:max_classes]]
+        by_module_ranked[mod].append((priority, compact_cls))
 
-    sorted_modules = dict(
-        sorted(module_stats.items(), key=lambda kv: (-kv[1]["total"], kv[0]))
-    )
+    # Per-module quota guarantees all 30 modules are represented fairly
+    selected_classes: list[dict[str, Any]] = []
+    for mod in sorted(by_module_ranked.keys()):
+        ranked = sorted(by_module_ranked[mod], key=lambda item: (item[0], item[1]["className"]))
+        selected_classes.extend(item[1] for item in ranked[:max_per_module])
+
+    # Serialize sets -> sorted lists in module_stats
+    clean_modules: dict[str, dict[str, Any]] = {}
+    for mod, stats in sorted(module_stats.items(), key=lambda kv: (-kv[1]["total"], kv[0])):
+        entry: dict[str, Any] = {
+            "total": stats["total"],
+            "custom": stats["custom"],
+            "generated": stats["generated"],
+            "components": stats["components"],
+            "restResources": stats["restResources"],
+            "osgiConfigs": stats["osgiConfigs"],
+        }
+        if stats["apiContracts"]:
+            entry["apiContracts"] = sorted(stats["apiContracts"])
+        if stats["dtoModels"]:
+            entry["dtoModels"] = sorted(stats["dtoModels"])
+        if stats["externalFrameworks"]:
+            entry["externalFrameworks"] = sorted(stats["externalFrameworks"])[:10]
+        clean_modules[mod] = entry
 
     java_summary = {
         "totalJavaFiles": total_java_files,
@@ -481,14 +735,13 @@ def _compact_java_analysis(java_analysis: dict[str, Any], max_classes: int = 120
         "generatedClasses": generated_count,
         "classTypes": dict(class_type_counts),
         "topAnnotations": dict(annotation_counts.most_common(15)),
-        "modules": sorted_modules,
+        "modules": clean_modules,
         "includedCustomClassCount": len(selected_classes),
     }
     return java_summary, selected_classes
 
 
 def _compact_python_analysis(items: list[Any], max_files: int = 80) -> list[dict[str, Any]]:
-    """Keep high-signal Python module structure (functions, env vars, docstrings) and drop AST noise."""
     out: list[dict[str, Any]] = []
     for item in items[:max_files]:
         if not isinstance(item, dict):
@@ -527,7 +780,6 @@ def _compact_python_analysis(items: list[Any], max_files: int = 80) -> list[dict
 
 
 def _compact_configuration_analysis(items: list[Any], max_files: int = 80) -> list[dict[str, Any]]:
-    """Keep environment, file path, type, and key names (omitting verbose keyDetails / secret values)."""
     out: list[dict[str, Any]] = []
     for item in items[:max_files]:
         if not isinstance(item, dict):
@@ -545,7 +797,6 @@ def _compact_configuration_analysis(items: list[Any], max_files: int = 80) -> li
 
 
 def _compact_env_var_references(items: list[Any]) -> dict[str, list[str]]:
-    """Group environmentVariableReferences by reference name -> deduplicated module/file list."""
     grouped: dict[str, list[str]] = defaultdict(list)
     for item in items:
         if not isinstance(item, dict):
@@ -561,7 +812,7 @@ def _compact_env_var_references(items: list[Any]) -> dict[str, list[str]]:
 
 
 def compact_technical_json(raw: dict[str, Any], category: str, stem: str) -> dict[str, Any]:
-    """Summarize large repo-scan technical JSONs (response 1 + response 2 / merged) and Liferay OpenAPI JSONs without blowing token limits."""
+    """Summarize large repo-scan technical JSONs and Liferay OpenAPI JSONs without blowing token limits."""
     if is_liferay_openapi_json(raw):
         return _compact_liferay_openapi_json(raw, category, stem)
 
@@ -576,7 +827,6 @@ def compact_technical_json(raw: dict[str, Any], category: str, stem: str) -> dic
         else:
             lang_counts = {k: len(v) for k, v in cat_files.items() if isinstance(v, list) and v}
 
-        # Extract top-level module & client-extension folders when categorizedFiles paths are present
         module_counter: Counter[str] = Counter()
         for paths in cat_files.values():
             if not isinstance(paths, list):
@@ -602,7 +852,6 @@ def compact_technical_json(raw: dict[str, Any], category: str, stem: str) -> dic
         if module_counter:
             summary["modulesDiscovered"] = dict(module_counter.most_common(50))
 
-    # Client Extensions (keep high-level YAML config + frontend file count; drop low-level UI/CSS noise)
     client_extensions: list[dict[str, Any]] = []
     for ext in raw.get("clientExtensionAnalysis") or []:
         if not isinstance(ext, dict):
@@ -630,13 +879,11 @@ def compact_technical_json(raw: dict[str, Any], category: str, stem: str) -> dic
             entry["frontendFileCount"] = len(frontend_files)
         client_extensions.append(entry)
 
-    # Java Analysis (strip 65MB+ dependencies/imports and roll up @Generated classes)
     java_classes: list[dict[str, Any]] = []
     if isinstance(raw.get("javaAnalysis"), dict):
         java_summary, java_classes = _compact_java_analysis(raw["javaAnalysis"])
         summary["javaSummary"] = java_summary
 
-    # Compact high-signal non-Java technical sections into raw_content; drop CSS/SCSS/Gradle noise
     extra_raw: dict[str, Any] = {}
     if isinstance(raw.get("pythonAnalysis"), list) and raw["pythonAnalysis"]:
         extra_raw["pythonServices"] = _compact_python_analysis(raw["pythonAnalysis"])
@@ -670,3 +917,629 @@ def compact_technical_json(raw: dict[str, Any], category: str, stem: str) -> dic
         "java_classes": java_classes,
         "raw_content": extra_raw,
     }
+
+
+# ===========================================================================
+# Technical Analysis v2 (4-File Suite: repository, modules, client-extensions, fragments)
+# ===========================================================================
+
+def _format_js_param(p: Any) -> str:
+    if isinstance(p, str):
+        return p
+    if not isinstance(p, dict):
+        return str(p)
+    if p.get("kind") in ("OBJECT_DESTRUCTURING", "ARRAY_DESTRUCTURING"):
+        props = [str(x) for x in (p.get("properties") or [])[:10]]
+        inner = ", ".join(props)
+        if len(p.get("properties") or []) > 10:
+            inner += ", ..."
+        br = f"{{{inner}}}" if p.get("kind") == "OBJECT_DESTRUCTURING" else f"[{inner}]"
+        if p.get("type"):
+            br += f": {p['type']}"
+        if p.get("defaultValue"):
+            br += f" = {p['defaultValue']}"
+        return br
+    s = str(p.get("name") or "arg")
+    if p.get("type"):
+        s += f": {p['type']}"
+    if p.get("defaultValue"):
+        s += f" = {p['defaultValue']}"
+    return s
+
+
+def _summarize_flow_ops(flow: list[Any], max_steps: int = 10) -> list[str]:
+    """Extract high-signal execution steps (calls, state updates, throws, returns) from flow AST."""
+    out: list[str] = []
+    def _walk(steps: list[Any]) -> None:
+        for st in steps:
+            if len(out) >= max_steps or not isinstance(st, dict):
+                return
+            op = st.get("op", "")
+            expr = str(st.get("expr") or "")[:110]
+            if op == "call" and expr:
+                prefix = "await " if st.get("await") else ""
+                into = f"{st['into']} = " if st.get("into") else ""
+                out.append(f"{into}{prefix}{expr}")
+            elif op == "state" and st.get("state"):
+                out.append(f"setState({st['state']}) <- {expr[:60]}")
+            elif op == "throw" and expr:
+                out.append(f"throw {expr}")
+            elif op == "return" and expr and expr != "( <JSX> )":
+                out.append(f"return {expr[:80]}")
+            for branch in ("body", "then", "else", "catch"):
+                sub = st.get(branch)
+                if isinstance(sub, list) and len(out) < max_steps:
+                    _walk(sub)
+    _walk(flow)
+    return out
+
+
+def compact_config_files_v2(cfg_list: list[Any], max_files: int = 80) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for item in cfg_list or []:
+        if not isinstance(item, dict):
+            continue
+        status = item.get("status", "")
+        if status in ("EMPTY", "NO_KEYS") and not item.get("references"):
+            continue
+        key_details = []
+        for kd in (item.get("keyDetails") or [])[:25]:
+            if not isinstance(kd, dict):
+                continue
+            entry: dict[str, Any] = {"name": kd.get("name", "")}
+            if kd.get("description"):
+                entry["description"] = str(kd["description"])[:300]
+            if kd.get("sensitive"):
+                entry["sensitive"] = True
+            key_details.append(entry)
+        rec: dict[str, Any] = {
+            "filePath": item.get("filePath", ""),
+            "fileType": item.get("fileType", ""),
+            "environment": item.get("environment", ""),
+            "keys": (item.get("keys") or [])[:25],
+        }
+        if key_details and any("description" in k or "sensitive" in k for k in key_details):
+            rec["keyDetails"] = key_details
+        if item.get("references"):
+            rec["references"] = item["references"][:10]
+        out.append(rec)
+        if len(out) >= max_files:
+            break
+    return out
+
+
+def compact_frontend_file_v2(entry: dict[str, Any], max_functions: int = 20) -> dict[str, Any] | None:
+    """Compact a v2 frontendAnalysis / frontendFiles entry while keeping components, hooks, functions, APIs, and routing."""
+    if not isinstance(entry, dict) or entry.get("failed"):
+        return None
+    fp = str(entry.get("filePath") or "")
+    if fp.endswith((".css", ".scss", "prettier.config.js", "eslint.config.js")):
+        return None
+
+    ie = entry.get("importExportAnalysis") or {}
+    ext_imports: list[str] = []
+    rel_imports: list[str] = []
+    for imp in ie.get("imports") or []:
+        if not isinstance(imp, dict):
+            continue
+        src = str(imp.get("source") or "")
+        if not src or src.endswith((".css", ".scss")):
+            continue
+        if src.startswith("."):
+            rel_imports.append(src)
+        else:
+            ext_imports.append(src)
+    exports: list[str] = []
+    for exp in ie.get("exports") or []:
+        if isinstance(exp, dict):
+            exports.extend(str(n) for n in (exp.get("names") or []) if n != "*")
+
+    # Functions: prioritize exported + named non-callback functions
+    raw_fns = (entry.get("functionAnalysis") or {}).get("functions") or []
+    funcs: list[dict[str, Any]] = []
+    for fn in raw_fns:
+        if not isinstance(fn, dict):
+            continue
+        name = fn.get("name") or ""
+        fn_id = str(fn.get("id") or "")
+        if not name or "<callback@" in fn_id or "<anonymous@" in fn_id:
+            continue
+        f_rec: dict[str, Any] = {
+            "name": name,
+            "parameters": [_format_js_param(p) for p in (fn.get("parameters") or [])],
+        }
+        if fn.get("returnType"):
+            f_rec["returnType"] = fn["returnType"]
+        if fn.get("async"):
+            f_rec["async"] = True
+        if fn.get("exported"):
+            f_rec["exported"] = True
+        if fn.get("component"):
+            f_rec["component"] = fn["component"]
+        if fn.get("calls"):
+            f_rec["calls"] = [str(c)[:80] for c in fn["calls"][:10]]
+        if fn.get("reads"):
+            f_rec["reads"] = fn["reads"][:10]
+        if fn.get("writes"):
+            f_rec["writes"] = fn["writes"][:10]
+        flow = _summarize_flow_ops(fn.get("flow") or [], max_steps=6)
+        if flow:
+            f_rec["flow"] = flow
+        funcs.append(f_rec)
+        if len(funcs) >= max_functions:
+            break
+
+    ra = entry.get("reactAnalysis") or {}
+    components = []
+    for comp in (ra.get("components") or [])[:12]:
+        if not isinstance(comp, dict):
+            continue
+        c_rec: dict[str, Any] = {
+            "name": comp.get("name", ""),
+            "props": (comp.get("props") or [])[:15],
+        }
+        if comp.get("state"):
+            c_rec["state"] = [
+                {"name": s.get("name"), "hook": s.get("hook"), "initial": str(s.get("initialValue", ""))[:40]}
+                for s in comp["state"][:10] if isinstance(s, dict)
+            ]
+        if comp.get("renders"):
+            c_rec["renders"] = sorted({r.get("component", "") for r in comp["renders"] if isinstance(r, dict) and r.get("component")})[:15]
+        if comp.get("derived"):
+            c_rec["derived"] = [d.get("name") for d in comp["derived"][:10] if isinstance(d, dict) and d.get("name")]
+        components.append(c_rec)
+
+    custom_hooks = [
+        {"name": h.get("name"), "hooksUsed": h.get("hooksUsed", [])}
+        for h in (ra.get("customHooks") or [])[:10] if isinstance(h, dict)
+    ]
+    hooks_used = sorted({
+        h.get("name", "") for h in (ra.get("hooks") or []) if isinstance(h, dict) and h.get("name")
+    })
+    api_calls = [
+        {
+            "owner": a.get("owner", ""),
+            "method": a.get("method", "GET"),
+            "endpoint": str(a.get("endpoint", ""))[:140],
+            "client": a.get("client", ""),
+            **({"errorHandling": a["errorHandling"]} if a.get("errorHandling") else {}),
+            **({"body": str(a["body"])[:80]} if a.get("body") else {}),
+        }
+        for a in (ra.get("apiInteractions") or [])[:20] if isinstance(a, dict)
+    ]
+    routes = ra.get("routes") or ra.get("routing") or []
+
+    if not (funcs or components or custom_hooks or api_calls or routes or exports):
+        return None
+
+    res: dict[str, Any] = {"filePath": fp}
+    if exports:
+        res["exports"] = sorted(set(exports))[:25]
+    if ext_imports:
+        res["externalImports"] = sorted(set(ext_imports))[:15]
+    if rel_imports:
+        res["internalImports"] = sorted(set(rel_imports))[:15]
+    if components:
+        res["reactComponents"] = components
+    if custom_hooks:
+        res["customHooks"] = custom_hooks
+    if hooks_used:
+        res["hooksUsed"] = hooks_used
+    if api_calls:
+        res["apiInteractions"] = api_calls
+    if routes:
+        res["routes"] = routes[:15]
+    if funcs:
+        res["functions"] = funcs
+    return res
+
+
+def compact_module_analysis_v2(mod: dict[str, Any]) -> dict[str, Any]:
+    roles = mod.get("roles") or {}
+    role_counts: Counter[str] = Counter()
+    for rlist in roles.values():
+        if isinstance(rlist, list):
+            for r in rlist:
+                role_counts[str(r)] += 1
+    rels = []
+    seen_rel: set[tuple[str, str, str]] = set()
+    for r in mod.get("relationships") or []:
+        if not isinstance(r, dict):
+            continue
+        key = (str(r.get("from", "")), str(r.get("to", "")), str(r.get("type", "")))
+        if key in seen_rel:
+            continue
+        seen_rel.add(key)
+        entry = {"from": key[0], "to": key[1], "type": key[2]}
+        if r.get("module"):
+            entry["targetModule"] = r["module"]
+        rels.append(entry)
+        if len(rels) >= 35:
+            break
+    out: dict[str, Any] = {
+        "modulePath": mod.get("modulePath", ""),
+        "rootEvidence": mod.get("rootEvidence", ""),
+        "fileCount": len(mod.get("files") or []),
+    }
+    if mod.get("entryPoints"):
+        out["entryPoints"] = mod["entryPoints"][:10]
+    if role_counts:
+        out["roleCounts"] = dict(role_counts)
+    if mod.get("externalDependencies"):
+        out["externalDependencies"] = mod["externalDependencies"][:30]
+    if rels:
+        out["relationships"] = rels
+    if mod.get("apiEndpoints"):
+        out["apiEndpoints"] = mod["apiEndpoints"][:25]
+    return out
+
+
+def compact_java_class_detailed_v2(c: dict[str, Any], max_methods: int = 12) -> dict[str, Any]:
+    """Preserve full developer-oriented Java class metadata: inputs, return types, DI, relationships, internal deps."""
+    fm = c.get("fileMetadata") or {}
+    ann_list = [str(a) for a in (c.get("annotations") or [])]
+
+    injected = []
+    other_fields = []
+    for f in c.get("fields") or []:
+        if not isinstance(f, dict):
+            continue
+        f_anns = [str(a) for a in (f.get("annotations") or [])]
+        if any(k in a for a in f_anns for k in ("Reference", "Context", "Inject", "Autowired")):
+            injected.append(f"{f.get('fieldType', '?')} {f.get('fieldName', '?')}")
+        elif len(other_fields) < 6 and "static" not in (f.get("modifiers") or []):
+            other_fields.append(f"{f.get('fieldType', '?')} {f.get('fieldName', '?')}")
+
+    constructors = []
+    for ctor in (c.get("constructors") or [])[:4]:
+        if isinstance(ctor, dict):
+            constructors.append({
+                "parameters": [str(p) for p in (ctor.get("parameters") or [])],
+            })
+
+    raw_methods = [m for m in (c.get("methods") or []) if isinstance(m, dict)]
+    ranked = sorted(raw_methods, key=_rank_method_role)[:max_methods]
+    methods = []
+    for m in ranked:
+        m_rec: dict[str, Any] = {
+            "name": m.get("methodName", ""),
+            "parameters": [str(p) for p in (m.get("parameters") or [])],
+            "returnType": m.get("returnType", "void"),
+        }
+        m_anns = [str(a) for a in (m.get("annotations") or []) if str(a) != "Override"]
+        if m_anns:
+            m_rec["annotations"] = m_anns
+        methods.append(m_rec)
+
+    # Extract ONLY internal project dependencies (drops 40 MB of stdlib/@Override noise)
+    internal_deps: set[str] = set()
+    for dep in c.get("dependencies") or []:
+        if isinstance(dep, dict) and dep.get("dependencyCategory") == "INTERNAL_PROJECT":
+            dn = dep.get("dependencyName")
+            if dn:
+                internal_deps.add(str(dn))
+    for imp in c.get("imports") or []:
+        if isinstance(imp, dict) and imp.get("dependencyCategory") == "INTERNAL_PROJECT":
+            inm = imp.get("importName")
+            if inm:
+                internal_deps.add(str(inm))
+
+    rels = c.get("relationships") or {}
+    rec: dict[str, Any] = {
+        "className": c.get("className", ""),
+        "packageName": c.get("packageName", ""),
+        "classType": c.get("classType", "CLASS"),
+        "filePath": fm.get("relativePath", ""),
+    }
+    if ann_list:
+        rec["annotations"] = ann_list
+    if rels.get("extendedClass"):
+        rec["extends"] = rels["extendedClass"]
+    if rels.get("implementedInterfaces"):
+        rec["implements"] = rels["implementedInterfaces"]
+    if injected:
+        rec["injectedServices"] = injected[:15]
+    if constructors:
+        rec["constructors"] = constructors
+    if methods:
+        rec["methods"] = methods
+    if internal_deps:
+        rec["internalDependencies"] = sorted(internal_deps)[:15]
+    return rec
+
+
+def compact_repository_analysis_v2(repo_raw: dict[str, Any]) -> dict[str, Any]:
+    """Compact repository-analysis.json for the top-level Architecture & Repository Overview MDX."""
+    shared_frontend = []
+    for fe in repo_raw.get("frontendAnalysis") or []:
+        cf = compact_frontend_file_v2(fe, max_functions=12)
+        if cf:
+            shared_frontend.append(cf)
+
+    workspace_modules = [
+        compact_module_analysis_v2(m)
+        for m in (repo_raw.get("moduleAnalysis") or [])
+        if isinstance(m, dict) and m.get("modulePath") != "."
+    ]
+
+    tools_java = [
+        compact_java_class_detailed_v2(c, max_methods=10)
+        for c in ((repo_raw.get("javaAnalysis") or {}).get("classes") or [])
+        if isinstance(c, dict)
+    ]
+
+    return {
+        "title": "Architecture and Repository Overview",
+        "category": "architecture",
+        "repositoryInfo": repo_raw.get("repositoryInfo") or {},
+        "fileDiscovery": {
+            "totalFiles": (repo_raw.get("fileDiscovery") or {}).get("totalFiles", 0),
+            "fileCountsByType": (repo_raw.get("fileDiscovery") or {}).get("fileCountsByType") or {},
+        },
+        "detailedAnalysisGroups": [
+            {
+                "groupName": g.get("groupName"),
+                "sourceFolders": g.get("sourceFolders"),
+                "analysisSummary": g.get("analysisSummary"),
+            }
+            for g in (repo_raw.get("detailedAnalysisReferences") or []) if isinstance(g, dict)
+        ],
+        "gradleAnalysis": repo_raw.get("gradleAnalysis") or {},
+        "configurationFiles": compact_config_files_v2(repo_raw.get("configurationFiles") or [], max_files=40),
+        "toolsJavaClasses": tools_java,
+        "sharedPackages": workspace_modules,
+        "sharedPackageFiles": shared_frontend[:25],
+    }
+
+
+def extract_modules_analysis_v2(modules_raw: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Return (overview_payload, list_of_per_module_payloads) from modules-analysis.json (1 page per real OSGi module)."""
+    classes = (modules_raw.get("javaAnalysis") or {}).get("classes") or []
+    by_mod: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for c in classes:
+        if not isinstance(c, dict):
+            continue
+        fp = (c.get("fileMetadata") or {}).get("relativePath", "")
+        mod = _extract_repo_module(fp)
+        by_mod[mod].append(c)
+
+    cfg_by_mod: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for cfg in compact_config_files_v2(modules_raw.get("configurationFiles") or [], max_files=250):
+        mod = _extract_repo_module(cfg.get("filePath", ""))
+        cfg_by_mod[mod].append(cfg)
+
+    fe_by_mod: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for fe in modules_raw.get("frontendAnalysis") or []:
+        cf = compact_frontend_file_v2(fe, max_functions=10)
+        if cf:
+            mod = _extract_repo_module(cf.get("filePath", ""))
+            fe_by_mod[mod].append(cf)
+
+    module_summaries: list[dict[str, Any]] = []
+    module_items: list[dict[str, Any]] = []
+    used_slugs: set[str] = set()
+
+    for mod in sorted(by_mod.keys()):
+        clist = by_mod[mod]
+        custom_classes = []
+        generated_count = 0
+        api_contracts: list[str] = []
+        dto_models: list[str] = []
+        ext_pkgs: set[str] = set()
+        internal_mod_deps: set[str] = set()
+
+        for c in clist:
+            anns = [str(a) for a in (c.get("annotations") or [])]
+            is_gen = any("Generated" in a for a in anns)
+            cname = c.get("className", "")
+            _extract_module_external_imports(c.get("imports") or [], ext_pkgs)
+            if is_gen:
+                generated_count += 1
+                if cname.endswith("Resource") and not cname.startswith("Base"):
+                    api_contracts.append(cname)
+                elif ".dto." in c.get("packageName", ""):
+                    dto_models.append(cname)
+                continue
+            detailed = compact_java_class_detailed_v2(c, max_methods=12)
+            for dep in detailed.get("internalDependencies") or []:
+                internal_mod_deps.add(dep.rsplit(".", 1)[0])
+            custom_classes.append(detailed)
+
+        def _cls_rank(cl: dict[str, Any]) -> tuple[int, str]:
+            anns = " ".join(cl.get("annotations") or [])
+            if "Path" in anns or "Resource" in cl.get("className", ""):
+                return (0, cl.get("className", ""))
+            if "Component" in anns or "Meta.OCD" in anns:
+                return (1, cl.get("className", ""))
+            if cl.get("injectedServices"):
+                return (2, cl.get("className", ""))
+            return (3, cl.get("className", ""))
+
+        custom_classes.sort(key=_cls_rank)
+
+        parts = mod.split("/")
+        domain = parts[1] if len(parts) >= 3 else "general"
+        leaf_name = parts[-1]
+        base_slug = slugify(leaf_name)
+        if base_slug in used_slugs:
+            base_slug = slugify(f"{domain}-{leaf_name}")
+        used_slugs.add(base_slug)
+
+        cfg_names = [c["filePath"].rsplit("/", 1)[-1] for c in cfg_by_mod.get(mod, [])[:8]]
+        module_summaries.append({
+            "module": mod,
+            "name": leaf_name,
+            "domain": domain,
+            "slug": base_slug,
+            "customClasses": len(custom_classes),
+            "generatedClasses": generated_count,
+            "apiContracts": sorted(set(api_contracts))[:12],
+            "dtoCount": len(set(dto_models)),
+            "configFiles": cfg_names,
+            "externalFrameworks": sorted(ext_pkgs)[:10],
+            "internalPackageDeps": sorted(internal_mod_deps)[:10],
+        })
+        module_items.append({
+            "title": leaf_name,
+            "slug": base_slug,
+            "domain": domain,
+            "module": mod,
+            "category": "modules-detail",
+            "customClassCount": len(custom_classes),
+            "generatedClassCount": generated_count,
+            "apiContracts": sorted(set(api_contracts))[:20],
+            "dtoModels": sorted(set(dto_models))[:25],
+            "configurations": cfg_by_mod.get(mod, [])[:15],
+            "frontendFiles": fe_by_mod.get(mod, [])[:10],
+            "classes": custom_classes[:35],
+        })
+
+    fd = modules_raw.get("fileDiscovery") or {}
+    overview = {
+        "title": "Liferay OSGi Modules",
+        "category": "modules-overview",
+        "totalModules": len(module_summaries),
+        "totalJavaClasses": len(classes),
+        "fileCountsByType": fd.get("fileCountsByType") or {},
+        "configFileCount": len(modules_raw.get("configurationFiles") or []),
+        "frontendModules": [
+            compact_module_analysis_v2(m) for m in (modules_raw.get("moduleAnalysis") or []) if isinstance(m, dict)
+        ],
+        "modules": module_summaries,
+    }
+    return overview, module_items
+
+
+def extract_client_extensions_v2(cx_raw: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Return (overview_payload, list_of_per_extension_payloads) from client-extensions-analysis.json (1 page per extension)."""
+    mod_by_path: dict[str, dict[str, Any]] = {}
+    for m in cx_raw.get("moduleAnalysis") or []:
+        if isinstance(m, dict) and m.get("modulePath"):
+            mod_by_path[str(m["modulePath"]).strip("/")] = compact_module_analysis_v2(m)
+
+    overview_rows: list[dict[str, Any]] = []
+    extension_items: list[dict[str, Any]] = []
+    used_slugs: set[str] = set()
+
+    for cx in sorted(
+        (c for c in (cx_raw.get("clientExtensions") or []) if isinstance(c, dict)),
+        key=lambda c: str(c.get("extensionName") or ""),
+    ):
+        ext_name = str(cx.get("extensionName") or "unnamed").strip("/")
+        parts = ext_name.split("/")
+        domain = parts[0] if len(parts) > 1 else "general"
+        leaf_name = parts[-1]
+        base_slug = slugify(leaf_name)
+        if base_slug in used_slugs:
+            base_slug = slugify(f"{domain}-{leaf_name}")
+        used_slugs.add(base_slug)
+
+        configs = []
+        for cfg in cx.get("configurations") or []:
+            if not isinstance(cfg, dict):
+                continue
+            props = cfg.get("properties") or {}
+            configs.append({
+                "key": cfg.get("configurationKey", ""),
+                "name": cfg.get("name", ""),
+                "type": cfg.get("type", ""),
+                **({"friendlyURLMapping": props["friendlyURLMapping"]} if props.get("friendlyURLMapping") else {}),
+                **({"htmlElementName": props["htmlElementName"]} if props.get("htmlElementName") else {}),
+                **({"scopes": props["scopes"]} if props.get("scopes") else {}),
+                **({"useESM": props["useESM"]} if props.get("useESM") else {}),
+            })
+
+        matched_mod = None
+        for mp, mv in mod_by_path.items():
+            if mp.endswith(ext_name) or ext_name in mp:
+                matched_mod = mv
+                break
+
+        fe_files = []
+        for fe in cx.get("frontendFiles") or []:
+            cf = compact_frontend_file_v2(fe, max_functions=12)
+            if cf:
+                fe_files.append(cf)
+
+        yaml_types = sorted({c.get("type", "") for c in configs if c.get("type")})
+        api_count = len((matched_mod or {}).get("apiEndpoints", []))
+        overview_rows.append({
+            "extensionName": ext_name,
+            "name": leaf_name,
+            "domain": domain,
+            "slug": base_slug,
+            "types": yaml_types,
+            "assemble": cx.get("assemble") or [],
+            "frontendFileCount": len(fe_files),
+            "externalDependencies": (matched_mod or {}).get("externalDependencies", [])[:10],
+            "apiEndpointCount": api_count,
+        })
+        extension_items.append({
+            "title": leaf_name,
+            "slug": base_slug,
+            "domain": domain,
+            "extensionName": ext_name,
+            "category": "client-extensions-detail",
+            "configurations": configs,
+            "assemble": cx.get("assemble") or [],
+            "moduleArchitecture": matched_mod or {},
+            "frontendFiles": fe_files[:25],
+        })
+
+    overview = {
+        "title": "Client Extensions",
+        "category": "client-extensions-overview",
+        "totalClientExtensions": len(overview_rows),
+        "frontendModuleCount": len(cx_raw.get("moduleAnalysis") or []),
+        "configurationFiles": compact_config_files_v2(cx_raw.get("configurationFiles") or [], max_files=20),
+        "clientExtensions": overview_rows,
+    }
+    return overview, extension_items
+
+
+def extract_fragments_v2(frag_raw: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Return (overview_payload, list_of_per_collection_payloads) from fragments-analysis.json (1 page per collection)."""
+    by_col: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for fe in frag_raw.get("frontendAnalysis") or []:
+        if not isinstance(fe, dict):
+            continue
+        fp = str(fe.get("filePath") or "")
+        rel = fp.split("fragments/", 1)[1] if "fragments/" in fp else fp
+        col = rel.split("/", 1)[0] if "/" in rel else "general"
+        cf = compact_frontend_file_v2(fe, max_functions=10)
+        if cf:
+            by_col[col].append(cf)
+
+    overview_rows = []
+    collection_items: list[dict[str, Any]] = []
+    used_slugs: set[str] = set()
+
+    for col, files in sorted(by_col.items()):
+        base_slug = slugify(col)
+        if base_slug in used_slugs:
+            base_slug = f"{base_slug}-2"
+        used_slugs.add(base_slug)
+        api_calling = sum(1 for f in files if f.get("apiInteractions"))
+        overview_rows.append({
+            "collection": col,
+            "slug": base_slug,
+            "analyzedJsFiles": len(files),
+            "apiCallingFiles": api_calling,
+            "sampleFragments": [f["filePath"] for f in files[:8]],
+        })
+        collection_items.append({
+            "title": col,
+            "slug": base_slug,
+            "category": "fragments-detail",
+            "collection": col,
+            "fragments": files[:30],
+        })
+
+    overview = {
+        "title": "Liferay Fragments",
+        "category": "fragments-overview",
+        "totalFragmentCollections": len(overview_rows),
+        "totalAnalyzedFiles": sum(r["analyzedJsFiles"] for r in overview_rows),
+        "collections": overview_rows,
+    }
+    return overview, collection_items

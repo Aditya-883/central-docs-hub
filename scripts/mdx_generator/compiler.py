@@ -49,6 +49,7 @@ def build_mock_mdx(
     doc_kind: str,
     part: tuple[int, int] | None = None,
     doc_id: str = "",
+    section_mode: str = "full",
 ) -> str:
     """Offline deterministic stand-in for --mock and --self-test."""
     is_continuation = bool(part and part[0] > 1)
@@ -89,6 +90,43 @@ def build_mock_mdx(
     if doc_kind in ("liferay_api", "springboot_api"):
         eps = payload.get("endpoints", [])
         lines = ["---", 'description: "Mock API reference."', "---", ""]
+
+        if section_mode == "overview":
+            total_eps = payload.get("total_endpoints", len(eps))
+            methods = payload.get("methods_breakdown") or {}
+            lines += [
+                "| Property | Value |",
+                "| :--- | :--- |",
+                f"| Total Endpoints | {total_eps} |",
+                f"| Base path | `{payload.get('base_path', '/')}` |", "",
+                "## Architecture", "",
+                "```mermaid",
+                "flowchart TD",
+                "    A[Caller] --> B[API Service] --> C[(Database)]",
+                "```", "",
+                "## Configuration", "",
+                "- Authentication required on API requests.", "",
+                "## Endpoints by HTTP Method", "",
+            ]
+            for m, cnt in methods.items():
+                ml = m.lower()
+                lines.append(f"- [{m} ({cnt})](./endpoints/{ml}/{ml}-overview.mdx)")
+            return "\n".join(lines)
+
+        if section_mode == "endpoints":
+            ep = eps[0] if eps else {}
+            method_overview = payload.get("method_overview_link") or "./overview.mdx"
+            api_overview = payload.get("api_overview_link") or "../../overview.mdx"
+            lines += [
+                f"Back to [{ep.get('method', 'Method')} Overview]({method_overview}) | [API Overview]({api_overview}).",
+                "",
+                f"## {ep.get('method', 'GET')} `{ep.get('path', '/')}`",
+                "",
+                ep.get("description") or ep.get("summary") or "Endpoint documentation.",
+                "",
+            ]
+            return "\n".join(lines)
+
         if is_continuation and part:
             lines += [
                 f"Continuation of [{base_slug or 'Part 1'}](./{base_slug}.mdx) (Part {part[0]} of {part[1]} — {len(eps)} endpoints).",
@@ -257,7 +295,6 @@ class GeminiMdxCompiler:
                 self.token_stats["failed_attempts"] += 1
                 kind = _classify_error(exc)
                 if kind == "fatal":
-                    # Never abort the whole run just because the optional fallback model wasn't found/allowed
                     if use_fallback:
                         last_err = exc
                         logger.warning("Fallback model '%s' unavailable (%s).", active_model, str(exc)[:120])
@@ -269,7 +306,6 @@ class GeminiMdxCompiler:
                 overloaded = _is_rate_or_overload(exc)
                 if overloaded:
                     saw_overload = True
-                # 10s after attempt 1, 20s after attempt 2 (max 30s total wait per file on 3 attempts)
                 wait = (10 * attempt) if overloaded else (2 ** attempt)
                 if overloaded and attempt < MAX_LLM_ATTEMPTS:
                     self._spacer.pause(wait)
@@ -301,6 +337,67 @@ class GeminiMdxCompiler:
                 await asyncio.sleep(2 ** attempt)
         raise RuntimeError(f"Gemini failed {MAX_LLM_ATTEMPTS} times. Last error: {last_err}")
 
+
+    def extract_portal_menu_structure_sync(
+        self,
+        image_path: Path,
+        observed_nav_links: list[dict[str, str]] | None = None,
+    ) -> list[dict[str, Any]]:
+        """1-shot Gemini Vision call on a portal's home screenshot to discover its real top-level menu order."""
+        if self.mock_mode or self.client is None or not image_path.is_file():
+            return []
+        mime = mimetypes.guess_type(image_path.name)[0] or "image/png"
+        nav_hint = ""
+        if observed_nav_links:
+            sample = observed_nav_links[:60]
+            nav_hint = (
+                "Observed Playwright navigation links (use these exact route paths when matching menu items and their dropdown children):\n"
+                + json.dumps(sample, indent=2, ensure_ascii=False)
+            )
+        prompt = (
+            "Inspect the main application navigation bar or sidebar in this portal screenshot.\n"
+            "Return ONLY a valid JSON array (no markdown fences, no commentary) listing the visible top-level workspace menu items "
+            "in exact visual order (left-to-right for a top navbar, or top-to-bottom for a sidebar).\n"
+            "Exclude: Liferay/CMS edit/control-panel chrome, accessibility skip links, user avatar/profile menu, login/logout buttons, and notifications bell.\n"
+            'Each item MUST be an object: {"label": "<Exact Menu Label>", "routes": ["/route-1", "/child-route-2"]}.\n'
+            "Attach matching observed routes (including dropdown child routes belonging under that top-level menu) into `routes`.\n\n"
+            + nav_hint
+        )
+        try:
+            response = self.client.models.generate_content(
+                model=self.model_name,
+                contents=[types.Part.from_bytes(data=image_path.read_bytes(), mime_type=mime), prompt],
+                config=_build_gen_config(
+                    "You extract clean top-level application navigation menus from screenshots as strict JSON.",
+                    self.model_name,
+                ),
+            )
+            self.token_stats["total_calls"] += 1
+            raw = (response.text or "").strip()
+            raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.IGNORECASE).strip()
+            parsed = json.loads(raw)
+            if not isinstance(parsed, list):
+                return []
+            cleaned: list[dict[str, Any]] = []
+            seen: set[str] = set()
+            for item in parsed:
+                if not isinstance(item, dict):
+                    continue
+                lbl = str(item.get("label") or "").strip()
+                if not lbl or lbl.lower() in seen:
+                    continue
+                seen.add(lbl.lower())
+                routes = [
+                    str(r).strip()
+                    for r in (item.get("routes") or [])
+                    if isinstance(r, str) and str(r).strip().startswith("/")
+                ]
+                cleaned.append({"label": lbl, "routes": routes})
+            return cleaned
+        except Exception as exc:
+            logger.warning("Vision menu discovery failed for %s (%s); falling back to DOM navigation.", image_path.name, exc)
+            return []
+
     async def compile_to_validated_mdx(
         self,
         payload: dict[str, Any],
@@ -311,18 +408,18 @@ class GeminiMdxCompiler:
         with_frontmatter: bool = True,
         image_path: Path | None = None,
         part: tuple[int, int] | None = None,
+        section_mode: Literal["full", "overview", "endpoints"] = "full",
     ) -> str:
         payload = _prune_empty(payload)
         is_api = doc_kind in ("liferay_api", "springboot_api")
         is_continuation = bool(part and part[0] > 1)
 
-        # Prevent Part 2+ from seeing architecture/structure metadata and inject verified endpoint count
         prompt_payload = dict(payload)
         endpoint_count: int | None = None
         if is_api and isinstance(prompt_payload.get("endpoints"), list):
             endpoint_count = len(prompt_payload["endpoints"])
             prompt_payload["endpoint_count_in_this_part"] = endpoint_count
-            if is_continuation:
+            if is_continuation or section_mode == "endpoints":
                 prompt_payload.pop("structure", None)
 
         if doc_kind == "frontend":
@@ -333,40 +430,59 @@ class GeminiMdxCompiler:
             system_prompt = API_SYSTEM_PROMPT
 
         if self.mock_mode:
-            raw_mdx = build_mock_mdx(prompt_payload, doc_kind, part=part, doc_id=doc_id)
+            raw_mdx = build_mock_mdx(prompt_payload, doc_kind, part=part, doc_id=doc_id, section_mode=section_mode)
         else:
             notes: list[str] = []
-            if endpoint_count is not None:
+            if is_api and section_mode == "overview":
+                total_eps = prompt_payload.get("total_endpoints", 0)
+                method_links = prompt_payload.get("method_links") or []
+                links_hint = ", ".join(method_links) if method_links else "the `endpoints/` subfolders"
                 notes.append(
-                    f"VERIFIED COUNT: This JSON contains exactly {endpoint_count} endpoint(s). "
-                    f"If you display an endpoint count, you MUST write {endpoint_count} (never guess or recount)."
+                    "CRITICAL OVERVIEW-ONLY RULE (OVERRIDES SYSTEM PROMPT): This is the dedicated Overview page for this API module. "
+                    f"Document ONLY the high-level Overview table (Total Endpoints: {total_eps}, Base Path, Service), "
+                    "Architecture (with one clean Mermaid flowchart), Configuration (auth/headers/base URL), and Data/Schemas summary. "
+                    f"Do NOT list individual endpoints here — end with a section linking to the method overviews: {links_hint}."
                 )
-            if part and part[1] > 1:
-                i, n = part
-                base_slug = _part_one_slug(doc_id)
-                if i == 1:
+            elif is_api and section_mode == "endpoints":
+                method_overview = prompt_payload.get("method_overview_link") or "./overview.mdx"
+                api_overview = prompt_payload.get("api_overview_link") or "../../overview.mdx"
+                notes.append(
+                    "CRITICAL SINGLE-ENDPOINT RULE (OVERRIDES SYSTEM PROMPT): This page documents ONE individual REST endpoint. "
+                    "Do NOT include an API-wide Architecture Mermaid diagram, module Configuration section, or module overview table — "
+                    "those live on the API Overview page. "
+                    f"Start with a 1-line navigation link (`Back to [Method Overview]({method_overview}) | [API Overview]({api_overview})`), "
+                    "then document this endpoint thoroughly: HTTP method & path, description, authentication, parameters table, "
+                    "request body schema/example, response schema/example, and error codes."
+                )
+            else:
+                if endpoint_count is not None:
                     notes.append(
-                        f"PART {i} of {n}: Start the document normally (overview and architecture diagram first), "
-                        "document ONLY the items in this JSON, and mention that additional items continue in Part 2."
+                        f"VERIFIED COUNT: This JSON contains exactly {endpoint_count} endpoint(s). "
+                        f"If you display an endpoint count, you MUST write {endpoint_count} (never guess or recount)."
                     )
-                else:
-                    notes.append(
-                        f"CRITICAL CONTINUATION RULE (OVERRIDES SYSTEM PROMPT): This is PART {i} of {n}. "
-                        f"Do NOT include an Overview section, summary properties table, introduction, or Mermaid architecture diagram — "
-                        f"those are already in Part 1. Start immediately with a single line linking back to "
-                        f"[Part 1](./{base_slug}.mdx), followed directly by the `## Endpoints` (or topic) section for ONLY the items in this JSON."
-                    )
+                if part and part[1] > 1:
+                    i, n = part
+                    base_slug = _part_one_slug(doc_id)
+                    if i == 1:
+                        notes.append(
+                            f"PART {i} of {n}: Start the document normally (overview and architecture diagram first), "
+                            "document ONLY the items in this JSON, and mention that additional items continue in Part 2."
+                        )
+                    else:
+                        notes.append(
+                            f"CRITICAL CONTINUATION RULE (OVERRIDES SYSTEM PROMPT): This is PART {i} of {n}. "
+                            f"Do NOT include an Overview section, summary properties table, introduction, or Mermaid architecture diagram — "
+                            f"those are already in Part 1. Start immediately with a single line linking back to "
+                            f"[Part 1](./{base_slug}.mdx), followed directly by the `## Endpoints` (or topic) section for ONLY the items in this JSON."
+                        )
             note_block = ("\n\n" + "\n".join(notes)) if notes else ""
             user_prompt = f"Page title: {title}{note_block}\n\nJSON:\n{json.dumps(prompt_payload, indent=2, ensure_ascii=False)}"
             raw_mdx = await self._call_gemini(system_prompt, user_prompt, image_path=image_path)
 
         shots = payload.get("screenshots") or []
         if doc_kind == "frontend" and shots:
-            # The model sometimes copies the prompt's placeholder instead of the real path.
             real = shots[0]
             raw_mdx = raw_mdx.replace("](screenshot_path)", f"]({real})")
-            # Also repair images that use the right file name under a wrong folder
-            # (e.g. `_markdown_images/05-pricing-screenshot.png`).
             base = real.rsplit("/", 1)[-1]
             raw_mdx = re.sub(r"\]\((?!/img/)(?:[^)\s]*/)?" + re.escape(base) + r"\)", lambda _m: f"]({real})", raw_mdx)
 
