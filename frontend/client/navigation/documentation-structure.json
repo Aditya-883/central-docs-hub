@@ -19,13 +19,13 @@
                 "login-page/login-page.json"
               ],
               "navigationPath": [],
-              "pageId": "page-d650b2534ce2",
+              "pageId": "page-627d0fcda2f9",
               "pageName": "Sign in to GOVCON360 Stage - Asponte",
               "parentPage": null,
               "screenshots": [
                 "login-page/screenshot.png"
               ],
-              "url": "https://iam.nlproducts.net/realms/govcon360-stg-asponte/protocol/openid-connect/auth?ui_locales=en-US&scope=openid+email+profile&response_type=code&redirect_uri=https%3A%2F%2Fasponte-stg.nlproducts.net%2Fc%2Fportal%2Flogin%2Fopenidconnect&state=5jckvvCajglgzDVz9O--1GAA-pMOVEKKW2G4ts6Mp_M&code_challenge_method=S256&nonce=mFC1tac5tczxO8XmPRo7SDbAO2mw4aP55dwVW-T6zws&client_id=b2b-stg-asponte&code_challenge=ZmeBv_phYr9Y7Xj8AIDW5nv7A4pN4R3t2xTJZo_VaHk"
+              "url": "https://iam.nlproducts.net/realms/govcon360-stg-asponte/protocol/openid-connect/auth?ui_locales=en-US&scope=openid+email+profile&response_type=code&redirect_uri=https%3A%2F%2Fasponte-stg.nlproducts.net%2Fc%2Fportal%2Flogin%2Fopenidconnect&state=5_t3OyeMqc2RQqsFrMCd5gXQ7gWdjmqa6ZvMNCDsqtU&code_challenge_method=S256&nonce=X9LrxZpCjPd-Lt3dSUseq5R3lXdaOrDingbU_vSzfjw&client_id=b2b-stg-asponte&code_challenge=-ECAEojqBAWCSmQleaV_tdSU4m00ZEVXw_Ndz4QQ4mE"
             }
           ]
         },
@@ -38,14 +38,14 @@
               "guideOrder": 2,
               "interactions": [],
               "jsonFiles": [
-                "pages/009-reset-password-asponte-technology-inc/009-reset-password-asponte-technology-inc.json"
+                "pages/005-reset-password-asponte-technology-inc/005-reset-password-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-0d595bcd647a",
               "pageName": "Reset Password - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/009-reset-password-asponte-technology-inc/screenshot.png"
+                "pages/005-reset-password-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/reset-password"
             }
@@ -70,6 +70,7 @@
                 "Vendors - Asponte Technology Inc",
                 "Agencies - Asponte Technology Inc",
                 "Offices - Asponte Technology Inc",
+                "People - Asponte Technology Inc",
                 "Lead Workspace - Asponte Technology Inc",
                 "Find & Nurture - Asponte Technology Inc",
                 "Procurement Notices - Asponte Technology Inc",
@@ -135,31 +136,31 @@
               "guideOrder": 4,
               "interactions": [
                 {
-                  "jsonPath": "pages/023-accounts-tab-agencies/023-accounts-tab-agencies.json",
+                  "jsonPath": "pages/020-accounts-tab-agencies/020-accounts-tab-agencies.json",
                   "label": "Agencies",
-                  "screenshotPath": "pages/023-accounts-tab-agencies/screenshot.png",
+                  "screenshotPath": "pages/020-accounts-tab-agencies/screenshot.png",
                   "type": "tab"
                 },
                 {
-                  "jsonPath": "pages/024-accounts-tab-vendors/024-accounts-tab-vendors.json",
+                  "jsonPath": "pages/021-accounts-tab-vendors/021-accounts-tab-vendors.json",
                   "label": "Vendors",
-                  "screenshotPath": "pages/024-accounts-tab-vendors/screenshot.png",
+                  "screenshotPath": "pages/021-accounts-tab-vendors/screenshot.png",
                   "type": "tab"
                 }
               ],
               "jsonFiles": [
-                "pages/022-accounts-asponte-technology-inc/022-accounts-asponte-technology-inc.json",
-                "pages/023-accounts-tab-agencies/023-accounts-tab-agencies.json",
-                "pages/024-accounts-tab-vendors/024-accounts-tab-vendors.json"
+                "pages/019-accounts-asponte-technology-inc/019-accounts-asponte-technology-inc.json",
+                "pages/020-accounts-tab-agencies/020-accounts-tab-agencies.json",
+                "pages/021-accounts-tab-vendors/021-accounts-tab-vendors.json"
               ],
               "navigationPath": [],
               "pageId": "page-9aff5e4dd6e5",
               "pageName": "Accounts - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/022-accounts-asponte-technology-inc/screenshot.png",
-                "pages/023-accounts-tab-agencies/screenshot.png",
-                "pages/024-accounts-tab-vendors/screenshot.png"
+                "pages/019-accounts-asponte-technology-inc/screenshot.png",
+                "pages/020-accounts-tab-agencies/screenshot.png",
+                "pages/021-accounts-tab-vendors/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/accounts"
             }
@@ -174,14 +175,14 @@
               "guideOrder": 5,
               "interactions": [],
               "jsonFiles": [
-                "pages/015-agencies-asponte-technology-inc/015-agencies-asponte-technology-inc.json"
+                "pages/011-agencies-asponte-technology-inc/011-agencies-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-66f6db20a9ba",
               "pageName": "Agencies - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/015-agencies-asponte-technology-inc/screenshot.png"
+                "pages/011-agencies-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/data/agencies"
             },
@@ -190,55 +191,55 @@
               "guideOrder": 6,
               "interactions": [
                 {
-                  "jsonPath": "pages/077-data-sidebar-award-spending/077-data-sidebar-award-spending.json",
+                  "jsonPath": "pages/075-data-sidebar-award-spending/075-data-sidebar-award-spending.json",
                   "label": "Award Spending",
-                  "screenshotPath": "pages/077-data-sidebar-award-spending/screenshot.png",
+                  "screenshotPath": "pages/075-data-sidebar-award-spending/screenshot.png",
                   "type": "sidebar"
                 },
                 {
-                  "jsonPath": "pages/078-data-sidebar-vendors/078-data-sidebar-vendors.json",
+                  "jsonPath": "pages/076-data-sidebar-vendors/076-data-sidebar-vendors.json",
                   "label": "Vendors",
-                  "screenshotPath": "pages/078-data-sidebar-vendors/screenshot.png",
+                  "screenshotPath": "pages/076-data-sidebar-vendors/screenshot.png",
                   "type": "sidebar"
                 },
                 {
-                  "jsonPath": "pages/079-data-sidebar-classifications/079-data-sidebar-classifications.json",
+                  "jsonPath": "pages/077-data-sidebar-classifications/077-data-sidebar-classifications.json",
                   "label": "Classifications",
-                  "screenshotPath": "pages/079-data-sidebar-classifications/screenshot.png",
+                  "screenshotPath": "pages/077-data-sidebar-classifications/screenshot.png",
                   "type": "sidebar"
                 },
                 {
-                  "jsonPath": "pages/080-data-sidebar-solicitations/080-data-sidebar-solicitations.json",
+                  "jsonPath": "pages/078-data-sidebar-solicitations/078-data-sidebar-solicitations.json",
                   "label": "Solicitations",
-                  "screenshotPath": "pages/080-data-sidebar-solicitations/screenshot.png",
+                  "screenshotPath": "pages/078-data-sidebar-solicitations/screenshot.png",
                   "type": "sidebar"
                 },
                 {
-                  "jsonPath": "pages/081-data-sidebar-hierarchy/081-data-sidebar-hierarchy.json",
+                  "jsonPath": "pages/079-data-sidebar-hierarchy/079-data-sidebar-hierarchy.json",
                   "label": "Hierarchy",
-                  "screenshotPath": "pages/081-data-sidebar-hierarchy/screenshot.png",
+                  "screenshotPath": "pages/079-data-sidebar-hierarchy/screenshot.png",
                   "type": "sidebar"
                 }
               ],
               "jsonFiles": [
-                "pages/076-agency-asponte-technology-inc/076-agency-asponte-technology-inc.json",
-                "pages/077-data-sidebar-award-spending/077-data-sidebar-award-spending.json",
-                "pages/078-data-sidebar-vendors/078-data-sidebar-vendors.json",
-                "pages/079-data-sidebar-classifications/079-data-sidebar-classifications.json",
-                "pages/080-data-sidebar-solicitations/080-data-sidebar-solicitations.json",
-                "pages/081-data-sidebar-hierarchy/081-data-sidebar-hierarchy.json"
+                "pages/074-agency-asponte-technology-inc/074-agency-asponte-technology-inc.json",
+                "pages/075-data-sidebar-award-spending/075-data-sidebar-award-spending.json",
+                "pages/076-data-sidebar-vendors/076-data-sidebar-vendors.json",
+                "pages/077-data-sidebar-classifications/077-data-sidebar-classifications.json",
+                "pages/078-data-sidebar-solicitations/078-data-sidebar-solicitations.json",
+                "pages/079-data-sidebar-hierarchy/079-data-sidebar-hierarchy.json"
               ],
               "navigationPath": [],
               "pageId": "page-4c82cb98dd29",
               "pageName": "Agency - Asponte Technology Inc",
               "parentPage": "Awards - Asponte Technology Inc",
               "screenshots": [
-                "pages/076-agency-asponte-technology-inc/screenshot.png",
-                "pages/077-data-sidebar-award-spending/screenshot.png",
-                "pages/078-data-sidebar-vendors/screenshot.png",
-                "pages/079-data-sidebar-classifications/screenshot.png",
-                "pages/080-data-sidebar-solicitations/screenshot.png",
-                "pages/081-data-sidebar-hierarchy/screenshot.png"
+                "pages/074-agency-asponte-technology-inc/screenshot.png",
+                "pages/075-data-sidebar-award-spending/screenshot.png",
+                "pages/076-data-sidebar-vendors/screenshot.png",
+                "pages/077-data-sidebar-classifications/screenshot.png",
+                "pages/078-data-sidebar-solicitations/screenshot.png",
+                "pages/079-data-sidebar-hierarchy/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/data/agency/100000000"
             },
@@ -247,31 +248,31 @@
               "guideOrder": 7,
               "interactions": [
                 {
-                  "jsonPath": "pages/074-data-sidebar-actions/074-data-sidebar-actions.json",
+                  "jsonPath": "pages/072-data-sidebar-actions/072-data-sidebar-actions.json",
                   "label": "ACTIONS",
-                  "screenshotPath": "pages/074-data-sidebar-actions/screenshot.png",
+                  "screenshotPath": "pages/072-data-sidebar-actions/screenshot.png",
                   "type": "sidebar"
                 },
                 {
-                  "jsonPath": "pages/075-data-award-ht940216c0001-modal-subsidiaries/075-data-award-ht940216c0001-modal-subsidiaries.json",
+                  "jsonPath": "pages/073-data-award-ht940216c0001-modal-subsidiaries/073-data-award-ht940216c0001-modal-subsidiaries.json",
                   "label": "Subsidiaries",
-                  "screenshotPath": "pages/075-data-award-ht940216c0001-modal-subsidiaries/screenshot.png",
+                  "screenshotPath": "pages/073-data-award-ht940216c0001-modal-subsidiaries/screenshot.png",
                   "type": "modal"
                 }
               ],
               "jsonFiles": [
-                "pages/073-award-asponte-technology-inc/073-award-asponte-technology-inc.json",
-                "pages/074-data-sidebar-actions/074-data-sidebar-actions.json",
-                "pages/075-data-award-ht940216c0001-modal-subsidiaries/075-data-award-ht940216c0001-modal-subsidiaries.json"
+                "pages/071-award-asponte-technology-inc/071-award-asponte-technology-inc.json",
+                "pages/072-data-sidebar-actions/072-data-sidebar-actions.json",
+                "pages/073-data-award-ht940216c0001-modal-subsidiaries/073-data-award-ht940216c0001-modal-subsidiaries.json"
               ],
               "navigationPath": [],
               "pageId": "page-17732a07643c",
               "pageName": "Award - Asponte Technology Inc",
               "parentPage": "Awards - Asponte Technology Inc",
               "screenshots": [
-                "pages/073-award-asponte-technology-inc/screenshot.png",
-                "pages/074-data-sidebar-actions/screenshot.png",
-                "pages/075-data-award-ht940216c0001-modal-subsidiaries/screenshot.png"
+                "pages/071-award-asponte-technology-inc/screenshot.png",
+                "pages/072-data-sidebar-actions/screenshot.png",
+                "pages/073-data-award-ht940216c0001-modal-subsidiaries/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/data/award/HT940216C0001"
             },
@@ -283,14 +284,14 @@
               "guideOrder": 8,
               "interactions": [],
               "jsonFiles": [
-                "pages/010-awards-asponte-technology-inc/010-awards-asponte-technology-inc.json"
+                "pages/006-awards-asponte-technology-inc/006-awards-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-647e847f12df",
               "pageName": "Awards - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/010-awards-asponte-technology-inc/screenshot.png"
+                "pages/006-awards-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/data/awards"
             },
@@ -301,14 +302,14 @@
               "guideOrder": 9,
               "interactions": [],
               "jsonFiles": [
-                "pages/091-clause-asponte-technology-inc/091-clause-asponte-technology-inc.json"
+                "pages/089-clause-asponte-technology-inc/089-clause-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-885c6f600af0",
               "pageName": "Clause - Asponte Technology Inc",
               "parentPage": "Clause Library - Asponte Technology Inc",
               "screenshots": [
-                "pages/091-clause-asponte-technology-inc/screenshot.png"
+                "pages/089-clause-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/data/clause/9541612037e467cd36631130d7474a01"
             },
@@ -319,14 +320,14 @@
               "guideOrder": 10,
               "interactions": [],
               "jsonFiles": [
-                "pages/043-clause-library-asponte-technology-inc/043-clause-library-asponte-technology-inc.json"
+                "pages/040-clause-library-asponte-technology-inc/040-clause-library-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-fb8b69f0b5de",
               "pageName": "Clause Library - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/043-clause-library-asponte-technology-inc/screenshot.png"
+                "pages/040-clause-library-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/data/clauses"
             },
@@ -335,23 +336,23 @@
               "guideOrder": 11,
               "interactions": [
                 {
-                  "jsonPath": "pages/086-data-sidebar-task-orders/086-data-sidebar-task-orders.json",
+                  "jsonPath": "pages/084-data-sidebar-task-orders/084-data-sidebar-task-orders.json",
                   "label": "Task Orders",
-                  "screenshotPath": "pages/086-data-sidebar-task-orders/screenshot.png",
+                  "screenshotPath": "pages/084-data-sidebar-task-orders/screenshot.png",
                   "type": "sidebar"
                 }
               ],
               "jsonFiles": [
-                "pages/085-contract-asponte-technology-inc/085-contract-asponte-technology-inc.json",
-                "pages/086-data-sidebar-task-orders/086-data-sidebar-task-orders.json"
+                "pages/083-contract-asponte-technology-inc/083-contract-asponte-technology-inc.json",
+                "pages/084-data-sidebar-task-orders/084-data-sidebar-task-orders.json"
               ],
               "navigationPath": [],
               "pageId": "page-aafeef1d7499",
               "pageName": "Contract - Asponte Technology Inc",
               "parentPage": "Contracts - Asponte Technology Inc",
               "screenshots": [
-                "pages/085-contract-asponte-technology-inc/screenshot.png",
-                "pages/086-data-sidebar-task-orders/screenshot.png"
+                "pages/083-contract-asponte-technology-inc/screenshot.png",
+                "pages/084-data-sidebar-task-orders/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/data/contract/TMHQ10C0040"
             },
@@ -363,14 +364,14 @@
               "guideOrder": 12,
               "interactions": [],
               "jsonFiles": [
-                "pages/012-contracts-asponte-technology-inc/012-contracts-asponte-technology-inc.json"
+                "pages/008-contracts-asponte-technology-inc/008-contracts-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-50779dd236ac",
               "pageName": "Contracts - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/012-contracts-asponte-technology-inc/screenshot.png"
+                "pages/008-contracts-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/data/contracts"
             },
@@ -379,14 +380,14 @@
               "guideOrder": 13,
               "interactions": [],
               "jsonFiles": [
-                "pages/016-offices-asponte-technology-inc/016-offices-asponte-technology-inc.json"
+                "pages/012-offices-asponte-technology-inc/012-offices-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-113797b5d82e",
               "pageName": "Offices - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/016-offices-asponte-technology-inc/screenshot.png"
+                "pages/012-offices-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/data/offices"
             },
@@ -395,31 +396,31 @@
               "guideOrder": 14,
               "interactions": [
                 {
-                  "jsonPath": "pages/089-data-sidebar-modifications/089-data-sidebar-modifications.json",
+                  "jsonPath": "pages/087-data-sidebar-modifications/087-data-sidebar-modifications.json",
                   "label": "Modifications",
-                  "screenshotPath": "pages/089-data-sidebar-modifications/screenshot.png",
+                  "screenshotPath": "pages/087-data-sidebar-modifications/screenshot.png",
                   "type": "sidebar"
                 },
                 {
-                  "jsonPath": "pages/090-data-sidebar-competitors/090-data-sidebar-competitors.json",
+                  "jsonPath": "pages/088-data-sidebar-competitors/088-data-sidebar-competitors.json",
                   "label": "Competitors",
-                  "screenshotPath": "pages/090-data-sidebar-competitors/screenshot.png",
+                  "screenshotPath": "pages/088-data-sidebar-competitors/screenshot.png",
                   "type": "sidebar"
                 }
               ],
               "jsonFiles": [
-                "pages/088-procurement-notice-details-asponte-technology-inc/088-procurement-notice-details-asponte-technology-inc.json",
-                "pages/089-data-sidebar-modifications/089-data-sidebar-modifications.json",
-                "pages/090-data-sidebar-competitors/090-data-sidebar-competitors.json"
+                "pages/086-procurement-notice-details-asponte-technology-inc/086-procurement-notice-details-asponte-technology-inc.json",
+                "pages/087-data-sidebar-modifications/087-data-sidebar-modifications.json",
+                "pages/088-data-sidebar-competitors/088-data-sidebar-competitors.json"
               ],
               "navigationPath": [],
               "pageId": "page-943d866ed747",
               "pageName": "Procurement Notice Details - Asponte Technology Inc",
               "parentPage": "Lead Workspace - Asponte Technology Inc",
               "screenshots": [
-                "pages/088-procurement-notice-details-asponte-technology-inc/screenshot.png",
-                "pages/089-data-sidebar-modifications/screenshot.png",
-                "pages/090-data-sidebar-competitors/screenshot.png"
+                "pages/086-procurement-notice-details-asponte-technology-inc/screenshot.png",
+                "pages/087-data-sidebar-modifications/screenshot.png",
+                "pages/088-data-sidebar-competitors/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/data/procurement-notice-details/1773"
             },
@@ -430,14 +431,14 @@
               "guideOrder": 15,
               "interactions": [],
               "jsonFiles": [
-                "pages/071-solicitation-asponte-technology-inc/071-solicitation-asponte-technology-inc.json"
+                "pages/069-solicitation-asponte-technology-inc/069-solicitation-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-9d2cb804b595",
               "pageName": "Solicitation - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/071-solicitation-asponte-technology-inc/screenshot.png"
+                "pages/069-solicitation-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/data/solicitation/N0018927RD001"
             },
@@ -446,14 +447,14 @@
               "guideOrder": 16,
               "interactions": [],
               "jsonFiles": [
-                "pages/095-solicitation-asponte-technology-inc/095-solicitation-asponte-technology-inc.json"
+                "pages/093-solicitation-asponte-technology-inc/093-solicitation-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-f9e93e2e2bf8",
               "pageName": "Solicitation - Asponte Technology Inc",
               "parentPage": "Solicitation - Asponte Technology Inc",
               "screenshots": [
-                "pages/095-solicitation-asponte-technology-inc/screenshot.png"
+                "pages/093-solicitation-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/data/solicitation/N0018927RD001/22c583a5b1144745ad8f38afb98cfc75"
             },
@@ -464,14 +465,14 @@
               "guideOrder": 17,
               "interactions": [],
               "jsonFiles": [
-                "pages/011-solicitations-asponte-technology-inc/011-solicitations-asponte-technology-inc.json"
+                "pages/007-solicitations-asponte-technology-inc/007-solicitations-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-0475d1ab1fee",
               "pageName": "Solicitations - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/011-solicitations-asponte-technology-inc/screenshot.png"
+                "pages/007-solicitations-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/data/solicitations"
             },
@@ -480,14 +481,14 @@
               "guideOrder": 18,
               "interactions": [],
               "jsonFiles": [
-                "pages/087-vehicle-asponte-technology-inc/087-vehicle-asponte-technology-inc.json"
+                "pages/085-vehicle-asponte-technology-inc/085-vehicle-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-cd11da52d82d",
               "pageName": "Vehicle - Asponte Technology Inc",
               "parentPage": "Contracts - Asponte Technology Inc",
               "screenshots": [
-                "pages/087-vehicle-asponte-technology-inc/screenshot.png"
+                "pages/085-vehicle-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/data/vehicle/INL/AAVIATION"
             },
@@ -496,31 +497,31 @@
               "guideOrder": 19,
               "interactions": [
                 {
-                  "jsonPath": "pages/083-data-sidebar-prime-awardees/083-data-sidebar-prime-awardees.json",
+                  "jsonPath": "pages/081-data-sidebar-prime-awardees/081-data-sidebar-prime-awardees.json",
                   "label": "Prime Awardees",
-                  "screenshotPath": "pages/083-data-sidebar-prime-awardees/screenshot.png",
+                  "screenshotPath": "pages/081-data-sidebar-prime-awardees/screenshot.png",
                   "type": "sidebar"
                 },
                 {
-                  "jsonPath": "pages/084-data-sidebar-task-orders/084-data-sidebar-task-orders.json",
+                  "jsonPath": "pages/082-data-sidebar-task-orders/082-data-sidebar-task-orders.json",
                   "label": "Task Orders",
-                  "screenshotPath": "pages/084-data-sidebar-task-orders/screenshot.png",
+                  "screenshotPath": "pages/082-data-sidebar-task-orders/screenshot.png",
                   "type": "sidebar"
                 }
               ],
               "jsonFiles": [
-                "pages/082-vehicle-asponte-technology-inc/082-vehicle-asponte-technology-inc.json",
-                "pages/083-data-sidebar-prime-awardees/083-data-sidebar-prime-awardees.json",
-                "pages/084-data-sidebar-task-orders/084-data-sidebar-task-orders.json"
+                "pages/080-vehicle-asponte-technology-inc/080-vehicle-asponte-technology-inc.json",
+                "pages/081-data-sidebar-prime-awardees/081-data-sidebar-prime-awardees.json",
+                "pages/082-data-sidebar-task-orders/082-data-sidebar-task-orders.json"
               ],
               "navigationPath": [],
               "pageId": "page-ba0421ef0e79",
               "pageName": "Vehicle - Asponte Technology Inc",
               "parentPage": "Contracts - Asponte Technology Inc",
               "screenshots": [
-                "pages/082-vehicle-asponte-technology-inc/screenshot.png",
-                "pages/083-data-sidebar-prime-awardees/screenshot.png",
-                "pages/084-data-sidebar-task-orders/screenshot.png"
+                "pages/080-vehicle-asponte-technology-inc/screenshot.png",
+                "pages/081-data-sidebar-prime-awardees/screenshot.png",
+                "pages/082-data-sidebar-task-orders/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/data/vehicle/USMINT-IDV_B_B-FY2010"
             },
@@ -529,14 +530,14 @@
               "guideOrder": 20,
               "interactions": [],
               "jsonFiles": [
-                "pages/013-vehicles-asponte-technology-inc/013-vehicles-asponte-technology-inc.json"
+                "pages/009-vehicles-asponte-technology-inc/009-vehicles-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-779f777231be",
               "pageName": "Vehicles - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/013-vehicles-asponte-technology-inc/screenshot.png"
+                "pages/009-vehicles-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/data/vehicles"
             },
@@ -545,79 +546,79 @@
               "guideOrder": 21,
               "interactions": [
                 {
-                  "jsonPath": "pages/063-data-sidebar-govcon360-portfolio/063-data-sidebar-govcon360-portfolio.json",
+                  "jsonPath": "pages/061-data-sidebar-govcon360-portfolio/061-data-sidebar-govcon360-portfolio.json",
                   "label": "GovCon360 Portfolio",
-                  "screenshotPath": "pages/063-data-sidebar-govcon360-portfolio/screenshot.png",
+                  "screenshotPath": "pages/061-data-sidebar-govcon360-portfolio/screenshot.png",
                   "type": "sidebar"
                 },
                 {
-                  "jsonPath": "pages/064-data-sidebar-spending-insights/064-data-sidebar-spending-insights.json",
+                  "jsonPath": "pages/062-data-sidebar-spending-insights/062-data-sidebar-spending-insights.json",
                   "label": "Spending Insights",
-                  "screenshotPath": "pages/064-data-sidebar-spending-insights/screenshot.png",
+                  "screenshotPath": "pages/062-data-sidebar-spending-insights/screenshot.png",
                   "type": "sidebar"
                 },
                 {
-                  "jsonPath": "pages/065-data-sidebar-statistics/065-data-sidebar-statistics.json",
+                  "jsonPath": "pages/063-data-sidebar-statistics/063-data-sidebar-statistics.json",
                   "label": "Statistics",
-                  "screenshotPath": "pages/065-data-sidebar-statistics/screenshot.png",
+                  "screenshotPath": "pages/063-data-sidebar-statistics/screenshot.png",
                   "type": "sidebar"
                 },
                 {
-                  "jsonPath": "pages/066-data-sidebar-contracts/066-data-sidebar-contracts.json",
+                  "jsonPath": "pages/064-data-sidebar-contracts/064-data-sidebar-contracts.json",
                   "label": "Contracts",
-                  "screenshotPath": "pages/066-data-sidebar-contracts/screenshot.png",
+                  "screenshotPath": "pages/064-data-sidebar-contracts/screenshot.png",
                   "type": "sidebar"
                 },
                 {
-                  "jsonPath": "pages/067-data-sidebar-awards/067-data-sidebar-awards.json",
+                  "jsonPath": "pages/065-data-sidebar-awards/065-data-sidebar-awards.json",
                   "label": "Awards",
-                  "screenshotPath": "pages/067-data-sidebar-awards/screenshot.png",
+                  "screenshotPath": "pages/065-data-sidebar-awards/screenshot.png",
                   "type": "sidebar"
                 },
                 {
-                  "jsonPath": "pages/068-data-sidebar-classifications/068-data-sidebar-classifications.json",
+                  "jsonPath": "pages/066-data-sidebar-classifications/066-data-sidebar-classifications.json",
                   "label": "Classifications",
-                  "screenshotPath": "pages/068-data-sidebar-classifications/screenshot.png",
+                  "screenshotPath": "pages/066-data-sidebar-classifications/screenshot.png",
                   "type": "sidebar"
                 },
                 {
-                  "jsonPath": "pages/069-data-sidebar-state/069-data-sidebar-state.json",
+                  "jsonPath": "pages/067-data-sidebar-state/067-data-sidebar-state.json",
                   "label": "State",
-                  "screenshotPath": "pages/069-data-sidebar-state/screenshot.png",
+                  "screenshotPath": "pages/067-data-sidebar-state/screenshot.png",
                   "type": "sidebar"
                 },
                 {
-                  "jsonPath": "pages/070-data-sidebar-add-to-account/070-data-sidebar-add-to-account.json",
+                  "jsonPath": "pages/068-data-sidebar-add-to-account/068-data-sidebar-add-to-account.json",
                   "label": "Add to Account",
-                  "screenshotPath": "pages/070-data-sidebar-add-to-account/screenshot.png",
+                  "screenshotPath": "pages/068-data-sidebar-add-to-account/screenshot.png",
                   "type": "sidebar"
                 }
               ],
               "jsonFiles": [
-                "pages/062-vendor-asponte-technology-inc/062-vendor-asponte-technology-inc.json",
-                "pages/063-data-sidebar-govcon360-portfolio/063-data-sidebar-govcon360-portfolio.json",
-                "pages/064-data-sidebar-spending-insights/064-data-sidebar-spending-insights.json",
-                "pages/065-data-sidebar-statistics/065-data-sidebar-statistics.json",
-                "pages/066-data-sidebar-contracts/066-data-sidebar-contracts.json",
-                "pages/067-data-sidebar-awards/067-data-sidebar-awards.json",
-                "pages/068-data-sidebar-classifications/068-data-sidebar-classifications.json",
-                "pages/069-data-sidebar-state/069-data-sidebar-state.json",
-                "pages/070-data-sidebar-add-to-account/070-data-sidebar-add-to-account.json"
+                "pages/060-vendor-asponte-technology-inc/060-vendor-asponte-technology-inc.json",
+                "pages/061-data-sidebar-govcon360-portfolio/061-data-sidebar-govcon360-portfolio.json",
+                "pages/062-data-sidebar-spending-insights/062-data-sidebar-spending-insights.json",
+                "pages/063-data-sidebar-statistics/063-data-sidebar-statistics.json",
+                "pages/064-data-sidebar-contracts/064-data-sidebar-contracts.json",
+                "pages/065-data-sidebar-awards/065-data-sidebar-awards.json",
+                "pages/066-data-sidebar-classifications/066-data-sidebar-classifications.json",
+                "pages/067-data-sidebar-state/067-data-sidebar-state.json",
+                "pages/068-data-sidebar-add-to-account/068-data-sidebar-add-to-account.json"
               ],
               "navigationPath": [],
               "pageId": "page-fc80377717cd",
               "pageName": "Vendor - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/062-vendor-asponte-technology-inc/screenshot.png",
-                "pages/063-data-sidebar-govcon360-portfolio/screenshot.png",
-                "pages/064-data-sidebar-spending-insights/screenshot.png",
-                "pages/065-data-sidebar-statistics/screenshot.png",
-                "pages/066-data-sidebar-contracts/screenshot.png",
-                "pages/067-data-sidebar-awards/screenshot.png",
-                "pages/068-data-sidebar-classifications/screenshot.png",
-                "pages/069-data-sidebar-state/screenshot.png",
-                "pages/070-data-sidebar-add-to-account/screenshot.png"
+                "pages/060-vendor-asponte-technology-inc/screenshot.png",
+                "pages/061-data-sidebar-govcon360-portfolio/screenshot.png",
+                "pages/062-data-sidebar-spending-insights/screenshot.png",
+                "pages/063-data-sidebar-statistics/screenshot.png",
+                "pages/064-data-sidebar-contracts/screenshot.png",
+                "pages/065-data-sidebar-awards/screenshot.png",
+                "pages/066-data-sidebar-classifications/screenshot.png",
+                "pages/067-data-sidebar-state/screenshot.png",
+                "pages/068-data-sidebar-add-to-account/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/data/vendor/HYPCPMX1HCR9"
             },
@@ -626,14 +627,14 @@
               "guideOrder": 22,
               "interactions": [],
               "jsonFiles": [
-                "pages/014-vendors-asponte-technology-inc/014-vendors-asponte-technology-inc.json"
+                "pages/010-vendors-asponte-technology-inc/010-vendors-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-f4dfda909a1e",
               "pageName": "Vendors - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/014-vendors-asponte-technology-inc/screenshot.png"
+                "pages/010-vendors-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/data/vendors"
             },
@@ -642,14 +643,14 @@
               "guideOrder": 23,
               "interactions": [],
               "jsonFiles": [
-                "pages/093-data-wage-determination-1986-0497-tab-on-the-same-page/093-data-wage-determination-1986-0497-tab-on-the-same-page.json"
+                "pages/091-data-wage-determination-1986-0497-tab-on-the-same-page/091-data-wage-determination-1986-0497-tab-on-the-same-page.json"
               ],
               "navigationPath": [],
               "pageId": "page-1b83a92f8d15",
               "pageName": "Wage Determination - Asponte Technology Inc",
               "parentPage": "Wage Determination - Asponte Technology Inc",
               "screenshots": [
-                "pages/093-data-wage-determination-1986-0497-tab-on-the-same-page/screenshot.png"
+                "pages/091-data-wage-determination-1986-0497-tab-on-the-same-page/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/data/wage-determination/1986-0497"
             },
@@ -658,14 +659,14 @@
               "guideOrder": 24,
               "interactions": [],
               "jsonFiles": [
-                "pages/092-wage-determination-asponte-technology-inc/092-wage-determination-asponte-technology-inc.json"
+                "pages/090-wage-determination-asponte-technology-inc/090-wage-determination-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-a8096b6df540",
               "pageName": "Wage Determination - Asponte Technology Inc",
               "parentPage": "Clause - Asponte Technology Inc",
               "screenshots": [
-                "pages/092-wage-determination-asponte-technology-inc/screenshot.png"
+                "pages/090-wage-determination-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/data/wage-determination/1986-0497/61"
             },
@@ -676,14 +677,14 @@
               "guideOrder": 25,
               "interactions": [],
               "jsonFiles": [
-                "pages/044-wage-determination-asponte-technology-inc/044-wage-determination-asponte-technology-inc.json"
+                "pages/041-wage-determination-asponte-technology-inc/041-wage-determination-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-9a7f5e3471b9",
               "pageName": "Wage Determination - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/044-wage-determination-asponte-technology-inc/screenshot.png"
+                "pages/041-wage-determination-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/data/wage-determinations"
             }
@@ -698,8 +699,8 @@
                 "Accounts - Asponte Technology Inc",
                 "Teaming Partnerships - Asponte Technology Inc",
                 "My Partners - Asponte Technology Inc",
-                "Company Information - Asponte Technology Inc",
                 "User Management - Asponte Technology Inc",
+                "Company Information - Asponte Technology Inc",
                 "Download / Exports - Asponte Technology Inc",
                 "Notifications - Asponte Technology Inc"
               ],
@@ -731,14 +732,14 @@
               "guideOrder": 27,
               "interactions": [],
               "jsonFiles": [
-                "pages/072-notifications-asponte-technology-inc/072-notifications-asponte-technology-inc.json"
+                "pages/070-notifications-asponte-technology-inc/070-notifications-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-53629a2ff01d",
               "pageName": "Notifications - Asponte Technology Inc",
               "parentPage": "Notifications - Asponte Technology Inc",
               "screenshots": [
-                "pages/072-notifications-asponte-technology-inc/screenshot.png"
+                "pages/070-notifications-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/notifications?p_p_id=com_custom_notification_CustomNotificationPortlet&p_p_lifecycle=0&p_p_state=normal&p_p_mode=view&_com_custom_notification_CustomNotificationPortlet_cur=1&_com_custom_notification_CustomNotificationPortlet_tab=all&_com_custom_notification_CustomNotificationPortlet_delta=10"
             }
@@ -753,23 +754,23 @@
               "guideOrder": 28,
               "interactions": [
                 {
-                  "jsonPath": "pages/054-downloads-tab-completed/054-downloads-tab-completed.json",
+                  "jsonPath": "pages/052-downloads-tab-completed/052-downloads-tab-completed.json",
                   "label": "Completed",
-                  "screenshotPath": "pages/054-downloads-tab-completed/screenshot.png",
+                  "screenshotPath": "pages/052-downloads-tab-completed/screenshot.png",
                   "type": "tab"
                 }
               ],
               "jsonFiles": [
-                "pages/053-download-exports-asponte-technology-inc/053-download-exports-asponte-technology-inc.json",
-                "pages/054-downloads-tab-completed/054-downloads-tab-completed.json"
+                "pages/051-download-exports-asponte-technology-inc/051-download-exports-asponte-technology-inc.json",
+                "pages/052-downloads-tab-completed/052-downloads-tab-completed.json"
               ],
               "navigationPath": [],
               "pageId": "page-d995f7512ede",
               "pageName": "Download / Exports - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/053-download-exports-asponte-technology-inc/screenshot.png",
-                "pages/054-downloads-tab-completed/screenshot.png"
+                "pages/051-download-exports-asponte-technology-inc/screenshot.png",
+                "pages/052-downloads-tab-completed/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/downloads"
             }
@@ -784,14 +785,14 @@
               "guideOrder": 29,
               "interactions": [],
               "jsonFiles": [
-                "pages/045-404-error-asponte-technology-inc/045-404-error-asponte-technology-inc.json"
+                "pages/042-404-error-asponte-technology-inc/042-404-error-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-e07f6834dde2",
               "pageName": "404 Error - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/045-404-error-asponte-technology-inc/screenshot.png"
+                "pages/042-404-error-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/my-govcon360"
             },
@@ -802,31 +803,31 @@
               "guideOrder": 30,
               "interactions": [
                 {
-                  "jsonPath": "pages/049-company-information-modal-subsidiaries/049-company-information-modal-subsidiaries.json",
+                  "jsonPath": "pages/047-company-information-modal-subsidiaries/047-company-information-modal-subsidiaries.json",
                   "label": "Subsidiaries",
-                  "screenshotPath": "pages/049-company-information-modal-subsidiaries/screenshot.png",
+                  "screenshotPath": "pages/047-company-information-modal-subsidiaries/screenshot.png",
                   "type": "modal"
                 },
                 {
-                  "jsonPath": "pages/050-company-information-modal-learn-more/050-company-information-modal-learn-more.json",
+                  "jsonPath": "pages/048-company-information-modal-learn-more/048-company-information-modal-learn-more.json",
                   "label": "Learn More",
-                  "screenshotPath": "pages/050-company-information-modal-learn-more/screenshot.png",
+                  "screenshotPath": "pages/048-company-information-modal-learn-more/screenshot.png",
                   "type": "modal"
                 }
               ],
               "jsonFiles": [
-                "pages/048-company-information-asponte-technology-inc/048-company-information-asponte-technology-inc.json",
-                "pages/049-company-information-modal-subsidiaries/049-company-information-modal-subsidiaries.json",
-                "pages/050-company-information-modal-learn-more/050-company-information-modal-learn-more.json"
+                "pages/046-company-information-asponte-technology-inc/046-company-information-asponte-technology-inc.json",
+                "pages/047-company-information-modal-subsidiaries/047-company-information-modal-subsidiaries.json",
+                "pages/048-company-information-modal-learn-more/048-company-information-modal-learn-more.json"
               ],
               "navigationPath": [],
               "pageId": "page-c61bed6356f2",
               "pageName": "Company Information - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/048-company-information-asponte-technology-inc/screenshot.png",
-                "pages/049-company-information-modal-subsidiaries/screenshot.png",
-                "pages/050-company-information-modal-learn-more/screenshot.png"
+                "pages/046-company-information-asponte-technology-inc/screenshot.png",
+                "pages/047-company-information-modal-subsidiaries/screenshot.png",
+                "pages/048-company-information-modal-learn-more/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/company-information"
             },
@@ -835,14 +836,14 @@
               "guideOrder": 31,
               "interactions": [],
               "jsonFiles": [
-                "pages/055-contact-us-asponte-technology-inc/055-contact-us-asponte-technology-inc.json"
+                "pages/053-contact-us-asponte-technology-inc/053-contact-us-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-474a5a09d993",
               "pageName": "Contact US - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/055-contact-us-asponte-technology-inc/screenshot.png"
+                "pages/053-contact-us-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/contact-us"
             },
@@ -851,14 +852,14 @@
               "guideOrder": 32,
               "interactions": [],
               "jsonFiles": [
-                "pages/026-contacts-asponte-technology-inc/026-contacts-asponte-technology-inc.json"
+                "pages/023-contacts-asponte-technology-inc/023-contacts-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-469613ff69f1",
               "pageName": "Contacts - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/026-contacts-asponte-technology-inc/screenshot.png"
+                "pages/023-contacts-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/contacts"
             },
@@ -867,14 +868,14 @@
               "guideOrder": 33,
               "interactions": [],
               "jsonFiles": [
-                "pages/041-contracts-asponte-technology-inc/041-contracts-asponte-technology-inc.json"
+                "pages/038-contracts-asponte-technology-inc/038-contracts-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-20a037502116",
               "pageName": "Contracts - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/041-contracts-asponte-technology-inc/screenshot.png"
+                "pages/038-contracts-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/contracts"
             },
@@ -883,14 +884,14 @@
               "guideOrder": 34,
               "interactions": [],
               "jsonFiles": [
-                "pages/038-deal-registrations-asponte-technology-inc/038-deal-registrations-asponte-technology-inc.json"
+                "pages/035-deal-registrations-asponte-technology-inc/035-deal-registrations-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-dc0cdbecec41",
               "pageName": "Deal Registrations - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/038-deal-registrations-asponte-technology-inc/screenshot.png"
+                "pages/035-deal-registrations-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/deal-registrations"
             },
@@ -899,14 +900,14 @@
               "guideOrder": 35,
               "interactions": [],
               "jsonFiles": [
-                "pages/017-find-nurture-asponte-technology-inc/017-find-nurture-asponte-technology-inc.json"
+                "pages/014-find-nurture-asponte-technology-inc/014-find-nurture-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-014306f4e22c",
               "pageName": "Find & Nurture - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/017-find-nurture-asponte-technology-inc/screenshot.png"
+                "pages/014-find-nurture-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/find-and-nurture"
             },
@@ -915,14 +916,14 @@
               "guideOrder": 36,
               "interactions": [],
               "jsonFiles": [
-                "pages/056-glossary-asponte-technology-inc/056-glossary-asponte-technology-inc.json"
+                "pages/054-glossary-asponte-technology-inc/054-glossary-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-4c3b2092825a",
               "pageName": "Glossary - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/056-glossary-asponte-technology-inc/screenshot.png"
+                "pages/054-glossary-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/glossary"
             },
@@ -931,14 +932,14 @@
               "guideOrder": 37,
               "interactions": [],
               "jsonFiles": [
-                "pages/042-ingest-contract-asponte-technology-inc/042-ingest-contract-asponte-technology-inc.json"
+                "pages/039-ingest-contract-asponte-technology-inc/039-ingest-contract-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-5b0d25ee1fcb",
               "pageName": "Ingest Contract - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/042-ingest-contract-asponte-technology-inc/screenshot.png"
+                "pages/039-ingest-contract-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/ingest-contract"
             },
@@ -949,14 +950,14 @@
               "guideOrder": 38,
               "interactions": [],
               "jsonFiles": [
-                "pages/018-lead-workspace-asponte-technology-inc/018-lead-workspace-asponte-technology-inc.json"
+                "pages/015-lead-workspace-asponte-technology-inc/015-lead-workspace-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-891356b7a637",
               "pageName": "Lead Workspace - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/018-lead-workspace-asponte-technology-inc/screenshot.png"
+                "pages/015-lead-workspace-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/lead-workspace"
             },
@@ -965,47 +966,47 @@
               "guideOrder": 39,
               "interactions": [
                 {
-                  "jsonPath": "pages/033-my-partners-tab-opportunties/033-my-partners-tab-opportunties.json",
+                  "jsonPath": "pages/030-my-partners-tab-opportunties/030-my-partners-tab-opportunties.json",
                   "label": "Opportunties",
-                  "screenshotPath": "pages/033-my-partners-tab-opportunties/screenshot.png",
+                  "screenshotPath": "pages/030-my-partners-tab-opportunties/screenshot.png",
                   "type": "tab"
                 },
                 {
-                  "jsonPath": "pages/034-my-partners-tab-documents/034-my-partners-tab-documents.json",
+                  "jsonPath": "pages/031-my-partners-tab-documents/031-my-partners-tab-documents.json",
                   "label": "Documents",
-                  "screenshotPath": "pages/034-my-partners-tab-documents/screenshot.png",
+                  "screenshotPath": "pages/031-my-partners-tab-documents/screenshot.png",
                   "type": "tab"
                 },
                 {
-                  "jsonPath": "pages/035-my-partners-tab-messages/035-my-partners-tab-messages.json",
+                  "jsonPath": "pages/032-my-partners-tab-messages/032-my-partners-tab-messages.json",
                   "label": "Messages",
-                  "screenshotPath": "pages/035-my-partners-tab-messages/screenshot.png",
+                  "screenshotPath": "pages/032-my-partners-tab-messages/screenshot.png",
                   "type": "tab"
                 },
                 {
-                  "jsonPath": "pages/036-my-partners-tab-saved-comparisons/036-my-partners-tab-saved-comparisons.json",
+                  "jsonPath": "pages/033-my-partners-tab-saved-comparisons/033-my-partners-tab-saved-comparisons.json",
                   "label": "Saved Comparisons",
-                  "screenshotPath": "pages/036-my-partners-tab-saved-comparisons/screenshot.png",
+                  "screenshotPath": "pages/033-my-partners-tab-saved-comparisons/screenshot.png",
                   "type": "tab"
                 }
               ],
               "jsonFiles": [
-                "pages/032-my-partners-asponte-technology-inc/032-my-partners-asponte-technology-inc.json",
-                "pages/033-my-partners-tab-opportunties/033-my-partners-tab-opportunties.json",
-                "pages/034-my-partners-tab-documents/034-my-partners-tab-documents.json",
-                "pages/035-my-partners-tab-messages/035-my-partners-tab-messages.json",
-                "pages/036-my-partners-tab-saved-comparisons/036-my-partners-tab-saved-comparisons.json"
+                "pages/029-my-partners-asponte-technology-inc/029-my-partners-asponte-technology-inc.json",
+                "pages/030-my-partners-tab-opportunties/030-my-partners-tab-opportunties.json",
+                "pages/031-my-partners-tab-documents/031-my-partners-tab-documents.json",
+                "pages/032-my-partners-tab-messages/032-my-partners-tab-messages.json",
+                "pages/033-my-partners-tab-saved-comparisons/033-my-partners-tab-saved-comparisons.json"
               ],
               "navigationPath": [],
               "pageId": "page-a7e41e94ea3f",
               "pageName": "My Partners - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/032-my-partners-asponte-technology-inc/screenshot.png",
-                "pages/033-my-partners-tab-opportunties/screenshot.png",
-                "pages/034-my-partners-tab-documents/screenshot.png",
-                "pages/035-my-partners-tab-messages/screenshot.png",
-                "pages/036-my-partners-tab-saved-comparisons/screenshot.png"
+                "pages/029-my-partners-asponte-technology-inc/screenshot.png",
+                "pages/030-my-partners-tab-opportunties/screenshot.png",
+                "pages/031-my-partners-tab-documents/screenshot.png",
+                "pages/032-my-partners-tab-messages/screenshot.png",
+                "pages/033-my-partners-tab-saved-comparisons/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/my-partners"
             },
@@ -1014,14 +1015,14 @@
               "guideOrder": 40,
               "interactions": [],
               "jsonFiles": [
-                "pages/057-naics-asponte-technology-inc/057-naics-asponte-technology-inc.json"
+                "pages/055-naics-asponte-technology-inc/055-naics-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-7de34362f8f4",
               "pageName": "NAICs - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/057-naics-asponte-technology-inc/screenshot.png"
+                "pages/055-naics-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/naics"
             },
@@ -1030,14 +1031,14 @@
               "guideOrder": 41,
               "interactions": [],
               "jsonFiles": [
-                "pages/025-opportunities-asponte-technology-inc/025-opportunities-asponte-technology-inc.json"
+                "pages/022-opportunities-asponte-technology-inc/022-opportunities-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-8f9f30452976",
               "pageName": "Opportunities - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/025-opportunities-asponte-technology-inc/screenshot.png"
+                "pages/022-opportunities-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/opportunities"
             },
@@ -1046,14 +1047,14 @@
               "guideOrder": 42,
               "interactions": [],
               "jsonFiles": [
-                "pages/037-partner-finder-asponte-technology-inc/037-partner-finder-asponte-technology-inc.json"
+                "pages/034-partner-finder-asponte-technology-inc/034-partner-finder-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-40f6d4ce61ae",
               "pageName": "Partner Finder - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/037-partner-finder-asponte-technology-inc/screenshot.png"
+                "pages/034-partner-finder-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/partner-finder"
             },
@@ -1062,110 +1063,126 @@
               "guideOrder": 43,
               "interactions": [],
               "jsonFiles": [
-                "pages/061-portal-terminology-asponte-technology-inc/061-portal-terminology-asponte-technology-inc.json"
+                "pages/013-people-asponte-technology-inc/013-people-asponte-technology-inc.json"
               ],
               "navigationPath": [],
-              "pageId": "page-5589060fc604",
-              "pageName": "Portal Terminology - Asponte Technology Inc",
+              "pageId": "page-6a7da18cb18c",
+              "pageName": "People - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/061-portal-terminology-asponte-technology-inc/screenshot.png"
+                "pages/013-people-asponte-technology-inc/screenshot.png"
               ],
-              "url": "https://asponte-stg.nlproducts.net/portal-terminology"
+              "url": "https://asponte-stg.nlproducts.net/people"
             },
             {
               "childPages": [],
               "guideOrder": 44,
               "interactions": [],
               "jsonFiles": [
-                "pages/019-procurement-notices-asponte-technology-inc/019-procurement-notices-asponte-technology-inc.json"
+                "pages/059-portal-terminology-asponte-technology-inc/059-portal-terminology-asponte-technology-inc.json"
               ],
               "navigationPath": [],
-              "pageId": "page-e2d3faaa6ffb",
-              "pageName": "Procurement Notices - Asponte Technology Inc",
+              "pageId": "page-5589060fc604",
+              "pageName": "Portal Terminology - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/019-procurement-notices-asponte-technology-inc/screenshot.png"
+                "pages/059-portal-terminology-asponte-technology-inc/screenshot.png"
               ],
-              "url": "https://asponte-stg.nlproducts.net/procurement-notices"
+              "url": "https://asponte-stg.nlproducts.net/portal-terminology"
             },
             {
               "childPages": [],
               "guideOrder": 45,
               "interactions": [],
               "jsonFiles": [
-                "pages/039-proposals-asponte-technology-inc/039-proposals-asponte-technology-inc.json"
+                "pages/016-procurement-notices-asponte-technology-inc/016-procurement-notices-asponte-technology-inc.json"
               ],
               "navigationPath": [],
-              "pageId": "page-69c201d40f43",
-              "pageName": "Proposals - Asponte Technology Inc",
+              "pageId": "page-e2d3faaa6ffb",
+              "pageName": "Procurement Notices - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/039-proposals-asponte-technology-inc/screenshot.png"
+                "pages/016-procurement-notices-asponte-technology-inc/screenshot.png"
               ],
-              "url": "https://asponte-stg.nlproducts.net/proposals-1"
+              "url": "https://asponte-stg.nlproducts.net/procurement-notices"
             },
             {
               "childPages": [],
               "guideOrder": 46,
               "interactions": [],
               "jsonFiles": [
-                "pages/058-pscs-asponte-technology-inc/058-pscs-asponte-technology-inc.json"
+                "pages/036-proposals-asponte-technology-inc/036-proposals-asponte-technology-inc.json"
               ],
               "navigationPath": [],
-              "pageId": "page-4234064f3b5f",
-              "pageName": "PSCs - Asponte Technology Inc",
+              "pageId": "page-69c201d40f43",
+              "pageName": "Proposals - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/058-pscs-asponte-technology-inc/screenshot.png"
+                "pages/036-proposals-asponte-technology-inc/screenshot.png"
               ],
-              "url": "https://asponte-stg.nlproducts.net/pscs"
+              "url": "https://asponte-stg.nlproducts.net/proposals-1"
             },
             {
               "childPages": [],
               "guideOrder": 47,
               "interactions": [],
               "jsonFiles": [
-                "pages/021-re-competes-asponte-technology-inc/021-re-competes-asponte-technology-inc.json"
+                "pages/056-pscs-asponte-technology-inc/056-pscs-asponte-technology-inc.json"
               ],
               "navigationPath": [],
-              "pageId": "page-4a2d762cb2cb",
-              "pageName": "Re-Competes - Asponte Technology Inc",
+              "pageId": "page-4234064f3b5f",
+              "pageName": "PSCs - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/021-re-competes-asponte-technology-inc/screenshot.png"
+                "pages/056-pscs-asponte-technology-inc/screenshot.png"
               ],
-              "url": "https://asponte-stg.nlproducts.net/recompetes"
+              "url": "https://asponte-stg.nlproducts.net/pscs"
             },
             {
               "childPages": [],
               "guideOrder": 48,
               "interactions": [],
               "jsonFiles": [
-                "pages/040-rfp-questionnaire-asponte-technology-inc/040-rfp-questionnaire-asponte-technology-inc.json"
+                "pages/018-re-competes-asponte-technology-inc/018-re-competes-asponte-technology-inc.json"
               ],
               "navigationPath": [],
-              "pageId": "page-701da4f32cc7",
-              "pageName": "RFP Questionnaire - Asponte Technology Inc",
+              "pageId": "page-4a2d762cb2cb",
+              "pageName": "Re-Competes - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/040-rfp-questionnaire-asponte-technology-inc/screenshot.png"
+                "pages/018-re-competes-asponte-technology-inc/screenshot.png"
               ],
-              "url": "https://asponte-stg.nlproducts.net/rfp-questionnaire"
+              "url": "https://asponte-stg.nlproducts.net/recompetes"
             },
             {
               "childPages": [],
               "guideOrder": 49,
               "interactions": [],
               "jsonFiles": [
-                "pages/020-sam-gov-leads-asponte-technology-inc/020-sam-gov-leads-asponte-technology-inc.json"
+                "pages/037-rfp-questionnaire-asponte-technology-inc/037-rfp-questionnaire-asponte-technology-inc.json"
+              ],
+              "navigationPath": [],
+              "pageId": "page-701da4f32cc7",
+              "pageName": "RFP Questionnaire - Asponte Technology Inc",
+              "parentPage": "Dashboard - Asponte Technology Inc",
+              "screenshots": [
+                "pages/037-rfp-questionnaire-asponte-technology-inc/screenshot.png"
+              ],
+              "url": "https://asponte-stg.nlproducts.net/rfp-questionnaire"
+            },
+            {
+              "childPages": [],
+              "guideOrder": 50,
+              "interactions": [],
+              "jsonFiles": [
+                "pages/017-sam-gov-leads-asponte-technology-inc/017-sam-gov-leads-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-65406085304a",
               "pageName": "SAM.GOV Leads - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/020-sam-gov-leads-asponte-technology-inc/screenshot.png"
+                "pages/017-sam-gov-leads-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/sam.gov-leads"
             },
@@ -1173,148 +1190,156 @@
               "childPages": [
                 "Saved Filter - Asponte Technology Inc"
               ],
-              "guideOrder": 50,
+              "guideOrder": 51,
               "interactions": [
                 {
-                  "jsonPath": "pages/052-saved-filters-tab-shared-with-me/052-saved-filters-tab-shared-with-me.json",
+                  "jsonPath": "pages/050-saved-filters-tab-shared-with-me/050-saved-filters-tab-shared-with-me.json",
                   "label": "Shared with Me",
-                  "screenshotPath": "pages/052-saved-filters-tab-shared-with-me/screenshot.png",
+                  "screenshotPath": "pages/050-saved-filters-tab-shared-with-me/screenshot.png",
                   "type": "tab"
                 }
               ],
               "jsonFiles": [
-                "pages/051-saved-filter-asponte-technology-inc/051-saved-filter-asponte-technology-inc.json",
-                "pages/052-saved-filters-tab-shared-with-me/052-saved-filters-tab-shared-with-me.json"
+                "pages/049-saved-filter-asponte-technology-inc/049-saved-filter-asponte-technology-inc.json",
+                "pages/050-saved-filters-tab-shared-with-me/050-saved-filters-tab-shared-with-me.json"
               ],
               "navigationPath": [],
               "pageId": "page-1f72361e7b20",
               "pageName": "Saved Filter - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/051-saved-filter-asponte-technology-inc/screenshot.png",
-                "pages/052-saved-filters-tab-shared-with-me/screenshot.png"
+                "pages/049-saved-filter-asponte-technology-inc/screenshot.png",
+                "pages/050-saved-filters-tab-shared-with-me/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/saved-filters"
-            },
-            {
-              "childPages": [],
-              "guideOrder": 51,
-              "interactions": [],
-              "jsonFiles": [
-                "pages/094-saved-filter-asponte-technology-inc/094-saved-filter-asponte-technology-inc.json"
-              ],
-              "navigationPath": [],
-              "pageId": "page-d788ba0d3aad",
-              "pageName": "Saved Filter - Asponte Technology Inc",
-              "parentPage": "Saved Filter - Asponte Technology Inc",
-              "screenshots": [
-                "pages/094-saved-filter-asponte-technology-inc/screenshot.png"
-              ],
-              "url": "https://asponte-stg.nlproducts.net/saved-filters?filterId=646055&filterSource=mine"
             },
             {
               "childPages": [],
               "guideOrder": 52,
               "interactions": [],
               "jsonFiles": [
-                "pages/060-sics-asponte-technology-inc/060-sics-asponte-technology-inc.json"
+                "pages/092-saved-filter-asponte-technology-inc/092-saved-filter-asponte-technology-inc.json"
               ],
               "navigationPath": [],
-              "pageId": "page-29bff77a02ba",
-              "pageName": "SICs - Asponte Technology Inc",
-              "parentPage": "Dashboard - Asponte Technology Inc",
+              "pageId": "page-d788ba0d3aad",
+              "pageName": "Saved Filter - Asponte Technology Inc",
+              "parentPage": "Saved Filter - Asponte Technology Inc",
               "screenshots": [
-                "pages/060-sics-asponte-technology-inc/screenshot.png"
+                "pages/092-saved-filter-asponte-technology-inc/screenshot.png"
               ],
-              "url": "https://asponte-stg.nlproducts.net/sics"
+              "url": "https://asponte-stg.nlproducts.net/saved-filters?filterId=646055&filterSource=mine"
             },
             {
               "childPages": [],
               "guideOrder": 53,
               "interactions": [],
               "jsonFiles": [
-                "pages/059-sins-asponte-technology-inc/059-sins-asponte-technology-inc.json"
+                "pages/058-sics-asponte-technology-inc/058-sics-asponte-technology-inc.json"
+              ],
+              "navigationPath": [],
+              "pageId": "page-29bff77a02ba",
+              "pageName": "SICs - Asponte Technology Inc",
+              "parentPage": "Dashboard - Asponte Technology Inc",
+              "screenshots": [
+                "pages/058-sics-asponte-technology-inc/screenshot.png"
+              ],
+              "url": "https://asponte-stg.nlproducts.net/sics"
+            },
+            {
+              "childPages": [],
+              "guideOrder": 54,
+              "interactions": [],
+              "jsonFiles": [
+                "pages/057-sins-asponte-technology-inc/057-sins-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-72aa1d16bc39",
               "pageName": "SINs - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/059-sins-asponte-technology-inc/screenshot.png"
+                "pages/057-sins-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/sins"
-            },
-            {
-              "childPages": [],
-              "guideOrder": 54,
-              "interactions": [
-                {
-                  "jsonPath": "pages/028-teaming-partnerships-tab-opportunties/028-teaming-partnerships-tab-opportunties.json",
-                  "label": "Opportunties",
-                  "screenshotPath": "pages/028-teaming-partnerships-tab-opportunties/screenshot.png",
-                  "type": "tab"
-                },
-                {
-                  "jsonPath": "pages/029-teaming-partnerships-tab-documents/029-teaming-partnerships-tab-documents.json",
-                  "label": "Documents",
-                  "screenshotPath": "pages/029-teaming-partnerships-tab-documents/screenshot.png",
-                  "type": "tab"
-                },
-                {
-                  "jsonPath": "pages/030-teaming-partnerships-tab-messages/030-teaming-partnerships-tab-messages.json",
-                  "label": "Messages",
-                  "screenshotPath": "pages/030-teaming-partnerships-tab-messages/screenshot.png",
-                  "type": "tab"
-                },
-                {
-                  "jsonPath": "pages/031-teaming-partnerships-tab-saved-comparisons/031-teaming-partnerships-tab-saved-comparisons.json",
-                  "label": "Saved Comparisons",
-                  "screenshotPath": "pages/031-teaming-partnerships-tab-saved-comparisons/screenshot.png",
-                  "type": "tab"
-                }
-              ],
-              "jsonFiles": [
-                "pages/027-teaming-partnerships-asponte-technology-inc/027-teaming-partnerships-asponte-technology-inc.json",
-                "pages/028-teaming-partnerships-tab-opportunties/028-teaming-partnerships-tab-opportunties.json",
-                "pages/029-teaming-partnerships-tab-documents/029-teaming-partnerships-tab-documents.json",
-                "pages/030-teaming-partnerships-tab-messages/030-teaming-partnerships-tab-messages.json",
-                "pages/031-teaming-partnerships-tab-saved-comparisons/031-teaming-partnerships-tab-saved-comparisons.json"
-              ],
-              "navigationPath": [],
-              "pageId": "page-ff0feea2f482",
-              "pageName": "Teaming Partnerships - Asponte Technology Inc",
-              "parentPage": "Dashboard - Asponte Technology Inc",
-              "screenshots": [
-                "pages/027-teaming-partnerships-asponte-technology-inc/screenshot.png",
-                "pages/028-teaming-partnerships-tab-opportunties/screenshot.png",
-                "pages/029-teaming-partnerships-tab-documents/screenshot.png",
-                "pages/030-teaming-partnerships-tab-messages/screenshot.png",
-                "pages/031-teaming-partnerships-tab-saved-comparisons/screenshot.png"
-              ],
-              "url": "https://asponte-stg.nlproducts.net/teaming-partnerships"
             },
             {
               "childPages": [],
               "guideOrder": 55,
               "interactions": [
                 {
-                  "jsonPath": "pages/047-users-tab-lisa-vitale/047-users-tab-lisa-vitale.json",
-                  "label": "Lisa Vitale",
-                  "screenshotPath": "pages/047-users-tab-lisa-vitale/screenshot.png",
+                  "jsonPath": "pages/025-teaming-partnerships-tab-opportunties/025-teaming-partnerships-tab-opportunties.json",
+                  "label": "Opportunties",
+                  "screenshotPath": "pages/025-teaming-partnerships-tab-opportunties/screenshot.png",
+                  "type": "tab"
+                },
+                {
+                  "jsonPath": "pages/026-teaming-partnerships-tab-documents/026-teaming-partnerships-tab-documents.json",
+                  "label": "Documents",
+                  "screenshotPath": "pages/026-teaming-partnerships-tab-documents/screenshot.png",
+                  "type": "tab"
+                },
+                {
+                  "jsonPath": "pages/027-teaming-partnerships-tab-messages/027-teaming-partnerships-tab-messages.json",
+                  "label": "Messages",
+                  "screenshotPath": "pages/027-teaming-partnerships-tab-messages/screenshot.png",
+                  "type": "tab"
+                },
+                {
+                  "jsonPath": "pages/028-teaming-partnerships-tab-saved-comparisons/028-teaming-partnerships-tab-saved-comparisons.json",
+                  "label": "Saved Comparisons",
+                  "screenshotPath": "pages/028-teaming-partnerships-tab-saved-comparisons/screenshot.png",
                   "type": "tab"
                 }
               ],
               "jsonFiles": [
-                "pages/046-user-management-asponte-technology-inc/046-user-management-asponte-technology-inc.json",
-                "pages/047-users-tab-lisa-vitale/047-users-tab-lisa-vitale.json"
+                "pages/024-teaming-partnerships-asponte-technology-inc/024-teaming-partnerships-asponte-technology-inc.json",
+                "pages/025-teaming-partnerships-tab-opportunties/025-teaming-partnerships-tab-opportunties.json",
+                "pages/026-teaming-partnerships-tab-documents/026-teaming-partnerships-tab-documents.json",
+                "pages/027-teaming-partnerships-tab-messages/027-teaming-partnerships-tab-messages.json",
+                "pages/028-teaming-partnerships-tab-saved-comparisons/028-teaming-partnerships-tab-saved-comparisons.json"
+              ],
+              "navigationPath": [],
+              "pageId": "page-ff0feea2f482",
+              "pageName": "Teaming Partnerships - Asponte Technology Inc",
+              "parentPage": "Dashboard - Asponte Technology Inc",
+              "screenshots": [
+                "pages/024-teaming-partnerships-asponte-technology-inc/screenshot.png",
+                "pages/025-teaming-partnerships-tab-opportunties/screenshot.png",
+                "pages/026-teaming-partnerships-tab-documents/screenshot.png",
+                "pages/027-teaming-partnerships-tab-messages/screenshot.png",
+                "pages/028-teaming-partnerships-tab-saved-comparisons/screenshot.png"
+              ],
+              "url": "https://asponte-stg.nlproducts.net/teaming-partnerships"
+            },
+            {
+              "childPages": [],
+              "guideOrder": 56,
+              "interactions": [
+                {
+                  "jsonPath": "pages/044-users-tab-name/044-users-tab-name.json",
+                  "label": "Name",
+                  "screenshotPath": "pages/044-users-tab-name/screenshot.png",
+                  "type": "tab"
+                },
+                {
+                  "jsonPath": "pages/045-users-tab-abubakkar-siddiq/045-users-tab-abubakkar-siddiq.json",
+                  "label": "Abubakkar Siddiq",
+                  "screenshotPath": "pages/045-users-tab-abubakkar-siddiq/screenshot.png",
+                  "type": "tab"
+                }
+              ],
+              "jsonFiles": [
+                "pages/043-user-management-asponte-technology-inc/043-user-management-asponte-technology-inc.json",
+                "pages/044-users-tab-name/044-users-tab-name.json",
+                "pages/045-users-tab-abubakkar-siddiq/045-users-tab-abubakkar-siddiq.json"
               ],
               "navigationPath": [],
               "pageId": "page-3559adc5c9b7",
               "pageName": "User Management - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/046-user-management-asponte-technology-inc/screenshot.png",
-                "pages/047-users-tab-lisa-vitale/screenshot.png"
+                "pages/043-user-management-asponte-technology-inc/screenshot.png",
+                "pages/044-users-tab-name/screenshot.png",
+                "pages/045-users-tab-abubakkar-siddiq/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/users"
             }
@@ -1335,50 +1360,17 @@
                 "Teaming Partnerships - Asponte Technology Inc",
                 "My Partners - Asponte Technology Inc"
               ],
-              "guideOrder": 56,
-              "interactions": [
-                {
-                  "jsonPath": "pages/005-users-tab-user-management/005-users-tab-user-management.json",
-                  "label": "User Management",
-                  "screenshotPath": "pages/005-users-tab-user-management/screenshot.png",
-                  "type": "tab"
-                },
-                {
-                  "jsonPath": "pages/006-users-tab-name/006-users-tab-name.json",
-                  "label": "Name",
-                  "screenshotPath": "pages/006-users-tab-name/screenshot.png",
-                  "type": "tab"
-                },
-                {
-                  "jsonPath": "pages/007-users-tab-abubakkar-siddiq/007-users-tab-abubakkar-siddiq.json",
-                  "label": "Abubakkar Siddiq",
-                  "screenshotPath": "pages/007-users-tab-abubakkar-siddiq/screenshot.png",
-                  "type": "tab"
-                },
-                {
-                  "jsonPath": "pages/008-users-tab-crag-yerger/008-users-tab-crag-yerger.json",
-                  "label": "Crag Yerger",
-                  "screenshotPath": "pages/008-users-tab-crag-yerger/screenshot.png",
-                  "type": "tab"
-                }
-              ],
+              "guideOrder": 57,
+              "interactions": [],
               "jsonFiles": [
-                "pages/004-user-management-asponte-technology-inc/004-user-management-asponte-technology-inc.json",
-                "pages/005-users-tab-user-management/005-users-tab-user-management.json",
-                "pages/006-users-tab-name/006-users-tab-name.json",
-                "pages/007-users-tab-abubakkar-siddiq/007-users-tab-abubakkar-siddiq.json",
-                "pages/008-users-tab-crag-yerger/008-users-tab-crag-yerger.json"
+                "pages/004-user-management-asponte-technology-inc/004-user-management-asponte-technology-inc.json"
               ],
               "navigationPath": [],
               "pageId": "page-c72db1a2c847",
               "pageName": "User Management - Asponte Technology Inc",
               "parentPage": "Dashboard - Asponte Technology Inc",
               "screenshots": [
-                "pages/004-user-management-asponte-technology-inc/screenshot.png",
-                "pages/005-users-tab-user-management/screenshot.png",
-                "pages/006-users-tab-name/screenshot.png",
-                "pages/007-users-tab-abubakkar-siddiq/screenshot.png",
-                "pages/008-users-tab-crag-yerger/screenshot.png"
+                "pages/004-user-management-asponte-technology-inc/screenshot.png"
               ],
               "url": "https://asponte-stg.nlproducts.net/users?view=profile"
             }

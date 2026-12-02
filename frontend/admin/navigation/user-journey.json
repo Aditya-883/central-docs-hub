@@ -9,7 +9,7 @@
       "parentPageId": null,
       "portal": "admin",
       "sequence": 1,
-      "timestamp": "2026-12-02T05:24:18.156Z",
+      "timestamp": "2026-12-02T06:10:41.624Z",
       "triggerText": null,
       "type": "page_visit",
       "url": "https://platform.nlproducts.net/"
@@ -23,7 +23,7 @@
       "parentPageId": "page-3b25cf6b5fd3",
       "portal": "admin",
       "sequence": 2,
-      "timestamp": "2026-12-02T05:24:19.397Z",
+      "timestamp": "2026-12-02T06:10:43.395Z",
       "triggerText": "Sign Up",
       "type": "page_visit",
       "url": "https://platform.nlproducts.net/sign-up"
@@ -37,7 +37,7 @@
       "parentPageId": "page-0e756ca3d77a",
       "portal": "admin",
       "sequence": 3,
-      "timestamp": "2026-12-02T05:24:20.329Z",
+      "timestamp": "2026-12-02T06:10:44.731Z",
       "triggerText": "Login",
       "type": "page_visit",
       "url": "https://platform.nlproducts.net/login"

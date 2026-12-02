@@ -31,7 +31,7 @@
       "navigationMethod": "page.goto",
       "relationshipId": "edge-a2fabdf80e7f",
       "sequence": 1,
-      "timestamp": "2026-12-02T05:24:15.672Z",
+      "timestamp": "2026-12-02T06:10:38.271Z",
       "toPageId": "page-3b25cf6b5fd3",
       "traversed": true,
       "triggerText": null
@@ -43,7 +43,7 @@
       "navigationMethod": "click",
       "relationshipId": "edge-93ea91e47dfb",
       "sequence": 2,
-      "timestamp": "2026-12-02T05:24:19.351Z",
+      "timestamp": "2026-12-02T06:10:43.312Z",
       "toPageId": "page-0e756ca3d77a",
       "traversed": true,
       "triggerText": "Sign Up"
@@ -55,7 +55,7 @@
       "navigationMethod": "click",
       "relationshipId": "edge-13eb5dd9e6e2",
       "sequence": 3,
-      "timestamp": "2026-12-02T05:24:20.271Z",
+      "timestamp": "2026-12-02T06:10:44.340Z",
       "toPageId": "page-7a7b4c85d54e",
       "traversed": true,
       "triggerText": "Login"
