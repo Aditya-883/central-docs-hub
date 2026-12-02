@@ -33,14 +33,17 @@ permissions:
   contents: read
 jobs:
   # ====================================================================
-  # STAGE 1A: SINGLE VPN JOB -> FRONTEND (DOCKER) + LIFERAY + SPRINGBOOT (HOST)
+  # STAGE 1: SINGLE VPN JOB
+  #   Pehle (VPN se pehle): checkout, deps, Maven builds, docker pull,
+  #                         public IP pin, (try) Azure clone
+  #   Phir VPN connect -> Frontend(Docker) + Liferay + SpringBoot + Technical parallel
   # ====================================================================
-  vpn-frontend-and-liferay:
+  vpn-extract-all:
     if: >-
       github.event_name != 'push' &&
       (inputs.start_from == 'all' || inputs.start_from == 'frontend-only' || inputs.start_from == 'backend-only' || inputs.start_from == '')
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - name: Determine Active Tasks
         id: tasks
@@ -48,23 +51,33 @@ jobs:
           START: ${{ inputs.start_from }}
           SWAGGER_URL: ${{ vars.PUBLIC_SWAGGER_URL }}
         run: |
-          RUN_FE=false; RUN_LR=false; RUN_SB=false
+          RUN_FE=false; RUN_LR=false; RUN_SB=false; RUN_TC=false
           case "${START:-all}" in
-            all)           RUN_FE=true; RUN_LR=true; RUN_SB=true ;;
+            all)           RUN_FE=true; RUN_LR=true; RUN_SB=true; RUN_TC=true ;;
             frontend-only) RUN_FE=true ;;
-            backend-only)  RUN_LR=true; RUN_SB=true ;;
+            backend-only)  RUN_LR=true; RUN_SB=true; RUN_TC=true ;;
           esac
           # Spring Boot tabhi chalega jab Swagger URL set ho
           if [ -z "$SWAGGER_URL" ]; then RUN_SB=false; fi
           RUN_BE=false
-          if [ "$RUN_LR" = "true" ] || [ "$RUN_SB" = "true" ]; then RUN_BE=true; fi
+          if [ "$RUN_LR" = "true" ] || [ "$RUN_SB" = "true" ] || [ "$RUN_TC" = "true" ]; then RUN_BE=true; fi
           {
             echo "run_fe=$RUN_FE"
             echo "run_lr=$RUN_LR"
             echo "run_sb=$RUN_SB"
+            echo "run_tc=$RUN_TC"
             echo "run_be=$RUN_BE"
           } >> "$GITHUB_OUTPUT"
-      # --- Prepare Frontend (Before VPN) ---
+
+      # ================= PREPARE (VPN se pehle, taaki VPN speed slow na kare) =================
+      - name: Install OpenVPN & DNS tools (Before VPN)
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends openvpn iproute2 dnsutils
+
+      # --- Frontend prep ---
       - name: Checkout Frontend Crawler Repo
         if: steps.tasks.outputs.run_fe == 'true'
         uses: actions/checkout@v4
@@ -88,7 +101,29 @@ jobs:
       - name: Pull Playwright Docker Image (Before VPN)
         if: steps.tasks.outputs.run_fe == 'true'
         run: docker pull mcr.microsoft.com/playwright:v1.65.1-noble
-      # --- Prepare Backend Analyzers: Liferay + Spring Boot (Before VPN) ---
+
+      # --- Public portal IP ko public IP par force karo (split-horizon fix) ---
+      - name: Pin Public Site IP (split-horizon fix)
+        if: steps.tasks.outputs.run_fe == 'true'
+        continue-on-error: true
+        env:
+          PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+          PUBLIC_IP: ${{ vars.PUBLIC_IP }}
+        run: |
+          HOST=$(printf "%s" "$PUBLIC_URL" | sed -E 's#^[a-z]+://##; s#[/:?].*$##')
+          echo "runner DNS answer : $(getent hosts "$HOST" | awk '{print $1; exit}')"
+          if [ -z "$PUBLIC_IP" ]; then
+            PUBLIC_IP=$(dig +short "$HOST" @8.8.8.8 | grep -E '^[0-9.]+$' | head -n 1)
+          fi
+          if [ -z "$PUBLIC_IP" ] || [[ "$PUBLIC_IP" =~ ^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|127\.) ]]; then
+            echo "::warning::Public IP nahi mila ya private hai ('$PUBLIC_IP'). Site internet par nahi hai; public crawl fail ho sakta hai. VPN admin se 10.20.4.0/24 ka route chahiye."
+            exit 1
+          fi
+          echo "$PUBLIC_IP $HOST" | sudo tee -a /etc/hosts
+          echo "Pinned: $HOST -> $PUBLIC_IP"
+          curl -sS -o /dev/null -m 20 -w "pin check: http=%{http_code} total=%{time_total}s\n" "$PUBLIC_URL" || echo "pin check FAILED"
+
+      # --- Backend prep (Liferay + Spring Boot + Technical) ---
       - name: Checkout Backend Parser Repo
         if: steps.tasks.outputs.run_be == 'true'
         uses: actions/checkout@v4
@@ -106,6 +141,7 @@ jobs:
           cache-dependency-path: |
             backend-repo/liferay-api-analyzer/pom.xml
             backend-repo/api-documentation-generator/pom.xml
+            backend-repo/source-code-analyzer/pom.xml
       - name: Build liferay-api-analyzer
         if: steps.tasks.outputs.run_lr == 'true'
         working-directory: ./backend-repo/liferay-api-analyzer
@@ -114,15 +150,36 @@ jobs:
         if: steps.tasks.outputs.run_sb == 'true'
         working-directory: ./backend-repo/api-documentation-generator
         run: mvn -B package -DskipTests -Daether.connector.http.retryHandler.count=5
-      # --- Connect Single Host OpenVPN ---
+      - name: Build source-code-analyzer (Technical)
+        if: steps.tasks.outputs.run_tc == 'true'
+        working-directory: ./backend-repo/source-code-analyzer
+        run: mvn -B package -DskipTests -Daether.connector.http.retryHandler.count=5
+      - name: Try Azure Clone (Before VPN)
+        if: steps.tasks.outputs.run_tc == 'true' && vars.AZURE_NEEDS_VPN != 'true'
+        continue-on-error: true
+        env:
+          AZURE_USERNAME: ${{ secrets.AZURE_USERNAME }}
+          AZURE_PASSWORD: ${{ secrets.AZURE_PASSWORD }}
+          AZURE_REPO_URL: ${{ vars.AZURE_REPO_URL }}
+        run: |
+          AUTH_HEADER=$(printf "%s:%s" "$AZURE_USERNAME" "$AZURE_PASSWORD" | base64 -w 0)
+          echo "::add-mask::${AUTH_HEADER}"
+          rm -rf /tmp/azure-source-code
+          if timeout 120 git -c http.extraheader="AUTHORIZATION: basic ${AUTH_HEADER}" clone --depth 1 "https://${AZURE_REPO_URL}" /tmp/azure-source-code; then
+            echo "Azure clone OK before VPN"
+          else
+            echo "::notice::Azure clone VPN ke bina fail hua; VPN connect ke baad dobara try hoga."
+            rm -rf /tmp/azure-source-code
+            exit 1
+          fi
+
+      # ================= CONNECT VPN (single connection) =================
       - name: Connect to OpenVPN (Host)
         env:
           VPN_CONFIG_BASE64: ${{ secrets.VPN_CONFIG_BASE64 }}
           VPN_USERNAME: ${{ secrets.VPN_USERNAME }}
           VPN_PASSWORD: ${{ secrets.VPN_PASSWORD }}
-          DEBIAN_FRONTEND: noninteractive
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends openvpn iproute2
           printf "%s" "$VPN_CONFIG_BASE64" | tr -d '[:space:]' | base64 -d > /tmp/vpn.ovpn
           sed -i 's/\r$//; /block-outside-dns/d; /redirect-gateway/d' /tmp/vpn.ovpn
           printf "%s\n" "$VPN_PASSWORD" > /tmp/vpn-pass.txt
@@ -147,7 +204,9 @@ jobs:
             exit 1
           fi
           echo "VPN connected (tun0 is up)"
-      # --- Route check: kaun sa host VPN (tun0) se ja rha hai, kaun internet (eth0) se ---
+          ip route | grep tun0 || true
+
+      # --- Route check: kaun sa host tun0 se ja rha hai, kaun eth0 se ---
       - name: VPN Route Check (Debug)
         continue-on-error: true
         timeout-minutes: 2
@@ -165,7 +224,7 @@ jobs:
             if [ -z "$IP" ]; then echo "$NAME ($HOST): DNS FAILED"; continue; fi
             echo "$NAME ($HOST -> $IP): $(ip route get "$IP" | head -n 1)"
           done
-      # --- Docker preflight (diagnostic only, never blocks the run) ---
+
       - name: Docker Preflight (Debug)
         if: steps.tasks.outputs.run_fe == 'true'
         continue-on-error: true
@@ -182,7 +241,6 @@ jobs:
           timeout 90 docker run --rm --init --ipc=host --network host -v "$GITHUB_WORKSPACE/frontend-repo:/work" -w /work "$IMG" \
             node -e "require('playwright').chromium.launch({headless:true}).then(async b=>{console.log('chromium-ok', b.version());await b.close()}).catch(e=>{console.error(e.message);process.exit(1)})" \
             || echo "FAILED: headless chromium"
-          echo "--- Headless mode selected; Xvfb is not required"
           echo "--- 3. DNS resolves $HOST inside container?"
           timeout 60 docker run --rm --network host "$IMG" getent hosts "$HOST" \
             || echo "FAILED: DNS"
@@ -190,13 +248,15 @@ jobs:
           timeout 60 docker run --rm --network host -e CLIENT_URL "$IMG" \
             curl -sS -o /dev/null -m 20 -w "HTTP %{http_code}\n" "$CLIENT_URL" \
             || echo "FAILED: network"
-      # --- Run Frontend (Docker) + Liferay (Host) + Spring Boot (Host) in Parallel ---
-      - name: Run Frontend Crawlers, Liferay & Spring Boot in Parallel
-        timeout-minutes: 32
+
+      # ================= RUN EVERYTHING IN PARALLEL (inside VPN) =================
+      - name: Run Frontend, Liferay, Spring Boot & Technical in Parallel
+        timeout-minutes: 35
         env:
           RUN_FE: ${{ steps.tasks.outputs.run_fe }}
           RUN_LR: ${{ steps.tasks.outputs.run_lr }}
           RUN_SB: ${{ steps.tasks.outputs.run_sb }}
+          RUN_TC: ${{ steps.tasks.outputs.run_tc }}
           PUBLIC_URL: ${{ vars.PUBLIC_URL }}
           ADMIN_URL: ${{ vars.ADMIN_URL }}
           CLIENT_URL: ${{ vars.CLIENT_URL }}
@@ -213,11 +273,12 @@ jobs:
           PUBLIC_SWAGGER_URL: ${{ vars.PUBLIC_SWAGGER_URL }}
           PUBLIC_PROJECT_NAME: ${{ vars.PUBLIC_PROJECT_NAME }}
           PUBLIC_SWAGGER_TOKEN: ${{ secrets.PUBLIC_SWAGGER_TOKEN }}
+          AZURE_USERNAME: ${{ secrets.AZURE_USERNAME }}
+          AZURE_PASSWORD: ${{ secrets.AZURE_PASSWORD }}
+          AZURE_REPO_URL: ${{ vars.AZURE_REPO_URL }}
         run: |
-          LR_PID=""
-          SB_PID=""
-          HB_PID=""
-          # Host heartbeat: proves the step is alive and shows container state
+          LR_PID=""; SB_PID=""; TC_PID=""; HB_PID=""
+          # Host heartbeat
           (
             while true; do
               sleep 60
@@ -226,7 +287,8 @@ jobs:
           ) &
           HB_PID=$!
           trap '[ -n "$HB_PID" ] && kill "$HB_PID" 2>/dev/null || true' EXIT
-          # ---------- Liferay (host, port 8082) ----------
+
+          # ---------- Liferay (host, :8082) ----------
           if [ "$RUN_LR" = "true" ]; then
             (
               (
@@ -260,7 +322,8 @@ jobs:
             ) &
             LR_PID=$!
           fi
-          # ---------- Spring Boot (host, port 8083 -> Liferay se conflict nahi) ----------
+
+          # ---------- Spring Boot (host, :8083) ----------
           if [ "$RUN_SB" = "true" ]; then
             (
               (
@@ -295,11 +358,44 @@ jobs:
             ) &
             SB_PID=$!
           fi
-          # ---------- Frontend (docker, --network host) ----------
+
+          # ---------- Technical / Azure (host, :8080) ----------
+          if [ "$RUN_TC" = "true" ]; then
+            (
+              (
+                cd backend-repo/source-code-analyzer
+                if [ ! -d /tmp/azure-source-code/.git ]; then
+                  echo "=== Cloning Azure repo (inside VPN) ==="
+                  AUTH_HEADER=$(printf "%s:%s" "$AZURE_USERNAME" "$AZURE_PASSWORD" | base64 -w 0)
+                  echo "::add-mask::${AUTH_HEADER}"
+                  git -c http.extraheader="AUTHORIZATION: basic ${AUTH_HEADER}" clone --depth 1 "https://${AZURE_REPO_URL}" /tmp/azure-source-code \
+                    || { echo "Azure clone failed even inside VPN"; exit 1; }
+                fi
+                JAR_FILE=$(find target -maxdepth 1 -name "*.jar" ! -name "*original*" | head -n 1)
+                java -jar "$JAR_FILE" > /tmp/app-technical.log 2>&1 &
+                pid=$!
+                for i in $(seq 1 30); do
+                  if curl -s -o /dev/null http://localhost:8080; then break; fi
+                  if ! kill -0 "$pid" 2>/dev/null; then cat /tmp/app-technical.log; exit 1; fi
+                  sleep 1
+                done
+                curl -sS -f --max-time 180 -X POST "http://localhost:8080/api/analyzer/scan" \
+                  -H "Content-Type: application/json" -d '{"repositoryPath": "/tmp/azure-source-code/"}' \
+                  -o technical.json || { cat /tmp/app-technical.log; kill -TERM "$pid" || true; exit 1; }
+                kill -TERM "$pid" || true
+                wait "$pid" 2>/dev/null || true
+                echo "=== Technical DONE ==="
+              ) 2>&1 | sed -u 's/^/[TECHNICAL] /'
+              exit "${PIPESTATUS[0]}"
+            ) &
+            TC_PID=$!
+          fi
+
+          # ---------- Frontend (docker, --network host => host /etc/hosts pin bhi dikhta hai) ----------
           FE_EXIT=0
           if [ "$RUN_FE" = "true" ]; then
             echo "[HOST] starting frontend container at $(date -u +%T)"
-            timeout --signal=TERM 28m docker run --rm --init --ipc=host --network host \
+            timeout --signal=TERM 30m docker run --rm --init --ipc=host --network host \
               --name fe-crawler \
               -v "${{ github.workspace }}/frontend-repo:/work" \
               -w /work \
@@ -336,10 +432,11 @@ jobs:
               ' || FE_EXIT=$?
             echo "[HOST] frontend container exited with code $FE_EXIT at $(date -u +%T)"
             if [ "$FE_EXIT" -eq 124 ]; then
-              echo "::error::Frontend crawl hit the 28 minute timeout"
+              echo "::error::Frontend crawl hit the 30 minute timeout"
             fi
             docker rm -f fe-crawler >/dev/null 2>&1 || true
           fi
+
           LR_EXIT=0
           if [ -n "$LR_PID" ]; then
             wait "$LR_PID" || LR_EXIT=$?
@@ -350,19 +447,27 @@ jobs:
             wait "$SB_PID" || SB_EXIT=$?
             echo "[HOST] springboot finished with code $SB_EXIT"
           fi
-          if [ "$FE_EXIT" -ne 0 ] || [ "$LR_EXIT" -ne 0 ] || [ "$SB_EXIT" -ne 0 ]; then
-            echo "::error::Failed -> frontend exit=$FE_EXIT, liferay exit=$LR_EXIT, springboot exit=$SB_EXIT"
+          TC_EXIT=0
+          if [ -n "$TC_PID" ]; then
+            wait "$TC_PID" || TC_EXIT=$?
+            echo "[HOST] technical finished with code $TC_EXIT"
+          fi
+          if [ "$FE_EXIT" -ne 0 ] || [ "$LR_EXIT" -ne 0 ] || [ "$SB_EXIT" -ne 0 ] || [ "$TC_EXIT" -ne 0 ]; then
+            echo "::error::Failed -> frontend exit=$FE_EXIT, liferay exit=$LR_EXIT, springboot exit=$SB_EXIT, technical exit=$TC_EXIT"
             exit 1
           fi
-      - name: Disconnect OpenVPN & Fix Permissions
+
+      - name: Cleanup (Disconnect VPN, Azure source, Fix Permissions)
         if: always()
         run: |
           if [ -f /tmp/openvpn.pid ]; then sudo kill -TERM "$(cat /tmp/openvpn.pid)" || true; fi
           sudo killall openvpn 2>/dev/null || true
           sudo rm -f /tmp/vpn.ovpn /tmp/vpn-pass.txt /tmp/vpn-auth.txt /tmp/openvpn.log /tmp/openvpn.pid
+          rm -rf /tmp/azure-source-code
           if [ -d frontend-repo/output ]; then
             sudo chown -R "$(id -u):$(id -g)" frontend-repo/output
           fi
+
       - name: Upload Frontend Artifact
         if: ${{ !cancelled() && steps.tasks.outputs.run_fe == 'true' }}
         uses: actions/upload-artifact@v4
@@ -390,66 +495,21 @@ jobs:
           retention-days: 1
           overwrite: true
           if-no-files-found: ignore
-  # ====================================================================
-  # STAGE 1B: PIPELINE 2 - TECHNICAL (Azure) - NON-VPN
-  # (Spring Boot ab upar VPN job me chalta hai)
-  # ====================================================================
-  p2-technical:
-    if: >-
-      github.event_name != 'push' &&
-      (inputs.start_from == 'all' || inputs.start_from == 'backend-only' || inputs.start_from == '')
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          repository: harshh122/backend-docs-parser
-          token: ${{ secrets.BACKEND_REPO_PAT }}
-      - uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '21'
-          cache: 'maven'
-          cache-dependency-path: source-code-analyzer/pom.xml
-      - name: Clone Azure Repo (Safe Header Auth) & Build Analyzer
-        working-directory: ./source-code-analyzer
-        env:
-          AZURE_USERNAME: ${{ secrets.AZURE_USERNAME }}
-          AZURE_PASSWORD: ${{ secrets.AZURE_PASSWORD }}
-          AZURE_REPO_URL: ${{ vars.AZURE_REPO_URL }}
-        run: |
-          AUTH_HEADER=$(printf "%s:%s" "$AZURE_USERNAME" "$AZURE_PASSWORD" | base64 -w 0)
-          echo "::add-mask::${AUTH_HEADER}"
-          git -c http.extraheader="AUTHORIZATION: basic ${AUTH_HEADER}" clone --depth 1 "https://${AZURE_REPO_URL}" /tmp/azure-source-code &
-          CLONE_PID=$!
-          mvn -B package -DskipTests -Daether.connector.http.retryHandler.count=5
-          wait "$CLONE_PID"
-          JAR_FILE=$(find target -maxdepth 1 -name "*.jar" ! -name "*original*" | head -n 1)
-          java -jar "$JAR_FILE" > /tmp/app.log 2>&1 &
-          APP_PID=$!
-          for i in $(seq 1 30); do
-            if curl -s -o /dev/null http://localhost:8080; then break; fi
-            if ! kill -0 "$APP_PID" 2>/dev/null; then cat /tmp/app.log; exit 1; fi
-            sleep 1
-          done
-          curl -sS -f --max-time 180 -X POST "http://localhost:8080/api/analyzer/scan" \
-            -H "Content-Type: application/json" -d '{"repositoryPath": "/tmp/azure-source-code/"}' \
-            -o technical.json || { cat /tmp/app.log; kill -TERM "$APP_PID" || true; exit 1; }
-          kill -TERM "$APP_PID" || true
-      - name: Cleanup Cloned Source
-        if: always()
-        run: rm -rf /tmp/azure-source-code
-      - uses: actions/upload-artifact@v4
+      - name: Upload Technical Artifact
+        if: ${{ !cancelled() && steps.tasks.outputs.run_tc == 'true' }}
+        uses: actions/upload-artifact@v4
         with:
           name: backend-technical-${{ github.run_id }}
-          path: source-code-analyzer/technical.json
+          path: backend-repo/source-code-analyzer/technical.json
           retention-days: 1
           overwrite: true
+          if-no-files-found: ignore
+
   # ====================================================================
   # STAGE 2: FAN-IN (Validate JSON, Strip Volatile Fields & Atomic Commit)
   # ====================================================================
   sync-json-data:
-    needs: [vpn-frontend-and-liferay, p2-technical]
+    needs: [vpn-extract-all]
     if: >-
       !cancelled() &&
       github.event_name != 'push' &&
@@ -539,6 +599,7 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
   # ====================================================================
   # STAGE 3: PIPELINE 3 - AI MDX GENERATOR (Artifact Only, No Commit Yet)
   # ====================================================================
@@ -630,6 +691,7 @@ jobs:
           retention-days: 1
           overwrite: true
           include-hidden-files: true
+
   # ====================================================================
   # STAGE 4: VALIDATE ALL 3 PORTALS -> COMMIT MDX -> DEPLOY PAGES
   # ====================================================================
@@ -742,11 +804,12 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
   # ====================================================================
   # FAILURE ALERT (Slack Webhook)
   # ====================================================================
   notify-failure:
-    needs: [vpn-frontend-and-liferay, p2-technical, sync-json-data, p3-generate-mdx, p4-build-portals, p4-commit-mdx, p4-package-pages, p4-deploy]
+    needs: [vpn-extract-all, sync-json-data, p3-generate-mdx, p4-build-portals, p4-commit-mdx, p4-package-pages, p4-deploy]
     if: failure()
     runs-on: ubuntu-latest
     timeout-minutes: 2
