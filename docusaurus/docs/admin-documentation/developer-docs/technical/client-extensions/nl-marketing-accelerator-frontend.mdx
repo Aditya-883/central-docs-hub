@@ -1,0 +1,112 @@
+---
+id: "nl-marketing-accelerator-frontend"
+title: "nl-marketing-accelerator-frontend"
+sidebar_position: 40
+description: "Architecture and implementation reference for the nl-marketing-accelerator-frontend client extension."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `nl-marketing-accelerator-frontend` module is a Liferay Client Extension packaged as a custom element (`nl-marketing-accelerator`). It builds a fully encapsulated React application that mounts dynamically within Liferay portal pages via web components, communicating securely with Liferay Headless APIs and custom backend endpoints.
+
+```mermaid
+flowchart TD
+    subgraph Liferay["Liferay Portal"]
+        CE["Custom Element<br/>`nl-marketing-accelerator`"]
+        HM["Liferay Headless APIs"]
+    end
+
+    subgraph App["Frontend Application"]
+        IDX["`src/index.js`<br/>(Web Component Root)"] --> APP["`src/App.jsx`<br/>(Core Layout & Tabs)"]
+        APP --> CTX["`src/AppStateContext.js`<br/>(Global State & React Query)"]
+        
+        subgraph Tabs["Application Tabs"]
+            APP --> HMT["HomeTab"]
+            APP --> ADM["AdministrationTab"]
+            APP --> ANL["AnalyticsTab"]
+            APP --> FRL["FriendlyURLMapperTab"]
+            APP --> LLM["LLMTab"]
+            APP --> MET["MetaDataConfiguratorTab"]
+            APP --> STM["SiteMapManagerTab"]
+            APP --> URL["URLAnalyzerTab"]
+        end
+    end
+
+    CE --> IDX
+    CTX -->|Query Client| HM
+    CTX -->|Custom Fetch| BE["GovCon & PageSpeed Services"]
+```
+
+### Configuration & Asset Assembly
+
+Defined via `client-extension.yaml`, the custom element maps directly to Liferay's friendly URLs and compiles ES modules for runtime injection.
+
+| Configuration Key | Friendly URL Mapping | HTML Element Name | ESM Support |
+| :--- | :--- | :--- | :--- |
+| `nl-marketing-accelerator-custom-element` | `nl-marketing-accelerator` | `nl-marketing-accelerator` | `true` |
+
+#### Build Assembly Rules
+- **Static Artifacts**: `build/static` is assembled directly into `static`.
+- **Assets**: `src/assets` is compiled into `static/assets`.
+
+---
+
+## Component Architecture
+
+The React component hierarchy is structured around a central application container (`App.jsx`), global state provider (`AppStateContext.js`), and dedicated feature tabs.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `App` | None | `activeTab`, `expand`, `loading` | `Header`, `Sidebar`, Feature Tabs, `Loader`, `Alert` | Root layout manager, tab switching router, and DOM query coordinator. |
+| `ClientInitializer` | `children` | `isLoading`, `error` | `Loader` | Handles asynchronous client token verification and initialization before mounting child components. |
+| `CircularProgressBar` | `color`, `label`, `radius`, `value` | None (Derived metrics) | None (SVG-based rendering) | Renders percentage-based circular metrics and performance gauges. |
+| `ContentTypeTabs` | `hideDynamicTabs`, `hideTabs` | `useAppState` | `Tabs`, `Tabs.Item`, `Icon`, `Alert` | Content-type scope filtering and tab navigation toolbar. |
+| `Header` | `expand`, `setActiveTab`, `setExpand`, `title` | `useAppState`, `useMemo`, `useCallback` | `Button`, `DropDown`, `ButtonWithIcon` | Portal header navigation, site scope selectors, and metadata breadcrumbs. |
+| `IframeWithLoader` | `src` | `loading` | `Loader`, `iframe` | Embeds external tools or previews within a managed loading state wrapper. |
+| `Sidebar` | `activeTab`, `expand`, `setActiveTab` | `useAppState` | `VerticalNav`, `TooltipProvider`, `Icon` | Collapsible vertical navigation drawer linking administrative modules. |
+| `AppProvider` | `children` | `hasSetup`, `listKey`, `loading`, `contextType`, selected states | `AppStateContext.Provider` | Global context provider orchestrating React Query caches, site scopes, and object configs. |
+
+---
+
+## Functionality & Execution Workflows
+
+Core application flows, lifecycle hooks, and helper routines operating across the extension files:
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `craco.config.js` | `configure` | `webpackConfig` | Modified Webpack configuration | `webpackConfig.module.rules.find`, `oneOfRules.forEach` | Adjusts build rules and loaders during compilation. |
+| `src/App.jsx` | `App` | None | JSX Element | `useCallback`, `useAppState`, `useEffect`, `getArtifact` | Root component orchestrating layout, DOM queries for Liferay `#ControlMenu`, and initial tab resolution. |
+| `src/App.jsx` | `getInitialTab` | None | String (Tab ID) | `getTabFromQuery` | Resolves active tab from URL search parameters or defaults to `'home'`. |
+| `src/App.jsx` | `onClick` | `e` (Event) | Promise&lt;void&gt; | `importAllResources`, `verifyAllResources` | Asynchronously triggers resource provisioning and switches active tab to `'admin'`. |
+| `src/client.js` | `ClientInitializer` | `{children}` | JSX Element | `useEffect` | Verifies authentication tokens and initializes headless SDK wrappers. |
+| `src/context/AppStateContext.js` | `select` | `data` | Array | `data?.data?.items` | Standard data selector extracting items array from paginated API responses. |
+| `src/context/AppStateContext.js` | `selectOne` | `data` | Object / Null | `data?.data` | Standard data selector extracting single resource payloads. |
+| `src/context/AppStateContext.js` | `useCustomQuery` | `options` | QueryResult | `useQuery` | Wrapper around `@tanstack/react-query` enforcing stale times and disabling window focus refetches. |
+| `src/hooks/useResource.jsx` | `useResource` | Options Object | QueryResult | `useAppState`, `useCustomQuery`, `customFetch` | Manages paginated resource retrieval filtered by active content types and search criteria. |
+| `src/index.js` | `connectedCallback` | None | Promise&lt;void&gt; | `waitForAccessToken`, `createRoot`, `root.render` | Web component lifecycle entry point mounting the React root into the DOM. |
+| `src/index.js` | `waitForAccessToken` | `timeout`, `interval` | Promise&lt;boolean&gt; | `new Promise` | Polls the execution context until Liferay authentication tokens are established. |
+| `src/schemas/breadcrumb.js` | `transform` | `formData` | JSON-LD Schema Object | `Array.isArray`, `filter`, `map` | Transforms breadcrumb form state into valid schema.org structured data. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The extension integrates directly with Liferay Headless APIs, custom REST services, and external tools through TanStack React Query hooks.
+
+### Endpoint Interactions
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `src/services/GovConService.js#customFetch` | `GET` | `newURL` | Executes authenticated HTTP requests against custom backend services with automatic query parameter serialization. |
+| `src/services/PageSpeedService.js#fetchPageSpeedInsights` | `GET` | `urlWithKey` | Fetches Google PageSpeed metrics for analyzed URLs with error boundary handling. |
+| `src/context/AppStateContext.js` (Metadata) | `GET` | `metadataConfig` | Retrieves site metadata configurations via `client?.object?.metadataConfig?.getMetadataConfigsPage()`. |
+| `src/context/AppStateContext.js` (Layouts) | `GET` | `layoutConfig` | Retrieves active layout configurations filtered by `'active eq true'`. |
+| `src/context/AppStateContext.js` (Sites) | `GET` | `sites` | Queries user account sites through Liferay Admin Headless APIs. |
+
+### Routing & Query State Management
+- **Query State**: Managed entirely through `@tanstack/react-query` configured within `AppStateContext.js`. Queries maintain a 5-minute `staleTime` and disable automatic refetching on window focus.
+- **Tab Navigation**: Tab state is synced with browser search parameters (`?tab=...`), allowing direct bookmarking and navigation to sub-modules (Admin, Analytics, Friendly URL Mapper, LLM, Metadata Configurator, Sitemap Manager, and URL Analyzer).

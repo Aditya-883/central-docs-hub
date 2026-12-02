@@ -1,0 +1,89 @@
+---
+id: "govcon-customer-content"
+title: "govcon-customer-content"
+sidebar_position: 13
+description: "Documentation for govcon-customer-content."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview & Execution Flow
+
+The `govcon-customer-content` client extension is built as a custom element React application packaged for Liferay DXP. It renders customer profile selection, search, and dynamic menu navigation tools within the portal UI. The application bootstraps via a custom web component (`src/index.tsx`) mounting onto the DOM, uses `@tanstack/react-query` for asynchronous state management and caching, and interacts with Liferay endpoints via centralized HTTP helper utilities (`src/services/GovConService.ts`).
+
+```mermaid
+flowchart TD
+  subgraph Portal["Liferay DXP Portal"]
+    CE["Custom Element<br/>govcon-customer-content"]
+  end
+
+  subgraph Extension["govcon-customer-content Client Extension"]
+    Idx["src/index.tsx<br/>Web Component Mount"] --> App["src/App.tsx<br/>Root Component"]
+    App --> CC["src/elements/customer-content/customer-content.tsx<br/>CustomerContent Component"]
+    CC --> CS["ClientSelect / ClientSearch"]
+    CC --> ML["MenuLinks"]
+    CC --> CCS["src/services/CustomerContentService.ts<br/>fetchClientProfiles"]
+    CCS --> GS["src/services/GovConService.ts<br/>customFetch"]
+  end
+
+  CE --> Idx
+  GS -->|window.Liferay.Util.fetch| API["Liferay Backend / REST APIs"]
+
+  style Portal fill:#f9f,stroke:#333,stroke-width:2px
+  style Extension fill:#bbf,stroke:#333,stroke-width:2px
+  style API fill:#dfd,stroke:#333,stroke-width:2px
+```
+
+---
+
+## Module Architecture & Deployment
+
+The client extension configuration is defined in `client-extension.yaml` and compiled using Vite. During the build process, outputs in `.vite` are assembled into static assets consumable by Liferay DXP.
+
+| Configuration Key | Type | Friendly URL Mapping | HTML Element Name | Use ESM | Assemble Rule |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `customer-content` | `customElement` | `customer-content` | `govcon-customer-content` | `true` | From `.vite` into `static` |
+
+---
+
+## Component Architecture
+
+The React view layer is organized into modular components handling search filtering, profile dropdown selections, and account reference mapping.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `App` | None | None | `CustomerContent` | Top-level layout wrapper rendering customer content features. |
+| `CustomerContent` | None | `selectedClient` | `ClientSelect`, `MenuLinks` | Manages client profile queries, selection state, and URL context derivation. |
+| `ClientSelect` | `clients`, `error`, `onSelect`, `selectedClient` | `select2Ready` | `ClientSearch` | Integrates jQuery/Select2 capabilities with fallback search rendering. |
+| `ClientSearch` | `clients`, `error`, `onSelect`, `selectedClient` | `isOpen`, `searchText` | None | Provides filterable text search over available client profiles. |
+| `MenuLinks` | `accountExternalReferenceCode`, `items` | None | None | Renders navigation links scoped to the selected account external reference code. |
+
+---
+
+## Functionality & Execution Workflows
+
+Core functions across application services, React elements, and bootstrap lifecycle handlers drive data fetching and DOM mounting.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `src/index.tsx` | `connectedCallback` | None | `void` | `createRoot`, `this.root.render` | Initializes the React root on the custom element and mounts the application tree. |
+| `src/index.tsx` | `disconnectedCallback` | None | `void` | `this.root?.unmount` | Unmounts the React tree when the custom element is removed from the DOM. |
+| `src/services/CustomerContentService.ts` | `fetchClientProfiles` | `signal: AbortSignal` | `Promise<ClientProfile[]>` | `customFetch` | Fetches client profile records with pagination and account type filtering (`accountType: 'ALL'`). |
+| `src/services/GovConService.ts` | `customFetch` | `CustomFetchParameters` | `Promise<T>` | `withQuery`, `window.Liferay.Util.fetch`, `JSON.parse` | Centralized fetch wrapper handling query string serialization, Liferay utility fetching, and error parsing. |
+| `src/services/GovConService.ts` | `withQuery` | `url: string`, `parameters: Record<string, QueryValue>` | `string` | `Object.entries`, `search.toString` | Appends valid query parameters to request URLs. |
+| `src/elements/customer-content/customer-content.tsx` | `getCustomerName` | `client: ClientProfile` | `string` | Property access | Resolves the display name of a client profile with fallback values. |
+| `src/elements/customer-content/customer-content.tsx` | `getClientKey` | `client: ClientProfile`, `index: number` | `string` | `String`, `getCustomerName` | Generates a unique key identifier for client list rendering. |
+| `src/elements/customer-content/customer-content.tsx` | `buildAccountHref` | `path: string`, `accountExternalReferenceCode: string` | `string` | `url.searchParams.set` | Appends account external reference codes to navigation links. |
+
+---
+
+## API Integration, Routing & State Flow
+
+Data retrieval relies on TanStack React Query communicating with Liferay backend services through the abstracted fetch pipeline.
+
+| Owner / Function | HTTP Method | Endpoint / Service | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `CustomerContentService.ts` / `fetchClientProfiles` | `GET` | Client Profiles API (`accountType: 'ALL'`, `page: 1`, `pageSize: 200`) | Sends an `AbortSignal` for request cancellation, parses JSON responses via `customFetch`, and returns item arrays with fallback handling. |
+| `GovConService.ts` / `customFetch` | Configurable (`GET`, etc.) | Dynamic URL via `withQuery` | Executes requests via `window.Liferay.Util.fetch` or standard `window.fetch`. Captures error text streams on non-OK statuses and throws descriptive `Error` instances. |

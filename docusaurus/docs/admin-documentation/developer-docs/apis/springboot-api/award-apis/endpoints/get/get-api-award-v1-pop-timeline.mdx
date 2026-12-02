@@ -2,7 +2,7 @@
 id: "get-api-award-v1-pop-timeline"
 title: "GET /api/award/v1/pop-timeline"
 sidebar_position: 7
-description: "Retrieve the Period of Performance timeline for a specified contract."
+description: "Retrieve the Period of Performance timeline for a specific contract and award type."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
@@ -19,56 +19,55 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-
 
 Get Period of Performance Timeline.
 
-- **Authentication Required:** Yes (`true`)
-- **Controller / Tag:** Award APIs
-- **Response Schema:** `Wrapper`
+:::note[Authentication Required]
+This endpoint requires valid authentication credentials provided via the request headers.
+:::
 
 #### Query Parameters
 
-| Parameter | Location | Type | Required | Description |
+| Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `contract_number` | query | string | Yes | The contract number to query. |
-| `award_type` | query | string | Yes | The type of award associated with the contract. |
+| `award_type` | query | string | Yes | The type of award being queried. |
 
 #### Request Example
 
 ```http
-GET /api/award/v1/pop-timeline?contract_number=GS-35F-0112Y&award_type=Contract HTTP/1.1
+GET /api/award/v1/pop-timeline?contract_number=CONT-12345&award_type=Definitive%20Contract HTTP/1.1
 Host: nl-govcon-agency-api-qa-internal.nlproducts.net
 Authorization: Bearer <token>
 ```
 
-#### Response Example (`200 OK`)
+#### Response Example
 
 ```json
 {
   "success": true,
-  "status_code": 200,
-  "message": "Period of performance timeline retrieved successfully",
+  "status": 200,
   "data": {
-    "contract_number": "GS-35F-0112Y",
-    "award_type": "Contract",
-    "base_period": {
-      "start_date": "2023-01-01T00:00:00Z",
-      "end_date": "2023-12-31T23:59:59Z"
-    },
+    "contract_number": "CONT-12345",
+    "award_type": "Definitive Contract",
+    "start_date": "2023-01-01",
+    "end_date": "2026-12-31",
+    "base_period_end": "2024-12-31",
     "options": [
       {
-        "option_period": "Option Period 1",
-        "start_date": "2024-01-01T00:00:00Z",
-        "end_date": "2024-12-31T23:59:59Z",
+        "option_number": 1,
+        "start_date": "2025-01-01",
+        "end_date": "2025-12-31",
         "status": "Active"
       }
     ]
-  }
+  },
+  "error": null
 }
 ```
 
-#### Error Responses
+#### Error Codes
 
 | Code | Description |
 | :--- | :--- |
-| `400 Bad Request` | Missing or invalid query parameters (`contract_number` or `award_type`). |
-| `401 Unauthorized` | Authentication token is missing, invalid, or expired. |
-| `404 Not Found` | No period of performance timeline found for the specified contract number and award type. |
-| `500 Internal Server Error` | An unexpected error occurred on the server. |
+| `400` | Bad Request — Missing or invalid query parameters. |
+| `401` | Unauthorized — Missing or invalid authentication token. |
+| `404` | Not Found — No timeline found for the specified contract and award type. |
+| `500` | Internal Server Error — An unexpected error occurred on the server. |

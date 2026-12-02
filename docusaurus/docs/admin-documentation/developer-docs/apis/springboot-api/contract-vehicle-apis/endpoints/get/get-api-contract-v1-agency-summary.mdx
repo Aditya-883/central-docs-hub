@@ -2,39 +2,44 @@
 id: "get-api-contract-v1-agency-summary"
 title: "GET /api/contract/v1/agency-summary"
 sidebar_position: 8
-description: "Retrieve contract vehicle summary grouped by funding agency top-tier org key."
+description: "Retrieve contract vehicle summary data grouped by funding agency top-tier organization key."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../contract-vehicle-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | `GovCon API` |
+| Endpoints | `1` |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
+## Endpoints
+
+### GET /api/contract/v1/agency-summary
 
 Get contract summary by funding agency top-tier org key.
 
 Group contract vehicle data by contract key and title, showing total obligations and record count.
 
-| Property | Value |
-| :--- | :--- |
-| **Method** | `GET` |
-| **Path** | `/api/contract/v1/agency-summary` |
-| **Authentication** | Required (`true`) |
-| **Response Schema** | `DataList` |
+#### Parameters
 
-### Query Parameters
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `funding_org_key` | query | integer(int32) | Yes | Funding agency top-tier org key |
+| `page` | query | integer(int32) | Yes | Page number |
+| `limit` | query | integer(int32) | Yes | Number of records per page |
 
-| Parameter | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `funding_org_key` | `integer(int32)` | Yes | Funding agency top-tier org key |
-| `page` | `integer(int32)` | Yes | Page number |
-| `limit` | `integer(int32)` | Yes | Number of records per page |
+#### Authentication
 
-### Request Example
+`auth_required`: `true`
 
-```http
-GET /api/contract/v1/agency-summary?funding_org_key=1001&page=1&limit=10 HTTP/1.1
-Host: nl-govcon-agency-api-qa-internal.nlproducts.net
-Authorization: Bearer <token>
-```
+#### Response
 
-### Response Example
+| Status | Schema | Description |
+| :--- | :--- | :--- |
+| `200 OK` | `DataList` | Successful retrieval of the agency contract summary |
+| `400 Bad Request` | `String` | Invalid input or parameters |
+| `500 Internal Server Error` | `String` | Internal server error |
 
 ```json
 {
@@ -43,7 +48,7 @@ Authorization: Bearer <token>
   "total_records": 45,
   "data": [
     {
-      "contract_key": "CONT-98765",
+      "contract_key": "CONT_12345",
       "contract_title": "Enterprise IT Modernization Support",
       "total_obligations": 12500000.00,
       "record_count": 3
@@ -51,8 +56,3 @@ Authorization: Bearer <token>
   ]
 }
 ```
-
-### Error Codes
-
-- `400`: Invalid input or parameters
-- `500`: Internal server error

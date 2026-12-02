@@ -5,40 +5,34 @@ sidebar_position: 11
 description: "Documentation for Task Orders."
 ---
 
-Review the task orders, obligation amounts, and recipient details associated with a specific contract. Access this view by selecting a contract record and clicking **Task Orders** in the left sidebar.
+Review task orders and award details linked to a specific contract record.
 
 ![Task Orders](/img/public/048-data-sidebar-task-orders-screenshot.png)
 
-## Contract summary header
+## Contract details and metadata
 
-The top panel displays high-level metadata for the selected contract, including:
+The top panel displays high-level metadata for the selected contract, including start and end dates, recipient information, and awarding agencies such as the [Department of Defense](./agency.mdx). Click **Go Back** to return to previous contract records.
 
-| Element | Description |
-| --- | --- |
-| **Start Date** / **End Date** | The active performance period of the contract. |
-| **Recipient Name** | The primary business entity awarded the contract (links to the [Vendor details](./vendor.mdx) page). |
-| **Solicitation #** | The solicitation identifier associated with the procurement. |
-| **Awarding Agency** | The government agency responsible for awarding the contract (links to the [Agency](./agency.mdx) page). |
-| **Funding Agency** | The agency providing financial backing for the contract. |
+## Task order filters and search
 
-## Searching and filtering task orders
+Use the search and filter controls to narrow down the list of associated task orders.
 
-Use the search and filter controls above the data table to narrow down task orders:
-
-1. Type a search term in the **Type Vehicle, Contract, Award Id, Awarding Office, Funding Office, Recipient** field.
-2. Select an operator (such as **Contains**) from the dropdown menu.
-3. Click **Apply** to execute the search query.
-4. Click **Keyword** or **Filter** to toggle advanced search criteria.
+| Control | Type | Description |
+| :--- | :--- | :--- |
+| **Keyword** | Search input | Search task orders by typing specific terms. |
+| **Filter** | Dropdown / Multi-criteria | Apply granular filters based on vehicles, contract numbers, award IDs, and offices. |
+| Operator selector | Select | Choose matching rules such as **Contains**, **Starting**, **Ending**, or **Exact match**. |
+| **Apply** | Button | Execute the search query or filter criteria. |
 
 ## Task orders table
 
-The table lists all task orders linked to the contract record. 
+The main table lists all task orders matching the current filter criteria. You can sort columns by clicking their headers.
 
 | Column Header | Description |
-| --- | --- |
-| **Vehicle** | The procurement vehicle associated with the award (links to the [Vehicle](./vehicle.mdx) page). |
-| **Contract #** | The parent contract identifier. |
-| **Award ID** | The unique identifier assigned to the individual award record (links to the [Award](./award.mdx) page). |
-| **Total Obligation** | The total funded amount committed under the specific task order. |
-| **Parent Recipient Name** | The parent company or corporate hierarchy name. |
-| **Recipient** | The specific recipient entity performing the work. |
+| :--- | :--- |
+| **Vehicle** | Vehicle associated with the award (links to [Vehicle details](./vehicle.mdx)). |
+| **Contract #** | Name or identifier of the awarded contract. |
+| **Award ID** | Unique identifier assigned to the award record (links to [Award details](./award.mdx)). |
+| **Total Obligation** | Total obligated funding amount committed under the award. |
+| **Parent Recipient Name** | Name of the parent organization. |
+| **Recipient** | Recipient organization (links to [Vendor details](./vendor.mdx)). |

@@ -7,59 +7,50 @@ description: "Fetch top vendors for a given contract vehicle program based on to
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../contract-vehicle-apis-overview.mdx)
 
-| Property | Value |
-| :--- | :--- |
-| Deployed as | GovCon API |
-| Endpoints | 1 |
-| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
-
 ## Endpoints
 
 ### POST `/api/contract/v1/vendors`
 
 Fetch top vendors for a given contract vehicle program based on total award amount.
 
-:::note[Authentication]
-This endpoint requires authentication (`auth_required: true`).
-:::
+| Property | Value |
+| :--- | :--- |
+| **Method** | `POST` |
+| **Path** | `/api/contract/v1/vendors` |
+| **Authentication** | Required |
+| **Response Schema** | `DataList` |
 
 #### Query Parameters
 
-| Parameter | Type | Required | Description |
+| Name | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
-| `program_acronym` | string | Yes | Program acronym to search vendors for |
-| `page` | integer(int32) | Yes | Page number |
-| `limit` | integer(int32) | Yes | Number of records per page |
+| `program_acronym` | `string` | Yes | Program acronym to search vendors for |
+| `page` | `integer(int32)` | Yes | Page number |
+| `limit` | `integer(int32)` | Yes | Number of records per page |
 
 #### Request Example
 
 ```json
 {
-  "program_acronym": "OASIS",
+  "program_acronym": "SEWP V",
   "page": 1,
   "limit": 10
 }
 ```
 
-#### Response
-
-Response schema: `DataList`
+#### Response Example
 
 ```json
 {
-  "data": [
-    {
-      "vendor_name": "ACME Defense Solutions",
-      "total_award_amount": 1250000000.00
-    },
-    {
-      "vendor_name": "Global Tech Integrators",
-      "total_award_amount": 980000000.00
-    }
-  ],
+  "total": 45,
   "page": 1,
   "limit": 10,
-  "total_records": 2
+  "data": [
+    {
+      "vendor_name": "ACME Technologies Inc.",
+      "total_award_amount": 125000000.00
+    }
+  ]
 }
 ```
 

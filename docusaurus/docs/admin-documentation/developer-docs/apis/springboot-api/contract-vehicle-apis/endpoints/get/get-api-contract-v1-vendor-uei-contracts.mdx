@@ -11,35 +11,40 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../contract-ve
 
 ### GET `/api/contract/v1/vendor/{uei}/contracts`
 
-Get distinct contract number, key and title for a vendor by UEI.
+Get distinct contract number, key, and title for a vendor by UEI.
 
-| Parameter | Location | Type | Required | Description |
+| Property | Value |
+| :--- | :--- |
+| **Method** | `GET` |
+| **Path** | `/api/contract/v1/vendor/{uei}/contracts` |
+| **Authentication** | Required |
+| **Response Schema** | `Wrapper` |
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `uei` | path | string | Yes | Vendor UEI |
-
-#### Authentication
-- `Bearer Token` (Required)
-
-#### Error Codes
-
-| Status | Description |
-| :--- | :--- |
-| `400` | Invalid UEI |
-| `500` | Server error |
 
 #### Response Example
 
 ```json
 {
   "success": true,
-  "status": 200,
-  "message": "Contracts retrieved successfully",
   "data": [
     {
       "contractNumber": "GS-35F-0143M",
-      "contractKey": "contract_key_12345",
-      "contractTitle": "Information Technology Schedule 70"
+      "contractKey": "CK-987654",
+      "contractTitle": "IT Schedule 70"
     }
-  ]
+  ],
+  "error": null
 }
 ```
+
+#### Error Codes
+
+| Status Code | Description |
+| :--- | :--- |
+| `400` | Invalid UEI |
+| `500` | Server error |

@@ -2,37 +2,37 @@
 id: "user-profile"
 title: "User Profile"
 sidebar_position: 1
-description: "View and manage individual user details, account settings, roles, seat allocations, and admin permissions."
+description: "View and manage individual user details, account settings, roles, seat allocation, and admin access."
 ---
 
 ![User Profile](/img/admin/032-user-profile-screenshot.png)
 
-The User Profile page allows administrators to inspect and manage user account attributes, seat assignments, and administrative access levels. You can reach this page by navigating through your user list in [User Management](../user-management.mdx) or administrative settings.
+The User Profile page allows administrators to review and update individual user accounts, monitor seat allocation, and manage administrative privileges. Access this page from the **User Management** section of your [Dashboard](../../dashboard/accounts/accounts-home.mdx) or administrative settings. Click **Go Back** at any time to return to the previous view.
 
 ## Account details
 
-The main profile panel displays core identifying information and metadata for the selected user account.
+The main panel summarizes personal information, assigned security roles, and system activity for the selected user.
 
-| Field | Description |
+| Field / Attribute | Description |
 | :--- | :--- |
-| **First name** / **Last name** | The user's given and family names. Click **Edit name** to update. |
-| **Email** | The user's login email address (set at invite and not editable). |
-| **Role** | Assigned platform roles such as **GOVCON360 User**, **GOVCON360 Client Admin**, and **Administrator**. |
-| **Sign-in method** | Authentication configuration, such as **GOVCON360 SSO (OIDC)**. |
+| **First name** / **Last name** | The user's display name. Click **Edit name** to modify these fields. |
+| **Email** | The user's primary login address (set at invite, not editable). |
+| **Role** | Assigned system roles such as **GOVCON360 User**, **GOVCON360 Client Admin**, and **Administrator**. |
+| **Sign-in method** | Authentication provider configured for the user (e.g., **GOVCON360 SSO (OIDC)**). |
 | **Two-factor authentication** | Current 2FA status for the account. |
-| **Added** | The date the user account was created. |
-| **Invited by** | The administrator or account that sent the initial invitation. |
-| **Last sign-in** | Timestamp of the user's most recent platform login. |
+| **Added** / **Invited by** | Date the user account was created and who sent the invitation. |
+| **Last sign-in** | Timestamp of the user's most recent system login. |
 
 ## Seat and billing
 
-This section displays the license allocation details for the account.
+This section displays licensing details associated with the user account, such as committed seat occupancy. 
 
-- **Occupies 1 committed seat**: Indicates that this user is currently consuming a billable seat license. Deactivating the user frees the seat immediately and stops billing.
+- **Occupies 1 committed seat**: Indicates that this active profile consumes one of your organization's purchased licenses.
+- Deactivating a user frees up their committed seat immediately and stops billing for it right away. Their data is retained and they can be reactivated later.
 
 ## Admin access
 
-Administrators can manage user privileges and administrative slot usage.
+Manage administrative privileges and control panel permissions for your organization.
 
-- Displays total administrative slots used out of available slots (e.g., `0 of 2 admin slots`).
-- Click **Add admin** to grant administrative privileges, or **Remove admin access** to revoke them.
+- **Admin slots**: Displays the number of currently utilized admin slots out of your total allotment (e.g., *This company is using 0 of 2 admin slots*).
+- Click **Add admin** to grant administrative privileges to the user, or click **Remove admin access** to revoke them.

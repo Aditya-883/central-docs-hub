@@ -2,42 +2,46 @@
 id: "abubakkar-siddiq"
 title: "Abubakkar Siddiq"
 sidebar_position: 3
-description: "View and manage individual user account details, seat allocation, and administrative permissions."
+description: "Documentation for Abubakkar Siddiq."
 ---
 
 ![Abubakkar Siddiq](/img/client/007-users-tab-abubakkar-siddiq-screenshot.png)
 
-Manage user profiles, account metadata, billing seat allocation, and administrative access from the User Management section under [Administration](../../dashboard/general/404-error.mdx). Click **Go Back** to return to the user list.
+Review and manage user profile configurations, licensing seats, and administrative permissions from the User Management module under **Administration**. Click **Go Back** to return to the user list.
 
 ## Account details
 
-The main profile panel displays user status, contact details, and authentication metadata.
+The account details panel summarizes the user's core identity, authentication method, and system access status.
 
-| Field | Description |
+| Field / Attribute | Description |
 | :--- | :--- |
 | **First name** / **Last name** | The user's given and family names. Click **Edit name** to update. |
 | **Email** | The user's login email address (set at invite, non-editable). |
-| **Role** | Assigned system role (e.g., Unassigned role). |
-| **Sign-in method** | Authentication provider used (e.g., GOVCON360 SSO (OIDC)). |
-| **Two-factor authentication** | Current 2FA status for the user account. |
-| **Added** | Date and time when the user profile was created. |
-| **Invited by** | Name or identifier of the admin who sent the invitation. |
+| **Role** | The assigned user permissions role within the organization. |
+| **Sign-in method** | The authentication protocol configured for the account (e.g., GOVCON360 SSO). |
+| **Two-factor authentication** | Status of multi-factor authentication for the user. |
+| **Added** | The date the user profile was created. |
+| **Invited by** | The administrator who sent the initial invitation. |
 | **Last sign-in** | Timestamp of the user's most recent portal login. |
 
 ## Seat and billing
 
-Displays organization licensing and seat consumption metrics for the selected user.
+Displays the licensing and seat allocation tied to the user account.
 
 | Element | Description |
 | :--- | :--- |
-| **Occupies 1 committed seat** | Indicates whether the user currently consumes an active billing seat. |
-| **Plan** | Subscription tier associated with the seat. |
-| **Committed seats** / **Seats used** | Total contracted seats versus currently active allocations. |
-| **Contract term** / **Billing** | Renewal terms and billing status for the allocated seat. |
+| **Occupies 1 committed seat** | Indicates that this user account consumes an active subscription seat. |
+| **Plan** | The subscription tier assigned to the account. |
+| **Committed seats** | Total contract seats allocated. |
+| **Seats used** | Number of active seats currently utilized. |
+| **Contract term** | Duration of the active billing agreement. |
+| **Billing** | Current billing status for the seat. |
 
-## Admin access and user lifecycle
+## Admin access and account actions
 
-Administrators can modify system permissions and user status using the following controls:
+Administrators can manage user privileges and lifecycle states directly from the profile view.
 
-- **Grant admin access**: Elevates the user to administrator privileges, allowing them to manage users and billing.
-- **Deactivate user**: Ends user access immediately. Data is retained for future reactivation, freeing up the committed seat and stopping associated billing right away.
+| Control | Action |
+| :--- | :--- |
+| **Grant admin access** | Elevates the user's privileges to include administrative management of users and billing. |
+| **Deactivate user** | Revokes portal access immediately. User data is retained for potential future reactivation, and the committed seat is freed immediately to halt associated billing. |

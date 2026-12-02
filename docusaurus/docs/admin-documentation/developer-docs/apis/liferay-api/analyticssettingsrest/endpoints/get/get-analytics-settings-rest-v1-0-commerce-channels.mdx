@@ -7,36 +7,42 @@ description: "Retrieve a paginated list of commerce channels for analytics setti
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
 
+| Property | Value |
+| :--- | :--- |
+| Deployed as | Global REST API - OpenAPI |
+| Endpoints | 1 |
+| Base path | `https://platform.nlproducts.net/o` |
+
 ## Endpoints
 
-### GET /analytics-settings-rest/v1.0/commerce-channels
+### GET `/analytics-settings-rest/v1.0/commerce-channels`
 
 [CommerceChannel] AnalyticsSettingsRest.v1.0.getCommerceChannelsPage
 
-| Property | Value |
-| :--- | :--- |
-| **Authentication** | Required (`true`) |
-| **Controller / Tag** | `AnalyticsSettingsRest` |
+#### Authentication
+`Bearer` token required.
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keywords` | query | string | No | Search keywords to filter commerce channels. |
-| `page` | query | string | No | Page number for pagination. |
-| `pageSize` | query | string | No | Number of items to return per page. |
-| `sort` | query | string | No | Sorting criteria for the results. |
+| `keywords` | query | string | No | Search keywords to filter commerce channels |
+| `page` | query | string | No | Page number for pagination |
+| `pageSize` | query | string | No | Number of items per page |
+| `sort` | query | string | No | Sorting criteria for the results |
 
 #### Response
 
-- **Schema:** `AnalyticsSettingsRest.v1.0.PageCommerceChannel`
+`200 OK` - Returns `AnalyticsSettingsRest.v1.0.PageCommerceChannel`
 
 ```json
 {
   "items": [
     {
-      "id": 12345,
-      "name": "Default Commerce Channel"
+      "id": 1001,
+      "name": "US Online Store",
+      "channelId": "US-STORE-01",
+      "siteId": "20123"
     }
   ],
   "page": 1,
@@ -45,10 +51,10 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticsse
 }
 ```
 
-#### Error Codes
-
-| Status Code | Description |
-| :--- | :--- |
-| `401 Unauthorized` | Authentication token is missing or invalid. |
-| `403 Forbidden` | The user lacks permissions to view commerce channels. |
-| `500 Internal Server Error` | An unexpected error occurred while processing the request. |
+```json
+// Error Response (401 Unauthorized)
+{
+  "status": 401,
+  "message": "Unauthorized"
+}
+```

@@ -1,0 +1,101 @@
+---
+id: "govcon-business-development-batch"
+title: "govcon-business-development-batch"
+sidebar_position: 6
+description: "Detailed architecture and deployment specifications for the govcon-business-development-batch client extension."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `govcon-business-development-batch` client extension manages automated data ingestion, account relationships, recompetes, SAM.gov integrations, procurement notices, workspaces, audits, contacts, lead prospecting, and partner finder datasets within the Liferay platform. It relies on a configured Headless Server OAuth application to securely execute batch engine requests and interact with Liferay Headless APIs.
+
+```mermaid
+flowchart TD
+    subgraph ClientExtension["govcon-business-development-batch"]
+        BC["Batch Definitions"]
+        OAuth["OAuth Application Headless Server"]
+        
+        subgraph Batches["Assembled Batch Directories"]
+            B0["00-account-relationships"]
+            B1["01-recompetes"]
+            B2["02-sam-gov"]
+            B3["03-procurement-notices"]
+            B4["04-workspace"]
+            B5["05-audit"]
+            B6["06-contacts"]
+            B7["07-find-and-nurture"]
+            B8["08-lead-prospector-configuration"]
+            B9["09-partner-finder"]
+        end
+    end
+
+    subgraph Liferay["Liferay Platform"]
+        BE["Liferay Batch Engine"]
+        Obj["Headless Admin Object"]
+        Site["Headless Site API"]
+        Notif["Notification REST API"]
+    end
+
+    OAuth -->|Grants Scopes| BE
+    OAuth -->|Grants Scopes| Obj
+    OAuth -->|Grants Scopes| Site
+    OAuth -->|Grants Scopes| Notif
+    
+    BC -->|Executes via| BE
+    B0 & B1 & B2 & B3 & B4 & B5 & B6 & B7 & B8 & B9 -->|Assembled Into| BC
+```
+
+### Client Extension Configuration (`client-extension.yaml`)
+
+The extension defines two primary configuration blocks: a batch engine deployment type and an OAuth application headless server configuration with precise scopes required for data migration and headless object administration.
+
+| Configuration Key | Type | Name | Purpose & Scopes / Assemble Rules |
+| :--- | :--- | :--- | :--- |
+| `govcon-business-development-batch` | `batch` | GovCon Business Development Batch | Orchestrates the ingestion and processing of all business development dataset directories. |
+| `govcon-business-development-batch-oauth-application` | `oAuthApplicationHeadlessServer` | GovCon Business Development Batch OAuth Application | Grants headless permissions across `Liferay.Headless.Admin.Object.everything`, `Liferay.Headless.Batch.Engine.everything`, `Liferay.Headless.Site.everything`, and `Liferay.Notification.REST.everything`. |
+
+---
+
+## Component Architecture
+
+Since this is a backend-oriented batch and OAuth client extension module rather than a user-facing React application, its component architecture is defined by its directory assemble mappings and data pipelines.
+
+| Assemble Source Path | Target Assembly Path | Component Role | Description |
+| :--- | :--- | :--- | :--- |
+| `batch/00-account-relationships` | `batch/00-account-relationships` | Account Dataset Pipeline | Processes enterprise hierarchy, parent-subsidiary links, and account relationships. |
+| `batch/01-recompetes` | `batch/01-recompetes` | Recompete Tracking Pipeline | Ingests expiring contract data and recompete identification datasets. |
+| `batch/02-sam-gov` | `batch/02-sam-gov` | SAM.gov Data Pipeline | Handles federal procurement and entity validation imports from SAM.gov feeds. |
+| `batch/03-procurement-notices` | `batch/03-procurement-notices` | Notice Processing Pipeline | Processes solicitation notices, amendments, and forecasted procurement actions. |
+| `batch/04-workspace` | `batch/04-workspace` | Workspace Configuration Pipeline | Sets up user workspace entities, saved searches, and dashboard configurations. |
+| `batch/05-audit` | `batch/05-audit` | Audit Log Pipeline | Ingests historical audit trails and tracking logs for compliance verification. |
+| `batch/06-contacts` | `batch/06-contacts` | Contact Management Pipeline | Imports government and industry stakeholder directory information. |
+| `batch/07-find-and-nurture` | `batch/07-find-and-nurture` | Prospecting Pipeline | Loads target identification and opportunity nurturing rule datasets. |
+| `batch/08-lead-prospector-configuration` | `batch/08-lead-prospector-configuration` | Lead Prospector Pipeline | Configures lead scoring parameters, filters, and prospector rules. |
+| `batch/09-partner-finder` | `batch/09-partner-finder` | Teaming Partner Pipeline | Imports contractor capabilities matrices and partnership matching criteria. |
+
+---
+
+## Functionality & Execution Workflows
+
+The batch execution lifecycle relies on Liferay's Headless Batch Engine, authenticating via the provisioned OAuth server application.
+
+| File / Module | Function / Phase | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `govcon-business-development-batch` | Batch Initialization | OAuth Token, Dataset Payload | Job Status / Task ID | Calls Liferay Batch Engine REST APIs | Triggers asynchronous bulk data imports for business development entities. |
+| `govcon-business-development-batch-oauth-application` | Authentication Exchange | Client ID, Client Secret | Bearer Token | Calls Liferay OAuth2 Token Endpoint | Secures headless requests across Object, Site, Batch Engine, and Notification APIs. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The client extension interfaces with Liferay backend services exclusively through authenticated headless endpoints established by the OAuth server configuration.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| Liferay OAuth Server | `POST` | `/o/oauth2/token` | Request: `grant_type=client_credentials`. Response: JSON containing `access_token` and `expires_in`. Error handling logs authorization failures and retries token acquisition. |
+| Liferay Headless Batch Engine | `POST` | `/o/headless-batch-engine/v1.0/...` | Request: Multipart/form-data or JSON payload containing dataset records. Response: 202 Accepted with batch task URL for progress tracking. |
+| Headless Admin Object API | `GET` / `POST` / `PUT` | `/o/c/...` | Request: JSON object records mapped to custom Liferay Objects. Response: 201 Created or 200 OK with entity UUIDs. |

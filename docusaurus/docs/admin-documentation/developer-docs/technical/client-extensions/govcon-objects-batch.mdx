@@ -1,0 +1,89 @@
+---
+id: "govcon-objects-batch"
+title: "govcon-objects-batch"
+sidebar_position: 21
+description: "Detailed architecture and configuration reference for the govcon-objects-batch Liferay client extension."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `govcon-objects-batch` client extension packages and deploys data definitions, picklists, and system objects into the Liferay DXP instance using Liferay's Headless Batch Engine. It coordinates initialization dependencies through structured batch payloads and secures communication via dedicated headless server OAuth scopes.
+
+```mermaid
+flowchart TD
+    subgraph ClientExtension["govcon-objects-batch Client Extension"]
+        YAML["client-extension.yaml"] --> BatchConfig["govcon-requests-objects-batch"]
+        YAML --> OAuthConfig["govcon-batch-oauth-application"]
+        
+        subgraph Assemble["Assemble Pipeline"]
+            Req["batch/govcon-requests"]
+            Util["batch/govcon-utilities"]
+            Pick["batch/picklists"]
+            Grid["batch/govcon-grid"]
+        end
+        
+        YAML --> Assemble
+    end
+
+    subgraph LiferayDXP["Liferay DXP Runtime"]
+        BatchEngine["Headless Batch Engine"]
+        ObjectAdmin["Headless Admin Object"]
+        SiteAdmin["Headless Site Admin"]
+    end
+
+    BatchConfig -->|Executes Data Import| BatchEngine
+    OAuthConfig -->|Authorizes Scopes| ObjectAdmin
+    OAuthConfig -->|Authorizes Scopes| SiteAdmin
+    Assemble -->|Deploys JSON Payloads| BatchEngine
+```
+
+### Deployment Configuration (`client-extension.yaml`)
+
+The extension defines batch processing jobs and headless OAuth authentication scopes required to push administrative payloads into Liferay Object and Site endpoints.
+
+| Configuration Key | Configuration Name | Type | Scopes / Details |
+| :--- | :--- | :--- | :--- |
+| `govcon-requests-objects-batch` | GovCon Requests Objects Batch | `batch` | Processes object definitions and record batch imports. |
+| `govcon-batch-oauth-application` | GovCon Batch OAuth Application | `oAuthApplicationHeadlessServer` | `Liferay.Headless.Admin.Object.everything`<br/>`Liferay.Headless.Batch.Engine.everything`<br/>`Liferay.Headless.Site.everything` |
+
+---
+
+## Component Architecture
+
+The extension relies on structured JSON payload directories mapped via the `assemble` instruction set. Each directory corresponds to a discrete domain payload consumed sequentially or concurrently by the Liferay Batch Engine during workspace deployment.
+
+| Assembly Source Directory | Target Assembly Path | Responsibility & Content Payload |
+| :--- | :--- | :--- |
+| `batch/govcon-requests` | `batch/govcon-requests` | Contains object definitions and initial dataset records for GovCon requests. |
+| `batch/govcon-utilities` | `batch/govcon-utilities` | Utility definitions, helper objects, and reference metadata. |
+| `batch/picklists` | `batch/picklists` | System picklist definitions and vocabulary options utilized across form fields. |
+| `batch/govcon-grid` | `batch/govcon-grid` | Grid layout configurations and custom view definitions for object management. |
+
+---
+
+## Functionality & Execution Workflows
+
+Execution of batch imports is managed automatically by the Liferay workspace build tools and runtime extension deployer. The table below outlines the execution pathways mapped by the extension assembly configuration.
+
+| Source Path | Target Destination | Flow / Operation | Description |
+| :--- | :--- | :--- | :--- |
+| `batch/govcon-requests` | `batch/govcon-requests` | File copy &rarr; Batch Engine Parse | Stages request definitions and object entries for headless ingestion. |
+| `batch/govcon-utilities` | `batch/govcon-utilities` | File copy &rarr; Batch Engine Parse | Deploys utility objects to support dependent relationships. |
+| `batch/picklists` | `batch/picklists` | File copy &rarr; Picklist Engine | Provisions vocabulary items and select options. |
+| `batch/govcon-grid` | `batch/govcon-grid` | File copy &rarr; Object View Manager | Registers grid structures and UI layout defaults. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The `govcon-objects-batch` module interfaces with Liferay Headless APIs via authenticated headless server requests governed by the configured OAuth application scopes.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| Headless Batch Engine | `POST` | `/o/headless-batch-engine/v1.0/...` | Accepts multipart or JSON batch import streams; returns execution status IDs with error logging on malformed payloads. |
+| Headless Admin Object | `GET` / `POST` / `PUT` | `/o/headless-admin-object/v1.0/...` | Manages object definition schemas and field validations under `Liferay.Headless.Admin.Object.everything`. |
+| Headless Site Admin | `GET` / `POST` | `/o/headless-admin-site/v1.0/...` | Handles site-scoped association rules governed by `Liferay.Headless.Site.everything`. |

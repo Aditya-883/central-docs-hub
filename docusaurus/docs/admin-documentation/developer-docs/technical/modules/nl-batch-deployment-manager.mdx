@@ -1,0 +1,100 @@
+---
+id: "nl-batch-deployment-manager"
+title: "nl-batch-deployment-manager"
+sidebar_position: 5
+description: "Reference architecture and class inventory for the nl-batch-deployment-manager Liferay OSGi module."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Dependencies
+
+The `nl-batch-deployment-manager` module is an enterprise OSGi component bundle residing within `modules/common/nl-batch-deployment-manager`. It provides backend orchestration, package inspection, resource command handling, and differential comparison services for batch deployments within Liferay Portal.
+
+```mermaid
+flowchart TD
+    subgraph Portal["Liferay Portal OSGi Container"]
+        Portlet["BatchDeploymentPortlet"]
+        PanelApp["BatchDeploymentPanelApp"]
+        
+        subgraph Commands["MVC Resource Commands"]
+            BaseCmd["BaseBatchDeploymentResourceCommand"]
+            DeployCmd["DeployPackageMVCResourceCommand"]
+            GetCmd["GetDeploymentMVCResourceCommand"]
+            CompCmd["GetComparisonMVCResourceCommand"]
+            RepCmd["DownloadReportMVCResourceCommand"]
+        end
+
+        subgraph Services["Core OSGi Services"]
+            DepSvc["DeploymentService"]
+            PkgSvc["ClientExtensionPackageService"]
+            CompSvc["PackageComparisonService"]
+            TaskSvc["ImportTaskService"]
+            LockSvc["DeploymentLock"]
+            RepSvc["DeploymentReportService"]
+        end
+        
+        Portlet --> Commands
+        Commands --> Services
+        DepSvc --> LockSvc
+        DepSvc --> TaskSvc
+        CompSvc --> PkgSvc
+    end
+```
+
+### OSGi Component and Package Structure
+
+- **Portlet & Panel Integration**: `nl.batch.deployment.manager.portlet.BatchDeploymentPortlet` and `nl.batch.deployment.manager.application.list.BatchDeploymentPanelApp` expose the management UI inside the Liferay Control Panel.
+- **Resource Commands**: Implements `MVCResourceCommand` components under `nl.batch.deployment.manager.resource` handling AJAX/JSON interactions for triggering deployments, checking progress, and downloading reports.
+- **Service Layer**: Manages core business logic including package state inspection (`PackageInspector`), manifest parsing (`PackageManifestReader`), transactional locking (`DeploymentLock`), and batch tracking (`ImportTaskService`).
+
+---
+
+## Class & Method Reference
+
+The module contains custom classes providing resource execution, configuration binding, and deployment management.
+
+| Class | Package / Annotations | Relationships (Extends / Implements / @Reference DI) | Method | Input Parameters | Return Type | Description & Dependencies |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `BaseBatchDeploymentResourceCommand` | `nl.batch.deployment.manager.resource` | Implements `MVCResourceCommand` | `doServeResource` | `ResourceRequest resourceRequest, ThemeDisplay themeDisplay` | `JSONObject` | Base resource executor enforcing access controls and JSON error handling. |
+| `DeployPackageMVCResourceCommand` | `nl.batch.deployment.manager.resource`<br/>`@Component` | Extends `BaseBatchDeploymentResourceCommand`<br/>`@Reference DeploymentService` | `doServeResource` | `ResourceRequest resourceRequest, ThemeDisplay themeDisplay` | `JSONObject` | Initiates batch package deployments. |
+| `DownloadReportMVCResourceCommand` | `nl.batch.deployment.manager.resource`<br/>`@Component` | Implements `MVCResourceCommand`<br/>`@Reference DeploymentReportService` | `serveResource` | `ResourceRequest resourceRequest, ResourceResponse resourceResponse` | `boolean` | Streams deployment execution reports to the client. |
+| `GetComparisonMVCResourceCommand` | `nl.batch.deployment.manager.resource`<br/>`@Component` | Extends `BaseBatchDeploymentResourceCommand`<br/>`@Reference DeploymentService, PackageComparisonService` | `doServeResource` | `ResourceRequest resourceRequest, ThemeDisplay themeDisplay` | `JSONObject` | Retrieves package comparison matrices. |
+| `GetDeploymentMVCResourceCommand` | `nl.batch.deployment.manager.resource`<br/>`@Component` | Extends `BaseBatchDeploymentResourceCommand`<br/>`@Reference DeploymentService` | `doServeResource` | `ResourceRequest resourceRequest, ThemeDisplay themeDisplay` | `JSONObject` | Fetches live deployment execution progress. |
+| `GetFileComparisonMVCResourceCommand` | `nl.batch.deployment.manager.resource`<br/>`@Component` | Extends `BaseBatchDeploymentResourceCommand`<br/>`@Reference DeploymentService, PackageComparisonService` | `doServeResource` | `ResourceRequest resourceRequest, ThemeDisplay themeDisplay` | `JSONObject` | Compares specific file entities within packages. |
+| `GetImportTaskMVCResourceCommand` | `nl.batch.deployment.manager.resource`<br/>`@Component` | Extends `BaseBatchDeploymentResourceCommand`<br/>`@Reference DeploymentService, ImportTaskService` | `doServeResource` | `ResourceRequest resourceRequest, ThemeDisplay themeDisplay` | `JSONObject` | Queries specific Liferay batch engine import tasks. |
+| `GetImportTasksMVCResourceCommand` | `nl.batch.deployment.manager.resource`<br/>`@Component` | Extends `BaseBatchDeploymentResourceCommand`<br/>`@Reference DeploymentService, ImportTaskService` | `doServeResource` | `ResourceRequest resourceRequest, ThemeDisplay themeDisplay` | `JSONObject` | Lists recent batch engine import tasks. |
+| `GetPackagesMVCResourceCommand` | `nl.batch.deployment.manager.resource`<br/>`@Component` | Extends `BaseBatchDeploymentResourceCommand`<br/>`@Reference ClientExtensionPackageService, DeploymentService` | `doServeResource` | `ResourceRequest resourceRequest, ThemeDisplay themeDisplay` | `JSONObject` | Returns inventory of staged and deployed client extension packages. |
+| `GetReportsMVCResourceCommand` | `nl.batch.deployment.manager.resource`<br/>`@Component` | Extends `BaseBatchDeploymentResourceCommand`<br/>`@Reference DeploymentReportService` | `doServeResource` | `ResourceRequest resourceRequest, ThemeDisplay themeDisplay` | `JSONObject` | Retrieves historical deployment reports. |
+| `GetUnitMVCResourceCommand` | `nl.batch.deployment.manager.resource`<br/>`@Component` | Extends `BaseBatchDeploymentResourceCommand`<br/>`@Reference DeploymentService, ImportTaskService` | `doServeResource` | `ResourceRequest resourceRequest, ThemeDisplay themeDisplay` | `JSONObject` | Inspects execution progress of specific deployment units. |
+| `StopDeploymentMVCResourceCommand` | `nl.batch.deployment.manager.resource`<br/>`@Component` | Extends `BaseBatchDeploymentResourceCommand`<br/>`@Reference DeploymentService` | `doServeResource` | `ResourceRequest resourceRequest, ThemeDisplay themeDisplay` | `JSONObject` | Cancels an active batch deployment task. |
+| `BatchBundleInspector` | `nl.batch.deployment.manager.service`<br/>`@Component` | Standalone OSGi Component | `inspect` | `String fileName` | `Optional<BatchBundleState>` | Inspects OSGi bundles related to batch operations. |
+| `BatchDeploymentConfiguration` | `nl.batch.deployment.manager.configuration`<br/>`@ExtendedObjectClassDefinition`, `Meta.OCD` | OSGi Configuration Interface | `deploymentDirectory` | none | `String` | Defines configurable system settings for staging and deployment paths. |
+| `BatchDeploymentPanelApp` | `nl.batch.deployment.manager.application.list`<br/>`@Component` | Extends `BasePanelApp`<br/>`@Reference Portlet` | `isShow` | `PermissionChecker permissionChecker, Group group` | `boolean` | Registers the Control Panel application entry point. |
+| `BatchDeploymentPortlet` | `nl.batch.deployment.manager.portlet`<br/>`@Component` | Extends `MVCPortlet` | `render` | `RenderRequest renderRequest, RenderResponse renderResponse` | `void` | Renders the main administration portlet UI. |
+| `BatchDeploymentSettings` | `nl.batch.deployment.manager.service`<br/>`@Component` | `@Reference ConfigurationProvider` | `getFolders` | none | `DeploymentFolders` | Resolves directory paths and thresholds from OSGi configuration. |
+| `ClientExtensionPackageService` | `nl.batch.deployment.manager.service`<br/>`@Component` | `@Reference BatchDeploymentSettings, PackageInspector` | `getInventory` | none | `PackageInventory` | Manages discovery, staging, and promotion of client extension packages. |
+| `DeploymentLock` | `nl.batch.deployment.manager.service`<br/>`@Component` | `@Reference LockManager` | `acquire` | `DeploymentRecord deploymentRecord` | `void` | Coordinates distributed cluster locks for execution exclusivity. |
+| `DeploymentReportService` | `nl.batch.deployment.manager.service`<br/>`@Component` | `@Reference ImportTaskService` | `save` | `DeploymentProgress deploymentProgress, Map<Long,String> companyWebIds, Map<String,PresenceCount> presence, boolean replace` | `void` | Generates and persists execution reports. |
+| `DeploymentService` | `nl.batch.deployment.manager.service`<br/>`@Component` | `@Reference Multiple OSGi Services` | `deploy` | `String fileName, User user` | `DeploymentProgress` | Core orchestrator for executing multi-tenant batch deployments. |
+| `ImportTaskService` | `nl.batch.deployment.manager.service`<br/>`@Component` | `@Reference BatchEngine Import Local Services` | `getActiveTasks` | `long modifiedSince, int limit` | `List<ImportTaskInfo>` | Bridges Liferay's Batch Engine APIs with deployment tracking. |
+| `PackageComparisonService` | `nl.batch.deployment.manager.service`<br/>`@Component` | `@Reference PackageManifestReader, ServerRecordService` | `compare` | `Path path, List<Long> companyIds` | `List<FileComparison>` | Computes structural differences between packages and target servers. |
+| `PackageInspector` | `nl.batch.deployment.manager.service`<br/>`@Component` | Standalone OSGi Component | `inspect` | `Path path, FileSnapshot snapshot` | `PackageDetails` | Reads zip manifests and validates metadata for extension archives. |
+| `PackageManifestReader` | `nl.batch.deployment.manager.service`<br/>`@Component` | Standalone OSGi Component | `read` | `Path path` | `PackageManifest` | Parses package manifests and data units. |
+| `RecordPresenceService` | `nl.batch.deployment.manager.service`<br/>`@Component` | `@Reference Object & List Type Local Services` | `exists` | `String className, String externalReferenceCode, long companyId` | `Boolean` | Verifies record existence across container definitions. |
+| `ServerRecordService` | `nl.batch.deployment.manager.service`<br/>`@Component` | `@Reference Object & Company Local Services` | `getObjectDefinition` | `String externalReferenceCode, long companyId` | `RecordView` | Queries live server state for structural record comparison. |
+
+---
+
+## Module Configurations & Embedded Frontend
+
+The module uses standard properties files for internationalization and system configuration definitions under Liferay System Settings.
+
+### Resource Bundles (`Language.properties`)
+
+The localization bundle located at `modules/common/nl-batch-deployment-manager/src/main/resources/content/Language.properties` defines keys for Liferay System Settings and UI display elements:
+
+- **System Settings Keys**: `batch-deployment-configuration-name`, `batch-deployment-deployment-directory`, `batch-deployment-staging-directory`, `batch-deployment-recent-import-task-limit`.
+- **UI Label Keys**: `bdm.activity`, `bdm.banner-idle`, `bdm.banner-importing`, `bdm.access-denied`, `bdm.col-actions`.

@@ -1,0 +1,89 @@
+---
+id: "govcon-common-utilities-batch"
+title: "govcon-common-utilities-batch"
+sidebar_position: 10
+description: "Reference documentation for the govcon-common-utilities-batch client extension."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `govcon-common-utilities-batch` client extension packages data pipelines and initialization sets for system setup, taxonomy population, and data synchronization. It leverages Liferay's headless batch engine framework alongside an associated headless server OAuth application to securely execute data tasks.
+
+```mermaid
+flowchart TD
+    subgraph ClientExtension["govcon-common-utilities-batch"]
+        direction TB
+        Config["client-extension.yaml"]
+        OAuth["OAuth Application Headless Server"]
+        BatchEngine["Liferay Headless Batch Engine"]
+        
+        subgraph Assemble["Batch Assets (assemble)"]
+            Glossary["00-glossary"]
+            Terminology["01-terminology"]
+            Form["02-form"]
+        end
+    end
+
+    subgraph Liferay["Liferay DXP Portal"]
+        ObjectAPI["Headless Admin Object API"]
+        SiteAPI["Headless Site API"]
+    end
+
+    Config --> OAuth
+    OAuth --> BatchEngine
+    BatchEngine --> Glossary
+    BatchEngine --> Terminology
+    BatchEngine --> Form
+    Glossary --> ObjectAPI
+    Terminology --> ObjectAPI
+    Form --> SiteAPI
+```
+
+### Deployment Configuration (`client-extension.yaml`)
+
+The extension relies on structured assemble rules and headless OAuth scopes to operate against Liferay endpoints.
+
+| Configuration Key | Type | Description & Scopes |
+| :--- | :--- | :--- |
+| `govcon-common-utilities-batch` | `batch` | Defines the root batch execution bundle mapping directory structures into runtime batch jobs. |
+| `govcon-common-utilities-batch-oauth-application` | `oAuthApplicationHeadlessServer` | Grants headless authentication permissions. Scopes include `Liferay.Headless.Admin.Object.everything`, `Liferay.Headless.Batch.Engine.everything`, and `Liferay.Headless.Site.everything`. |
+
+---
+
+## Component Architecture
+
+The batch assets are mapped via the `assemble` directive to structure incoming data sets for automated ingestion.
+
+| Asset Directory | Target Destination | Component Responsibility |
+| :--- | :--- | :--- |
+| `batch/00-glossary` | `batch/00-glossary` | Ingests and initializes enterprise glossary terms and dictionary definitions via batch payloads. |
+| `batch/01-terminology` | `batch/01-terminology` | Loads standardized domain terminologies and reference data lists. |
+| `batch/02-form` | `batch/02-form` | Deploys form structures, field validations, and dynamic layout definitions. |
+
+---
+
+## Functionality & Execution Workflows
+
+Execution workflows are handled natively by the Liferay Headless Batch Engine, triggered via authenticated API calls utilizing the configured OAuth application scopes.
+
+| File / Source Path | Function / Task | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `batch/00-glossary` | Glossary Data Import | JSON/CSV Batch Payload | `BatchEngineTaskResult` | Headless Batch Engine -> Object API | Populates system glossary terms into target Liferay Object definitions. |
+| `batch/01-terminology` | Terminology Synchronization | JSON/CSV Batch Payload | `BatchEngineTaskResult` | Headless Batch Engine -> Object API | Synchronizes standardized terminology records across workspaces. |
+| `batch/02-form` | Form Layout Deployment | JSON Batch Payload | `BatchEngineTaskResult` | Headless Batch Engine -> Site API | Provisions form schemas and validation rules for site structures. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The batch utility communicates directly with Liferay headless services using token-based authentication derived from the `govcon-common-utilities-batch-oauth-application` server profile.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| Headless Batch Engine | `POST` | `/o/headless-batch-engine/v1.0/...` | Accepts multipart data streams or bulk payload arrays; returns tracking IDs for asynchronous job execution with standard 4xx/5xx error logging. |
+| Headless Admin Object API | `POST` / `PUT` | `/o/headless-admin-object/v1.0/...` | Transmits structured entity records mapped from batch assemble targets; logs validation faults on schema mismatches. |
+| Headless Site API | `POST` / `PUT` | `/o/headless-admin-site/v1.0/...` | Deploys structural site configurations and form bindings defined within batch data sets. |

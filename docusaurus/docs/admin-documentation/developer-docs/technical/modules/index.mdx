@@ -1,0 +1,52 @@
+---
+title: "Liferay OSGi Modules"
+sidebar_label: "Liferay OSGi Modules"
+sidebar_position: 1
+description: "Directory of all Liferay OSGi backend modules with class counts, configs, and clickable links."
+---
+
+This section documents all **Liferay OSGi Modules** in `modules/`, organized by real OSGi module root with Java class references, `@Reference` DI, method inputs/outputs, and Gradle/BND configurations.
+
+## Summary
+
+| Property | Value |
+| :--- | :--- |
+| Source Analysis File | `modules-analysis.json` |
+| Total OSGi Modules | 30 |
+| Total Java Classes | 1,286 |
+| Gradle / BND / Config Files | `GRADLE`: 106, `BND`: 81, `CONFIGS`: 179 |
+
+## OSGi Modules
+
+| OSGi Module | Domain | Classes (Custom / @Generated) | Configs / BND | Overview |
+| :--- | :--- | ---: | :--- | :--- |
+| `govcon-billing-cron` | `commerce` | 6 / 0 | `Language.properties` | [govcon-billing-cron Overview](./govcon-billing-cron.mdx) |
+| `nl-govcon-commerce` | `commerce` | 12 / 0 | — | [nl-govcon-commerce Overview](./nl-govcon-commerce.mdx) |
+| `nl-analytics` | `common` | 4 / 0 | `Language.properties` | [nl-analytics Overview](./nl-analytics.mdx) |
+| `nl-batch-deployment-manager` | `common` | 65 / 0 | `Language.properties` | [nl-batch-deployment-manager Overview](./nl-batch-deployment-manager.mdx) |
+| `nl-govcon-account-utils` | `common` | 8 / 0 | — | [nl-govcon-account-utils Overview](./nl-govcon-account-utils.mdx) |
+| `nl-govcon-notification` | `common` | 31 / 16 | `rest-config.yaml`, `rest-openapi.yaml`, `email.properties`, `notification.properties` | [nl-govcon-notification Overview](./nl-govcon-notification.mdx) |
+| `nl-govcon-panel` | `common` | 7 / 0 | — | [nl-govcon-panel Overview](./nl-govcon-panel.mdx) |
+| `nl-james-service` | `common` | 2 / 0 | `Language.properties` | [nl-james-service Overview](./nl-james-service.mdx) |
+| `nl-keycloak` | `common` | 64 / 96 | `rest-config.yaml`, `rest-openapi.yaml`, `client.properties`, `group.properties` | [nl-keycloak Overview](./nl-keycloak.mdx) |
+| `nl-log-management` | `common` | 10 / 0 | `Language.properties` | [nl-log-management Overview](./nl-log-management.mdx) |
+| `nl-login` | `common` | 28 / 0 | `Language.properties` | [nl-login Overview](./nl-login.mdx) |
+| `nl-overrides` | `common` | 1 / 0 | — | [nl-overrides Overview](./nl-overrides.mdx) |
+| `nl-provisioning` | `common` | 167 / 144 | `rest-config.yaml`, `rest-openapi.yaml`, `client-extension.properties`, `client-identity.properties` | [nl-provisioning Overview](./nl-provisioning.mdx) |
+| `provisioning-rest-services` | `common` | 2 / 8 | `rest-config.yaml`, `rest-openapi.yaml`, `account-management.properties`, `openapi.properties` | [provisioning-rest-services Overview](./provisioning-rest-services.mdx) |
+| `nl-business-development` | `govcon360` | 128 / 176 | `rest-config.yaml`, `rest-openapi.yaml`, `account-relationship.properties`, `openapi.properties` | [nl-business-development Overview](./nl-business-development.mdx) |
+| `nl-data-headless` | `govcon360` | 9 / 53 | `rest-config.yaml`, `rest-openapi.yaml`, `filters.properties`, `grid-metadata.properties` | [nl-data-headless Overview](./nl-data-headless.mdx) |
+| `nl-govcon-admin` | `govcon360` | 9 / 0 | `Language.properties` | [nl-govcon-admin Overview](./nl-govcon-admin.mdx) |
+| `nl-govcon-api-admin` | `govcon360` | 6 / 0 | `Language.properties` | [nl-govcon-api-admin Overview](./nl-govcon-api-admin.mdx) |
+| `nl-govcon-api-helper` | `govcon360` | 3 / 0 | — | [nl-govcon-api-helper Overview](./nl-govcon-api-helper.mdx) |
+| `nl-govcon-common-service` | `govcon360` | 1 / 0 | — | [nl-govcon-common-service Overview](./nl-govcon-common-service.mdx) |
+| `nl-govcon-common-utilities-upgrade` | `govcon360` | 4 / 0 | — | [nl-govcon-common-utilities-upgrade Overview](./nl-govcon-common-utilities-upgrade.mdx) |
+| `nl-govcon-datalake` | `govcon360` | 13 / 0 | `Language.properties` | [nl-govcon-datalake Overview](./nl-govcon-datalake.mdx) |
+| `nl-govcon-export-rest-service` | `govcon360` | 21 / 11 | `rest-config.yaml`, `rest-openapi.yaml`, `export.properties`, `openapi.properties` | [nl-govcon-export-rest-service Overview](./nl-govcon-export-rest-service.mdx) |
+| `nl-govcon-grid-rest-service` | `govcon360` | 6 / 12 | `rest-config.yaml`, `rest-openapi.yaml`, `fragment-details.properties`, `grid-management.properties` | [nl-govcon-grid-rest-service Overview](./nl-govcon-grid-rest-service.mdx) |
+| `nl-govcon-layout-provider` | `govcon360` | 14 / 0 | — | [nl-govcon-layout-provider Overview](./nl-govcon-layout-provider.mdx) |
+| `nl-asset-display-page-resolver` | `marketing-accelerator` | 6 / 35 | `rest-config.yaml`, `rest-openapi.yaml`, `asset-display-page.properties`, `asset-friendly-url.properties` | [nl-asset-display-page-resolver Overview](./nl-asset-display-page-resolver.mdx) |
+| `nl-custom-friendlyurl-resolver` | `marketing-accelerator` | 3 / 0 | — | [nl-custom-friendlyurl-resolver Overview](./nl-custom-friendlyurl-resolver.mdx) |
+| `nl-marketing-accelerator` | `marketing-accelerator` | 23 / 63 | `gradle.properties`, `rest-config.yaml`, `rest-openapi.yaml`, `analytics.properties` | [nl-marketing-accelerator Overview](./nl-marketing-accelerator.mdx) |
+| `nl-cookie-banner-web` | `osgi-fragments` | 1 / 0 | `Language.properties` | [nl-cookie-banner-web Overview](./nl-cookie-banner-web.mdx) |
+| `nl-virtual-assistant` | `virtual-assistant` | 3 / 15 | `gradle.properties`, `rest-config.yaml`, `rest-openapi.yaml`, `global-js.properties` | [nl-virtual-assistant Overview](./nl-virtual-assistant.mdx) |

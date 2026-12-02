@@ -2,16 +2,10 @@
 id: "get-api-misc-v1-naics-hierarchy"
 title: "GET /api/misc/v1/naics/hierarchy"
 sidebar_position: 5
-description: "Retrieve the full NAICS hierarchy and immediate children."
+description: "Retrieve the full NAICS hierarchy and immediate children for a specified code."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../miscellaneous-apis-overview.mdx)
-
-| Property | Value |
-| :--- | :--- |
-| Deployed as | GovCon API |
-| Endpoints | 1 |
-| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
@@ -19,18 +13,21 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../miscellaneo
 
 Returns the full hierarchy (ancestors) for a given NAICS code, along with the immediate children.
 
-#### Authentication
-- **Required:** Yes
-
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `naicsCode` | query | string | Yes | NAICS code for which to fetch hierarchy |
+| `naicsCode` | query | string | **Yes** | NAICS code for which to fetch hierarchy |
 | `page` | query | integer(int32) | No | Page number for pagination |
 | `limit` | query | integer(int32) | No | Number of results per page |
 
-#### Response Example
+#### Authentication
+
+- **Required**: Yes
+
+#### Response
+
+- **Schema**: `DataList`
 
 ```json
 {
@@ -38,38 +35,30 @@ Returns the full hierarchy (ancestors) for a given NAICS code, along with the im
     {
       "naicsCode": "541512",
       "title": "Computer Systems Design Services",
-      "level": 4,
+      "level": 5,
       "ancestors": [
         {
           "naicsCode": "54",
-          "title": "Professional, Scientific, and Technical Services"
-        },
-        {
-          "naicsCode": "541",
-          "title": "Professional, Scientific, and Technical Services"
-        },
-        {
-          "naicsCode": "5415",
-          "title": "Computer Systems Design and Related Services"
+          "title": "Professional, Scientific, and Technical Services",
+          "level": 2
         }
       ],
       "children": [
         {
           "naicsCode": "541512A",
-          "title": "Example Sub-Category"
+          "title": "Example Child Code",
+          "level": 6
         }
       ]
     }
   ],
-  "meta": {
-    "page": 1,
-    "limit": 10,
-    "total": 1
-  }
+  "page": 1,
+  "limit": 10,
+  "total": 1
 }
 ```
 
 #### Error Codes
 
-- `400` - Missing or invalid NAICS code
-- `500` - Internal server error
+- `400`: Missing or invalid NAICS code
+- `500`: Internal server error

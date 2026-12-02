@@ -1,0 +1,94 @@
+---
+id: "govcon-features-settings"
+title: "govcon-features-settings"
+sidebar_position: 16
+description: "Documentation for govcon-features-settings."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview
+
+The `govcon-features-settings` package is a Liferay custom element client extension built with React, TypeScript, and Vite. It delivers granular administrative settings, feature dashboards, and integration configurations for GovCon features—specifically focusing on Lead Prospector modules like eBUY, Symphony, and Email Parser, alongside company default filters.
+
+```mermaid
+graph TD
+    subgraph Portal["Liferay Portal Custom Element"]
+        CE["govcon-features-settings (Custom Element)"] --> IDX["src/index.tsx"]
+        IDX --> APP["src/elements/features-settings/FeaturesSettings.tsx"]
+    end
+
+    subgraph Views["Features & Integrations Views"]
+        APP --> DASH["FeaturesDashboard.tsx"]
+        APP --> SET["LeadProspectorSettings.tsx"]
+        APP --> INT["LeadProspectorIntegrationDetails.tsx"]
+        APP --> EBUY["LeadProspectorEBuyInformation.tsx"]
+        APP --> SYM["LeadProspectorSymphonyInformation.tsx"]
+        APP --> PARSE["LeadProspectorEmailParserInformation.tsx"]
+    end
+
+    subgraph Services["Services & API Helpers"]
+        EBUY --> EBUYSRV["LeadProspectorEBuyConfigService.ts"]
+        SYM --> SYMSRV["LeadProspectorSymphonyConfigService.ts"]
+        PARSE --> PARSESRV["LeadProspectorEmailParserConfigService.ts"]
+        EBUYSRV --> HELPER["ApiHelperService.ts"]
+        HELPER --> LIFERAY["Liferay REST Endpoints"]
+    end
+```
+
+---
+
+## Module Architecture & Deployment
+
+The extension configuration is defined in `client-extension.yaml` and compiled using Vite, outputting ESM bundles assembled into the static directory.
+
+| Configuration Key | Friendly URL Mapping | HTML Element Name | Use ESM | Assemble Rule |
+| :--- | :--- | :--- | :--- | :--- |
+| `govcon-features-settings` | `govcon-features-settings` | `govcon-features-settings` | `true` | From `.vite` into `static` |
+
+---
+
+## Component Architecture
+
+The React hierarchy coordinates navigation across dashboards, integration lists, and specific configuration forms.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `FeaturesSettings` | None | `featureSettingsView`, `showConfigurationModal`, `configurationSource`, `useClientUEI` | `FeaturesDashboard`, `LeadProspectorSettings`, `LeadProspectorIntegrationDetails`, `LeadProspectorEBuyInformation`, `LeadProspectorSymphonyInformation`, `LeadProspectorEmailParserInformation` | Root orchestrator managing view switching based on active feature configurations. |
+| `FeaturesDashboard` | `onManageFeature` | None | `FeatureCard`, `ClayButton` | Displays available feature modules and entry points. |
+| `LeadProspectorIntegrationDetails` | `clientUEI`, `clientUEILoading`, callbacks | `integrationProgress`, `selectedIntegrations`, `useEffect`, `useState` | `ClayButton` | Computes configuration completion percentages across eBUY, Symphony, and Email Parser. |
+| `LeadProspectorEBuyInformation` | `clientUEI`, `clientUEILoading`, callbacks | `config`, `vendorContracts`, `loading`, `saving`, `formVersion`, `refreshAfterSave`, `useEffect`, `useRef`, `useState` | `ClayButton`, `ReactFormViewer` | Manages eBUY configuration parameters, master contracts, and SIN hierarchies. |
+| `LeadProspectorSymphonyInformation` | `clientUEI`, `clientUEILoading`, callbacks | `config`, `loading`, `saving`, `formVersion`, `savedMfaQrImage`, `selectedMfaQrPreview`, `showMfaImageModal`, `useEffect`, `useRef`, `useState` | `ClayButton`, `ReactFormViewer` | Handles Symphony credential bindings and MFA QR code attachment uploads/previews. |
+| `LeadProspectorEmailParserInformation` | `clientUEI`, `clientUEILoading`, callbacks | `loading`, `mode`, `vehicleRows`, `savedVehicleRows`, `contractVehicles`, `toast`, `saving`, `useEffect`, `useMemo`, `useRef`, `useState` | `ClayButton` | Configures contract vehicle email parser mapping and unique address generation. |
+
+---
+
+## Functionality & Execution Workflows
+
+Important utility functions and handlers governing data transformation, validation, and clipboard/storage interactions.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `LeadProspectorEBuyInformation.ts` | `validateEbuyField` | `fieldName: string`, `rawValue: unknown` | `string` | `String`, `ebuyEmailPattern.test`, `URL` parsing | Validates format rules for eBUY email notifications and webhook URLs. |
+| `LeadProspectorEBuyInformation.ts` | `getSelectedSinIdsFromSavedValue` | `hierarchy: any[]`, `savedValue: string` | `string[]` | `JSON.parse`, `split`, recursive `walk` | Reconciles stored SIN selections against the active contract hierarchy tree. |
+| `LeadProspectorEmailParserInformation.ts` | `generateAutoEmail` | `row: VehicleRow` | `void` | String sanitization, `updateRow`, `showToast` | Generates standardized email parser addresses from client UEI and contract numbers. |
+| `LeadProspectorSymphonyInformation.ts` | `isValidSymphonyUrl` | `value: string` | `boolean` | Regex validation, hostname parsing | Validates Symphony instance URL syntax and structural format. |
+| `LeadProspectorEBuyConfigService.ts` | `mapToApiFormat` | `data: any` | `any` | `getMasterContracts`, `toBase64`, `mapExtractionTimesToApi` | Encodes credentials to Base64 and structures payload for eBUY backend APIs. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The extension relies on Liferay headless REST services and internal backend microservices accessed via dynamic routing.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `ApiHelperService.ts#liferayGet` | `GET` | `url` | Standard Liferay fetch wrapper utilizing `Liferay.authToken` headers with error parsing. |
+| `ApiHelperService.ts#liferayPost` | `POST` | `url` | JSON payload serialization with Liferay CSRF token header inclusion. |
+| `LeadProspectorEBuyConfigService.ts#getVendorContracts` | `GET` | `${getGovconApiBaseUrl()}/api/contract/v1/vendor/${encodeURIComponent(uei.trim())}/contracts` | Fetches active master contracts for vendor UEI validation. |
+| `LeadProspectorEBuyConfigService.ts#getSinHierarchy` | `GET` | `${getGovconApiBaseUrl()}/api/taskorder/v1/sins/hierarchy/${encodeURIComponent(contractNumber.trim())}` | Retrieves hierarchical SIN definitions for contract line items. |
+| `LeadProspectorEmailParserConfigService.ts#getContractVehicles` | `GET` | `url` | Authenticated fetch retrieving available contract vehicles. |
+| `LeadProspectorSymphonyConfigService.ts#getSymphonyInformation` | `GET` | `${SYMPHONY_CONFIG_ENDPOINT}${encodeURIComponent(clientUEI)}` | Loads Symphony integration settings via Liferay fetch utility. |
+| `LeadProspectorSymphonyConfigService.ts#saveSymphonyInformation` | `POST` | `${SYMPHONY_CONFIG_ENDPOINT}${encodeURIComponent(clientUEI)}` | Persists Symphony configuration updates and returns parsed response data. |

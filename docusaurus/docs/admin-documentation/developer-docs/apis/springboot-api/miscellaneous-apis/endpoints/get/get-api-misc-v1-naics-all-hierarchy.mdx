@@ -17,24 +17,14 @@ Retrieves the complete NAICS (North American Industry Classification System) hie
 | :--- | :--- |
 | **Method** | `GET` |
 | **Path** | `/api/misc/v1/naics/all/hierarchy` |
-| **Authentication** | Required (`Bearer` token) |
-| **Controller** | `Miscellaneous APIs` |
-| **Response Schema** | `Wrapper` |
+| **Authentication** | Required (`Bearer` Token) |
+| **Response Type** | `ResponseEntity<Wrapper>` |
 
 #### Parameters
 
 This endpoint does not require any path or query parameters.
 
-#### Request Example
-
-```http
-GET /api/misc/v1/naics/all/hierarchy HTTP/1.1
-Host: nl-govcon-agency-api-qa-internal.nlproducts.net
-Authorization: Bearer <your_access_token>
-Accept: application/json
-```
-
-#### Response Example
+#### Response
 
 ```json
 {
@@ -45,12 +35,10 @@ Accept: application/json
     {
       "code": "11",
       "title": "Agriculture, Forestry, Fishing and Hunting",
-      "level": 2,
       "children": [
         {
           "code": "111",
           "title": "Crop Production",
-          "level": 3,
           "children": []
         }
       ]
@@ -63,5 +51,5 @@ Accept: application/json
 
 | Status Code | Description |
 | :--- | :--- |
-| `401` | Unauthorized - Missing or invalid authentication token. |
-| `500` | Internal Server Error - An unexpected error occurred while retrieving the hierarchy. |
+| `401` | Unauthorized - Missing or invalid authentication token |
+| `500` | Internal server error |

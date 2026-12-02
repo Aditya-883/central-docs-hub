@@ -2,14 +2,14 @@
 id: "post-api-award-v1-psc-summary"
 title: "POST /api/award/v1/psc-summary"
 sidebar_position: 5
-description: "Retrieve Product Service Code (PSC) summary data for a recipient."
+description: "Retrieve product or service code (PSC) summary details for a recipient."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
 
 ## Endpoints
 
-### POST /api/award/v1/psc-summary
+### POST `/api/award/v1/psc-summary`
 
 Get PSC summary for a recipient
 
@@ -17,9 +17,8 @@ Get PSC summary for a recipient
 | :--- | :--- |
 | **Method** | `POST` |
 | **Path** | `/api/award/v1/psc-summary` |
-| **Authentication Required** | `true` |
-| **Request Schema** | `Psc` |
-| **Response Schema** | `DataList` |
+| **Authentication** | Required (`true`) |
+| **Controller / Tag** | `Award APIs` |
 
 #### Query Parameters
 
@@ -29,17 +28,24 @@ Get PSC summary for a recipient
 | `page` | `integer(int32)` | No | Page number for pagination |
 | `limit` | `integer(int32)` | No | Number of results per page |
 
-#### Request Body (`Psc`)
+#### Request Body Schema
+
+`Psc`
 
 ```json
 {
   "pscCodes": [
     "string"
-  ]
+  ],
+  "filters": {
+    "fiscalYear": "string"
+  }
 }
 ```
 
-#### Response Example (`DataList`)
+#### Response Schema
+
+`DataList`
 
 ```json
 {
@@ -48,10 +54,10 @@ Get PSC summary for a recipient
   "limit": 10,
   "data": [
     {
-      "pscCode": "1234",
-      "description": "Specialized Services",
-      "totalObligation": 500000.00,
-      "awardCount": 5
+      "pscCode": "string",
+      "pscDescription": "string",
+      "totalObligation": 0.0,
+      "awardCount": 0
     }
   ]
 }

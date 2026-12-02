@@ -13,35 +13,33 @@ Back to [Method Overview](./post-overview.mdx) | [API Overview](../../vendor-api
 
 Fetch a list of unique cities where vendors are located.
 
-| Property | Value |
-| :--- | :--- |
-| **Authentication Required** | `Yes` |
-| **Response Schema** | `DataList` |
+:::note[Authentication]
+This endpoint requires authentication (`auth_required: true`).
+:::
 
-#### Parameters
+#### Query Parameters
 
-| Name | Location | Type | Required | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `page` | `query` | `integer(int32)` | Yes | Page number |
-| `limit` | `query` | `integer(int32)` | Yes | Items per page |
+| Name | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `page` | `integer(int32)` | Yes | Page number |
+| `limit` | `integer(int32)` | Yes | Items per page |
 
-#### Response Example
+#### Response
+
+| Status | Type | Description |
+| :--- | :--- | :--- |
+| `200 OK` | `DataList` | Successful retrieval of distinct vendor cities |
+| `500 Internal Server Error` | `string` | Internal server error |
 
 ```json
 {
   "data": [
+    "New York",
     "Washington",
-    "Arlington",
-    "McLean"
+    "Arlington"
   ],
-  "total": 3,
   "page": 1,
-  "limit": 10
+  "limit": 10,
+  "total": 3
 }
 ```
-
-#### Error Codes
-
-| Status Code | Description |
-| :--- | :--- |
-| `500` | Internal server error |

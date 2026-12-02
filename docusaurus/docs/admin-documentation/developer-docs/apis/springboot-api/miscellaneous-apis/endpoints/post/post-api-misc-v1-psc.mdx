@@ -2,7 +2,7 @@
 id: "post-api-misc-v1-psc"
 title: "POST /api/misc/v1/psc"
 sidebar_position: 3
-description: "Retrieve all Product Service Code (PSC) entries with full metadata."
+description: "Retrieve all PSC entries with full metadata."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../miscellaneous-apis-overview.mdx)
@@ -19,37 +19,39 @@ Back to [Method Overview](./post-overview.mdx) | [API Overview](../../miscellane
 
 Get all PSC entries with full metadata.
 
-| Parameter | Location | Type | Required | Description |
+- **Authentication Required:** Yes
+- **Request Body Schema:** `PscInput`
+- **Response Schema:** `DataList`
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `page` | query | integer(int32) | No | Page number for pagination |
-| `limit` | query | integer(int32) | No | Maximum number of results per page |
+| `limit` | query | integer(int32) | No | Number of results per page |
 
-#### Request Body (`PscInput`)
+#### Request Example
 
 ```json
 {
-  "search": "optional filter criteria"
+  "filter": "active",
+  "search": "professional services"
 }
 ```
 
-#### Response (`DataList`)
+#### Response Example
 
 ```json
 {
-  "status": "success",
   "data": [
     {
-      "code": "1000",
-      "description": "Weapons",
-      "metadata": {
-        "category": "Defense"
-      }
+      "pscCode": "R425",
+      "description": "Support- Professional: Engineering/Technical",
+      "category": "Services"
     }
   ],
-  "pagination": {
-    "page": 1,
-    "limit": 10,
-    "total": 1
-  }
+  "total": 1,
+  "page": 1,
+  "limit": 10
 }
 ```

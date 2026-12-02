@@ -1,0 +1,70 @@
+---
+id: "provisioning-rest-services"
+title: "provisioning-rest-services"
+sidebar_position: 15
+description: "Documentation for provisioning-rest-services."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Dependencies
+
+The `provisioning-rest-services` module is a Liferay headless REST application located within the `modules/common/` domain. It exposes account management endpoints (`/provisioning/account-management/...`) via JAX-RS and OSGi declarations, relying on generated base classes and OpenAPI contracts to maintain API consistency.
+
+```mermaid
+flowchart TD
+  subgraph LiferayPortal["Liferay Portal OSGi Runtime"]
+    API["AccountManagementResource (API Contract)"]
+    Impl["AccountManagementResourceImpl (Component)"]
+    Sec["LiberalPermissionChecker (Security Permission)"]
+    Base["BaseAccountManagementResourceImpl (Generated Base)"]
+  end
+
+  API -->|implements| Impl
+  Base -->|extended by| Impl
+  Impl -->|utilizes| Sec
+```
+
+### Module Structure & Build Configuration
+
+| Path | File Type / Component | Responsibility |
+| :--- | :--- | :--- |
+| `modules/common/provisioning-rest-services/provisioning-rest-services-impl/rest-config.yaml` | YAML Configuration | Defines REST application base URI, package paths, and author metadata. |
+| `modules/common/provisioning-rest-services/provisioning-rest-services-impl/rest-openapi.yaml` | OpenAPI YAML | Specifies endpoints, path parameters (`{uei}`), and 200 JSON response structures. |
+| `modules/common/provisioning-rest-services/provisioning-rest-services-impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/account-management.properties` | Properties | Configures OSGi JAX-RS application selectors and resource bindings for v1_0. |
+| `modules/common/provisioning-rest-services/provisioning-rest-services-impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/openapi.properties` | Properties | Registers the OpenAPI resource and path parameters under the OSGi JAX-RS runtime. |
+
+---
+
+## Class & Method Reference
+
+The module contains custom classes implementing headless REST resource endpoints and security permission checking within the Liferay OSGi container.
+
+| Class | Package / Annotations | Relationships (Extends / Implements / @Reference DI) | Method | Input Parameters | Return Type | Description & Dependencies |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `AccountManagementResourceImpl` | `provisioning.rest.services.internal.resource.v1_0`<br/>`@Component` | Extends: `BaseAccountManagementResourceImpl`<br/>Implements: `AccountManagementResource` | `checkAccount` | `String uei` | `Object` | Verifies account existence using the provided Unique Entity Identifier (`uei`). |
+| `LiberalPermissionChecker` | `provisioning.rest.services.internal.security.permission` | Implements: `PermissionChecker` | `clone` | None | `PermissionChecker` | Clones the permission checker instance. |
+| `LiberalPermissionChecker` | `provisioning.rest.services.internal.security.permission` | Implements: `PermissionChecker` | `getCompanyId` | None | `long` | Returns company identifier. |
+| `LiberalPermissionChecker` | `provisioning.rest.services.internal.security.permission` | Implements: `PermissionChecker` | `getGuestUserRoleIds` | None | `long[]` | Returns guest user role identifiers. |
+| `LiberalPermissionChecker` | `provisioning.rest.services.internal.security.permission` | Implements: `PermissionChecker` | `getOwnerResourceBlockIds` | `long companyId, long groupId, String name, String actionId` | `List<Long>` | Deprecated method returning owner resource block IDs. |
+| `LiberalPermissionChecker` | `provisioning.rest.services.internal.security.permission` | Implements: `PermissionChecker` | `getOwnerRoleId` | None | `long` | Returns owner role identifier. |
+| `LiberalPermissionChecker` | `provisioning.rest.services.internal.security.permission` | Implements: `PermissionChecker` | `getPermissionChecksMap` | None | `Map<Object,Object>` | Returns the internal permission checks map. |
+| `LiberalPermissionChecker` | `provisioning.rest.services.internal.security.permission` | Implements: `PermissionChecker` | `getResourceBlockIds` | `long companyId, long groupId, long userId, String name, String actionId` | `List<Long>` | Deprecated method returning resource block IDs. |
+| `LiberalPermissionChecker` | `provisioning.rest.services.internal.security.permission` | Implements: `PermissionChecker` | `getRoleIds` | `long userId, long groupId` | `long[]` | Returns role IDs for a specified user and group. |
+| `LiberalPermissionChecker` | `provisioning.rest.services.internal.security.permission` | Implements: `PermissionChecker` | `getUser` | None | `User` | Returns the associated Liferay User object. |
+| `LiberalPermissionChecker` | `provisioning.rest.services.internal.security.permission` | Implements: `PermissionChecker` | `getUserBag` | None | `UserBag` | Returns the user bag container. |
+| `LiberalPermissionChecker` | `provisioning.rest.services.internal.security.permission` | Implements: `PermissionChecker` | `getUserId` | None | `long` | Returns the user identifier. |
+| `LiberalPermissionChecker` | `provisioning.rest.services.internal.security.permission` | Implements: `PermissionChecker` | `hasOwnerPermission` | `long companyId, String name, long primKey, long ownerId, String actionId` | `boolean` | Checks whether the owner has permission on the given primary key. |
+
+---
+
+## Module Configurations & REST Endpoints
+
+### Configuration Files Summary
+
+- **`rest-config.yaml`**: Defines application metadata such as `application.baseURI` and package structures (`apiPackagePath`).
+- **`rest-openapi.yaml`**: Declares the REST path contract for `/provisioning/account-management/account/exists/{uei}` supporting HTTP `GET` operations with required `uei` string parameters.
+- **`account-management.properties`**: Binds the JAX-RS application selector and resource implementation to the OSGi service registry.
+- **`openapi.properties`**: Configures the OpenAPI document generator endpoint within the Liferay JAX-RS container.

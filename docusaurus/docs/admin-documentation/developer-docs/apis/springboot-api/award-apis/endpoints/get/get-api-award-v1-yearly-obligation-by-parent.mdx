@@ -2,7 +2,7 @@
 id: "get-api-award-v1-yearly-obligation-by-parent"
 title: "GET /api/award/v1/yearly-obligation-by-parent"
 sidebar_position: 2
-description: "Retrieve year-wise total obligations for a parent award PIID."
+description: "Retrieve year-wise total obligation for a parent award PIID."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
@@ -17,44 +17,34 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-
 
 ### GET `/api/award/v1/yearly-obligation-by-parent`
 
-Get year-wise total obligation for a parent award PIID i.e. contract_number.
+Get year-wise total obligation for a parent award PIID i.e. `contract_number`.
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `parent_award_pi_id` | query | string | **Yes** | Parent Award PIID |
-| `page` | query | integer(int32) | No | Page number for pagination |
-| `limit` | query | integer(int32) | No | Number of records per page |
+| `parent_award_pi_id` | `query` | `string` | **Yes** | Parent Award PIID |
+| `page` | `query` | `integer(int32)` | No | Page number for pagination |
+| `limit` | `query` | `integer(int32)` | No | Number of records per page |
 
-#### Request Example
+#### Response
 
-```http
-GET /api/award/v1/yearly-obligation-by-parent?parent_award_pi_id=CONT12345&page=1&limit=10 HTTP/1.1
-Host: nl-govcon-agency-api-qa-internal.nlproducts.net
-Authorization: Bearer <token>
-```
-
-#### Response Example
+`DataList`
 
 ```json
 {
-  "success": true,
-  "status": 200,
-  "data": [
+  "content": [
     {
       "fiscal_year": 2023,
-      "total_obligation": 1250000.00
+      "total_obligation": 1500000.00
     },
     {
       "fiscal_year": 2024,
-      "total_obligation": 3400000.00
+      "total_obligation": 2350000.50
     }
   ],
-  "pagination": {
-    "page": 1,
-    "limit": 10,
-    "total_records": 2
-  }
+  "page": 1,
+  "limit": 10,
+  "total_elements": 2
 }
 ```

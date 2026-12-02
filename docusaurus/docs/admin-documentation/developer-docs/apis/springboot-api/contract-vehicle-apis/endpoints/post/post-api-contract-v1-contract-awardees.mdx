@@ -2,15 +2,16 @@
 id: "post-api-contract-v1-contract-awardees"
 title: "POST /api/contract/v1/contract-awardees"
 sidebar_position: 5
-description: "Retrieve contract awardees by program acronym using the GovCon API."
+description: "Get the list of contract awardees under a given contract vehicle program."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../contract-vehicle-apis-overview.mdx)
 
 | Property | Value |
 | :--- | :--- |
-| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+| Deployed as | GovCon API |
 | Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
@@ -18,50 +19,51 @@ Back to [Method Overview](./post-overview.mdx) | [API Overview](../../contract-v
 
 Get the list of contract awardees under a given contract vehicle program.
 
-#### Authentication
-- **Type:** Bearer Token / API Key (`auth_required: true`)
+:::note[Authentication]
+This endpoint requires authentication (`auth_required: true`).
+:::
 
 #### Query Parameters
 
 | Parameter | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
-| `program_acronym` | `string` | Yes | Program acronym to fetch awardees for |
-| `page` | `integer(int32)` | Yes | Page number |
-| `limit` | `integer(int32)` | Yes | Number of records per page |
+| `program_acronym` | string | Yes | Program acronym to fetch awardees for |
+| `page` | integer (`int32`) | Yes | Page number |
+| `limit` | integer (`int32`) | Yes | Number of records per page |
 
 #### Request Example
 
-```http
-POST /api/contract/v1/contract-awardees?program_acronym=POLARIS&page=1&limit=10 HTTP/1.1
-Host: nl-govcon-agency-api-qa-internal.nlproducts.net
-Authorization: Bearer <token>
-Content-Type: application/json
+```json
+{
+  "program_acronym": "Alliant2",
+  "page": 1,
+  "limit": 10
+}
 ```
 
 #### Response Example
 
-`200 OK` (`DataList`)
+`ResponseEntity<DataList>`
 
 ```json
 {
-  "total_records": 25,
-  "page": 1,
-  "limit": 10,
   "data": [
     {
-      "awardee_id": "AWN-98234-XYZ",
-      "company_name": "GovCon Solutions LLC",
-      "program_acronym": "POLARIS",
-      "uei": "ABC123XYZ789",
-      "cage_code": "5XYZ1"
+      "awardee_id": "AW-98123",
+      "company_name": "Apex Federal Solutions LLC",
+      "program_acronym": "Alliant2",
+      "award_date": "2023-05-15"
     }
-  ]
+  ],
+  "pagination": {
+    "page": 1,
+    "limit": 10,
+    "total_records": 1
+  }
 }
 ```
 
 #### Error Codes
 
-| Status Code | Description |
-| :--- | :--- |
-| `400` | Invalid request parameters |
-| `500` | Server error |
+- `400`: Invalid request parameters
+- `500`: Server error

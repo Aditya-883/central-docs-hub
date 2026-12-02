@@ -2,54 +2,35 @@
 id: "post-api-vendor-v1-associates"
 title: "POST /api/vendor/v1/associates"
 sidebar_position: 9
-description: "Create or retrieve vendor associates based on relationship type."
+description: "Get vendors based on relationship type (sibling or child)"
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../vendor-apis-overview.mdx)
-
-| Property | Value |
-| :--- | :--- |
-| Deployed as | `GovCon API` |
-| Endpoints | `1` |
-| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
 ### POST `/api/vendor/v1/associates`
 
-Get vendors based on relationship type (sibling or child).
+Get vendors based on relationship type (sibling or child). Returns sibling vendors (same parent_uei as input UEI, excluding the input) or child vendors (whose parent_uei matches the input UEI), depending on the relationship type.
 
-Returns sibling vendors (same parent_uei as input UEI, excluding the input) or child vendors (whose parent_uei matches the input UEI), depending on the relationship type.
+:::note[Authentication]
+This endpoint requires authentication.
+:::
 
-#### Authentication
-- **Required**: `true`
+#### Parameters
 
-#### Query Parameters
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `uei` | query | `string` | Yes | UEI of the vendor |
+| `type` | query | `string` | Yes | Relationship type: 'sibling' or 'child' |
+| `page` | query | `integer(int32)` | Yes | Page number |
+| `limit` | query | `integer(int32)` | Yes | Items per page |
 
-| Parameter | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `uei` | `string` | Yes | UEI of the vendor |
-| `type` | `string` | Yes | Relationship type: 'sibling' or 'child' |
-| `page` | `integer(int32)` | Yes | Page number |
-| `limit` | `integer(int32)` | Yes | Items per page |
+#### Response
 
-#### Response Example (`200 OK`)
-
-```json
-{
-  "status": "success",
-  "data": [],
-  "pagination": {
-    "page": 1,
-    "limit": 10,
-    "total": 0
-  }
-}
-```
+- **Schema:** `DataList`
 
 #### Error Codes
 
-| Code | Description |
-| :--- | :--- |
-| `400` | Invalid input parameters |
-| `500` | Internal server error |
+- `400`: Invalid input parameters
+- `500`: Internal server error

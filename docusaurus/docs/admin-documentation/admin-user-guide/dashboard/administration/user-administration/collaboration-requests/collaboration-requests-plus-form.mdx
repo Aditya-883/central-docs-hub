@@ -7,32 +7,27 @@ description: "Documentation for Collaboration Requests Plus Form."
 
 ![Collaboration Requests Plus Form](/img/admin/024-collaboration-requests-plus-form-screenshot.png)
 
-Review and process user collaboration submissions through the **Administration** navigation menu.
+Review and process user-submitted collaboration inquiries from the **Administration** navigation tab.
 
-## General information fields
+## General form fields
 
-The **GENERAL** section captures contact and inquiry details submitted by the user.
+The **General** section captures primary contact and inquiry details submitted by the user.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| **First Name** | Text | No | Submitting user's first name. |
-| **Last Name** | Text | No | Submitting user's last name. |
-| **Company Name** | Text | No | Name of the organization or company. |
-| **Email Address** | Text | No | Contact email address. |
-| **Phone Number** | Text | No | Contact phone number. |
-| **Message** | Textarea | No | Inquiry or message text (up to 1000 characters). |
+| **First Name** | Text | No | The submitter's first name. |
+| **Last Name** | Text | No | The submitter's last name. |
+| **Company Name** | Text | No | The organization or company represented. |
+| **Email Address** | Text | No | The submitter's contact email address. |
+| **Phone Number** | Text | No | The submitter's phone number. |
+| **Message** | Textarea | No | The detailed message or inquiry up to 1000 characters. |
 
-## Action status and metadata
+## Actions and metadata
 
-The **ACTIONS** section and metadata fields manage the administrative workflow and tracking dates for the request.
+Manage the request status and view system record identifiers under the actions section.
 
-| Field / Button | Type | Required | Notes |
-| --- | --- | --- | --- |
-| **Application Status** | Select | Yes | Tracks the review status (e.g., **Pending**). |
-| **ID** | Text | No | System-generated unique record identifier. |
-| **Create Date** | Text | No | Timestamp of when the request was generated. |
-| **Modified Date** | Text | No | Timestamp of the most recent update. |
-
-:::tip[Managing requests]
-Use **Save** to commit changes to the collaboration request status or **Cancel** to discard modifications. You can also review related submissions under [Affiliate Requests](../affiliate-requests/affiliate-requests-overview.mdx) or [Demo Requests](../demo-requests/demo-requests-overview.mdx).
-:::
+| Element | Type / Action | Notes |
+| --- | --- | --- |
+| **Application Status** | Dropdown | Tracks the current processing state of the request (e.g., **Pending**). |
+| **Save** | Button | Commits changes made to the collaboration record. |
+| **Cancel** | Button | Discards unsaved changes and returns to the previous list. |

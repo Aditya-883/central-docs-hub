@@ -2,7 +2,7 @@
 id: "get-analytics-settings-rest-v1-0-contacts-user-groups"
 title: "GET /analytics-settings-rest/v1.0/contacts/user-groups"
 sidebar_position: 7
-description: "Retrieve a paginated list of contact user groups via GET /analytics-settings-rest/v1.0/contacts/user-groups."
+description: "Retrieve a paginated list of contact user groups from Analytics Settings."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
@@ -11,44 +11,44 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticsse
 
 ### GET `/analytics-settings-rest/v1.0/contacts/user-groups`
 
-Retrieve a paginated list of contact user groups based on optional search keywords, pagination, and sorting parameters.
+Retrieves a paginated list of contact user groups (`[ContactUserGroup] AnalyticsSettingsRest.v1.0.getContactUserGroupsPage`).
 
 | Property | Value |
 | :--- | :--- |
-| **Authentication** | Required (`OAuth2` / Bearer token) |
-| **Base Path** | `https://platform.nlproducts.net/o` |
+| **Authentication** | Required (`true`) |
+| **Controller / Tag** | `AnalyticsSettingsRest` |
 | **Response Schema** | `AnalyticsSettingsRest.v1.0.PageContactUserGroup` |
 
-#### Query Parameters
+#### Parameters
 
-| Name | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `keywords` | `string` | No | Search keywords to filter user groups. |
-| `page` | `string` | No | Page number for pagination. |
-| `pageSize` | `string` | No | Number of items per page. |
-| `sort` | `string` | No | Sorting criteria for the results. |
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `keywords` | query | string | No | Search keywords to filter user groups. |
+| `page` | query | string | No | Page number for pagination. |
+| `pageSize` | query | string | No | Number of items per page. |
+| `sort` | query | string | No | Sorting criteria for the results. |
+
+#### Request Example
+
+```http
+GET /analytics-settings-rest/v1.0/contacts/user-groups?page=1&pageSize=10 HTTP/1.1
+Host: platform.nlproducts.net
+Authorization: Bearer <token>
+```
 
 #### Response Example
 
 ```json
 {
   "page": 1,
-  "pageSize": 20,
+  "pageSize": 10,
   "totalCount": 1,
   "items": [
     {
-      "id": "ug-1001",
-      "name": "Global Analytics Users",
-      "description": "User group with read access to global analytics dashboards."
+      "id": "ug-12345",
+      "name": "Default User Group",
+      "description": "Standard contact user group for analytics."
     }
   ]
 }
 ```
-
-#### Error Codes
-
-| Status Code | Description |
-| :--- | :--- |
-| `401 Unauthorized` | Missing or invalid authentication token. |
-| `403 Forbidden` | Insufficient permissions to access contact user groups. |
-| `500 Internal Server Error` | An unexpected error occurred while processing the request. |

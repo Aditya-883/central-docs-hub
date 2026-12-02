@@ -15,10 +15,8 @@ Fetch a list of unique states where vendors are located.
 
 | Property | Value |
 | :--- | :--- |
-| **Method** | `POST` |
-| **Path** | `/api/vendor/v1/states` |
-| **Auth Required** | `true` |
-| **Response Schema** | `DataList` |
+| Authentication | Required (`true`) |
+| Response Schema | `DataList` |
 
 #### Query Parameters
 
@@ -27,23 +25,14 @@ Fetch a list of unique states where vendors are located.
 | `page` | `query` | `integer(int32)` | Yes | Page number |
 | `limit` | `query` | `integer(int32)` | Yes | Items per page |
 
-#### Request Example
-
-```json
-{
-  "page": 1,
-  "limit": 10
-}
-```
-
-#### Response Example
+#### Response
 
 ```json
 {
   "data": [
-    "CA",
-    "NY",
-    "TX"
+    "VA",
+    "MD",
+    "DC"
   ],
   "page": 1,
   "limit": 10,
@@ -53,4 +42,6 @@ Fetch a list of unique states where vendors are located.
 
 #### Error Codes
 
-- `500: Internal server error`
+| Code | Description |
+| :--- | :--- |
+| `500` | Internal server error |

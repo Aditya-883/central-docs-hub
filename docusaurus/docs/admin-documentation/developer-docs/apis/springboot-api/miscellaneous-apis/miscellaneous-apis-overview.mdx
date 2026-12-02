@@ -2,7 +2,7 @@
 id: "miscellaneous-apis-overview"
 title: "Miscellaneous APIs Overview"
 sidebar_position: 1
-description: "Overview of the Miscellaneous APIs module for GovCon API."
+description: "Overview and architecture of the Miscellaneous APIs for GovCon API."
 ---
 
 | Property | Value |
@@ -15,47 +15,46 @@ description: "Overview of the Miscellaneous APIs module for GovCon API."
 
 ```mermaid
 flowchart TD
-    subgraph Client["Caller"]
-        RC["Client Application"]
+    subgraph Client["Client Application"]
+        A["Caller"]
+    end
+    subgraph Gateway["GovCon Gateway"]
+        B["Auth & Routing"]
+    end
+    subgraph App["GovCon API"]
+        C["Miscellaneous Controller"]
+        D["Service Layer"]
+    end
+    subgraph DataStore["External Data"]
+        E[("Database / External APIs")]
     end
 
-    subgraph Gateway["API Gateway"]
-        AUTH["Authentication & Header Validation"]
-    end
-
-    subgraph Backend["GovCon API Service"]
-        CTRL["Miscellaneous Controller"]
-    end
-
-    subgraph DataStore["Database / External Source"]
-        DB[(("Database / Cache")))
-    end
-
-    RC -->|"HTTPS Request"| AUTH
-    AUTH -->|"Authenticated Request"| CTRL
-    CTRL -->|"Queries"| DB
-    DB -->|"Returns Data"| CTRL
-    CTRL -->|"HTTP Response"| RC
+    A -->|"HTTPS Request"| B
+    B -->|"Authenticates"| C
+    C -->|"Processes"| D
+    D -->|"Queries"| E
+    E -->|"Returns Data"| D
+    D -->|"Response"| A
 ```
 
 ## Configuration
 
-- `Base URL`: `https://nl-govcon-agency-api-qa-internal.nlproducts.net`
-- `Authentication Required`: Yes (Bearer Token / API Key)
-- `Headers`: `Authorization`, `Content-Type: application/json`
+- **Authentication**: Required (`auth_required: true`) via standard agency token or API key headers.
+- **Base URL**: `https://nl-govcon-agency-api-qa-internal.nlproducts.net`
 
-## Data & Schemas
+## Data
 
-The following schemas are referenced across the miscellaneous endpoints:
+The module relies on the following core data schemas:
+
 - `SicInput`
 - `DataList`
 - `PscInput`
 - `NaicsInput`
 - `Wrapper`
 
-## Endpoint Overviews
+## Method Overviews
 
-For detailed request and response payloads, refer to the method-specific overviews:
+Review the endpoint groups by HTTP method:
 
 - [GET Overview](./endpoints/get/get-overview.mdx)
 - [POST Overview](./endpoints/post/post-overview.mdx)

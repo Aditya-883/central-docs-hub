@@ -1,0 +1,89 @@
+---
+id: "govcon-market-intelligence"
+title: "govcon-market-intelligence"
+sidebar_position: 6
+description: "Documentation for govcon-market-intelligence."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview & Fragment Scope
+
+The `govcon-market-intelligence` collection comprises a rich suite of Liferay frontend fragments engineered to power market research, competitor intelligence, contract vehicles, agency hierarchies, and lead management workflows. These fragments integrate tightly with underlying Liferay Headless REST endpoints (`/o/nl-data-headless`, `/o/nl-govcon-grid-rest-service`, `/o/nl-recompetes`) and external microservices.
+
+```mermaid
+flowchart TD
+    subgraph Liferay["Liferay Portal Environment"]
+        F1["DatatableList Fragment\n(fragments/govcon-market-intelligence/DatatableList)"]
+        F2["Agency Details & Hierarchy\n(fragments/govcon-market-intelligence/agency-details)"]
+        F3["Awards & Contract Vehicles\n(fragments/govcon-market-intelligence/awards-details)"]
+        F4["Lead & Account Actions\n(fragments/govcon-market-intelligence/add-as-lead)"]
+    end
+
+    subgraph Headless["Liferay Headless & REST Services"]
+        H1["/o/nl-data-headless/v1.0/*"]
+        H2["/o/nl-govcon-grid-rest-service/v1.0/*"]
+        H3["/o/nl-recompetes/v1.0/*"]
+    end
+
+    subgraph Ext["External Microservices"]
+        E1["/api/agency/v1/*"]
+        E2["/api/award/v1/*"]
+        E3["/api/vendor/v1/*"]
+    end
+
+    F1 --> H1
+    F1 --> H2
+    F2 --> E1
+    F3 --> E2
+    F3 --> E3
+    F4 --> H3
+```
+
+---
+
+## Component Architecture
+
+The primary UI entry points rely on DataTables, custom filter state machines, and modal interactions rendered dynamically through JavaScript templates.
+
+| Component | Props / Dataset Attributes | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| **DatatableList** | `gridKey`, `apiInstanceUrl` | Filter sharing, saved filter selection, date normalization | Saved filter dropdowns, share user lists | Manages grid state, filter persistence, and user access control lists. |
+| **AgencyDetails** | `orgKey`, `apiBaseUrl` | Active tab state, account existence checks | Hierarchy trees, budgetary resource charts | Displays deep organizational hierarchies and budgetary resource obligations. |
+| **AwardsDetails** | `generatedUniqueAwardId` | Section visibility toggles, sub-award DataTables | Transaction tables, federal accounts views | Renders comprehensive award histories, sub-awards, and funding agency metadata. |
+| **AddAsLead** | `data-lead-type`, `data-generated-id` | Spinner toggles, existence checks | Status badges, loading indicators | Verifies recompete/solicitation existence and creates leads asynchronously. |
+
+---
+
+## Functionality & Execution Workflows
+
+Core operational workflows handling data formatting, modal controls, and state synchronization across fragments are detailed below.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `DatatableList/index.js` | `normalizeDateRange` | `from`, `to` | `Object` (`{from, to}`) | `normalize` | Normalizes date ranges into strict ISO string boundaries for query filters. |
+| `DatatableList/index.js` | `removeUserFromSiteUsersList` | `userId` | `void` | `renderSiteUsers`, `initializeSiteUserSelect` | Migrates a selected user back to the working share pool. |
+| `accounts/index.js` | `populateDataTable` | `accounts` | `void` | `DataTable.destroy`, `DataTable` | Rebuilds account listing tables with responsive options and length menus. |
+| `add-as-lead/index.js` | `getRecompeteKey` | `el` | `string` | `getLeadType`, `getGeneratedId`, `getAwardId` | Constructs composite keys used for existence checks in recompete pipelines. |
+| `agency-details/index.js` | `fetchAgencyDetails` | `token` | `Promise<void>` | `fetch`, `response.json` | Retrieves agency metadata using Bearer token authorization and updates DOM skeletons. |
+| `agency-vendors/index.js` | `vendorEscapeAttr` | `str` | `string` | `String.replace` | Escapes special HTML entities in vendor strings for secure attribute injection. |
+| `contract-vehicle-details/index.js` | `fetchOrderedCompetitors` | none | `Promise<void>` | `fetchCompetitors`, `fetch` | Resolves competitor UEIs and posts to ordered vendor endpoints. |
+| `naics-code-popup/index.js` | `classificationNaicsinfoModalFn` | `element` | `Promise<void>` | `hideAllModals`, `getNaicsHierarchy` | Orchestrates NAICS code modal popups and hierarchy tree rendering. |
+
+---
+
+## API Integration, Routing & State Flow
+
+Frontend fragments communicate asynchronously with Liferay OSGi headless modules and external microservices using standard `fetch` wrappers.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `loadFilters` | GET | `apiInstanceUrl + "/o/nl-data-headless/v1.0/filters?filterTypes=all&pageSize=500"` | Retrieves global filter definitions; handles standard `fetch` responses. |
+| `fetchExistenceForIds` | POST | `/o/nl-account-relationship/v1.0/account-relationships/search` | Body: `JSON.stringify({ accountTypeReference: chunk })`. Verifies account relationship existence. |
+| `exportData` | POST | `url` | Body: `JSON.stringify(payload)`. Error handling via `try/catch` blocks. |
+| `vendorFetchRecommendedFilters` | POST | `${window.location.origin}/o/nl-govcon-grid-rest-service/v1.0/fetchRecommendedFilters?p_auth=${Liferay.authToken}` | Body: `JSON.stringify({ gridName: "Vendor" })`. Fetches recommended grid filters with catch blocks. |
+| `checkRecompeteExistence` | POST | `/o/nl-recompetes/v1.0/recompetes/existence` | Body: `JSON.stringify({ generatedUniqueAwardIds: ids, type: type })`. Validates recompete records. |
+| `fetchAgencyDetails` | GET | `apiUrl` | Requests agency detail records with `Authorization: Bearer` headers under `try/catch`. |
+| `loadPSCData` | POST | `https://api.nlproducts.net/api/misc/v1/psc?page=0&limit=3000` | Body: `JSON.stringify({})`. Loads Product Service Code datasets into DataTables. |

@@ -2,7 +2,7 @@
 id: "post-api-award-v1-awards"
 title: "POST /api/award/v1/awards"
 sidebar_position: 7
-description: "Search awards using filters like NAICS, PSC, agency, etc."
+description: "Create or search award details via the GovCon API."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
@@ -15,42 +15,39 @@ Search awards using filters like NAICS, PSC, agency, etc.
 
 | Property | Value |
 | :--- | :--- |
-| **Method** | `POST` |
-| **Path** | `/api/award/v1/awards` |
-| **Authentication** | Required (`true`) |
-| **Request Schema** | `AwardInput` |
+| **Authentication** | Required |
+| **Request Body Schema** | `AwardInput` |
 | **Response Schema** | `DataList` |
 
 #### Query Parameters
 
-| Name | Location | Type | Required | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `page` | `query` | `integer(int32)` | Yes | Page number |
-| `limit` | `query` | `integer(int32)` | Yes | Items per page |
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `page` | `integer(int32)` | Yes | Page number |
+| `limit` | `integer(int32)` | Yes | Items per page |
 
-#### Request Body (`AwardInput`)
+#### Request Body Example
 
 ```json
 {
-  "naicsCode": "541512",
-  "pscCode": "R425",
-  "agency": "Department of Defense"
+  "naics_code": "541512",
+  "agency_code": "097",
+  "psc_code": "R425"
 }
 ```
 
-#### Response (`DataList`)
+#### Response Example
 
 ```json
 {
   "total": 1,
   "page": 1,
   "limit": 10,
-  "data": [
+  "items": [
     {
-      "awardId": "AWARD-12345",
+      "award_id": "AWARD-12345",
       "agency": "Department of Defense",
-      "naicsCode": "541512",
-      "pscCode": "R425"
+      "naics": "541512"
     }
   ]
 }
@@ -58,7 +55,5 @@ Search awards using filters like NAICS, PSC, agency, etc.
 
 #### Error Codes
 
-| Code | Description |
-| :--- | :--- |
-| `400` | Invalid input |
-| `500` | Server error |
+- `400`: Invalid input
+- `500`: Server error

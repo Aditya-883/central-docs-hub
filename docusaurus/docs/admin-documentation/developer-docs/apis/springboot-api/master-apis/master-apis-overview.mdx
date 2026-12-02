@@ -2,7 +2,7 @@
 id: "master-apis-overview"
 title: "Master APIs Overview"
 sidebar_position: 1
-description: "High-level overview and architecture for the GovCon API Master APIs module."
+description: "High-level overview and architecture for the Master APIs module."
 ---
 
 | Property | Value |
@@ -15,40 +15,41 @@ description: "High-level overview and architecture for the GovCon API Master API
 
 ```mermaid
 flowchart TD
-    subgraph Client["Client Application"]
-        Caller["Caller / Consumer"]
-    end
-
+    Caller["API Client"] -->|"HTTPS Request"| Gateway["GovCon API Gateway"]
     subgraph Gateway["GovCon API Gateway"]
-        Auth["Authentication & Security"]
+        Auth["Authentication & Authorization"]
     end
-
-    subgraph Service["GovCon API Service"]
-        Controller["Master Controller"]
-    end
-
-    subgraph DB["Data & Storage"]
-        Database[("Master Database")]
-    end
-
-    Caller -->|"HTTP Request"| Auth
-    Auth -->|"Validates Token"| Controller
-    Controller -->|"Queries"| Database
-    Database -->|"Returns Data"| Controller
-    Controller -->|"JSON Response"| Caller
+    Auth --> Controller["Master API Controllers"]
+    Controller --> Service["Master Service Layer"]
+    Service --> DB[("Database")]
+    DB --> Service
+    Service --> Controller
+    Controller --> Gateway
+    Gateway -->|"JSON Response"| Caller
 ```
 
 ## Configuration
 
-- Auth: `Bearer Token` (`auth_required: true`)
-- Base URL: `https://nl-govcon-agency-api-qa-internal.nlproducts.net`
+- **Base URL**: `https://nl-govcon-agency-api-qa-internal.nlproducts.net`
+- **Authentication**: Required (`auth_required: true`)
+- **Headers**: Standard authorization headers required for API access.
 
 ## Data
 
-- Schemas: `Wrapper`
+- **Schemas Referenced**: `Wrapper`
+- **Sample Endpoints**: 
+  - `/api/master/v1/type`
+  - `/api/master/v1/solicitation-number`
+  - `/api/master/v1/set-aside`
+  - `/api/master/v1/self-certification`
+  - `/api/master/v1/recipient`
+  - `/api/master/v1/psc`
+  - `/api/master/v1/offices`
+  - `/api/master/v1/naics`
+  - `/api/master/v1/industry`
+  - `/api/master/v1/contract-vehicle`
 
-## Endpoint Overviews
+## Endpoints Overview
 
-For detailed information regarding individual methods and operations, please refer to the following overview:
-
+For detailed documentation on available methods, please refer to the following overview:
 - [GET Overview](./endpoints/get/get-overview.mdx)

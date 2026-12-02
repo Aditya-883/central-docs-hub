@@ -1,0 +1,121 @@
+---
+id: "govcon-clause-library"
+title: "govcon-clause-library"
+sidebar_position: 7
+description: "Documentation for govcon-clause-library."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `govcon-clause-library` frontend module is deployed as a Liferay Client Extension packaged under `client-extensions/govcon/govcon-clause-library`. It registers four custom elements via Web Components and ESM bundles: `govcon-grid`, `clause-library-details`, `clause-library-compare`, and `wage-determination-details`.
+
+```mermaid
+flowchart TD
+  subgraph Liferay["Liferay Portal"]
+    LE["Client Extension Runtime"]
+    API["Headless APIs (/o/nl-data-headless/v1.0/)"]
+  end
+
+  subgraph Extension["govcon-clause-library"]
+    App["src/App.jsx (ClauseLibrary)"]
+    DT["src/components/DataTable/index.jsx"]
+    Exp["src/components/ExportDropdown.jsx"]
+    Srv["src/services/gridConfigService.js"]
+  end
+
+  LE --> App
+  App --> DT
+  App --> Srv
+  DT --> API
+  Exp --> API
+  Srv --> API
+```
+
+### Configuration & Assembly (`client-extension.yaml`)
+
+```yaml
+assemble:
+  - from: build/static
+    into: static
+  - from: src/assets
+    into: static/assets
+
+configurations:
+  - key: govcon-grid
+    name: Govcon Grid
+    type: customElement
+    friendlyURLMapping: govcon-grid
+    htmlElementName: govcon-grid
+    useESM: true
+  - key: clause-library-details
+    name: Clause Library Details
+    type: customElement
+    friendlyURLMapping: clause-library-details
+    htmlElementName: clause-library-details
+    useESM: true
+  - key: clause-library-compare
+    name: Clause Library Compare
+    type: customElement
+    friendlyURLMapping: clause-library-compare
+    htmlElementName: clause-library-compare
+    useESM: true
+  - key: wage-determination-details
+    name: Wage Determination Details
+    type: customElement
+    friendlyURLMapping: wage-determination-details
+    htmlElementName: wage-determination-details
+    useESM: true
+```
+
+## Component Architecture
+
+The React component tree centers around `ClauseLibrary` in `src/App.jsx`, managing state for filtering, searching, and grid configurations while rendering modular data tables, client selectors, and filter builders.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| --- | --- | --- | --- | --- |
+| `ClauseLibrary` (`src/App.jsx`) | `name`, `noHeader`, `clientSelection` | `activeTab`, `activeGridKey`, `selectedClient`<br/>`useState`, `useQuery`, `useMemo`, `useCallback` | `ClientSelector`, `DataTable`, `FilterTab`, `GridHeader`, `GridTabs`, `KeywordTab` | Primary root container managing column metadata, tabs, and active grid rendering. |
+| `DataTable` (`src/components/DataTable/index.jsx`) | `allFields`, `appliedFilters`, `columns`, `filter`, `name`, `onFetch`, `onRowClick`, `resource`, `search`, `searchType` | `activePage`, `pageSize`, `sort`, `expandedRows`, `columnFilters`<br/>`useState`, `useQuery`, `useResource` | `AppliedFilters`, `AppliedFiltersModal`, `ConfirmModal`, `EditRelationshipsModal`, `NoResult`, `Row` | Core tabular data viewer with sorting, column resizing, pagination, and row expansion. |
+| `ClientSelector` (`src/components/ClientSelector.jsx`) | `onChange`, `selectedClient` | `isOpen`, `searchText`<br/>`useState`, `useQuery`, `useMemo` | `Icon` | Provides a searchable dropdown for selecting client profiles associated with clause libraries. |
+| `ExportDropdown` (`src/components/ExportDropdown.jsx`) | `collectFilters`, `dataTableRef`, `filter`, `gridKey`, `resource`, `search`, `searchType` | `selectedFormat`, `startRange`, `endRange`<br/>`useState`, `useRef` | N/A | Handles data export triggers and payload formatting across multiple file types. |
+| `Autocomplete` (`src/components/Autocomplete.jsx`) | `column`, `defaultItems`, `disabledId`, `onItemsChange`, `value` | `items`, `isSelecting`, `inputValue`<br/>`useState`, `useDebouncedValue`, `useAutocompleteQuery` | `ClayAutocomplete`, `MultiSelect` | Debounced autocomplete query component for multi-select column filtering. |
+| `ShowMoreText` (`src/components/ShowMoreText.jsx`) | `anchorClass`, `children`, `className`, `expanded`, `html`, `lines`, `more`, `less` | `expanded`, `truncated`, `contentHeight`<br/>`useState`, `useCallback`, `useRef` | `Button`, `Icon`, `Truncate` | Truncates long text content with expandable view toggles. |
+
+## Functionality & Execution Workflows
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| --- | --- | --- | --- | --- | --- |
+| `src/App.jsx` | `ClauseLibrary` | `{name, noHeader, clientSelection}` | `JSX.Element` | `useQuery`, `useMemo`, `useKeywordSearch`, `useFilters` | Main container component orchestrating grid state, fetching columns, and tabs. |
+| `src/App.jsx` | `queryFn` | None | `Promise<Object>` | `fetchColumns(activeGridKey)` | React Query function fetching grid column definitions. |
+| `src/components/Autocomplete.jsx` | `handleMultiSelectChange` | `nextItems` | `void` | `onItemsChange?.(nextItems)` | Updates multi-select filter values and propagates changes upstream. |
+| `src/components/DataTable/Row.jsx` | `ExpandedRow` | `{columns, item, name}` | `JSX.Element \| null` | `getGroupedLocations`, `sanitize` | Renders expanded row details including location groups and sanitized HTML. |
+| `src/components/DataTable/index.jsx` | `handleColumnResizeStart` | `event`, `columnName` | `void` | `event.preventDefault`, `document.addEventListener` | Initializes column width resizing via mouse drag interactions. |
+| `src/components/ExportDropdown.jsx` | `exportData` | `payload` | `Promise<Object>` | `fetch`, `response.json`, `_showToast` | Submits export requests via POST to the backend export endpoint. |
+
+## API Integration, Routing & State Flow
+
+### API Interactions
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| --- | --- | --- | --- |
+| `src/services/gridConfigService.js#fetchColumns` | `GET` | `${baseUrl}/o/nl-data-headless/v1.0/grid-definitions/${gridKey}` | Fetches grid configuration and column metadata; returns JSON column map. |
+| `src/components/ExportDropdown.jsx#ExportDropdown.exportData` | `POST` | `url` | Submits export payload with group ID; handles `try/catch` with Liferay toast notifications on error. |
+| `src/services/GovConService.js#customFetch` | `GET` | `newURL` | Generic authenticated REST wrapper for fetching paginated resource items. |
+| `src/services/index.js#customFetch` | `method` | `fetchUrl` | Client utility for invoking backend services with dynamic headers. |
+
+### External Dependencies
+- `@package/ui`
+- `@tanstack/react-query`
+- `classnames`
+- `clayui-core`
+- `date-fns`
+- `dompurify`
+- `lodash`
+- `prop-types`
+- `react`
+- `react-diff-viewer`
+- `react-dom`
+- `react-select2-wrapper`

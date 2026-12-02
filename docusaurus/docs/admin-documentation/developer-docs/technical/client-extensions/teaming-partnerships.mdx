@@ -1,0 +1,93 @@
+---
+id: "teaming-partnerships"
+title: "teaming-partnerships"
+sidebar_position: 44
+description: "Documentation for teaming-partnerships."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview
+
+The `teaming-partnerships` client extension (`client-extensions/govcon/teaming-partnerships`) delivers a dedicated React-based workspace for managing government contracting partner opportunities, invitations, and teaming arrangements within the Liferay portal ecosystem. It integrates with the shared `govcon-clause-library` module for UI primitives like `DataTable` and leverages React Query for data synchronization.
+
+```mermaid
+flowchart TD
+  subgraph Portal["Liferay Portal"]
+    CE["Teaming Partnerships Custom Element"]
+  end
+
+  subgraph Teaming["teaming-partnerships Extension"]
+    Index["src/index.js\n(Web Component Root)"] --> App["src/App.jsx\n(Main Workspace Container)"]
+    App --> Details["src/InvitationDetails.jsx\n(Detailed Partner View)"]
+    App --> PartnersData["src/partnersData.js\n(Mock Fetch & Data Store)"]
+    Details --> PartnersData
+    App --> DataTable["govcon-clause-library\n(Shared DataTable Component)"]
+  end
+
+  CE --> Index
+  App --> RQ["@tanstack/react-query"]
+```
+
+---
+
+## Module Architecture & Deployment
+
+The extension is packaged as a Liferay custom element client extension configured via `client-extension.yaml`. It builds static assets into the Liferay portal container and mounts through standard Web Component lifecycle methods (`connectedCallback`, `disconnectedCallback`).
+
+| Configuration Property | Value | Description |
+| :--- | :--- | :--- |
+| `key` | `teaming-partnerships` | Unique OSGi and Liferay client extension key |
+| `name` | `Teaming Partnerships` | Human-readable display name in Liferay admin |
+| `type` | `customElement` | Liferay extension type rendering standard web components |
+| `friendlyURLMapping` | `teaming-partnerships` | URL mapping route within the portal context |
+| `htmlElementName` | `teaming-partnerships` | Custom HTML tag registered in the DOM |
+| `useESM` | `true` | Uses ECMAScript modules for loading bundles |
+
+### Asset Assembly Rules
+
+* `build/static` is assembled into `static` within the deployment bundle.
+* `src/assets` is assembled into `static/assets` for icons, document templates, and images.
+
+---
+
+## Component Architecture
+
+The React component hierarchy centers around `App` as the primary state container managing active tabs, search parameters, export dialogs, and invitation selections, rendering specialized child components and shared library data tables.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `App` | None | `activeTab`, `selectedInvitation`, `searchType`, `searchTypeOpen`, `sortType`, `sortTypeOpen`, `keywords`, `exportOpen`, `exportFormat`, `exportStart` (`useState`) | `DataTable`, `InvitationDetails`, `QueryClientProvider` | Main container managing tab selection, search filtering, export modal state, and invitation drill-down view. |
+| `InvitationDetails` | `invitation`, `onGoBack` | `reply` (`useState`) | None (Renders structured address, business types, focus areas, links, and documents) | Displays detailed information, document attachments, and communication tools for a selected partnership invitation. |
+
+---
+
+## Functionality & Execution Workflows
+
+Important functions across the extension codebase control state transitions, UI rendering interactions, and data fetching overrides.
+
+| File | Function | Input Parameters | Return Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `craco.config.js` | `configure` | `webpackConfig` | Modified Webpack configuration | `webpackConfig.resolve.modules.push`, `path.resolve` | Configures Webpack aliases and module resolution to consume `govcon-clause-library` directly from source. |
+| `src/App.jsx` | `getStatusCount` | `status` | `number` | `STATIC_PARTNERS.filter` | Filters static partner dataset by status and returns matching record count. |
+| `src/App.jsx` | `handleTabChange` | `tabId` | `void` | `setState(activeTab)`, `setState(selectedInvitation)` | Switches active workspace tab and resets selected invitation state. |
+| `src/App.jsx` | `handleSelectInvitation` | `invitation` | `void` | `setState(selectedInvitation)` | Sets the selected invitation object to trigger the detail view render. |
+| `src/App.jsx` | `handleBackToList` | None | `void` | `setState(selectedInvitation)` | Clears the selected invitation to return to the tabular invitation list. |
+| `src/App.jsx` | `handleExport` | None | `void` | `setState(exportOpen)` | Closes the export configuration dialog. |
+| `src/index.js` | `connectedCallback` | None | `void` | `createRoot`, `this.root.render` | Initializes React root on the custom element container and renders the `App` tree. |
+| `src/index.js` | `disconnectedCallback` | None | `void` | `this.root?.unmount` | Unmounts the React component tree when the custom element is removed from the DOM. |
+| `src/partnersData.js` | `getInvitationDetails` | `invitation` | `Object` | `PARTNER_DETAILS` lookup | Retrieves detailed metadata and document links for a specific partnership opportunity. |
+| `src/partnersData.js` | `fetch` | `input`, `init` | `Promise<Response>` | `realFetch`, `STATIC_PARTNERS.slice`, `JSON.stringify` | Intercepts fetch requests to return paginated mock partner data for testing and development. |
+| `src/reportWebVitals.js` | `reportWebVitals` | `onPerfEntry` | `void` | `import('web-vitals')` | Measures core web vitals performance metrics. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The application relies heavily on encapsulated mock data providers (`src/partnersData.js`) that intercept standard fetch requests during standalone development, while integrating with `@tanstack/react-query` for robust server-state management.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `src/partnersData.js` (`fetch`) | `GET` | `MOCK_PARTNERS_URL` | Intercepts GET requests, parses query parameters (`page`, `limit`), slices `STATIC_PARTNERS`, and returns a JSON response containing pagination metadata and item collections. Falls back to `realFetch` for unmocked routes. |

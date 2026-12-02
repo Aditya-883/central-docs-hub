@@ -1,0 +1,58 @@
+---
+id: "cf-turnstile-global-js"
+title: "cf-turnstile-global-js"
+sidebar_position: 3
+description: "Detailed architecture and deployment reference for the cf-turnstile-global-js client extension."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `cf-turnstile-global-js` client extension registers global JavaScript assets within the Liferay portal runtime. It packages scripts designed to load across pages to support security challenges via Cloudflare Turnstile.
+
+```mermaid
+flowchart TD
+    subgraph ClientExtension["cf-turnstile-global-js"]
+        CEYaml["client-extension.yaml"]
+        Assets["assets/ (Static JS)"]
+    end
+
+    subgraph Liferay["Liferay Portal Runtime"]
+        AssetPipeline["Static Resource Assembler"]
+        GlobalInjector["Global JS Injector"]
+    end
+
+    CEYaml --> AssetPipeline
+    Assets --> AssetPipeline
+    AssetPipeline --> GlobalInjector
+```
+
+### Configuration & File Roles
+
+| Path / File | Role / Configuration Key | Assemble Action | Description |
+| :--- | :--- | :--- | :--- |
+| `client-extensions/govcon/cf-turnstile-global-js/client-extension.yaml` | `cf-turnstile-global-js` (`globalJS`) | N/A | Defines the extension type, runtime metadata, and entry points for Liferay. |
+| `client-extensions/govcon/cf-turnstile-global-js/assets/` | Static Asset Directory | `from: assets, into: static` | Contains the raw JavaScript implementation files bundled into the static resource pipeline. |
+
+## Component Architecture
+
+Since `cf-turnstile-global-js` is a lightweight global script extension rather than a complex React application, its component model is centered around asset injection and lifecycle hooks.
+
+| Component / Asset | Target Scope | State & Hooks | Handlers Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `cf-turnstile-global-js` | Global Portal Pages | DOMContentLoaded / Event Listeners | Script Injection Handlers | Automatically loads Cloudflare Turnstile scripts across all portal pages where the extension is active. |
+
+## Functionality & Execution Workflows
+
+| File | Function / Hook | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `assets/*.js` | Global Initialization | Window / DOM Events | Void / Side-effects | DOM injection | Automatically executes upon script load to bind or verify Cloudflare Turnstile tokens globally. |
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| Cloudflare Turnstile Client | HTTPS (External) | `https://challenges.cloudflare.com/turnstile/...` | Fetches and renders challenge widgets asynchronously based on global configuration. |

@@ -2,7 +2,7 @@
 id: "agency-apis-overview"
 title: "Agency APIs Overview"
 sidebar_position: 1
-description: "Overview of the Agency APIs module forGovCon360."
+description: "High-level overview and architecture for the GovCon Agency APIs."
 ---
 
 | Property | Value |
@@ -15,31 +15,26 @@ description: "Overview of the Agency APIs module forGovCon360."
 
 ```mermaid
 flowchart TD
-    Caller["API Client"] -->|"HTTPS Request"| Gateway["GovCon API Gateway"]
-    Gateway -->|"Authenticates & Routes"| Controller["Agency Controller"]
-    Controller -->|"Executes logic"| Service["Agency Service"]
-    Service -->|"Queries"| DB[("Database")]
-    DB -->|"Data"| Service
-    Service -->|"Response"| Controller
-    Controller -->|"JSON"| Gateway
-    Gateway -->|"HTTP Response"| Caller
+    Caller["API Client"] --> Gateway["API Gateway & Auth"]
+    Gateway --> Controller["Agency API Controller"]
+    Controller --> Service["Agency Service Layer"]
+    Service --> Database[("Database & External Sources")]
+    Database --> Service
+    Service --> Controller
+    Controller --> Gateway
+    Gateway --> Caller
 ```
 
 ## Configuration
 
-- `Authorization`: Bearer token required for all requests (`auth_required: true`).
-- `Content-Type`: `application/json` expected for payloads.
-- Base URL: `https://nl-govcon-agency-api-qa-internal.nlproducts.net`
+- `Authentication`: Required for all requests via API gateway validation.
+- `Base URL`: `https://nl-govcon-agency-api-qa-internal.nlproducts.net`
 
 ## Data
 
-- `DataList`: Standard wrapper schema for list-based responses.
-- `PeopleSearchCriteria`: Filter criteria schema for personnel queries.
-- `AgencyInput`: Payload schema for agency creation and updates.
-- `Wrapper`: Generic envelope schema for API responses.
+- `Schemas`: `DataList`, `PeopleSearchCriteria`, `AgencyInput`, `Wrapper`
 
 ## Method Overviews
 
-For detailed endpoint documentation, please refer to the following method overviews:
 - [GET Overview](./endpoints/get/get-overview.mdx)
 - [POST Overview](./endpoints/post/post-overview.mdx)

@@ -2,14 +2,14 @@
 id: "get-api-award-v1-location-summary"
 title: "GET /api/award/v1/location-summary"
 sidebar_position: 8
-description: "Get location summary for a recipient"
+description: "Retrieve a location summary for a recipient based on their Unique Entity Identifier (UEI)."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
 
 | Property | Value |
 | :--- | :--- |
-| Deployed as | Award APIs |
+| Deployed as | GovCon API |
 | Endpoints | 1 |
 | Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
@@ -19,37 +19,37 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-
 
 Get location summary for a recipient.
 
-:::note[Authentication]
-This endpoint requires authentication (`auth_required: true`).
-:::
+- **Authentication Required:** `true`
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `uei` | query | `string` | **Yes** | Recipient UEI |
-| `page` | query | `integer(int32)` | No | - |
-| `limit` | query | `integer(int32)` | No | - |
+| `uei` | query | string | **Yes** | Recipient UEI |
+| `page` | query | integer(int32) | No | - |
+| `limit` | query | integer(int32) | No | - |
 
-#### Response Schema
+#### Response
 
-Response data structure uses type `DataList`.
+- **Schema:** `DataList`
 
 ```json
 {
+  "status": "success",
   "data": [
     {
-      "location_id": "loc_01HXYZ789",
-      "uei": "SAMPLEUEI1234",
+      "locationId": "LOC-98765",
+      "addressLine1": "123 Capital Way",
       "city": "Washington",
       "state": "DC",
-      "zip_code": "20001",
-      "award_count": 14,
-      "total_obligation": 4500000.00
+      "zipCode": "20001",
+      "country": "USA"
     }
   ],
-  "page": 1,
-  "limit": 10,
-  "total_records": 1
+  "pagination": {
+    "page": 1,
+    "limit": 10,
+    "totalCount": 1
+  }
 }
 ```

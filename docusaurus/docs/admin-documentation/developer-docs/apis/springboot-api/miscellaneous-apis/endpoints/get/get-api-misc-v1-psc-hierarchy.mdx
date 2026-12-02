@@ -19,16 +19,19 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../miscellaneo
 
 Fetches a psc hierarchy.
 
-:::note[Authentication]
-This endpoint requires authentication (`auth_required: true`).
-:::
+#### Authentication
+- **Required**: `true`
 
-#### Responses
+#### Parameters
 
-| Code | Description | Schema |
+*None*
+
+#### Response
+
+| Status | Type | Description |
 | :--- | :--- | :--- |
-| `200` | Successful response | `Wrapper` |
-| `500` | Internal server error | `Error` |
+| `200 OK` | `Wrapper` | Successful response containing the PSC hierarchy. |
+| `500 Internal Server Error` | `String` | Internal server error. |
 
 ```json
 {

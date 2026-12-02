@@ -2,7 +2,7 @@
 id: "get-api-master-v1-cage-code"
 title: "GET /api/master/v1/cage-code"
 sidebar_position: 15
-description: "Retrieve cage code master list from the GovCon API."
+description: "Retrieve cage code master list via GET /api/master/v1/cage-code."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
@@ -15,43 +15,42 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis
 
 ## Endpoints
 
-### GET `/api/master/v1/cage-code`
+### GET /api/master/v1/cage-code
 
 Retrieves the list of cage code. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all cage codes are returned.
 
-#### Authentication
-
-- Required: `true`
+:::note[Authentication]
+This endpoint requires authentication (`auth_required: true`).
+:::
 
 #### Parameters
 
-| Name | Location | Type | Required | Description |
+| Parameter | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keyword` | query | string | No | Search keyword for filtering cage codes. |
-| `search_option` | query | string | No | Search strategy (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
+| `keyword` | query | string | No | Optional keyword to search for specific cage codes. |
+| `search_option` | query | string | No | Search option: `EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`. |
 
-#### Response Schema
+#### Response
 
-- Schema: `Wrapper`
+| Status | Type | Description |
+| :--- | :--- | :--- |
+| `200 OK` | `Wrapper` | Successful retrieval of the cage code master list. |
+| `500 Internal Server Error` | `string` | Internal server error. |
 
 ```json
 {
   "success": true,
   "status": 200,
-  "message": "Cagewood data retrieved successfully",
+  "message": "Operation successful",
   "data": [
     {
       "cageCode": "12345",
       "companyName": "Example Corporation",
-      "address": "123 GovCon Way",
-      "city": "Washington",
-      "state": "DC",
-      "zipCode": "20001"
+      "address": "123 Main St",
+      "city": "Arlington",
+      "state": "VA",
+      "zipCode": "22202"
     }
   ]
 }
 ```
-
-#### Error Codes
-
-- `500`: Internal server error

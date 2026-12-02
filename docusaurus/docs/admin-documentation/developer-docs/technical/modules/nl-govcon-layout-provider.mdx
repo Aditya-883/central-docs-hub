@@ -1,0 +1,98 @@
+---
+id: "nl-govcon-layout-provider"
+title: "nl-govcon-layout-provider"
+sidebar_position: 26
+description: "Documentation for nl-govcon-layout-provider."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Dependencies
+
+The `nl-govcon-layout-provider` module is a core Liferay OSGi backend service responsible for dynamic friendly URL resolution, enterprise API integration, and headless SEO metadata injection. It intercepts incoming portal requests, maps custom entity identifiers to Liferay layout pages, executes external backend API requests with caching and retry logic, and dynamically populates OpenGraph and meta tags into the portal header.
+
+```mermaid
+flowchart TD
+    subgraph Liferay["Liferay Portal Kernel"]
+        Req["Incoming HTTP Request"] --> URLRes["ConfiguredGovConFriendlyURLResolver"]
+        Req --> DynamicInc["SiteUnifiedGovConTopHeadDynamicInclude"]
+    end
+
+    subgraph Module["nl-govcon-layout-provider"]
+        URLRes --> BaseRes["BaseGovConFriendlyURLResolver"]
+        BaseRes --> RouteProv["GovConRouteProvider"]
+        DynamicInc --> ApiServ["GovConApiService"]
+        ApiServ --> RouteProv
+        RouteProv --> ConfRoute["ConfiguredGovConRoute"]
+        ApiServ --> Gateway["NLGovConAPIGatewayHelperUtil"]
+        DynamicInc --> SeoUtil["GovConSeoUtil"]
+        SeoUtil --> LayoutUtil["LayoutProviderUtil"]
+    end
+
+    subgraph External["External Services"]
+        Gateway --> ExtAPI["GovCon API Gateway"]
+    end
+
+    style Liferay fill:#f4f6f8,stroke:#333,stroke-width:1px
+    style Module fill:#e1f5fe,stroke:#01579b,stroke-width:1px
+    style External fill:#fff3e0,stroke:#e65100,stroke-width:1px
+```
+
+### Module Specifications & Configuration Layers
+
+- **Package Root:** `nl.govcon.layout.provider`
+- **Build System:** Gradle with BND OSGi Bundle annotations
+- **Configuration Definitions:** 
+  - `GovConRouteGroupConfiguration` (OCD-based OSGi factory configurations for dynamic route mapping)
+  - `GovConMetaTagCompanyConfiguration` (Company-scoped SEO and OpenGraph definitions)
+
+---
+
+## Class & Method Reference
+
+The module contains 14 custom classes implementing friendly URL routing, service orchestration, configuration providers, and SEO utilities.
+
+| Class | Package / Annotations | Relationships (Extends / Implements / @Reference DI) | Method | Input Parameters | Return Type | Description & Dependencies |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **ConfiguredGovConFriendlyURLResolver** | `nl.govcon.layout.provider.friendlyurl.resolver`<br/>`@Component` | Extends `BaseGovConFriendlyURLResolver`<br/>`@Reference` GovConApiService, CompanyConfigurationProvider, RouteProvider | `activate`<br/>`setGovConApiService`<br/>`setGovConMetaTagCompanyConfigurationProvider`<br/>`setGovConRouteProvider`<br/>`getEntityType`<br/>`getIdentifierPosition`<br/>`getTargetPagePath`<br/>`getURLSeparator` | `Map<String,Object> properties`<br/>`GovConApiService`<br/>`GovConMetaTagCompanyConfigurationProvider`<br/>`GovConRouteProvider`<br/>*(none)*<br/>*(none)*<br/>*(none)*<br/>*(none)* | `void`<br/>`void`<br/>`void`<br/>`void`<br/>`String`<br/>`String`<br/>`String`<br/>`String` | Concrete friendly URL resolver configured via OSGi factory properties.<br/>**Dependencies:** Configuration & Service providers. |
+| **ConfiguredGovConRoute** | `nl.govcon.layout.provider.configuration`<br/>`@Component` | Standalone Component | `activate`<br/>`getGovConRoute` | `Map<String,Object> properties`<br/>*(none)* | `void`<br/>`GovConRoute` | Manages runtime route configuration instances.<br/>**Dependencies:** `GovConRouteGroupConfiguration`, `GovConRoute`. |
+| **GovConApiService** | `nl.govcon.layout.provider.service`<br/>`@Component` | Injected: `MultiVMPool _multiVMPool`, `GovConRouteProvider _govConRouteProvider` | `activate`<br/>`deactivate`<br/>`_applyApiParameterMappings`<br/>`_executeGetRequest`<br/>`_executePostRequest`<br/>`_executeWithRetry`<br/>`_fetchEntityDetails`<br/>`_getRequestTimeoutSeconds`<br/>`getEntityDetails` | *(none)*<br/>*(none)*<br/>`JSONObject root, String[] apiParameterMappings, Map<String,String> details`<br/>`String url, GovConRoute govConRoute`<br/>`String url, String identifier, GovConRoute govConRoute`<br/>`Http.Options options, String url, String method`<br/>`String url, String identifier, String logLabel, GovConRoute govConRoute`<br/>`GovConRoute govConRoute`<br/>`long groupId, String entityType, String identifier` | `void`<br/>`void`<br/>`void`<br/>`JSONObject`<br/>`JSONObject`<br/>`JSONObject`<br/>`TreeMap<String,String>`<br/>`int`<br/>`Map<String,String>` | Executes cached, resilient HTTP requests against external GovCon APIs with timeout and retry logic.<br/>**Dependencies:** `NLGovConAPIGatewayHelperUtil`, `GovConJsonUtil`. |
+| **GovConMetaTagCompanyConfiguration** | `nl.govcon.layout.provider.configuration`<br/>`@ExtendedObjectClassDefinition`, `Meta.OCD` | Interface | `customMetaTagObjectDefinitionERC`<br/>`excludedURIPrefixes`<br/>`metaTagObjectDefinitionERC` | *(none)*<br/>*(none)*<br/>*(none)* | `String`<br/>`String[]`<br/>`String` | Defines company-level metadata configuration attributes for Liferay Object definitions. |
+| **GovConMetaTagCompanyConfigurationProvider** | `nl.govcon.layout.provider.configuration`<br/>`@Component` | Injected: `ConfigurationProvider _configurationProvider` | `getConfiguration`<br/>`getCustomMetaTagObjectDefinitionERC`<br/>`getExcludedURIPrefixes`<br/>`getMetaTagObjectDefinitionERC` | `long companyId`<br/>`long companyId`<br/>`long companyId`<br/>`long companyId` | `GovConMetaTagCompanyConfiguration`<br/>`String`<br/>`String[]`<br/>`String` | Provides scoped retrieval of company meta tag configurations.<br/>**Dependencies:** `GovConMetaTagCompanyConfiguration`. |
+| **GovConRouteGroupConfiguration** | `nl.govcon.layout.provider.configuration`<br/>`@ExtendedObjectClassDefinition`, `Meta.OCD` | Interface | `apiParameterMappings`<br/>`apiPath`<br/>`connectionTimeoutSeconds`<br/>`entityType`<br/>`entityTypeAliases`<br/>`friendlyURLSeparator`<br/>`httpMethod`<br/>`identifierPosition`<br/>`pagePath`<br/>`requestBodyTemplate`<br/>`requestTimeoutSeconds`<br/>`routeName` | *(none)* *(all methods take zero parameters)* | `String[]`<br/>`String`<br/>`int`<br/>`String`<br/>`String[]`<br/>`String`<br/>`String`<br/>`String`<br/>`String`<br/>`String`<br/>`int`<br/>`String` | OSGi Object Class Definition (OCD) for defining route groups, API endpoints, parameter mappings, and timeouts. |
+| **GovConRouteProvider** | `nl.govcon.layout.provider.service`<br/>`@Component` | `@Reference` dynamic binding for `ConfiguredGovConRoute` | `addConfiguredGovConRoute`<br/>`_normalizeURLSeparator`<br/>`getRoute`<br/>`getRouteByURLSeparator`<br/>`removeConfiguredGovConRoute` | `ConfiguredGovConRoute configuredGovConRoute`<br/>`String urlSeparator`<br/>`long groupId, String entityType`<br/>`long groupId, String urlSeparator`<br/>`ConfiguredGovConRoute configuredGovConRoute` | `void`<br/>`String`<br/>`GovConRoute`<br/>`GovConRoute`<br/>`void` | Registry and lookup service for active `GovConRoute` instances.<br/>**Dependencies:** `ConfiguredGovConRoute`, `GovConRoute`. |
+| **SiteUnifiedGovConTopHeadDynamicInclude** | `nl.govcon.layout.provider.dynamic.include`<br/>`@Component` | Extends `BaseDynamicInclude`<br/>Injected: `GovConApiService`, `GovConMetaTagCompanyConfigurationProvider` | `_getApiValues`<br/>`include`<br/>`register`<br/>`renderMetaTags` | `long groupId, HttpServletRequest request`<br/>`HttpServletRequest, HttpServletResponse, String key`<br/>`DynamicIncludeRegistry dynamicIncludeRegistry`<br/>`long companyId, long groupId, long metaTagEntryId, HttpServletRequest, PrintWriter` | `Map<String,String>`<br/>`void`<br/>`void`<br/>`void` | Dynamically injects SEO metadata, OpenGraph tags, and API values into the portal `<head>` section.<br/>**Dependencies:** `GovConSeoUtil`, `GovConApiService`. |
+| **BaseGovConFriendlyURLResolver** | `nl.govcon.layout.provider.friendlyurl.resolver`<br/>*(Abstract Base Class)* | Implements `FriendlyURLResolver` | `_getAliasMetaTagEntryId`<br/>`_getGroupRoute`<br/>`_getIdentifier`<br/>`_getIdentifierPosition`<br/>`_getTargetPagePath`<br/>`_normalizePagePath`<br/>`applySeoToRequest`<br/>`getActualURL`<br/>`getEntityDetailsMap`<br/>`getEntityType`<br/>`getIdentifierPosition`<br/>`getLayoutFriendlyURLComposite` | `GovConRoute, long objectDefinitionId, String identifier`<br/>`long groupId`<br/>`String friendlyURL, String identifierPosition, String separators`<br/>`long groupId`<br/>`long groupId`<br/>`String pagePath`<br/>`HttpServletRequest request, long entryId, String identifier, long groupId`<br/>`long companyId, long groupId, boolean privateLayout, String mainPath, String friendlyURL, Map<String,String[]> params, Map<String,Object> requestContext`<br/>`long groupId, String identifier`<br/>*(none)*<br/>*(none)*<br/>`long companyId, long groupId, boolean privateLayout, String friendlyURL, Map<String,String[]> params, Map<String,Object> requestContext` | `long`<br/>`GovConRoute`<br/>`String`<br/>`String`<br/>`String`<br/>`String`<br/>`void`<br/>`String`<br/>`Map<String,String>`<br/>`String`<br/>`String`<br/>`LayoutFriendlyURLComposite` | Core implementation of Liferay's `FriendlyURLResolver` handling entity URL parsing and SEO application.<br/>**Dependencies:** `GovConApiService`, `GovConRouteProvider`, `GovConSeoUtil`, `LayoutProviderUtil`. |
+| **GovConConstants** | `nl.govcon.layout.provider.constant` | Utility Constant Holder | *(none)* | *(none)* | *(none)* | Defines global constant keys for headers, attributes, and configuration properties. |
+| **GovConJsonUtil** | `nl.govcon.layout.provider.util` | Utility Class | `_getJSONArrayValue`<br/>`_getJSONObjectValue`<br/>`getJsonValue` | `Object currentValue, String indexValue`<br/>`Object currentValue, String key`<br/>`JSONObject root, String jsonPath` | `Object`<br/>`Object`<br/>`String` | Helper utility for safely traversing nested JSON structures using path expressions. |
+| **GovConRoute** | `nl.govcon.layout.provider.model` | Java Record | *(none)* | *(none)* | *(none)* | Immutable data record representing a configured route entity. |
+| **GovConSeoUtil** | `nl.govcon.layout.provider.util` | Utility Class | `_getPlaceholderValue`<br/>`_replacePlaceholders`<br/>`applyPageMetadata`<br/>`getOpenGraphTag`<br/>`getResolvedValue`<br/>`resolveTemplate`<br/>`setRequestAttributes`<br/>`writeOpenGraphTags`<br/>`writeSeoMetaTags` | `Map<String,String> placeholderValues, String placeholderKey`<br/>`String template, Map<String,String> placeholderValues`<br/>`HttpServletRequest request, Map<String,Serializable> values, Map<String,String> placeholderValues`<br/>`String property, String content`<br/>`Map<String,Serializable> values, String fieldName, Map<String,String> placeholderValues`<br/>`String template, Map<String,String> placeholderValues`<br/>`HttpServletRequest request, long entryId, String entityType, String identifier, Map<String,String> apiValues`<br/>`Map<String,Serializable> values, Map<String,String> placeholderValues, HttpServletRequest request, PrintWriter printWriter`<br/>`Map<String,Serializable> values, long companyId, long metaTagObjectEntryId, PrintWriter printWriter, Map<String,String> placeholderValues, String customMetaTagObjectDefinitionERC` | `String`<br/>`String`<br/>`void`<br/>`String`<br/>`String`<br/>`String`<br/>`void`<br/>`void`<br/>`void` | Handles template substitution, request attribute injection, and meta/OpenGraph tag rendering.<br/>**Dependencies:** `GovConConstants`, `LayoutProviderUtil`. |
+| **LayoutProviderUtil** | `nl.govcon.layout.provider.util` | Utility Class | `getCustomMetaTagKeyValues`<br/>`getImageUrlFromId`<br/>`getImageUrlFromId`<br/>`getMetaTagObjectEntry`<br/>`getObjectDefinitionId` | `long companyId, long metaTagObjectEntryId, String customMetaTagObjectDefinitionERC`<br/>`String fileEntryIdStr`<br/>`long objectDefinitionId, String typeName, String externalReferenceCode`<br/>`long companyId, String objectDefinitionExternalReferenceCode` | `List<Map<String,Serializable>>`<br/>`String`<br/>`long`<br/>`long` | Utility bridge for querying Liferay Object definitions, entry records, and document library image URLs.<br/>**Dependencies:** `GovConConstants`. |
+
+---
+
+## Module Configurations & Embedded Frontend
+
+The module relies on OSGi component factory configurations and meta-type definitions defined via BND annotations.
+
+### Configuration Properties & Definitions
+
+- **Route Group Configuration (`GovConRouteGroupConfiguration`):**
+  - `routeName`: Logical identifier for the route group.
+  - `entityType`: Primary entity type handled by the route (e.g., `tender`, `organization`).
+  - `entityTypeAliases`: Array of alternative entity type aliases.
+  - `apiPath`: Target endpoint path for external API communication.
+  - `httpMethod`: HTTP method (`GET` or `POST`) used for fetching entity details.
+  - `pagePath`: Target Liferay layout page path for rendering the entity.
+  - `friendlyURLSeparator`: URL path segment separator.
+  - `identifierPosition`: Position of the entity identifier within the friendly URL.
+  - `connectionTimeoutSeconds` / `requestTimeoutSeconds`: Resilience timeout configurations.
+  - `apiParameterMappings`: Mapping definitions for query/request body parameters.
+  - `requestBodyTemplate`: JSON template string for POST requests.
+
+- **Meta Tag Company Configuration (`GovConMetaTagCompanyConfiguration`):**
+  - `metaTagObjectDefinitionERC`: External Reference Code for the primary SEO Object definition.
+  - `customMetaTagObjectDefinitionERC`: External Reference Code for custom metadata attribute mappings.
+  - `excludedURIPrefixes`: Array of URI prefixes excluded from dynamic head injection and SEO resolution.

@@ -1,0 +1,163 @@
+---
+id: "integrations-overview"
+title: "Integrations Overview"
+sidebar_position: 5
+description: "Documentation for Integrations Overview."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview & Integration Architecture
+
+The GovCon360 `azure-source-code` repository integrates Liferay OSGi backend services, React-based frontend Client Extensions, shared packages (`packages/sdk` and `packages/ui`), and batch migration scripts. Liferay headless services and custom REST endpoints interact via JSON/REST, while frontend packages provide reusable UI components (`@package/ui`) and data services (`@package/sdk`) to Custom Element Client Extensions.
+
+```mermaid
+flowchart TD
+  subgraph Frontend["Frontend Client Extensions & Packages"]
+    CE["React Custom Elements & Widgets"]
+    UI["packages/ui (MUI, Form Builder, Tables)"]
+    SDK["packages/sdk (Liferay & Object Services)"]
+    CE --> UI
+    CE --> SDK
+  end
+
+  subgraph Portal["Liferay Portal (OSGi Backend)"]
+    API["REST Resource Modules (v1.0)"]
+    CRON["Scheduled Services & Billing Cron"]
+    DB[("Liferay & Datalake Database")]
+    API --> DB
+    CRON --> API
+  end
+
+  SDK -->|"REST /o/headless-* & /o/c/*"| API
+  UI --> SDK
+```
+
+---
+
+## OSGi Backend Modules
+
+The backend architecture consists of domain-driven OSGi modules handling commerce, business development, provisioning, analytics, and data management.
+
+| Module Slug | Domain | Custom Classes | Generated Classes | API Contracts / Resources | Key Internal Dependencies |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `govcon-billing-cron` | commerce | 6 | 0 | None | `com.govcon.billing.configuration`, `com.govcon.billing.scheduler` |
+| `nl-govcon-commerce` | commerce | 12 | 0 | None | `nl.govcon.headless.commerce.admin.order`, `nl.govcon.headless.commerce.delivery.order` |
+| `nl-analytics` | common | 4 | 0 | None | `nl.analytics.configuration`, `nl.analytics.constants` |
+| `nl-batch-deployment-manager` | common | 65 | 0 | None | `nl.batch.deployment.manager.service`, `nl.batch.deployment.manager.model` |
+| `nl-govcon-account-utils` | common | 8 | 0 | None | `nl.govcon.account`, `nl.govcon.account.dto`, `nl.govcon.account.internal` |
+| `nl-govcon-notification` | common | 31 | 16 | `EmailResource`, `NotificationResource` | `nl.govcon.notification.core.api`, `nl.govcon.notification.rest.resource.v1_0` |
+| `nl-govcon-panel` | common | 7 | 0 | None | None |
+| `nl-james-service` | common | 2 | 0 | None | `com.portal.james.configuration` |
+| `nl-keycloak` | common | 64 | 96 | `RealmResource`, `UserResource`, `ClientResource` | `nl.govcon.keycloak.api`, `nl.govcon.keycloak.internal.auth` |
+| `nl-log-management` | common | 10 | 0 | None | `nl.log.management.configuration`, `nl.log.management.model` |
+| `nl-login` | common | 28 | 0 | None | `nl.login.configuration`, `nl.login.hooks`, `nl.login.oidc` |
+| `nl-overrides` | common | 1 | 0 | None | None |
+| `nl-provisioning` | common | 167 | 144 | `ClientResource`, `HostResource`, `DnsRecordResource` | `nl.aws.core.api`, `govcon.client.rest.resource.v1_0` |
+| `provisioning-rest-services` | common | 2 | 8 | `AccountManagementResource` | `provisioning.rest.services.resource.v1_0` |
+| `nl-business-development` | govcon360 | 128 | 176 | `LeadResource`, `ContactResource`, `EbuyResource` | `nl.govcon.business.development.accounts.service`, `nl.govcon.api.helper` |
+| `nl-data-headless` | govcon360 | 9 | 53 | `FiltersResource`, `GridMetadataResource`, `SavedFilterResource` | `nl.govcon.headless.data.resource.v1_0` |
+| `nl-govcon-admin` | govcon360 | 9 | 0 | None | `nl.govcon.admin.constants`, `nl.govcon.datalake.util` |
+| `nl-govcon-api-admin` | govcon360 | 6 | 0 | None | `nl.govcon.api.admin.bean`, `nl.govcon.api.admin.util` |
+| `nl-govcon-api-helper` | govcon360 | 3 | 0 | None | `nl.govcon.api.helper`, `nl.govcon.api.helper.configuration` |
+| `nl-govcon-common-service` | govcon360 | 1 | 0 | None | None |
+| `nl-govcon-common-utilities-upgrade` | govcon360 | 4 | 0 | None | `nl.govcon.common.utilities.upgrade.internal.entries` |
+| `nl-govcon-datalake` | govcon360 | 13 | 0 | None | `nl.govcon.datalake.configuration`, `nl.govcon.datalake.util` |
+| `nl-govcon-export-rest-service` | govcon360 | 21 | 11 | `ExportResource` | `nl.govcon.export.rest.service.internal.background.task` |
+| `nl-govcon-grid-rest-service` | govcon360 | 6 | 12 | `GridManagementResource`, `FragmentDetailsResource` | `nl.govcon.grid.rest.service.resource.v1_0` |
+| `nl-govcon-layout-provider` | govcon360 | 14 | 0 | None | `nl.govcon.layout.provider.service`, `nl.govcon.layout.provider.model` |
+
+---
+
+## Frontend Client Extensions
+
+Frontend extensions span custom elements, batch importers, global JavaScript, and headless server integrations.
+
+| Extension Name | Types | Frontend Files | API Endpoints | External Dependencies / Assemble Rules |
+| :--- | :--- | :--- | :--- | :--- |
+| `account-creation` | `customElement` | 11 | 0 | `@clayui/*`, assemble `.vite` into `static` |
+| `cf-turnstile-global-js` | `globalJS` | 0 | 0 | Assemble `assets` into `static` |
+| `govcon-ai-settings` | `customElement` | 8 | 1 | `@package/ui`, `@tanstack/react-query`, `react` |
+| `govcon-billing-cron` | `oAuthApplicationHeadlessServer` | 5 | 2 | `node-cron`, `dotenv`, `date-fns`, `lodash` |
+| `govcon-business-development-batch` | `batch`, `oAuthApplicationHeadlessServer` | 0 | 0 | 10 batch directory assembly rules |
+| `govcon-clause-library` | `customElement` | 40 | 4 | `@package/ui`, `clayui-core`, `dompurify`, `date-fns` |
+| `govcon-commerce` | `customElement` | 31 | 0 | `@govcon/billing-cron`, `@package/ui`, `react-dom` |
+| `govcon-commerce-objects-batch` | `batch`, `oAuthApplicationHeadlessServer` | 0 | 0 | Assemble `batch/00-billing-objects` |
+| `govcon-common-utilities-batch` | `batch`, `oAuthApplicationHeadlessServer` | 0 | 0 | Assemble glossary, terminology, and form batches |
+| `govcon-company-default-filters` | `customElement` | 15 | 21 | `vite`, `react`, `react-dom` |
+| `govcon-company-information` | `customElement` | 28 | 22 | `@clayui/modal`, `@tanstack/react-query`, `react` |
+| `govcon-customer-content` | `customElement` | 7 | 0 | `@tanstack/react-query`, `react`, `react-dom` |
+| `govcon-dashboard` | `customElement` | 5 | 0 | `chart.js`, `react-chartjs-2`, `react` |
+| `govcon-email-sender` | `customElement` | 11 | 0 | `classnames`, `prop-types`, `react` |
+| `govcon-features-settings` | `customElement` | 29 | 25 | `@clayui/button`, `@package/ui`, `@tanstack/react-query` |
+| `govcon-instance-settings` | `instanceSettings` | 0 | 0 | Portal instance settings configuration extension |
+| `govcon-lead-finder` | `customElement` | 26 | 0 | `@clayui/form`, `react-select2-wrapper`, `@package/ui` |
+| `govcon-login-history-batch` | `batch`, `oAuthApplicationHeadlessServer` | 0 | 0 | Assemble `batch/login-history` |
+| `govcon-manageFilterList` | `customElement` | 6 | 1 | `@tanstack/react-query`, `react`, `react-dom` |
+| `govcon-objects-batch` | `batch`, `oAuthApplicationHeadlessServer` | 0 | 0 | Assemble requests, utilities, picklists, and grid batches |
+| `govcon-partner-finder` | `customElement` | 23 | 9 | `lodash`, `@tanstack/react-query`, `react` |
+| `govcon-procurement-notice-detail` | `customElement` | 5 | 12 | `vite`, `react`, `react-dom` |
+| `govcon-provisioning` | `customElement` | 28 | 0 | `@clayui/autocomplete`, `@clayui/modal`, `react-query` |
+| `govcon-provisioning-object-batch` | `batch`, `oAuthApplicationHeadlessServer` | 0 | 0 | Assemble `batch/client-provisioning` |
+| `govcon-recompetes` | `customElement` | 15 | 0 | `react`, `react-dom`, `vite` |
+
+---
+
+## Shared Frontend Packages
+
+Shared packages provide core abstraction layers for Liferay API communication and UI component rendering across client extensions.
+
+### `packages/sdk`
+- **File Count:** 4 files
+- **Role Breakdown:** API services (`2`)
+- **External Dependencies:** `lodash`, `vite`
+- **Key Relationships & Function Calls:**
+  - `src/LiferayService.js` imports `src/sweetalert2.js` from `packages/ui`.
+  - `src/ObjectService.js` imports and delegates HTTP operations (`get`, `post`, `put`, `del`) to `src/LiferayService.js#liferayFetch`.
+  - `src/ObjectService.js` implements schema verification helpers (`importObjectDefinitions`, `importNestedObjectEntries`, `verifyAllResources`) invoking `getObjectByERC` and `upsertObject`.
+  - `src/index.js` re-exports all methods from `src/LiferayService.js` and `src/ObjectService.js`.
+
+| Client | HTTP Method | Endpoint | Function / Owner |
+| :--- | :--- | :--- | :--- |
+| `fetch` | GET | `/api/jsonws/group/get-groups?companyId=${companyId}&parentGroupId=0&site=false&p_auth=${pAuth}` | `src/LiferayService.js#fetchAssetLibraries` |
+| `api` | GET | `/o/headless-admin-user/v1.0/roles/${id}` | `src/ObjectService.js#get` |
+| `api` | PUT | `/o/headless-admin-user/v1.0/roles/${id}` | `src/ObjectService.js#update` |
+| `api` | GET | `/o/object-admin/v1.0/object-definitions/by-external-reference-code/${erc}` | `src/ObjectService.js#definitionByERC` |
+| `api` | POST | `/o/object-admin/v1.0/object-definitions` | `src/ObjectService.js#createDefinition` |
+| `api` | POST | `/o/object-admin/v1.0/object-definitions/${id}/object-relationships` | `src/ObjectService.js#createRelationship` |
+| `api` | GET | `/o/object-admin/v1.0/object-folders/by-external-reference-code/${erc}` | `src/ObjectService.js#getByERC` |
+| `api` | POST | `/o/object-admin/v1.0/object-folders` | `src/ObjectService.js#create` |
+| `api` | GET | `/o/headless-admin-list-type/v1.0/list-type-definitions/by-external-reference-code/${erc}` | `src/ObjectService.js#getByERC` |
+| `api` | POST | `/o/headless-admin-list-type/v1.0/list-type-definitions` | `src/ObjectService.js#create` |
+| `api` | POST | `/o/search-experiences-rest/v1.0/sxp-blueprints` | `src/ObjectService.js#create` |
+| `api` | POST | `/o/search-experiences-rest/v1.0/sxp-elements` | `src/ObjectService.js#create` |
+
+### `packages/ui`
+- **File Count:** 26 files
+- **Role Breakdown:** Components (`9`), Hooks (`3`), API (`1`)
+- **External Dependencies:** `@mui/material`, `@tanstack/react-query`, `@react-form-builder/*`, `sweetalert2`, `clayui-core`
+- **Key Relationships & Function Calls:**
+  - `src/DataTable.jsx` imports `useResource` from `src/hooks/useResource.js` and `Loader` from `src/Loader.jsx`, rendering the resource table.
+  - `src/form/FormViewer.jsx` utilizes `useFormSources` and `fetchForm` from `src/form/services.js` and `src/form/hooks.js`.
+  - Form Mui components (`MuiAccordion`, `MuiAutocomplete`, `MuiAvatar`, `MuiFileInput`, `MuiIconButton`) import internal category definitions and control utilities.
+  - `src/hooks/useCopyToClipboard.js` imports `sweetalert2` for notification toasts.
+
+| Client | HTTP Method | Endpoint | Function / Owner |
+| :--- | :--- | :--- | :--- |
+| `fetch` | `config.method ?? 'GET'` | `url.toString()` | `src/form/services.js#fetchLiferay` |
+| `fetch` | `method` | `${window.apiBaseUrl}${config.url}` | `src/form/services.js#fetchGovCon` |
+| `fetch` | GET | `/o/c/forms/by-external-reference-code/${erc}` | `src/form/services.js#fetchForm` |
+
+---
+
+## Configuration & Environment References
+
+Environment and theme properties govern Keycloak authentication themes, login messages, and subject lines across deployments.
+
+| File Path | Environment | Key Type | Sensitive | Keys Documented |
+| :--- | :--- | :--- | :--- | :--- |
+| `configs/common/keycloak-themes/govcon360-login-theme/email/messages/messages_en.properties` | COMMON | PROPERTIES | Yes | `eventUpdateCredentialSubject`, `eventUpdatePasswordSubject`, `executeActionsSubject`, `passwordResetSubject` |
+| `configs/common/keycloak-themes/govcon360-login-theme/email/theme.properties` | COMMON | PROPERTIES | No | `parent` |
+| `configs/common/keycloak-themes/govcon360-login-theme/login/messages/messages_en.properties` | COMMON | PROPERTIES | Mixed | `emailAddress`, `enterEmail`, `loginAccountTitle`, `password` |

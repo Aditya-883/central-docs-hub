@@ -1,0 +1,104 @@
+---
+id: "govcon-email-sender"
+title: "govcon-email-sender"
+sidebar_position: 15
+description: "Documentation for govcon-email-sender."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview
+
+The `govcon-email-sender` client extension is a custom React-based web component packaged for Liferay. It runs as a standalone ES module (`govcon-email-sender`), mounting via custom element semantics (`<govcon-email-sender>`). It provides rich-text composition (integrated with CKEditor), recipient chip management, file attachment validation, and direct dispatch to backend services via Liferay's portal API layer.
+
+```mermaid
+flowchart TD
+  subgraph Liferay["Liferay Portal Environment"]
+    CE["govcon-email-sender Custom Element"]
+    TD["ThemeDisplay / Site Context"]
+  end
+
+  subgraph ReactApp["React Application Architecture"]
+    IDX["src/index.js (Web Component Entry)"] --> APP["src/App.jsx"]
+    APP --> ES["src/components/EmailSender.jsx"]
+    
+    ES --> ECI["src/components/EmailChipsInput.jsx"]
+    ES --> RTE["src/components/RichTextEditor.jsx"]
+    ES --> AP["src/components/AttachmentPicker.jsx"]
+    
+    ES --> SERV["src/service/emailService.js"]
+    ES --> TOAST["src/utils/toast.js"]
+    
+    ECI --> UEMAIL["src/utils/email.js"]
+    AP --> UEMAIL
+    RTE --> UCK["src/utils/ckeditor.js"]
+  end
+
+  CE --> IDX
+  SERV -->|HTTP / FormData| API["Liferay Backend /emails & /email-settings"]
+  TD --> SERV
+```
+
+---
+
+## Module Architecture & Deployment
+
+The module resides under `client-extensions/govcon/govcon-email-sender` and is configured via `client-extension.yaml`. During the build process, static assets generated in `build/static` are assembled into the Liferay `static` folder for distribution.
+
+| Configuration Key | Friendly URL Mapping | HTML Element Name | Use ESM | Assemble Rule |
+| :--- | :--- | :--- | :--- | :--- |
+| `govcon-email-sender` | `email-sender` | `govcon-email-sender` | `true` | `build/static` $\rightarrow$ `static` |
+
+### External Dependencies
+- `@package/eslint-plugin`
+- `classnames`
+- `prop-types`
+- `react`
+- `react-dom`
+
+---
+
+## Component Architecture
+
+The React hierarchy is anchored by `EmailSender.jsx`, which composes specialized sub-components for handling recipient chips, rich-text formatting, and file attachments.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `App` | None | None | `EmailSender` | Root mounting boundary. |
+| `EmailSender` | None | `settings`, `settingsError`, `values`, `attachments`, `visibleOptionalFields`, `resetCount`, `notice`, `sending`<br/>*(Hooks: `useState`, `useEffect`)* | `EmailChipsInput`, `RichTextEditor`, `AttachmentPicker`, `Field` | Main form controller managing state validation, recipient issues, and submit lifecycle. |
+| `EmailChipsInput` | `autoFocus`, `id`, `onChange`, `placeholder`, `value` | `draft`<br/>*(Hooks: `useState`, `useRef`)* | None | Interactive chip-based email address input with comma and delimiter splitting. |
+| `RichTextEditor` | `label`, `onChange`, `placeholder`, `value` | `loadAttempt`, `status`<br/>*(Hooks: `useState`, `useEffect`, `useRef`)* | None | Asynchronously loads and binds CKEditor instance to HTML state. |
+| `AttachmentPicker` | `files`, `maxFiles`, `maxTotalSize`, `onChange` | `rejectedFileNames`<br/>*(Hooks: `useState`, `useRef`)* | `FileTypeIcon` | Validates file additions against size/count thresholds and renders file metadata. |
+| `FileTypeIcon` | `fileName` | None | None | Computes and displays file extension badges. |
+
+---
+
+## Functionality & Execution Workflows
+
+Core utility functions, service dispatchers, and component interaction handlers drive the asynchronous transmission of emails and asset management.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `src/index.js` | `connectedCallback` | None | Void | `createRoot`, `root.render`, `console.error` | Initializes React root and mounts the web component. |
+| `src/index.js` | `disconnectedCallback` | None | Void | `root?.unmount` | Cleans up and unmounts the React tree on DOM removal. |
+| `src/service/emailService.js` | `request` | `path`, `options = {}` | Promise&lt;Object&gt; | `ThemeDisplay?.getSiteGroupId`, `Util.fetch`, `response.text`, `parseJson` | Executes authenticated requests against portal site endpoints with error unwrapping. |
+| `src/service/emailService.js` | `fetchEmailSettings` | None | Promise&lt;Object&gt; | `request` | Fetches recipient limits and sending permission flags from `/email-settings`. |
+| `src/service/emailService.js` | `sendEmail` | `{attachments, bcc, body, cc, subject, to}` | Promise&lt;Object&gt; | `formData.append`, `JSON.stringify`, `request` | Packs email metadata and multipart file attachments into a `FormData` payload for POSTing to `/emails`. |
+| `src/utils/email.js` | `isValidEmail` | `email` | Boolean | `EMAIL_PATTERN.test` | Validates string against standard email regex pattern. |
+| `src/utils/email.js` | `getPlainText` | `html` | String | `DOMParser().parseFromString` | Strips HTML tags from CKEditor output to produce plain text summaries. |
+| `src/utils/email.js` | `formatFileSize` | `bytes` | String | `Number`, `size.toFixed`, `Math.round` | Converts raw byte counts into human-readable file size strings (KB, MB). |
+| `src/utils/ckeditor.js` | `loadCKEditor` | None | Promise&lt;Object&gt; | `getBasePath`, `loadStyle`, `loadScript` | Dynamically loads external CKEditor scripts and CSS styles from portal paths. |
+| `src/utils/toast.js` | `openToast` | `message`, `type` | Boolean | `liferayOpenToast`, `getToastContainer` | Dispatches native Liferay toast notifications into a dynamically injected DOM container. |
+
+---
+
+## API Integration, Routing & State Flow
+
+All data interactions are scoped to the current Liferay site context using `ThemeDisplay`.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `emailService.js` / `fetchEmailSettings` | `GET` | `/{siteId}/email-settings` | **Response:** JSON object containing `maxRecipients` and `canSend` flags.<br/>**Error:** Throws portal error message or default HTTP status failure. |
+| `emailService.js` / `sendEmail` | `POST` | `/{siteId}/emails` | **Request:** `FormData` containing JSON `email` payload and attached binary files.<br/>**Response:** JSON success confirmation.<br/>**Error:** Unwraps server validation faults (`data.title` or `data.message`). |

@@ -1,0 +1,96 @@
+---
+id: "account-creation"
+title: "account-creation"
+sidebar_position: 2
+description: "Documentation for account-creation."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `account-creation` client extension is a custom element frontend module built with React, TypeScript, and Vite, styled using ClayUI components. It is packaged and deployed via Liferay's client extension framework, mapping to the `account-creation` custom HTML element name with ES module support enabled.
+
+```mermaid
+flowchart TD
+  subgraph ClientExtension["Client Extension (account-creation)"]
+    Index["src/index.tsx"] --> App["src/App.tsx"]
+    Index --> AC["AccountCreation.tsx"]
+    Index --> CP["CustomerProvisioning.tsx"]
+    CP --> CT["CustomerTable.tsx"]
+    CP --> AC
+    CT --> GDT["GovconDataTable.tsx"]
+    SGL["SamGovLeads.tsx"] --> ASG["AddSamGovOpportunity.tsx"]
+    SGL --> GDT
+    LW["LeadWorkspace.tsx"] --> LWData["leadWorkspaceData.ts"]
+  end
+  subgraph LiferayPortal["Liferay Portal"]
+    CE["client-extension.yaml"] -->|Registers custom element| Portal["Liferay Custom Element Runtime"]
+  end
+  Index -->|Mounts via Web Component| Portal
+```
+
+### Configuration & Build Specifications
+
+| Configuration Property | Value / Setting | Description |
+| :--- | :--- | :--- |
+| **Extension Name** | `account-creation` | Unique identifier for the client extension in Liferay. |
+| **Type** | `customElement` | Deploys as a standard W3C Custom Element web component. |
+| **HTML Element Name** | `account-creation` | Custom tag used in Liferay pages and fragments. |
+| **Friendly URL Mapping** | `account-creation` | URL routing segment mapped within the portal context. |
+| **ESM Support** | `useESM: true` | Compiles output using modern ECMAScript modules. |
+| **Assemble Rule** | `from: .vite, into: static` | Vite build output is staged into the `static` directory for Liferay packaging. |
+
+---
+
+## Component Architecture
+
+The extension is composed of modular React components utilizing ClayUI component libraries for consistent styling and accessibility compliance.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| **App** | `{children}` | None | `children` | Root layout wrapper providing context boundaries. |
+| **AccountCreation** | None | `currentStepIndex`, `highestCompletedStepIndex`, `formData`, `logoPreview` (`useState`, `useRef`, `useMemo`) | `ClayButton`, `ClayForm`, `ClayIcon`, `ClayInput`, `ClayRadio`, `ClaySelectWithOption` | Multi-step onboarding and account setup wizard. |
+| **AddSamGovOpportunity** | `onBack`, `onSuccess` | `solicitationNumbers`, `loading`, `showSuccessToast`, `failedNumbers`, `toastMessage` (`useState`) | `ClayButton`, `ClayIcon` | Form interface for submitting and validating SAM.gov contract solicitation numbers. |
+| **CustomerProvisioning** | None | `activeTab`, `showCreatePage` (`useState`) | `AccountCreation`, `CustomerTable`, `ClayButton`, `ClayTabs`, `ClayIcon` | Parent management container toggling between client tables and creation wizards. |
+| **CustomerTable** | `data` | None | `GovconDataTable` | Renders provisioned customer records with action hooks. |
+| **GovconDataTable** | `columns`, `data`, `actions`, `actionHeader`, `showColumnFilters`, `resultsLabel` | `filters`, `sortKey`, `sortDirection`, `entriesPerPage`, `page` (`useState`, `useMemo`) | `ClayTable`, `ClayButton`, `ClayForm.Group`, `ClayIcon` | Reusable data grid featuring sorting, client-side filtering, and pagination. |
+| **LeadWorkspace** | None | `loading`, `columns` (`useState`, `useEffect`) | `LeadCard`, `LoadingColumn` | Kanban-style workspace displaying prioritized lead pipelines and skeleton loaders. |
+| **SamGovLeads** | None | `recommendationMode`, `leads`, `showAddOpportunityPage` (`useState`, `useMemo`) | `GovconDataTable`, `AddSamGovOpportunity`, `ClayButton`, `ClayIcon` | Table view of SAM.gov leads supporting recommendation filtering and opportunity addition. |
+
+---
+
+## Functionality & Execution Workflows
+
+Core logic is implemented across functional modules handling state mutations, form validations, and lifecycle management.
+
+| File | Function | Input Parameters | Return / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `src/index.tsx` | `connectedCallback` | None | void | `createRoot`, `this.root.render` | Lifecycle hook mounting the React root into the custom element container. |
+| `src/index.tsx` | `disconnectedCallback` | None | void | `this.root?.unmount` | Lifecycle hook unmounting the React root upon DOM removal. |
+| `AccountCreation.tsx` | `handleChange` | `fieldName: string, value: string` | void | `setState(formData)` | Updates individual form field values in wizard state. |
+| `AccountCreation.tsx` | `handleLogoUpload` | `event: ChangeEvent<HTMLInputElement>` | void | `URL.createObjectURL` | Generates a local object URL for uploaded logo preview and stores file data. |
+| `AccountCreation.tsx` | `handleNext` | None | void | `setState(highestCompletedStepIndex)`, `setState(currentStepIndex)` | Advances wizard step index and updates high-water mark completion tracking. |
+| `AddSamGovOpportunity.tsx` | `handleSearch` | None | void | `solicitationNumbers.filter`, `setTimeout` | Triggers validation and search dispatch for entered solicitation numbers. |
+| `GovconDataTable.tsx` | `handleSort` | `key: keyof T` | void | `setState(sortDirection)`, `setState(sortKey)` | Toggles column sort direction (`asc`/`desc`) and active sort key. |
+| `SamGovLeads.tsx` | `getMatchClass` | `match: number` | string | Returns `'high'`, `'medium'`, or `'low'` | Evaluates opportunity match score and returns CSS classification. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The extension operates primarily as a self-contained frontend client extension interacting with Liferay theme contexts and local component state.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `AccountCreation.tsx` | N/A (Client-Side) | Liferay Theme Context | Reads theme image paths via `(window as any).Liferay?.ThemeDisplay?.getPathThemeImages()` for portal asset integration. |
+| `AddSamGovOpportunity.tsx` | Local Validation | SAM.gov Input Pipeline | Validates solicitation number arrays locally, simulating asynchronous search feedback with `setTimeout` and error tracking via `failedNumbers` state. |
+
+### Lifecycle & Initialization Flow
+
+1. **Custom Element Registration**: Liferay loads the compiled ESM bundle in `src/index.tsx`.
+2. **DOM Attachment**: `connectedCallback` initializes a React 18 root using `createRoot(this)` and renders `<App><CustomerProvisioning /></App>`.
+3. **State Management**: Internal sub-components (`AccountCreation`, `SamGovLeads`, `LeadWorkspace`) manage isolated UI states using React hooks (`useState`, `useMemo`, `useEffect`).
+4. **DOM Cleanup**: `disconnectedCallback` unmounts the React root safely when the custom element is removed from the DOM.

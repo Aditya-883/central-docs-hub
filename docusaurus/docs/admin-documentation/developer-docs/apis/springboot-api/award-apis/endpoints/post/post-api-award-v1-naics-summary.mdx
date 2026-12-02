@@ -2,15 +2,14 @@
 id: "post-api-award-v1-naics-summary"
 title: "POST /api/award/v1/naics-summary"
 sidebar_position: 6
-description: "Retrieve NAICS summary data for a recipient by UEI."
+description: "Retrieve NAICS summary details for a specified recipient."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
 
 | Property | Value |
 | :--- | :--- |
-| Deployed as | `GovCon API` |
-| Endpoints | `1` |
+| Endpoints | 1 |
 | Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
@@ -19,20 +18,19 @@ Back to [Method Overview](./post-overview.mdx) | [API Overview](../../award-apis
 
 Get NAICS summary for a recipient.
 
-- **Authentication:** Required (`true`)
-- **Controller / Tag:** `Award APIs`
+- **Authentication Required:** `true`
 
 #### Query Parameters
 
-| Name | Type | Required | Description |
+| Parameter | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
 | `uei` | `string` | **Yes** | Recipient UEI |
 | `page` | `integer(int32)` | No | Page number for pagination |
-| `limit` | `integer(int32)` | No | Number of items per page |
+| `limit` | `integer(int32)` | No | Number of results per page |
 
-#### Request Body
+#### Request Body Schema
 
-- **Schema:** `Naics`
+`Naics`
 
 ```json
 {
@@ -41,13 +39,13 @@ Get NAICS summary for a recipient.
 }
 ```
 
-#### Response
+#### Response Schema
 
-- **Schema:** `DataList`
+`DataList`
 
 ```json
 {
-  "total": 0,
+  "total": 1,
   "page": 1,
   "limit": 10,
   "data": [
@@ -55,17 +53,8 @@ Get NAICS summary for a recipient.
       "naicsCode": "541512",
       "description": "Computer Systems Design Services",
       "totalAwards": 15,
-      "totalObligationAmount": 1250000.00
+      "totalDollars": 4500000.00
     }
   ]
 }
 ```
-
-#### Error Codes
-
-| Status Code | Description |
-| :--- | :--- |
-| `400` | Bad Request — Missing or invalid `uei` query parameter. |
-| `401` | Unauthorized — Missing or invalid authentication token. |
-| `404` | Not Found — No recipient found for the provided UEI. |
-| `500` | Internal Server Error — An unexpected error occurred. |

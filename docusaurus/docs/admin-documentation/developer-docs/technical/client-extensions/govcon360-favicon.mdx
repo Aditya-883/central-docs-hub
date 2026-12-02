@@ -1,0 +1,65 @@
+---
+id: "govcon360-favicon"
+title: "govcon360-favicon"
+sidebar_position: 31
+description: "Detailed architecture and deployment specification for the govcon360-favicon client extension."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `govcon360-favicon` client extension is a frontend deployment package designed to inject custom branding assets into the Liferay DXP portal ecosystem. Operating under the `themeFavicon` extension type, it bundles static visual assets and registers them with the portal container framework via `client-extension.yaml`.
+
+```mermaid
+flowchart TD
+    subgraph ClientExtension["govcon360-favicon Client Extension"]
+        Assets["assets/ (Source Directory)"]
+        Yaml["client-extension.yaml (Configuration)"]
+    end
+
+    subgraph Liferay["Liferay DXP Portal"]
+        Static["static/ (Assembled Output)"]
+        PortalTheme["Theme Engine & Favicon Registry"]
+    end
+
+    Assets -->|"assemble: from assets into static"| Static
+    Static -->|"deploys via"| PortalTheme
+    Yaml -->|"registers type: themeFavicon"| PortalTheme
+```
+
+### Build & Assembly Configuration
+
+The packaging process maps local raw assets into static deployment targets consumable by Liferay's workspace build tools.
+
+| Configuration Key | Target Name | Extension Type | Assembly Mapping | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `govcon360-favicon` | Govcon360 Favicon | `themeFavicon` | `assets` &rarr; `static` | Maps binary icon assets from the source repository directory into the runtime static web server distribution folder. |
+
+## Component Architecture
+
+Because this client extension targets asset delivery rather than dynamic user interfaces, its architecture centers on file layout and metadata registration rather than React component hierarchies.
+
+| Component / Asset Path | Target Destination | Resource Type | Responsibility |
+| :--- | :--- | :--- | :--- |
+| `assets/` | `static/` | Binary Image / ICO / SVG | Houses raw branding assets, device touch icons, and browser tab favicons. |
+| `client-extension.yaml` | Workspace Root | YAML Metadata | Declares the extension type (`themeFavicon`), unique identifier (`govcon360-favicon`), and build instructions to the Liferay Gradle plugins. |
+
+## Functionality & Execution Workflows
+
+The execution workflow for theme favicon extensions is handled natively by the Liferay container during startup and theme resolution phases.
+
+| File / Context | Action / Phase | Input Parameters | Return Type / Output | Flow & Dependencies | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `client-extension.yaml` | Workspace Build | Build descriptor parameters | Compiled ZIP bundle | Processed by Liferay Workspace Gradle tasks to package assets for deployment. | Defines the extension metadata and registers the asset bundle with the OSGi runtime. |
+| `assets/` | Static Asset Resolution | Binary icon bytes | HTTP 200 Static Resource | Served directly by the Liferay web server layer to requesting browsers. | Supplies browser tab icons across all portal pages governed by the active site theme. |
+
+## API Integration, Routing & State Flow
+
+Theme favicon extensions do not execute dynamic backend service calls or maintain client-side application state. Their integration points are strictly limited to HTTP asset fetching by the browser.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| Browser Client | `GET` | `/o/govcon360-favicon/icon.ico` (or mapped static path) | **Request:** Standard browser metadata request.<br/>**Response:** Binary image payload with appropriate caching headers (`Cache-Control`).<br/>**Error Handling:** Falls back to default portal container icon if resource is unreachable. |

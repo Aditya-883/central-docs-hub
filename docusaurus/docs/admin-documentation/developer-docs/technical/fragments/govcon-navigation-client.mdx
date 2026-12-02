@@ -1,0 +1,72 @@
+---
+id: "govcon-navigation-client"
+title: "govcon-navigation-client"
+sidebar_position: 7
+description: "Documentation for govcon-navigation-client."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `govcon-navigation-client` collection groups Liferay frontend fragments responsible for user navigation, header states, and password reset flows within the GovCon360 platform. These fragments compile into deployable bundle packages that integrate directly with Liferay's DXP fragment engine, rendering vanilla JavaScript and React components on portal pages.
+
+```mermaid
+flowchart TD
+    subgraph Portal["Liferay DXP Portal"]
+        direction TB
+        Header["govcon-header"]
+        Nav["portal-navigation"]
+        Reset["reset-password"]
+    end
+
+    subgraph Backend["GovCon360 REST Endpoints"]
+        direction TB
+        EventAPI["Event Notification Endpoints"]
+        AuthAPI["/o/nl-user-provisioning-rest/v1.0/users/me/password"]
+    end
+
+    Header -->|"PUT / GET"| EventAPI
+    Nav -->|"GET data"| EventAPI
+    Reset -->|"PUT password"| AuthAPI
+```
+
+| Fragment File Path | Entry Point & Role | External Dependencies |
+| :--- | :--- | :--- |
+| `fragments/govcon-navigation-client/fragments/govcon-header/index.js` | Manages user header interactions, event notifications, and read states. | `fetch`, Liferay auth token helpers |
+| `fragments/govcon-navigation-client/fragments/portal-navigation/index.js` | Fetches and renders primary navigation nodes and contextual portal data. | `fetch`, Liferay REST APIs |
+| `fragments/govcon-navigation-client/fragments/reset-password/index.js` | Handles user self-service password modifications via REST user provisioning. | `fetch`, JSON payloads |
+
+## Component Architecture
+
+The `govcon-navigation-client` fragments execute standard DOM lifecycle hooks combined with asynchronous data fetching to manage UI state.
+
+| Component / File | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `govcon-header` | Liferay context properties | Local state for notification lists, unread counts, and active toggle menus | Notification dropdown, user avatar menu | Controls top-level navigation alerts and marks notifications as read |
+| `portal-navigation` | Navigation configuration objects | Menu open/closed states, fetched navigation items | Navigation link lists, dropdown hierarchies | Renders dynamic portal navigation menus sourced from backend APIs |
+| `reset-password` | Form context | Input field states (`currentPassword`, `newPassword`), submission status, error messages | Password input elements, submission button | Validates and submits user password modification requests |
+
+## Functionality & Execution Workflows
+
+Important execution functions and request handlers across the fragment collection are detailed below.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fragments/govcon-navigation-client/fragments/govcon-header/index.js` | `markRead` | `item` (Object containing `eventId`) | `Promise<Response>` | `fetch` with auth token -> PUT endpoint | Marks a specific event notification as read in the backend. |
+| `fragments/govcon-navigation-client/fragments/govcon-header/index.js` | `load` | `url` (String) | `Promise<Object>` | `fetch` -> GET endpoint | Retrieves notification items and header state data. |
+| `fragments/govcon-navigation-client/fragments/portal-navigation/index.js` | `getApiData` | `url` (String) | `Promise<Object>` | `fetch` -> GET endpoint | Fetches navigation hierarchy and menu configuration data. |
+| `fragments/govcon-navigation-client/fragments/reset-password/index.js` | `changePassword` | `currentPassword`, `newPassword` | `Promise<Response>` | `fetch` -> PUT user password endpoint | Submits password change payload to the user provisioning service. |
+
+## API Integration, Routing & State Flow
+
+The fragments interact with Liferay headless services and custom OSGi REST endpoints using native `fetch` wrappers augmented with authentication headers.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `<anonymous@32:2>.markRead` | PUT | `withAuthToken(BASE_URL + '/' + item.eventId + '/read')` | Sends empty body; wrapped in `try/catch` with error logging. |
+| `<anonymous@32:2>.load` | GET | `url` | Retrieves notification feed; wrapped in `try/catch`. |
+| `<anonymous@1:2>.getApiData` | GET | `url` | Fetches navigation tree JSON; standard error handling. |
+| `<anonymous@1:2>.changePassword` | PUT | `/o/nl-user-provisioning-rest/v1.0/users/me/password` | Sends `JSON.stringify({ currentPassword, newPassword })`; handled via `try/catch` blocks to display form feedback. |

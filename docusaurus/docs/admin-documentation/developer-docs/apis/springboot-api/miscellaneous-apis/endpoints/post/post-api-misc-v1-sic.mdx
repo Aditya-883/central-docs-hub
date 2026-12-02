@@ -2,7 +2,7 @@
 id: "post-api-misc-v1-sic"
 title: "POST /api/misc/v1/sic"
 sidebar_position: 2
-description: "Fetches a paginated list of SIC records using the GovCon API."
+description: "Fetches a paginated list of SIC records (Standard Industrial Classification)."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../miscellaneous-apis-overview.mdx)
@@ -19,54 +19,36 @@ Back to [Method Overview](./post-overview.mdx) | [API Overview](../../miscellane
 
 Fetches a paginated list of SIC records (Standard Industrial Classification).
 
-:::note[Authentication]
-This endpoint requires authentication (`auth_required: true`).
-:::
+- **Authentication:** Required (`true`)
+- **Controller/Tag:** Miscellaneous APIs
 
 #### Query Parameters
 
-| Parameter | Location | Type | Required | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `page` | `query` | `integer(int32)` | Yes | Page number |
-| `limit` | `query` | `integer(int32)` | Yes | Items per page |
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `page` | `integer(int32)` | Yes | Page number |
+| `limit` | `integer(int32)` | Yes | Items per page |
 
-#### Request Body
-
-- **Schema:** `SicInput`
+#### Request Body Schema (`SicInput`)
 
 ```json
 {
-  "search": "engineering",
-  "filters": {
-    "active": true
-  }
+  "search": "string",
+  "filters": {}
 }
 ```
 
-#### Response
-
-- **Schema:** `DataList`
+#### Response Schema (`DataList`)
 
 ```json
 {
-  "status": "success",
-  "data": [
-    {
-      "code": "8711",
-      "description": "Engineering Services",
-      "active": true
-    }
-  ],
-  "pagination": {
-    "page": 1,
-    "limit": 10,
-    "total_records": 1
-  }
+  "total": 0,
+  "page": 1,
+  "limit": 10,
+  "items": []
 }
 ```
 
 #### Error Codes
 
-| Code | Description |
-| :--- | :--- |
-| `500` | Internal server error |
+- `500: Internal server error`

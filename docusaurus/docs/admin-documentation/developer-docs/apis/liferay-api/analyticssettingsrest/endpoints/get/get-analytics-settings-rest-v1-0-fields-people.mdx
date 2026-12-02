@@ -7,31 +7,26 @@ description: "Retrieve a paginated list of people fields in AnalyticsSettingsRes
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
 
-| Property | Value |
-| :--- | :--- |
-| Base path | `https://platform.nlproducts.net/o` |
-
 ## Endpoints
 
 ### GET `/analytics-settings-rest/v1.0/fields/people`
 
-Retrieve a paginated list of people fields using optional search and sorting parameters.
-
-#### Authentication
-- Requires authentication (`auth_required: true`).
+[Field] AnalyticsSettingsRest.v1.0.getFieldsPeoplePage
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keyword` | query | `string` | No | Search keyword to filter fields. |
-| `page` | query | `string` | No | Page number for pagination. |
-| `pageSize` | query | `string` | No | Number of items per page. |
-| `sort` | query | `string` | No | Sorting criteria for the results. |
+| `keyword` | query | string | No | Filter fields by keyword. |
+| `page` | query | string | No | Page number for pagination. |
+| `pageSize` | query | string | No | Number of items per page. |
+| `sort` | query | string | No | Sorting criteria for the results. |
 
 #### Response
 
-- **Schema:** `AnalyticsSettingsRest.v1.0.PageField`
+| Status | Type | Schema |
+| :--- | :--- | :--- |
+| `200 OK` | JSON | `AnalyticsSettingsRest.v1.0.PageField` |
 
 ```json
 {
@@ -40,8 +35,8 @@ Retrieve a paginated list of people fields using optional search and sorting par
   "totalCount": 1,
   "items": [
     {
-      "id": "field-people-01",
-      "name": "FullName",
+      "id": "field-person-1",
+      "name": "Person Name",
       "type": "string"
     }
   ]

@@ -1,0 +1,65 @@
+---
+id: "nl-govcon-api-admin"
+title: "nl-govcon-api-admin"
+sidebar_position: 19
+description: "Documentation for nl-govcon-api-admin."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Dependencies
+
+The `nl-govcon-api-admin` module is a backend Liferay OSGi portlet module located at `modules/govcon360/nl-govcon-api-admin`. It provides administrative capabilities for inspecting, managing, and tracking OAuth2 applications, client authorizations, and account-level integrations within the GovCon360 ecosystem.
+
+```mermaid
+flowchart TD
+  subgraph Portal["Liferay Portal OSGi Container"]
+    Portlet["NlGovconApiAdminPortlet"] -->|renders via| MVC["FetchAuthAuthorizationsMVCRender"]
+    MVC -->|utilizes| Util["NlGovconApiAdminUtil"]
+    Portlet -->|utilizes| Util
+    Util -->|queries| OAuth2Local["OAuth2AuthorizationLocalService & OAuth2ApplicationLocalService"]
+    Util -->|queries| AccountLocal["AccountEntryLocalService & CompanyLocalService"]
+    MVC -->|returns data via| Bean["DataBean"]
+  end
+
+  subgraph Config["Module Resources"]
+    Props["Language.properties"] -->|configures keys| Portlet
+  end
+```
+
+### Module Specifications
+
+| Property | Value |
+| :--- | :--- |
+| **Module Path** | `modules/govcon360/nl-govcon-api-admin` |
+| **Domain** | `govcon360` |
+| **Category** | `modules-detail` |
+| **Custom Class Count** | 6 |
+| **Generated Class Count** | 0 |
+
+---
+
+## Class & Method Reference
+
+The module contains six custom classes across portlet entry points, MVC render commands, utility helpers, beans, and constants.
+
+| Class | Package / Annotations | Relationships (Extends / Implements / @Reference DI) | Method | Input Parameters | Return Type | Description & Dependencies |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `FetchAuthAuthorizationsMVCRender` | `nl.govcon.api.admin.constants`<br/>`@Component` | Implements: `MVCRenderCommand`<br/>Injected: `NlGovconApiAdminUtil`, `OAuth2AuthorizationService`, `OAuth2ApplicationService` | `render` | `RenderRequest renderRequest`, `RenderResponse renderResponse` | `String` | Handles MVC render execution for fetching authorization metrics, depending on `DataBean` and `NlGovconApiAdminUtil`. |
+| `NlGovconApiAdminPortlet` | `nl.govcon.api.admin.portlet`<br/>`@Component` | Extends: `MVCPortlet`<br/>Injected: `NlGovconApiAdminUtil` | `render` | `RenderRequest renderRequest`, `RenderResponse renderResponse` | `void` | Main portlet entry point class rendering the administration interface. Depends on `NlGovconApiAdminPortletKeys` and `NlGovconApiAdminUtil`. |
+| `NlGovconApiAdminUtil` | `nl.govcon.api.admin.util`<br/>`@Component` | Injected: `CompanyLocalService`, `OAuth2ApplicationLocalService`, `AccountEntryLocalService`, `OAuth2AuthorizationLocalService` | `getAccounts`<br/>`getAuthorizations`<br/>`getAutorizationDetails`<br/>`getCompanyIdByCustom`<br/>`getOAuthApplications` | None<br/>`long applicationDetailId, RenderRequest renderRequest`<br/>`long applicationDetailId, RenderRequest renderRequest`<br/>`String customer`<br/>`long companyId` | `List<String>`<br/>`List<OAuth2Authorization>`<br/>`Map<LocalDate,List<OAuth2Authorization>>`<br/>`Company`<br/>`List<OAuth2Application>` | Central utility service querying Liferay local services for company, account, and OAuth2 authorization details. |
+| `DataBean` | `nl.govcon.api.admin.bean` | None (Data Transfer Object) | `getApplicationName`<br/>`getCount`<br/>`getLastAccess` | None | `String`<br/>`int`<br/>`String` | Data bean wrapping application access statistics (Name, Count, Last Access). |
+| `NlGovconApiAdminPortletKeys` | `nl.govcon.api.admin.constants` | None | *None* | *None* | *None* | Defines portlet constant identifiers. |
+| `Util` | `nl.govcon.api.admin.constants` | Interface | `getCurrentDateFormat`<br/>`getDateDiff`<br/>`getDateHours`<br/>`getOauthApplicationId` | None<br/>`String givenDate`<br/>`String givenDate`<br/>`List<OAuth2Application> auth2Applications, String oauthName` | `String`<br/>`String`<br/>`String`<br/>`long` | Interface defining utility helper method signatures for date parsing and OAuth application lookup. |
+
+---
+
+## Module Configurations & Embedded Frontend
+
+The module includes language properties defining portlet titles and UI captions.
+
+| File Path | File Type | Environment | Keys Configured |
+| :--- | :--- | :--- | :--- |
+| `modules/govcon360/nl-govcon-api-admin/src/main/resources/content/Language.properties` | `PROPERTIES` | `COMMON` | `javax.portlet.title.nl_govcon_api_admin_NlGovconApiAdminPortlet`<br/>`nlgovconapiadmin.caption` |

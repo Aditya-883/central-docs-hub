@@ -15,36 +15,39 @@ Get award transactions by contract number.
 
 | Property | Value |
 | :--- | :--- |
-| **Authentication** | Required |
+| **Authentication** | Required (`Bearer Token`) |
 | **Base Path** | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
-| **Response Schema** | `DataList` |
 
-#### Parameters
+#### Query Parameters
 
-| Name | Location | Type | Required | Description |
+| Parameter | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `award_id` | query | string | **Yes** | Contract Number |
-| `page` | query | integer(int32) | No | Page number for pagination |
-| `limit` | query | integer(int32) | No | Number of records to return per page |
+| `award_id` | query | `string` | **Yes** | Contract Number |
+| `page` | query | `integer(int32)` | No | Page number for pagination |
+| `limit` | query | `integer(int32)` | No | Number of records per page |
 
-#### Response Example
+#### Response
+
+| Status | Type | Description |
+| :--- | :--- | :--- |
+| `200 OK` | `DataList` | Successful retrieval of award transaction history. |
+| `400 Bad Request` | `Error` | Missing or invalid `award_id` parameter. |
+| `401 Unauthorized` | `Error` | Authentication token is missing or expired. |
 
 ```json
 {
-  "status": "success",
-  "data": [
+  "page": 1,
+  "limit": 10,
+  "total": 1,
+  "items": [
     {
-      "transaction_id": "TXN-2023-001",
-      "award_id": "CONT-98765-A",
-      "transaction_date": "2023-10-15",
+      "transaction_id": "TXN-987654321",
+      "award_id": "CONT-2023-001",
+      "action_date": "2023-10-15",
+      "transaction_type": "Modification",
       "amount": 150000.00,
-      "description": "Obligation modification for additional scope"
+      "description": "Incremental funding addition."
     }
-  ],
-  "meta": {
-    "page": 1,
-    "limit": 10,
-    "total": 1
-  }
+  ]
 }
 ```

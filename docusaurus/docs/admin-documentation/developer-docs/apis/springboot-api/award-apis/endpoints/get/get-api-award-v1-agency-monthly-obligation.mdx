@@ -13,50 +13,42 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-
 
 Get monthly obligation (PG) by agency org key.
 
-#### Authentication
-- **Required:** `true`
+- **Authentication:** Required (`true`)
+- **Controller / Tag:** Award APIs
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `org_key` | query | `integer(int64)` | Yes | Agency organization key |
-| `agency_type` | query | `string` | Yes | Type of the agency |
-| `agency_tier` | query | `string` | Yes | Tier level of the agency |
-| `year_group` | query | `string` | Yes | Year grouping for obligations |
+| `org_key` | query | integer(int64) | Yes | Organization key for the agency |
+| `agency_type` | query | string | Yes | Type of the agency |
+| `agency_tier` | query | string | Yes | Tier level of the agency |
+| `year_group` | query | string | Yes | Year group filter |
 
-#### Response Schema
-`Wrapper`
+#### Response
+
+- **Schema:** `Wrapper`
 
 ```json
 {
-  "status": "success",
-  "code": 200,
-  "message": "Monthly obligation data retrieved successfully",
+  "success": true,
+  "status": 200,
+  "message": "Successfully retrieved agency monthly obligation data.",
   "data": {
     "org_key": 12345,
-    "agency_type": "Federal",
+    "agency_type": "CFO",
     "agency_tier": "Tier 1",
-    "year_group": "2023",
+    "year_group": "FY2023",
     "monthly_obligations": [
       {
-        "month": "2023-10",
-        "obligation_amount": 1500000.00
+        "month": "2022-10",
+        "obligation_amount": 15400000.00
       },
       {
-        "month": "2023-11",
-        "obligation_amount": 2300000.00
+        "month": "2022-11",
+        "obligation_amount": 18200000.00
       }
     ]
   }
 }
 ```
-
-#### Error Codes
-
-| Status Code | Description |
-| :--- | :--- |
-| `400` | Bad Request - Missing or invalid query parameters |
-| `401` | Unauthorized - Authentication token is missing or invalid |
-| `404` | Not Found - Agency org key does not exist |
-| `500` | Internal Server Error - An unexpected error occurred |

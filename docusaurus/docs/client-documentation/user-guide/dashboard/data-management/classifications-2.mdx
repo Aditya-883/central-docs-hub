@@ -2,24 +2,39 @@
 id: "classifications-2"
 title: "Classifications (2)"
 sidebar_position: 26
-description: "Documentation for Classifications (2)."
+description: "View and filter industry classification codes associated with a vendor profile."
 ---
+
+The Classifications page displays industry classification codes, such as North American Industry Classification System (NAICS) and Product and Service Code (PSC) entries, associated with a vendor profile. Access this page by navigating to **Vendors** or your [Dashboard](./dashboard.mdx), selecting a vendor record, and expanding **Spending Insights → Classifications** from the left sidebar.
 
 ![Classifications (2)](/img/client/068-data-sidebar-classifications-screenshot.png)
 
-The Classifications page allows you to examine the North American Industry Classification System (NAICS) and Product and Service Code (PSC) details associated with a vendor. Access this view by selecting a vendor from [Vendors](../market-intel/vendors.mdx) and navigating to **Spending Insights → Classifications** in the left sidebar.
-
 ## Vendor classification details
 
-The top portion of the page provides a summary card displaying the vendor's identifying metadata, including its **Cage Code**, **UEI**, **Primary NAICS**, physical **Address**, **Business Type**, **Subsidiaries**, and external **Links**. 
+The page is organized into distinct header and sub-navigation sections to help you analyze a company's federal contracting footprint.
 
-## Industry classification tabs
+### Vendor header summary
+The top banner displays core organizational metadata for the selected vendor:
+- **Cage Code**: The vendor's assigned CAGE identifier.
+- **UEI**: The Unique Entity Identifier.
+- **Primary NAICS**: The primary industry classification code.
+- **Address**: The physical headquarters location.
+- **Business Type**: Socio-economic categories and business structures (e.g., Service-Disabled Veteran-Owned Business, For Profit Organization).
+- **Recipient/Parent**: Quick link to view corporate subsidiaries and parent structures.
+- **Links**: External corporate website link.
 
-Use the toggle buttons on the right side of the main section to switch between classification frameworks:
+### Classification tabs
+Use the toggle buttons in the main content area to switch between classification frameworks:
+- **NAICS**: Displays the North American Industry Classification System codes and associated metrics.
+- **PSC**: Displays Product and Service Code classifications for products and services provided.
 
-| Tab / Control | Description |
-| --- | --- |
-| **NAICS** | Displays industry classification codes and titles associated with the vendor's federal contracts and capabilities. |
-| **PSC** | Displays Product and Service Codes identifying specific goods and services provided by the vendor. |
+## Filtering and searching classifications
 
-If no records match the criteria, a **No results were found** message appears. You can refine your search using the search bar and filter controls located above the data table.
+You can narrow down large sets of classification records using the built-in search and filtering tools:
+
+| Control | Description |
+| :--- | :--- |
+| **Search Bar** | Type keywords, NAICS codes, or titles to instantly filter the table. |
+| **Suggested Filters** | Select pre-configured filter logic from the dropdown menu. |
+| **Saved & Shared Filters** | Apply previously saved filter sets or load shared configurations. |
+| **Export** | Export current table records using export radio buttons and file options. |

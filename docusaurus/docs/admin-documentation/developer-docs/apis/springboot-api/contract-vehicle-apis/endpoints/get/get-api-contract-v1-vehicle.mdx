@@ -23,7 +23,7 @@ Fetch IDV Group details for a given group key.
 This endpoint requires authentication (`auth_required: true`).
 :::
 
-#### Query Parameters
+#### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
@@ -31,15 +31,20 @@ This endpoint requires authentication (`auth_required: true`).
 
 #### Response
 
-| Status | Description | Schema |
-| :--- | :--- | :--- |
-| `200` | Successful response | `DataList` |
-| `400` | Invalid group key | `String` |
-| `500` | Internal server error | `String` |
+`DataList`
 
 ```json
 {
-  "status": "success",
-  "data": []
+  "data": [
+    {
+      "idv_group": "string",
+      "details": {}
+    }
+  ]
 }
 ```
+
+#### Error Codes
+
+- `400`: Invalid group key
+- `500`: Internal server error

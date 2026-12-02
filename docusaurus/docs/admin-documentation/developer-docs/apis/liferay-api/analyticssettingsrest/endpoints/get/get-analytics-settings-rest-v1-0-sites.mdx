@@ -2,7 +2,7 @@
 id: "get-analytics-settings-rest-v1-0-sites"
 title: "GET /analytics-settings-rest/v1.0/sites"
 sidebar_position: 14
-description: "Retrieve a paginated list of sites using the Analytics Settings REST API."
+description: "Retrieve a paginated list of sites via the AnalyticsSettingsRest API."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
@@ -17,11 +17,11 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticsse
 
 ### GET `/analytics-settings-rest/v1.0/sites`
 
-Retrieves a paginated list of sites based on search keywords, pagination parameters, and sorting criteria.
+Retrieves a paginated list of sites.
 
-#### Authentication
-- **Required**: `true`
-- **Type**: Bearer Token / API Authentication
+- **Summary**: `[Site] AnalyticsSettingsRest.v1.0.getSitesPage`
+- **Controller/Tag**: `AnalyticsSettingsRest`
+- **Authentication**: Required (`true`)
 
 #### Parameters
 
@@ -30,31 +30,23 @@ Retrieves a paginated list of sites based on search keywords, pagination paramet
 | `keywords` | query | string | No | Search keywords to filter sites |
 | `page` | query | string | No | Page number for pagination |
 | `pageSize` | query | string | No | Number of items per page |
-| `sort` | query | string | No | Sorting criteria for the results |
+| `sort` | query | string | No | Sorting criteria |
 
-#### Response
+#### Response Schema
 
-- **Schema**: `AnalyticsSettingsRest.v1.0.PageSite`
+`AnalyticsSettingsRest.v1.0.PageSite`
 
 ```json
 {
+  "page": 1,
+  "pageSize": 20,
+  "totalCount": 1,
   "items": [
     {
       "id": "12345",
-      "name": "Example Site",
-      "siteKey": "example-site"
+      "name": "Default Site",
+      "description": "Default Liferay site"
     }
-  ],
-  "page": 1,
-  "pageSize": 20,
-  "totalCount": 1
+  ]
 }
 ```
-
-#### Error Codes
-
-| Code | Description |
-| :--- | :--- |
-| `401` | Unauthorized - Authentication token is missing or invalid. |
-| `403` | Forbidden - Insufficient permissions to access site analytics settings. |
-| `500` | Internal Server Error - An unexpected error occurred on the server. |

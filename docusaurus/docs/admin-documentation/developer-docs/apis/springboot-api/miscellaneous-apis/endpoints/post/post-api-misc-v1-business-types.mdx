@@ -30,21 +30,21 @@ Fetches a list of all unique business types of vendors.
 
 #### Response
 
-- **Schema:** `DataList`
+| Status | Schema | Description |
+| :--- | :--- | :--- |
+| `200 OK` | `DataList` | Successful retrieval of business types. |
+| `500 Internal Server Error` | - | Internal server error. |
 
 ```json
 {
   "content": [
     "Small Business",
     "Woman-Owned Small Business",
-    "HubZone Business"
+    "Veteran-Owned Small Business"
   ],
   "page": 1,
   "limit": 10,
-  "totalElements": 3
+  "totalElements": 3,
+  "totalPages": 1
 }
 ```
-
-#### Error Codes
-
-- `500: Internal server error`

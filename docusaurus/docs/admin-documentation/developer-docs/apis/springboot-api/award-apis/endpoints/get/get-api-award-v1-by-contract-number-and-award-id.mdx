@@ -17,36 +17,40 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-
 
 ### GET `/api/award/v1/by-contract-number-and-award-id`
 
+Get award detail by contract number and award id.
+
 Fetch full award details for a specific contract number and award id.
+
+#### Authentication
+- Authentication is required (`auth_required: true`).
 
 #### Parameters
 
-| Name | Location | Type | Required | Description |
+| Parameter | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `contract-number` | query | string | Yes | Contract Number |
 | `award-id` | query | string | Yes | Award Id |
 
 #### Response
 
-| Status | Type | Description |
-| :--- | :--- | :--- |
-| `200 OK` | `Wrapper` | Successful retrieval of award details. |
+- **Type:** `Wrapper`
 
 ```json
 {
   "status": "success",
   "data": {
-    "contractNumber": "GS00F000AA",
-    "awardId": "12345678",
-    "vendorName": "ACME Corporation",
-    "totalValue": 1500000.00
+    "contractNumber": "SAMPLE-CONTRACT-123",
+    "awardId": "AWARD-ID-456",
+    "awardDetails": {
+      "title": "Sample Award",
+      "agency": "Sample Agency",
+      "amount": 1000000.00
+    }
   }
 }
 ```
 
 #### Error Codes
 
-| Code | Description |
-| :--- | :--- |
-| `400` | Missing or invalid PIID |
-| `500` | Server error |
+- `400`: Missing or invalid PIID
+- `500`: Server error

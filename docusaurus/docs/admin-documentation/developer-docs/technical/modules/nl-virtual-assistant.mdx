@@ -1,0 +1,107 @@
+---
+id: "nl-virtual-assistant"
+title: "nl-virtual-assistant"
+sidebar_position: 31
+description: "Documentation for nl-virtual-assistant."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Dependencies
+
+The `nl-virtual-assistant` module is a Liferay OSGi backend module located at `modules/virtual-assistant/nl-virtual-assistant`. It provides headless REST APIs under the `/api` namespace for managing global JavaScript attachments and automated widget page creation. It integrates tightly with Liferay's layout, group, and client extension subsystems.
+
+```mermaid
+flowchart TD
+    subgraph Client["Client / Frontend"]
+        UI["React Frontend / Client Extensions"]
+    end
+
+    subgraph OSGi["Liferay OSGi Container"]
+        subgraph REST["REST Endpoints"]
+            GJ["GlobalJSResourceImpl"]
+            PR["PagesResourceImpl"]
+        end
+        
+        subgraph Sec["Security"]
+            LPC["LiberalPermissionChecker"]
+        end
+
+        subgraph Liferay["Liferay Core Services"]
+            LLS["LayoutLocalService"]
+            CER["ClientExtensionEntryRelLocalService"]
+            GLS["GroupLocalService"]
+        end
+    end
+
+    UI -->|"HTTP REST API"| GJ
+    UI -->|"HTTP REST API"| PR
+    GJ --> LPC
+    PR --> LPC
+    GJ --> LLS
+    GJ --> CER
+    GJ --> GLS
+    PR --> LLS
+    PR --> CER
+    PR --> GLS
+```
+
+### Module Specifications & Configuration Files
+
+| File Path | File Type | Purpose & Scope |
+| :--- | :--- | :--- |
+| `modules/virtual-assistant/nl-virtual-assistant/nl-virtual-assistant-impl/gradle.properties` | PROPERTIES | Defines tool versions including `com.liferay.portal.tools.rest.builder.version`. |
+| `modules/virtual-assistant/nl-virtual-assistant/nl-virtual-assistant-impl/rest-config.yaml` | YAML | Configures REST Builder package paths (`apiPackagePath`), application base URI, and generator settings. |
+| `modules/virtual-assistant/nl-virtual-assistant/nl-virtual-assistant-impl/rest-openapi.yaml` | YAML | OpenAPI 3.0 specification defining `/api/sites/{siteId}/global-js` endpoints and DTO mappings. |
+| `modules/virtual-assistant/nl-virtual-assistant/nl-virtual-assistant-impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/global-js.properties` | PROPERTIES | OSGi JAX-RS application selectors and resource registration for Global JS. |
+| `modules/virtual-assistant/nl-virtual-assistant/nl-virtual-assistant-impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/openapi.properties` | PROPERTIES | OpenAPI endpoint exposure and resource path bindings. |
+| `modules/virtual-assistant/nl-virtual-assistant/nl-virtual-assistant-impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/pages.properties` | PROPERTIES | OSGi JAX-RS application selectors and resource registration for Pages. |
+
+---
+
+## Class & Method Reference
+
+The module contains custom resource implementations and custom permission checking logic to support virtual assistant deployment operations.
+
+| Class | Package / Annotations | Relationships (Extends / Implements / @Reference DI) | Method | Input Parameters | Return Type | Description & Dependencies |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `GlobalJSResourceImpl` | `com.nl.products.ai.chat.rest.internal.resource.v1_0`<br/>`@Component` | Extends: `BaseGlobalJSResourceImpl`<br/>Injected: `LayoutLocalService`, `ClientExtensionEntryRelLocalService`, `GroupLocalService` | `putGlobalJSForSite` | `Long siteId`, `GlobalJSRequest body` | `AttachResult` | Attaches global JS to a site level container. |
+| `GlobalJSResourceImpl` | `com.nl.products.ai.chat.rest.internal.resource.v1_0`<br/>`@Component` | Extends: `BaseGlobalJSResourceImpl`<br/>Injected: `LayoutLocalService`, `ClientExtensionEntryRelLocalService`, `GroupLocalService` | `putGlobalJSForPage` | `Long siteId`, `Long layoutId`, `GlobalJSRequest body` | `AttachResult` | Attaches global JS to a specific page layout. |
+| `GlobalJSResourceImpl` | `com.nl.products.ai.chat.rest.internal.resource.v1_0`<br/>`@Component` | Extends: `BaseGlobalJSResourceImpl`<br/>Injected: `LayoutLocalService`, `ClientExtensionEntryRelLocalService`, `GroupLocalService` | `resolveLayout` | `long siteId`, `long layoutId` | `Layout` | Resolves and validates layout existence within a site. |
+| `GlobalJSResourceImpl` | `com.nl.products.ai.chat.rest.internal.resource.v1_0`<br/>`@Component` | Extends: `BaseGlobalJSResourceImpl`<br/>Injected: `LayoutLocalService`, `ClientExtensionEntryRelLocalService`, `GroupLocalService` | `_upsertGlobalJSRel` | `long userId`, `long groupId`, `long classNameId`, `long classPK`, `String ceeERC`, `Object loadType`, `Object scriptLocation`, `ServiceContext sc` | `UpsertResult` | Internal upsert helper linking client extension entries to layouts/sites. |
+| `PagesResourceImpl` | `com.nl.products.ai.chat.rest.internal.resource.v1_0`<br/>`@Component` | Extends: `BasePagesResourceImpl`<br/>Injected: `LayoutLocalService`, `ClientExtensionEntryRelLocalService`, `GroupLocalService` | `postCreateWidgetPage` | `Long siteId`, `CreateWidgetPageRequest body` | `PageResult` | Creates a new widget page configured with virtual assistant client extensions. |
+| `PagesResourceImpl` | `com.nl.products.ai.chat.rest.internal.resource.v1_0`<br/>`@Component` | Extends: `BasePagesResourceImpl`<br/>Injected: `LayoutLocalService`, `ClientExtensionEntryRelLocalService`, `GroupLocalService` | `_applyPortletChangesWithRetry` | `long plid`, `Consumer<LayoutTypePortlet> mutator` | `Layout` | Applies layout portlet configurations with retry logic. |
+| `LiberalPermissionChecker` | `com.nl.products.ai.chat.rest.internal.security.permission` | Implements: `PermissionChecker`<br/>Constructor: `User user` | `hasOwnerPermission` | `long companyId`, `String name`, `long primKey`, `long ownerId`, `String actionId` | `boolean` | Custom permission checker that relaxes strict permission barriers for automated API requests. |
+| `LiberalPermissionChecker` | `com.nl.products.ai.chat.rest.internal.security.permission` | Implements: `PermissionChecker`<br/>Constructor: `User user` | `getRoleIds` | `long userId`, `long groupId` | `long[]` | Returns user role IDs for the permission context. |
+
+---
+
+## API Contracts & DTO Models
+
+The module defines REST API contracts using Liferay REST Builder, producing client-accessible endpoints and strongly typed DTOs.
+
+### API Contracts
+- **`GlobalJSResource`**: Manages global JavaScript and client extension relations for sites and pages.
+- **`PagesResource`**: Handles creation and configuration of widget pages for virtual assistant widgets.
+
+### DTO Models
+- **`AttachResult`**: Represents the outcome of a global JS or client extension attachment operation.
+- **`CreateWidgetPageRequest`**: Payload containing parameters required to provision a new widget page.
+- **`GlobalJSRequest`**: Payload defining script location, load types, and client extension Entry Reference Codes (ERC).
+- **`PageResult`**: Details of the created page, including layout ID, friendly URL, and status.
+
+---
+
+## Module Configurations & OSGi Properties
+
+OSGi component properties configure JAX-RS application selectors and OpenAPI documentation endpoints.
+
+```ini
+api.version=v1_0
+osgi.jaxrs.application.select=(osgi.jaxrs.name=Liferay.REST)
+osgi.jaxrs.resource=true
+openapi.resource=true
+openapi.resource.path=/v1_0/openapi.json
+```

@@ -1,0 +1,58 @@
+---
+id: "nl-cookie-banner-web"
+title: "nl-cookie-banner-web"
+sidebar_position: 30
+description: "Detailed architecture and class reference for the nl-cookie-banner-web OSGi fragment module."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Dependencies
+
+The `nl-cookie-banner-web` module is an OSGi fragment designed to extend and override resource bundles and web capabilities within Liferay DXP for the cookie consent management system. It injects localized language properties and custom resource loading routines into the runtime environment without altering core Liferay bundles directly.
+
+```mermaid
+flowchart TD
+    subgraph LiferayPortal["Liferay DXP Runtime"]
+        Core["Core Portal Web"]
+    end
+
+    subgraph CookieModule["modules/osgi-fragments/nl-cookie-banner-web"]
+        BundleLoader["CookieWebResourceBundleLoader.java"]
+        LangProps["Language.properties"]
+    end
+
+    BundleLoader -->|"implements & delegates to"| Core
+    BundleLoader -->|"loads keys"| LangProps
+    CookieModule -->|"fragments"| Core
+```
+
+### Module Configuration & Build Parameters
+
+| Parameter / Configuration | Value / Scope | Description |
+|---------------------------|---------------|-------------|
+| **Module Path** | `modules/osgi-fragments/nl-cookie-banner-web` | Relative path to the OSGi fragment module within the repository. |
+| **Domain & Category** | `osgi-fragments` / `modules-detail` | Categorized under Liferay OSGi fragments for frontend web integration. |
+| **Component Count** | 1 Custom Class (`CookieWebResourceBundleLoader`) | Declared as an OSGi `@Component` providing custom resource bundle loading. |
+
+---
+
+## Class & Method Reference
+
+The module contains a single custom Java class that manages localized bundle loading for cookie consent categories.
+
+| Class | Package / Annotations | Relationships (Extends / Implements / @Reference DI) | Method | Input Parameters | Return Type | Description & Dependencies |
+|-----------------------------------|--------------------------------------------------------|--------------------------------------------------------|----------------|------------------|-----------------------------|-------------------------------------------------------------------------------------------------------------------------|
+| `CookieWebResourceBundleLoader` | `nl.cookie.banner.web`<br />`@Component` | **Implements:** `ResourceBundleLoader`<br />**Injected Service:** `ResourceBundleLoader _targetResourceBundleLoader` | `loadResourceBundle` | `Locale locale` | `ResourceBundle` | Intercepts resource bundle requests for the cookie banner and resolves localized strings from the embedded properties file. |
+
+---
+
+## Module Configurations & Embedded Frontend
+
+The module packages localization strings corresponding to various cookie consent levels (necessary, functional, performance, personalization) as well as action verbs (accept, decline, customize, confirm).
+
+| File Path | File Type | Environment | Key Subsets / Managed Properties |
+|---------------------------------------------------------------------------|-----------|-------------|-------------------------------------------------------------------------------------------------------------------------|
+| `modules/osgi-fragments/nl-cookie-banner-web/src/main/resources/content/Language.properties` | PROPERTIES | COMMON | `accept-all`, `confirm`, `cookies-title[CONSENT_TYPE_FUNCTIONAL]`, `cookies-title[CONSENT_TYPE_NECESSARY]`, `cookies-title[CONSENT_TYPE_PERFORMANCE]`, `cookies-title[CONSENT_TYPE_PERSONALIZATION]`, `customize`, `decline-all`, `reject-all`, `save-preferences` |

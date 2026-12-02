@@ -1,0 +1,73 @@
+---
+id: "nl-analytics"
+title: "nl-analytics"
+sidebar_position: 4
+description: "Documentation for nl-analytics."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Dependencies
+
+The `nl-analytics` module (`modules/common/nl-analytics`) is a Liferay OSGi component designed to inject analytics and Google Tag Manager (GTM) tracking scripts dynamically into portal pages. It extends Liferay's dynamic include mechanism (`BaseDynamicInclude`) to inject tracking code into the page lifecycle based on instance-level and site-level configurations.
+
+```mermaid
+flowchart TD
+    subgraph Portal["Liferay Portal Lifecycle"]
+        Req["HTTP Request"] --> DI["DynamicIncludeRegistry"]
+    end
+
+    subgraph Module["modules/common/nl-analytics"]
+        DI --> NA["NlAnalytics (BaseDynamicInclude)"]
+        NA --> CP["ConfigurationProvider"]
+        NA --> IC["NlAnalyticsInstanceConfiguration"]
+        NA --> SC["NlAnalyticsSiteConfiguration"]
+        NA --> Const["NlAnalyticsConstants"]
+    end
+
+    Module --> LP["Language.properties"]
+```
+
+### Module Specifications & Configuration Files
+
+| Property / Artifact | Specification | Description |
+| :--- | :--- | :--- |
+| **Module Path** | `modules/common/nl-analytics` | Root directory for the OSGi module. |
+| **Domain** | `common` | Shared infrastructure category across portal implementations. |
+| **Language Resource** | `src/main/resources/content/Language.properties` | Defines localization keys for configuration labels and descriptions (`enabled`, `gtm-enabled`, `gtm-id`, `gtm-script-html`, etc.). |
+
+---
+
+## Class & Method Reference
+
+The module contains 4 custom classes/interfaces handling dynamic script injection and OSGi metatype configurations.
+
+| Class | Package / Annotations | Relationships (Extends / Implements / @Reference DI) | Method | Input Parameters | Return Type | Description & Dependencies |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `NlAnalytics` | `nl.analytics`<br/>`@Component` | **Extends:** `BaseDynamicInclude`<br/>**Injected Services:** `ConfigurationProvider _configurationProvider` | `_debug`<br/>`_getEscapedGtmId`<br/>`_getGroupConfiguration`<br/>`_getInstanceConfiguration`<br/>`include`<br/>`register`<br/> | `String message`<br/>`NlAnalyticsSiteConfiguration config`<br/>`long groupId`<br/>`ThemeDisplay themeDisplay`<br/>`HttpServletRequest request, HttpServletResponse response, String key`<br/>`DynamicIncludeRegistry dynamicIncludeRegistry` | `void`<br/>`String`<br/>`NlAnalyticsSiteConfiguration`<br/>`String`<br/>`void`<br/>`void` | Core dynamic include service that evaluates site/instance toggles and injects GTM scripts into portal responses.<br/>**Dependencies:** `NlAnalyticsInstanceConfiguration`, `NlAnalyticsSiteConfiguration`, `NlAnalyticsConstants` |
+| `NlAnalyticsInstanceConfiguration` | `nl.analytics.configuration`<br/>`@ExtendedObjectClassDefinition`, `@Meta.OCD` | **Type:** Interface | `enabled`<br/>`gtmScriptHtml` | None | `boolean`<br/>`String` | Defines instance-level OSGi configuration metadata for global analytics toggles and script markup. |
+| `NlAnalyticsSiteConfiguration` | `nl.analytics.configuration`<br/>`@ExtendedObjectClassDefinition`, `@Meta.OCD` | **Type:** Interface | `gtmEnabled`<br/>`gtmId` | None | `boolean`<br/>`String` | Defines site-level (Group scope) OSGi configuration metadata for Google Tag Manager tracking IDs. |
+| `NlAnalyticsConstants` | `nl.analytics.constants` | **Type:** Class (Constants Container) | *Constructor* | None | None | Centralized constants container for bundle keys and configuration identifiers. |
+
+---
+
+## Module Configurations & Embedded Frontend
+
+The module relies on localized property definitions to label configuration fields correctly in the Liferay System Settings and Site Settings panels.
+
+### `Language.properties` Keys
+
+```properties
+enabled=Enabled
+gtm-enabled=Google Tag Manager Enabled
+gtm-enabled-desc=Enable or disable Google Tag Manager tracking for this site.
+gtm-id=Google Tag Manager ID
+gtm-id-desc=Enter the GTM container ID (e.g. GTM-XXXXXXX).
+gtm-script-html=GTM Script HTML
+gtm-script-html-desc=Custom HTML snippet for Google Tag Manager injection.
+nl-analytics-configuration=Analytics Configuration
+nl-analytics-global-enabled-desc=Globally enable or disable analytics script injection.
+nl-analytics-instance-configuration=Analytics Instance Configuration
+```

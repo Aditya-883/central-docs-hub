@@ -2,7 +2,7 @@
 id: "post-api-award-v1-subawards"
 title: "POST /api/award/v1/subawards"
 sidebar_position: 2
-description: "Search subawards (PG)"
+description: "Search subawards (PG) endpoint for the GovCon API."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
@@ -11,48 +11,49 @@ Back to [Method Overview](./post-overview.mdx) | [API Overview](../../award-apis
 
 ### POST `/api/award/v1/subawards`
 
-Search subawards (PG)
+Search subawards (PG).
 
 | Property | Value |
 | :--- | :--- |
 | **Method** | `POST` |
 | **Path** | `/api/award/v1/subawards` |
 | **Authentication** | Required (`true`) |
-| **Controller / Tag** | `Award APIs` |
-| **Request Schema** | `SubAwardInput` |
+| **Controller / Tag** | Award APIs |
+| **Request Body Schema** | `SubAwardInput` |
 | **Response Schema** | `DataList` |
 
 #### Query Parameters
 
-| Parameter | Location | Type | Required | Description |
+| Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `page` | query | integer(int32) | Yes | Page number |
-| `limit` | query | integer(int32) | Yes | Items per page |
+| `page` | `query` | integer(int32) | Yes | Page number |
+| `limit` | `query` | integer(int32) | Yes | Items per page |
 
 #### Request Body (`SubAwardInput`)
 
 ```json
 {
-  "award_id": "string",
-  "recipient_name": "string",
-  "min_amount": 0.0,
-  "max_amount": 0.0
+  "awardId": "string",
+  "recipientName": "string",
+  "minAmount": 0,
+  "maxAmount": 0
 }
 ```
 
-#### Response Example (`DataList`)
+#### Response (`DataList`)
 
 ```json
 {
-  "total": 1,
   "page": 1,
   "limit": 10,
+  "total": 1,
   "items": [
     {
-      "subaward_id": "sub-100-2023",
-      "award_id": "awd-500-2023",
-      "recipient_name": "Acme Technologies LLC",
-      "amount": 150000.00
+      "subAwardId": "sub-12345",
+      "awardId": "awd-98765",
+      "recipientName": "Acme Subcontracting LLC",
+      "amount": 50000.00,
+      "date": "2023-10-15"
     }
   ]
 }

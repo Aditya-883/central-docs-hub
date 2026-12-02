@@ -2,31 +2,49 @@
 id: "vendors"
 title: "Vendors"
 sidebar_position: 13
-description: "Explore and search government contracting vendor profiles, parent organizations, business types, and market data."
+description: "Explore and filter government contracting vendors and supplier records."
 ---
-
-The Vendors page allows you to search, filter, and analyze government contracting vendors, parent organizations, business types, and market intelligence data. Access this page via **Explore → Vendors**.
 
 ![Vendors](/img/public/027-vendors-govcon-360-public-site-liferay-screenshot.png)
 
-## Searching and filtering vendors
+The Vendors page allows you to search, filter, and analyze government contracting vendors and recipient organizations. You can access this page under the [Explore](./lead-prospector.mdx) section to examine supplier profiles, parent companies, business classifications, and market intelligence data.
 
-Use the search bar and filter controls at the top of the page to narrow down the vendor database. 
+## Searching and filtering vendor data
 
-1. Click **Keyword** or use the search field to enter search terms like recipient names, business type codes, parent legal business names, or cities.
-2. Click **Filter** to open advanced criteria options, select match operators such as **Contains**, **Starting**, **Ending**, or **Exact match**, and click **Apply**.
-3. Use **Save Filter** or **Manage Saved Filters** to store frequently used search criteria for future sessions.
+Use the search bar and filter controls at the top of the page to narrow down the vendor database.
 
-## Vendor data columns
+| Control | Description |
+| --- | --- |
+| **Type Keyword** | Enter general keywords to search across vendor records. |
+| **Type Recipient Name, Business Type Codes, Parent Legal Business Name, City** | Filter records by specific recipient names, business codes, parent organizations, or locations. |
+| Operator dropdown (**Contains**, **Starting**, **Ending**, **Exact match**) | Define how the system evaluates your search input. |
+| **Apply** | Executes your keyword or filter criteria against the database. |
+| **Add Clause** | Adds advanced rule clauses to refine complex filter criteria. |
+| **Save Filter** | Saves your current filter configuration for future use. |
+| **Manage Saved Filters** | View, edit, or delete previously saved filter sets. |
 
-The vendor data table organizes contractor records across multiple columns.
+## Vendor data table
+
+The main table displays matching vendor records across several data columns. You can sort columns or switch between view modes using **List View**, **Card**, **Chart View**, and **Map View**.
 
 | Column Header | Description |
 | --- | --- |
 | **Recipient** | Organization or entity receiving the award or contract. |
-| **Parent Recipient** | Legal name of the recipient's parent organization or company. |
-| **Business Type** | Classification codes and socioeconomic categories associated with the vendor. |
-| **Top 5 Prime Customer** | Primary government agencies awarding contracts to the vendor. |
-| **Top 5 CM Market** | Core category management markets where the vendor operates. |
-
-You can also explore related intelligence datasets such as [Awards](./awards.mdx), [Solicitations](./solicitations.mdx), [Contracts](./contracts.mdx), and [Agencies](./agencies.mdx).
+| **Parent Recipient** | Legal name of the recipient’s parent organization or company. |
+| **Business Type** | Socio-economic classifications and business categories. |
+| **Top 5 Prime Customer** | Primary government customer agencies for the vendor. |
+| **Top 5 CM Market** | Top contract marketplace or commodity categories. |
+| **Vendor Name** | Full legal name of the vendor entity. |
+| **UEI** | Unique Entity Identifier. |
+| **CAGE Code** | Commercial and Government Entity code. |
+| **DUNS** | Dun & Bradstreet number. |
+| **Last Full FY Obligations** | Total financial obligations from the last full fiscal year. |
+| **Total Transactions** | Total count of recorded transactions. |
+| **Location / City** | Geographic location of the vendor. |
+| **Top 5 NAICS** | Top North American Industry Classification System codes. |
+| **Top 5 Contract Vehicles** | Primary contracting vehicles utilized. |
+| **Total Awards Value** | Cumulative monetary value of awards received. |
+| **Last FY Awards Obligation** | Award obligations from the most recent fiscal year. |
+| **Total Subawards Value** | Cumulative monetary value of subawards. |
+| **Last FY Subawards Obligation** | Subaward obligations from the most recent fiscal year. |
+| **Primary NAICS** | Primary industry classification code. |

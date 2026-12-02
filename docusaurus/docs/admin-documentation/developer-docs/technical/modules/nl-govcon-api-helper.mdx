@@ -1,0 +1,71 @@
+---
+id: "nl-govcon-api-helper"
+title: "nl-govcon-api-helper"
+sidebar_position: 20
+description: "Backend module reference for nl-govcon-api-helper providing API gateway integration, OSGi configuration, and global fragment context contribution."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Dependencies
+
+The `nl-govcon-api-helper` module is a core backend OSGi module within the Liferay workspace under `modules/govcon360/nl-govcon-api-helper`. It handles API gateway communication, secure credential and endpoint resolution via Liferay's configuration framework, and injects runtime API helpers into Liferay's FreeMarker and fragment rendering engine via template context contributors.
+
+```mermaid
+flowchart TD
+    subgraph OSGi["Liferay OSGi Runtime"]
+        CFG["APIGatewayConfiguration<br/>(Meta.OCD)"] --> UTL["NLGovConAPIGatewayHelperUtil<br/>(@Component)"]
+        UTL --> TCC["GlobalFragmentContextContributor<br/>(TemplateContextContributor)"]
+        TCC --> LFR["Liferay Fragments & Templates"]
+    end
+    subgraph Gateway["External API Gateway"]
+        UTL -->|"OAuth2 Token / HTTP Calls"| API["API Gateway Endpoints"]
+    end
+```
+
+### Module Structure & Build Specifications
+
+- **Location:** `modules/govcon360/nl-govcon-api-helper`
+- **Build System:** Gradle (OSGi bundle via Liferay workspace plugins)
+- **Primary Packages:** 
+  - `nl.govcon.api.helper`
+  - `nl.govcon.api.helper.configuration`
+  - `nl.govcon.api.helper.context.contributor`
+
+---
+
+## Class & Method Reference
+
+The module contains 3 custom Java classes defining configuration definitions, utility services, and template context injection.
+
+| Class | Package / Annotations | Relationships (Extends / Implements / @Reference DI) | Method | Input Parameters | Return Type | Description & Dependencies |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `APIGatewayConfiguration` | `nl.govcon.api.helper.configuration`<br/>`@ExtendedObjectClassDefinition`<br/>`@Meta.OCD` | None (Interface) | `getAccessTokenUrl` | None | `String` | Retrieves OAuth2 access token URL configuration key. |
+| | | | `getBaseURL` | None | `String` | Retrieves API gateway base URL configuration key. |
+| | | | `getClientId` | None | `String` | Retrieves OAuth2 client identifier. |
+| | | | `getClientSecret` | None | `String` | Retrieves OAuth2 client secret. |
+| | | | `getGrantType` | None | `String` | Retrieves OAuth2 grant type. |
+| | | | `getScope` | None | `String` | Retrieves OAuth2 scope configuration. |
+| `GlobalFragmentContextContributor` | `nl.govcon.api.helper.context.contributor`<br/>`@Component` | Implements `TemplateContextContributor`<br/>Internal dependency: `nl.govcon.api.helper.NLGovConAPIGatewayHelperUtil` | `prepare` | `Map<String,Object> contextObjects`, `HttpServletRequest httpServletRequest` | `void` | Injects gateway helper utilities and token data into fragment and template execution contexts. |
+| `NLGovConAPIGatewayHelperUtil` | `nl.govcon.api.helper`<br/>`@Component` | Internal dependency: `nl.govcon.api.helper.configuration.APIGatewayConfiguration` | `activate` | `Map<String,Object> properties` | `void` | Lifecycle handler triggered on `@Activate` and `@Modified` events to load OSGi configuration values. |
+| | | | `getBaseUrl` | None | `String` | Returns the configured API gateway base URL. |
+| | | | `getToken` | None | `String` | Requests and returns an active OAuth2 access token from the gateway. |
+
+---
+
+## Module Configurations & Embedded Frontend
+
+This backend OSGi module relies on type-safe configurations defined through `APIGatewayConfiguration` and Liferay System Settings.
+
+### Configuration Properties
+
+- **PID:** `nl.govcon.api.helper.configuration.APIGatewayConfiguration`
+- **Managed Properties:**
+  - `baseURL`: Root endpoint for downstream API requests.
+  - `accessTokenUrl`: OAuth2 token endpoint.
+  - `clientId`: Client identifier for gateway authentication.
+  - `clientSecret`: Client secret key (masked in system settings).
+  - `grantType`: Authentication grant type (e.g., `client_credentials`).
+  - `scope`: Authorized permission scopes.

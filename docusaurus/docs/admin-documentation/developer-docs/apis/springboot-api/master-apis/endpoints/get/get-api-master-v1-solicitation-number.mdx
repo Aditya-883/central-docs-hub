@@ -2,7 +2,7 @@
 id: "get-api-master-v1-solicitation-number"
 title: "GET /api/master/v1/solicitation-number"
 sidebar_position: 3
-description: "Retrieve Solicitation Number master list"
+description: "Retrieves the list of solicitation numbers with optional keyword filtering."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
@@ -19,27 +19,40 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis
 
 Retrieves the list of solicitation numbers. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all solicitation numbers are returned.
 
-#### Authentication
-- Required: `true`
-
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keyword` | `query` | string | Optional | Keyword-based searching string. |
-| `search_option` | `query` | string | Optional | Search strategy option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). |
+| `keyword` | query | string | No | Filter string to match solicitation numbers. |
+| `search_option` | query | string | No | Search matching mode (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
 
-#### Response
+#### Request Example
 
-- **Schema:** `Wrapper`
+```http
+GET /api/master/v1/solicitation-number?keyword=N00019&search_option=STARTS_WITH HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Authorization: Bearer <token>
+```
+
+#### Response Example
 
 ```json
 {
-  "status": "success",
+  "status": "SUCCESS",
+  "code": 200,
+  "message": "Solicitation numbers retrieved successfully.",
   "data": [
     {
-      "id": "12345",
-      "solicitationNumber": "FA8770-24-R-0001"
+      "id": "10492",
+      "solicitationNumber": "N0001923R0001",
+      "agency": "Department of the Navy",
+      "createdDate": "2023-10-01T08:00:00Z"
+    },
+    {
+      "id": "10493",
+      "solicitationNumber": "N0001923R0002",
+      "agency": "Department of the Navy",
+      "createdDate": "2023-10-02T08:00:00Z"
     }
   ]
 }
@@ -47,4 +60,6 @@ Retrieves the list of solicitation numbers. Supports optional keyword-based sear
 
 #### Error Codes
 
-- `500: Internal server error`
+| Code | Description |
+| :--- | :--- |
+| `500` | Internal server error |

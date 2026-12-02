@@ -2,7 +2,7 @@
 id: "get-api-contract-v1-vehicle-classification"
 title: "GET /api/contract/v1/vehicle/classification"
 sidebar_position: 4
-description: "Retrieve contract vehicle classification details via the GovCon API."
+description: "Retrieve contract vehicle classification details from the GovCon API."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../contract-vehicle-apis-overview.mdx)
@@ -19,35 +19,43 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../contract-ve
 
 Get contract vehicle classification.
 
-- **Authentication Required:** `true`
+- **Authentication Required:** Yes
+- **Controller / Tag:** `Contract Vehicle APIs`
+- **Response Schema:** `Wrapper`
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `idv_group` | query | string | true | contract key |
+| `idv_group` | query | string | Yes | contract key |
 
-#### Response
+#### Request Example
 
-- **Schema:** `Wrapper`
+```http
+GET /api/contract/v1/vehicle/classification?idv_group=SAMPLE_KEY HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Authorization: Bearer <token>
+```
+
+#### Response Example
 
 ```json
 {
-  "success": true,
+  "status": "success",
+  "code": 200,
   "data": {
-    "classification": "IDIQs",
-    "idv_group": "GS00F000CA",
-    "description": "Federal Supply Schedule contract classification"
-  },
-  "error": null
+    "classification": "Federal Supply Schedule",
+    "idv_group": "SAMPLE_KEY",
+    "description": "General Services Administration contract vehicle"
+  }
 }
 ```
 
 #### Error Codes
 
-| Code | Description |
+| Status Code | Description |
 | :--- | :--- |
-| `400 Bad Request` | Missing or invalid `idv_group` query parameter. |
-| `401 Unauthorized` | Missing or invalid authentication token. |
-| `404 Not Found` | Contract vehicle classification not found for the given key. |
-| `500 Internal Server Error` | An unexpected error occurred on the server. |
+| `400` | Bad Request - Missing or invalid `idv_group` query parameter. |
+| `401` | Unauthorized - Missing or expired authentication token. |
+| `404` | Not Found - Contract vehicle classification not found for the given key. |
+| `500` | Internal Server Error - An unexpected error occurred on the server. |

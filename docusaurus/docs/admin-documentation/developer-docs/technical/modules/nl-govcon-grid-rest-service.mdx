@@ -1,0 +1,97 @@
+---
+id: "nl-govcon-grid-rest-service"
+title: "nl-govcon-grid-rest-service"
+sidebar_position: 25
+description: "Detailed architecture, class references, and configuration guide for nl-govcon-grid-rest-service."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview & System Flow
+
+The `nl-govcon-grid-rest-service` module is a core backend service in the GovCon360 Liferay OSGi workspace. It delivers JAX-RS REST endpoints for grid management, dynamic column configuration, filtering, object entry retrieval, and fragment details. It bridges frontend React components/fragments with backend Liferay data layers and external datalake services.
+
+```mermaid
+flowchart TD
+    subgraph Liferay["Liferay Portal Runtime"]
+        Req["Incoming HTTP Request"] --> Router["JAX-RS Dispatcher"]
+        Router --> GM["GridManagementResourceImpl"]
+        Router --> FD["FragmentDetailsResourceImpl"]
+        
+        GM --> DLU["DatalakeServiceUtil & ObjectUtil"]
+        FD --> FC["FragmentConfiguration"]
+        
+        GM -.-> Perm["LiberalPermissionChecker"]
+        FC -.-> Cat["FragmentConfigurationCategory"]
+        FC -.-> Cont["FragmentTemplateContextContributor"]
+    end
+
+    subgraph External["Data & Services"]
+        DLU --> DL[("External Datalake")]
+    end
+
+    style Liferay fill:#f9f,stroke:#333,stroke-width:2px
+    style External fill:#bbf,stroke:#333,stroke-width:2px
+```
+
+---
+
+## Module Architecture & Dependencies
+
+This module resides at `modules/govcon360/nl-govcon-grid-rest-service`. It builds as a multi-project OSGi module containing API and implementation bundles, exposing versioned REST endpoints (`v1_0`).
+
+### Module Characteristics
+- **Type**: Liferay REST Builder OSGi Module
+- **API Contracts**: `FragmentDetailsResource`, `GridManagementResource`
+- **DTO Models**: `SavedFilter`
+- **Key Dependencies**: Liferay JAX-RS whiteboard, OSGi Declarative Services, Datalake utility libraries (`nl.govcon.datalake.util`).
+
+---
+
+## Class & Method Reference
+
+The module contains custom resource implementations, utility configuration definitions, template contributors, and security permission checkers.
+
+| Class | Package / Annotations | Relationships (Extends / Implements / @Reference DI) | Method | Input Parameters | Return Type | Description & Dependencies |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `FragmentDetailsResourceImpl` | `nl.govcon.grid.rest.service.internal.resource.v1_0`<br/>`@Component` | Extends `BaseFragmentDetailsResourceImpl`<br/>Depends on `FragmentConfiguration` | `activate` | `Map<String,Object> properties` | `void` | Initializes or updates component properties on activation/modification. |
+| `FragmentDetailsResourceImpl` | `nl.govcon.grid.rest.service.internal.resource.v1_0`<br/>`@Component` | Extends `BaseFragmentDetailsResourceImpl` | `getFragmentByName` | `String collectionName, String fragmentName` | `Object` | Fetches specific fragment configuration details by collection and fragment name. |
+| `GridManagementResourceImpl` | `nl.govcon.grid.rest.service.internal.resource.v1_0`<br/>`@Component` | Extends `BaseGridManagementResourceImpl`<br/>Injected: `FilterFactory<Predicate> _filterFactory`<br/>Depends on `DatalakeServiceUtil`, `ObjectUtil`, `SavedFilter` | `fetchGridColumnsConfiguration` | `Object object` | `Response` | Retrieves dynamic column configurations for grid displays. |
+| `GridManagementResourceImpl` | `nl.govcon.grid.rest.service.internal.resource.v1_0`<br/>`@Component` | Extends `BaseGridManagementResourceImpl` | `fetchObjectEntries` | `Object object` | `Response` | Fetches datalake or object entries matching criteria. |
+| `GridManagementResourceImpl` | `nl.govcon.grid.rest.service.internal.resource.v1_0`<br/>`@Component` | Extends `BaseGridManagementResourceImpl` | `fetchRecommendedFilters` | `Object object` | `Response` | Returns recommended filter sets for grid views. |
+| `GridManagementResourceImpl` | `nl.govcon.grid.rest.service.internal.resource.v1_0`<br/>`@Component` | Extends `BaseGridManagementResourceImpl` | `fetchSavedFilter` | `Object object` | `Response` | Loads user or shared saved grid filters. |
+| `GridManagementResourceImpl` | `nl.govcon.grid.rest.service.internal.resource.v1_0`<br/>`@Component` | Extends `BaseGridManagementResourceImpl` | `fetchSharedFilter` | `Object object` | `Response` | Retrieves shared grid filter configurations. |
+| `GridManagementResourceImpl` | `nl.govcon.grid.rest.service.internal.resource.v1_0`<br/>`@Component` | Extends `BaseGridManagementResourceImpl` | `getPickListData` | `String picklist` | `Object` | Fetches picklist reference options for filtering. |
+| `GridManagementResourceImpl` | `nl.govcon.grid.rest.service.internal.resource.v1_0`<br/>`@Component` | Extends `BaseGridManagementResourceImpl` | `initializeFilterOD` | *None* | `void` | Initializes filter object definitions. |
+| `GridManagementResourceImpl` | `nl.govcon.grid.rest.service.internal.resource.v1_0`<br/>`@Component` | Extends `BaseGridManagementResourceImpl` | `saveFilter` | `SavedFilter savedFilter` | `Response` | Persists a user or shared grid filter configuration. |
+| `FragmentConfiguration` | `nl.govcon.grid.rest.service.util`<br/>`@ExtendedObjectClassDefinition`, `@Meta.OCD` | OSGi Configuration Interface | `getFragmentCollectionName` | *None* | `String` | Defines configuration attribute for fragment collection name. |
+| `FragmentConfiguration` | `nl.govcon.grid.rest.service.util`<br/>`@ExtendedObjectClassDefinition`, `@Meta.OCD` | OSGi Configuration Interface | `getSiteId` | *None* | `long` | Defines configuration attribute for site identifier. |
+| `FragmentConfigurationCategory` | `nl.govcon.grid.rest.service.util`<br/>`@Component` | Implements `ConfigurationCategory` | `getCategoryKey` | *None* | `String` | Returns key identifying the fragment configuration category in System Settings. |
+| `FragmentConfigurationCategory` | `nl.govcon.grid.rest.service.util`<br/>`@Component` | Implements `ConfigurationCategory` | `getCategorySection` | *None* | `String` | Returns section grouping for fragment configuration. |
+| `FragmentTemplateContextContributor` | `nl.govcon.grid.rest.service.util`<br/>`@Component` | Implements `TemplateContextContributor`<br/>Depends on `FragmentConfiguration` | `activate` | `Map<String,Object> properties` | `void` | Activates template context contributor with configuration properties. |
+| `FragmentTemplateContextContributor` | `nl.govcon.grid.rest.service.util`<br/>`@Component` | Implements `TemplateContextContributor` | `prepare` | `Map<String,Object> contextObjects, HttpServletRequest httpServletRequest` | `void` | Injects fragment configuration variables into FreeMarker template contexts. |
+| `LiberalPermissionChecker` | `nl.govcon.grid.rest.service.internal.security.permission`<br/>*No Annotations* | Implements `PermissionChecker` | *Multiple Methods* | *Various* | *Various* | Custom permissive permission checker implementation providing relaxed access checks for grid services where delegated security is handled downstream. |
+
+---
+
+## Module Configurations & OpenApi Specifications
+
+The module relies on YAML configuration and Java property files to register JAX-RS endpoints, OpenAPI documentation, and system settings categories.
+
+### Configuration Files Summary
+
+| File Path | File Type | Key Configurations & Endpoints |
+| :--- | :--- | :--- |
+| `modules/.../rest-config.yaml` | YAML | Defines REST builder application base URI (`/v1.0`), class name, package paths, and author metadata. |
+| `modules/.../rest-openapi.yaml` | YAML | OpenAPI 3.0 specification mapping paths such as `POST /fetchGridColumnsConfiguration` with request body schemas for `objectName`. |
+| `modules/.../fragment-details.properties` | PROPERTIES | OSGi JAX-RS resource and application selector properties for `FragmentDetailsResource`. |
+| `modules/.../grid-management.properties` | PROPERTIES | OSGi JAX-RS resource and application selector properties for `GridManagementResource`. |
+| `modules/.../openapi.properties` | PROPERTIES | Registers OpenAPI JSON endpoint with JAX-RS whiteboard. |
+| `modules/.../content/Language.properties` | PROPERTIES | Defines localization keys including `category.fragment-configurations`. |
+
+### OpenAPI Endpoint Reference (`rest-openapi.yaml`)
+- **Endpoint**: `POST /fetchGridColumnsConfiguration`
+- **Request Body**: JSON object containing `objectName` (string) specifying the target business entity or data object.
+- **Purpose**: Dynamically returns column definitions, widths, sorting parameters, and visibility rules for data grids rendering the requested object.

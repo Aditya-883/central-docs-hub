@@ -2,7 +2,7 @@
 id: "post-api-agency-v1-names"
 title: "POST /api/agency/v1/names"
 sidebar_position: 4
-description: "Get distinct agency names."
+description: "Fetches a list of all unique agency names present in the Agency data."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../agency-apis-overview.mdx)
@@ -15,9 +15,11 @@ Fetches a list of all unique agency names present in the Agency data.
 
 | Property | Value |
 | :--- | :--- |
-| Authentication | Required (`true`) |
-| Group | Agency APIs |
-| Response Schema | `DataList` |
+| **Method** | `POST` |
+| **Path** | `/api/agency/v1/names` |
+| **Authentication** | Required (`true`) |
+| **Controller** | `Agency APIs` |
+| **Response Schema** | `DataList` |
 
 #### Query Parameters
 
@@ -26,18 +28,27 @@ Fetches a list of all unique agency names present in the Agency data.
 | `page` | `query` | `integer(int32)` | Yes | Page number |
 | `limit` | `query` | `integer(int32)` | Yes | Items per page |
 
+#### Request Example
+
+```json
+{
+  "page": 1,
+  "limit": 10
+}
+```
+
 #### Response Example
 
 ```json
 {
-  "content": [
+  "data": [
     "Department of Defense",
     "General Services Administration",
     "National Aeronautics and Space Administration"
   ],
   "page": 1,
   "limit": 10,
-  "totalElements": 3
+  "total": 3
 }
 ```
 

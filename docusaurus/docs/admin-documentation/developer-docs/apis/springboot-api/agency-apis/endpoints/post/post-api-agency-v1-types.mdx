@@ -9,52 +9,41 @@ Back to [Method Overview](./post-overview.mdx) | [API Overview](../../agency-api
 
 | Property | Value |
 | :--- | :--- |
-| Deployed as | GovCon API |
 | Endpoints | 1 |
 | Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
-### POST `/api/agency/v1/types`
+### POST /api/agency/v1/types
 
 Fetches a list of all unique agency types available in the Agency data.
 
-**Authentication Required:** Yes
+**Authentication Required:** `true`
 
 #### Query Parameters
 
-| Name | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `page` | `integer(int32)` | Yes | Page number |
-| `limit` | `integer(int32)` | Yes | Items per page |
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `page` | query | integer(int32) | Yes | Page number |
+| `limit` | query | integer(int32) | Yes | Items per page |
 
-#### Request Example
+#### Response
 
-```json
-{
-  "page": 1,
-  "limit": 10
-}
-```
-
-#### Response Example
+- **Schema:** `DataList`
 
 ```json
 {
-  "status": "success",
   "data": [
-    {
-      "id": 1,
-      "type": "Federal"
-    },
-    {
-      "id": 2,
-      "type": "State"
-    }
-  ]
+    "Federal",
+    "State",
+    "Local"
+  ],
+  "page": 1,
+  "limit": 10,
+  "total": 3
 }
 ```
 
 #### Error Codes
 
-- `500: Internal server error`
+- `500`: Internal server error

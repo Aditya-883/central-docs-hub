@@ -1,0 +1,63 @@
+---
+id: "govcon-instance-settings"
+title: "govcon-instance-settings"
+sidebar_position: 17
+description: "Detailed architecture and configuration reference for the govcon-instance-settings Liferay client extension."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `govcon-instance-settings` client extension defines Liferay instance settings configurations required for GovCon360 environment behavior. It manages primary instance analytics and layout provider configurations at the portal instance level.
+
+```mermaid
+flowchart TD
+    subgraph Liferay["Liferay DXP Runtime"]
+        CE["govcon-instance-settings (Client Extension)"]
+        IS1["NL Analytics Govcon Primary Instance Configuration"]
+        IS2["NL GovCon Layout Provider Instance Configuration"]
+        
+        CE --> IS1
+        CE --> IS2
+    end
+
+    subgraph Portal["GovCon360 Portal Instance"]
+        IS1 -->|Applies Settings| Analytics["Analytics Integration"]
+        IS2 -->|Applies Settings| Layout["Layout & Template Provider"]
+    end
+```
+
+### Client Extension Artifacts & Roles
+
+| File / Entity | Configuration Type | Responsibility |
+| :--- | :--- | :--- |
+| `nl-analytics-govcon-primary-instance-configuration` | `instanceSettings` | Configures primary analytics tracking parameters for the portal instance. |
+| `nl-govcon-layout-provider-instance-configuration` | `instanceSettings` | Establishes default layout and template management rules across the Liferay instance. |
+
+## Component Architecture
+
+This client extension does not bundle React UI components. Instead, it relies entirely on Liferay's declarative instance configuration engine defined via client extension metadata.
+
+| Component / Setting Key | Scope | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `nl-analytics-govcon-primary-instance-configuration` | Instance | N/A (Declarative YAML/JSON) | None | Injects primary analytics endpoints and tracking properties into system configurations. |
+| `nl-govcon-layout-provider-instance-configuration` | Instance | N/A (Declarative YAML/JSON) | None | Registers layout provider parameters for GovCon theme and template rendering. |
+
+## Functionality & Execution Workflows
+
+Because `govcon-instance-settings` is a configuration-only client extension, execution occurs entirely during Liferay startup and OSGi container configuration synchronization.
+
+| File / Context | Function / Phase | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `client-extension.yaml` | Initialization | Extension metadata | OSGi Instance Configuration | Liferay Bootstrap &rarr; Configuration Engine | Registers instance settings keys during module deployment. |
+
+## API Integration, Routing & State Flow
+
+Instance settings deployed by this extension interact with internal Liferay Configuration Admin services.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| Liferay Configuration Admin | Internal OSGi API | `/o/osgi/configuration` | Updates instance-scoped configurations via declarative metadata. Errors logged to Liferay log appender. |

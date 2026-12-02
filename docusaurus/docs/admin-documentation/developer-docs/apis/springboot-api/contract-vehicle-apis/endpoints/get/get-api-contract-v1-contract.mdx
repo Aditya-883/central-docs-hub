@@ -15,35 +15,35 @@ Fetch contract vehicle details using the Procurement Instrument Identifier (PIID
 
 | Property | Value |
 | :--- | :--- |
-| **Authentication** | `Required` |
-| **Response Schema** | `DataList` |
+| Authentication | Required (`true`) |
+| Response Schema | `DataList` |
 
-#### Parameters
+#### Query Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `piid` | `query` | `string` | **Yes** | Procurement Instrument Identifier (PIID) |
+| `piid` | query | string | **Yes** | Procurement Instrument Identifier (PIID) |
 
-#### Request Example
+#### Example Request
 
 ```http
 GET /api/contract/v1/contract?piid=GS00F000AA HTTP/1.1
 Host: nl-govcon-agency-api-qa-internal.nlproducts.net
-Accept: application/json
+Authorization: Bearer <token>
 ```
 
-#### Response Example
+#### Example Response
 
 ```json
 {
-  "success": true,
-  "status": 200,
+  "status": "success",
   "data": [
     {
       "piid": "GS00F000AA",
-      "agencyName": "General Services Administration",
+      "agency": "GSA",
       "contractType": "FSS",
-      "ultimateCompletionDate": "2029-12-31"
+      "effectiveDate": "2023-01-01",
+      "expirationDate": "2033-01-01"
     }
   ]
 }
@@ -51,7 +51,5 @@ Accept: application/json
 
 #### Error Codes
 
-| Code | Description |
-| :--- | :--- |
-| `400` | Invalid PIID |
-| `500` | Internal server error |
+- `400: Invalid PIID`
+- `500: Internal server error`

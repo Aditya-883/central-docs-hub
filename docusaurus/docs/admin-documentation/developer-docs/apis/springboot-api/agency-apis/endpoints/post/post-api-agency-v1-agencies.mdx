@@ -2,22 +2,24 @@
 id: "post-api-agency-v1-agencies"
 title: "POST /api/agency/v1/agencies"
 sidebar_position: 6
-description: "Get Agency details"
+description: "Search agencies using filters like agency type and active status."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../agency-apis-overview.mdx)
-
-| Property | Value |
-| :--- | :--- |
-| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
 ### POST `/api/agency/v1/agencies`
 
+Get Agency details
+
 Search agencies using filters like agency type and active status.
 
-**Authentication:** Required
+| Property | Value |
+| :--- | :--- |
+| Authentication | Required |
+| Request Schema | `AgencyInput` |
+| Response Schema | `DataList` |
 
 #### Query Parameters
 
@@ -31,7 +33,7 @@ Search agencies using filters like agency type and active status.
 ```json
 {
   "agencyType": "string",
-  "active": true
+  "activeStatus": true
 }
 ```
 
@@ -39,15 +41,10 @@ Search agencies using filters like agency type and active status.
 
 ```json
 {
-  "total": 1,
-  "items": [
-    {
-      "id": "string",
-      "name": "string",
-      "agencyType": "string",
-      "active": true
-    }
-  ]
+  "items": [],
+  "total": 0,
+  "page": 1,
+  "limit": 10
 }
 ```
 

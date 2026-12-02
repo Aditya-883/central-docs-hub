@@ -2,15 +2,15 @@
 id: "get-api-master-v1-contract-vehicle"
 title: "GET /api/master/v1/contract-vehicle"
 sidebar_position: 11
-description: "Retrieve Contract Vehicle master list via GovCon API."
+description: "Retrieve Contract Vehicle master list via the GovCon API."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
 
 | Property | Value |
 | :--- | :--- |
-| Deployed as | `GovCon API` |
-| Endpoints | `1` |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
 | Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
@@ -19,22 +19,24 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis
 
 Retrieves the list of contract vehicles. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all contract vehicles are returned.
 
+#### Authentication
+- Required: `true`
+
 #### Parameters
 
-| Name | Location | Type | Required | Description |
+| Name | Location | Data Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keyword` | `query` | `string` | No | Search term to filter contract vehicles |
-| `search_option` | `query` | `string` | No | Search matching rule (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`) |
+| `keyword` | query | `string` | No | Search term to filter contract vehicles |
+| `search_option` | query | `string` | No | Matching strategy (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`) |
 
-#### Authentication
+#### Response
 
-Requires authentication (`auth_required: true`).
-
-#### Response Example
+- **Schema:** `Wrapper`
 
 ```json
 {
-  "status": "success",
+  "success": true,
+  "message": "Contract vehicles retrieved successfully.",
   "data": [
     {
       "id": "cv-001",
@@ -47,4 +49,4 @@ Requires authentication (`auth_required: true`).
 
 #### Error Codes
 
-- `500: Internal server error`
+- `500`: Internal server error

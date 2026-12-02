@@ -1,0 +1,110 @@
+---
+id: "govcon-billing-cron"
+title: "govcon-billing-cron"
+sidebar_position: 5
+description: "Documentation for govcon-billing-cron."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+`govcon-billing-cron` is a backend Node.js cron client extension designed to automate billing, invoicing, and subscription renewals against Liferay DXP Commerce APIs. It packages cron execution routines, API client wrappers, and invoice lifecycle management scripts under `client-extensions/commerce/govcon-billing-cron`.
+
+```mermaid
+flowchart TD
+  subgraph ClientExtension["govcon-billing-cron Client Extension"]
+    Index["src/index.js"] --> Job["src/invoice-job.js"]
+    RunOnce["src/run-once.js"] --> Job
+    Job --> Core["src/core/index.js"]
+    Job --> Client["src/liferay-client.js"]
+    Client --> Config["src/config.js"]
+  end
+
+  subgraph Liferay["Liferay DXP & Headless Services"]
+    Client -->|OAuth 2.0 Auth| OAHS["OAuth Application Headless Server"]
+    Client -->|REST API Calls| Catalog["Headless Commerce Catalogs & Carts"]
+    Client -->|REST API Calls| Orders["Headless Commerce Admin & Delivery Orders"]
+    Client -->|REST API Calls| Users["Headless Admin User API"]
+  end
+
+  style ClientExtension fill:#f9f,stroke:#333,stroke-width:2px
+  style Liferay fill:#bbf,stroke:#333,stroke-width:2px
+```
+
+### External Dependencies & Runtime
+- **`date-fns`**: Date manipulation and interval formatting.
+- **`dotenv`**: Local environment and secret configuration management.
+- **`lodash`**: Data utility functions and object manipulation.
+- **`node-cron`**: Scheduled background cron job execution.
+- **`node:fs` & `node:path`**: Local file and path resolution for route configurations.
+
+---
+
+## Component Architecture
+
+The extension logic is structured into modular utility, client, and job runner scripts. Below is the architectural component hierarchy:
+
+| Component / File | Props / Inputs | State & Hooks | Child Components / Modules | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `src/index.js` | Environment variables (`DRY_RUN`, cron schedules) | None (Stateless script) | `src/invoice-job.js` | Main entry point managing scheduled background cron loops. |
+| `src/run-once.js` | Command-line arguments / Env config | None | `src/invoice-job.js` | Standalone execution wrapper for manual or CI/CD trigger runs. |
+| `src/invoice-job.js` | Job options (`dryRun`) | None | `src/core/index.js`, `src/liferay-client.js` | Core billing workflow orchestrating subscriptions, carts, and checkout. |
+| `src/liferay-client.js` | API paths, query parameters | `tokenCache` (In-memory cache) | `src/config.js` | Handles OAuth token exchange, authenticated requests, and pagination. |
+| `src/core/index.js` | Raw contract objects, SKU lists, bytes | None | `date-fns`, `lodash` | Pure domain logic for formatting, SKU lookup, and interval calculation. |
+| `src/config.js` | Configuration keys, environment keys | None | `node:fs`, `node:path` | Resolves required and optional settings from environment files or DXP mounts. |
+
+---
+
+## Functionality & Execution Workflows
+
+The following table documents the core functions implemented across the extension source files, along with their parameters, execution flows, and cross-module calls:
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `src/config.js` | `readRoutes` | `directory` (string) | `Object` (routes map) | `existsSync`, `readdirSync`, `readFileSync`, `join` | Reads route configurations from mounted directory paths. |
+| `src/config.js` | `requiredConfig` | `name` (string) | `string` | Throws `Error` if missing | Validates and returns mandatory environment configuration values. |
+| `src/core/index.js` | `formatSize` | `bytes` (number) | `string` | `Math.max`, `Math.round`, `toFixed` | Converts byte counts into human-readable MB or byte strings. |
+| `src/core/index.js` | `findSeatSku` | `skus` (array), `seatType` (string) | `Object` \| `undefined` | `skus?.find` | Locates the specific product SKU corresponding to a seat type. |
+| `src/core/index.js` | `getFreeTrialIntervals` | `contract` (Object) | `number` | `Number`, `Number.isInteger` | Resolves free trial billing intervals from contract definitions. |
+| `src/core/index.js` | `monthlyStart` | `now` (Date), `settings` (Object) | `Date` | `getDaysInMonth`, `setDate`, `lastDayOfMonth` | Calculates the start date for monthly billing cycles. |
+| `src/index.js` | `execute` | None | `Promise<void>` | `runInvoiceJob`, `console.error` | Executes the invoice job wrapped with overlap protection and error logging. |
+| `src/invoice-job.js` | `todayKey` | `date` (Date) | `string` (YYYY-MM-DD) | `getFullYear`, `getMonth`, `getDate` | Formats a JavaScript Date object into an ISO date string. |
+| `src/invoice-job.js` | `escapeFilter` | `value` (any) | `string` | `String.replace` | Escapes special characters for safe OData filter insertion. |
+| `src/liferay-client.js` | `getAccessToken` | None | `Promise<string>` | `fetch`, `Buffer.from`, `response.json` | Requests and caches OAuth 2.0 bearer tokens from the Liferay instance. |
+| `src/liferay-client.js` | `liferayFetch` | `path` (string), `options` (Object) | `Promise<any>` | `getAccessToken`, `fetch`, `response.text` | Performs authenticated HTTP requests against Liferay Headless APIs. |
+| `src/liferay-client.js` | `fetchAll` | `path` (string), `params` (Object) | `Promise<Array>` | `query`, `liferayFetch`, `Array.isArray` | Paginates through large headless collection endpoints to fetch all records. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The client extension interfaces with Liferay Headless REST APIs utilizing an OAuth Application Headless Server (OAHS) authentication flow.
+
+### API Interactions & Endpoints
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `src/liferay-client.js#getAccessToken` | `POST` | `tokenUrl` (OAuth 2.0 Token Endpoint) | Basic Auth header with Base64-encoded Client ID and Secret. Returns JSON containing `access_token`. Throws detailed error with status and description upon failure. |
+| `src/liferay-client.js#liferayFetch` | `GET` / `POST` | `${baseUrl}${path}` | Bearer token authentication header with `Accept: application/json`. Automatically parses JSON responses and handles non-2xx HTTP status throws. |
+| `src/invoice-job.js` | `GET` | `/o/headless-commerce-admin-catalog/v1.0/products/{id}` | Fetches product details and variant catalogs. |
+| `src/invoice-job.js` | `GET` | `/o/headless-commerce-delivery-catalog/v1.0/channels/{channelId}/products/{productId}` | Resolves channel-specific product availability and SKUs. |
+| `src/invoice-job.js` | `GET` | `/o/headless-admin-user/v1.0/accounts/{accountId}/user-accounts` | Retrieves user accounts linked to specific billing entities. |
+| `src/invoice-job.js` | `POST` | `/o/headless-commerce-delivery-cart/v1.0/channels/{channelId}/carts` | Creates new draft carts for billing invoice generation. |
+| `src/invoice-job.js` | `POST` | `/o/headless-commerce-delivery-cart/v1.0/carts/{cartId}/checkout` | Submits and checks out active draft carts to generate orders. |
+
+### OAuth Application Headless Server Configuration
+
+The extension requires the following OAuth scopes provisioned via `govcon-billing-cron-oahs`:
+
+- `Liferay.Headless.Admin.User.everything.read`
+- `Liferay.Headless.Delivery.everything`
+- `Liferay.Headless.Commerce.Admin.Catalog.everything.read`
+- `Liferay.Headless.Commerce.Delivery.Catalog.everything.read`
+- `Liferay.Headless.Commerce.Delivery.Order.everything`
+- `Liferay.Headless.Commerce.Admin.Channel.everything`
+- `Liferay.Headless.Commerce.Admin.Order.everything`
+- `c_billingcontact.everything.read`
+- `c_billingcontract.everything.read`

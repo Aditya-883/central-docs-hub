@@ -1,0 +1,108 @@
+---
+id: "database-overview"
+title: "Database Overview"
+sidebar_position: 3
+description: "Documentation for Database Overview."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Database & Persistence Architecture Overview
+
+The GovCon360 platform relies on a multi-tiered persistence and data management architecture orchestrated across Liferay OSGi backend modules, shared SDK packages, and headless object batch configurations. Data storage is structured around Liferay Headless Object definitions, custom OSGi database services, AWS Route 53 metadata records, and Keycloak identity stores.
+
+```mermaid
+flowchart TD
+    subgraph ClientExtensions["Frontend Client Extensions"]
+        CE_Batch["govcon-objects-batch & Provisioning Batches"]
+        CE_UI["React Frontends & packages/ui"]
+    end
+
+    subgraph SharedSDK["Shared SDK Packages"]
+        SDK["packages/sdk (ObjectService & LiferayService)"]
+    end
+
+    subgraph OSGiBackend["Liferay OSGi Backend Modules"]
+        Mod_Provisioning["modules/common/nl-provisioning"]
+        Mod_Keycloak["modules/common/nl-keycloak"]
+        Mod_Datalake["modules/govcon360/nl-govcon-datalake"]
+        Mod_Export["modules/govcon360/nl-govcon-export-rest-service"]
+        Mod_Grid["modules/govcon360/nl-govcon-grid-rest-service"]
+    end
+
+    subgraph Storage["Persistence & Infrastructure Stores"]
+        DB[("Liferay Portal Database / Object Tables")]
+        ES[("Elasticsearch / Search Indexes")]
+        KeycloakDB[("Keycloak Auth Database")]
+    end
+
+    CE_Batch -->|deploys objects & picklists| DB
+    CE_UI -->|fetches via SDK| SDK
+    SDK -->|REST API calls| Mod_Provisioning
+    SDK -->|REST API calls| Mod_Keycloak
+    Mod_Provisioning -->|manages records| DB
+    Mod_Keycloak -->|manages identity/realms| KeycloakDB
+    Mod_Datalake -->|utilizes config & utils| DB
+    Mod_Export -->|background tasks & batch processing| DB
+    Mod_Grid -->|grid management & fragment metadata| DB
+    ES -->|indexes portal data| DB
+```
+
+---
+
+## OSGi Backend Persistence & Service Modules
+
+The backend persistence layer consists of modular OSGi bundles responsible for exposing REST endpoints, managing entity DTOs, and executing backend batch tasks. The table below details the active database-interacting and service modules within the `azure-source-code` repository.
+
+| Module Name | Domain | Custom Classes | Generated Classes | DTO Count | Primary API Contracts & Configuration Files |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `nl-keycloak` | common | 64 | 96 | 45 | Contracts: `RealmResource`, `ClientResource`, `UserResource`, `RoleResource`<br />Configs: `rest-config.yaml`, `client.properties`, `realm-smtp.properties` |
+| `nl-provisioning` | common | 167 | 144 | 71 | Contracts: `ClientResource`, `CompanyProfileResource`, `ManagedUserResource`, `DnsRecordResource`<br />Configs: `rest-config.yaml`, `client-extension.properties`, `client-profile.properties` |
+| `nl-govcon-admin` | govcon360 | 9 | 0 | 0 | Contracts: None (Admin Utilities)<br />Configs: `Language.properties` |
+| `nl-govcon-datalake` | govcon360 | 13 | 0 | 0 | Contracts: None (Datalake Utilities)<br />Configs: `Language.properties` |
+| `nl-govcon-export-rest-service` | govcon360 | 21 | 11 | 3 | Contracts: `ExportResource`<br />Configs: `rest-config.yaml`, `export.properties`, `openapi.properties` |
+| `nl-govcon-grid-rest-service` | govcon360 | 6 | 12 | 1 | Contracts: `GridManagementResource`, `FragmentDetailsResource`<br />Configs: `rest-config.yaml`, `grid-management.properties`, `Language.properties` |
+
+---
+
+## Headless Object Batch & Migration Framework
+
+Object schemas, picklists, and relational structures are deployed and initialized via automated headless batch extensions. These packages bundle JSON payloads and CSV definitions to ensure consistent database bootstrapping across development, UAT, and production environments.
+
+| Client Extension Name | Types | Assembly Source / Target | API Endpoints Count | Purpose & Data Scope |
+| :--- | :--- | :--- | :--- | :--- |
+| `govcon-commerce-objects-batch` | batch, oAuthApplicationHeadlessServer | `batch/00-billing-objects` $\rightarrow$ `batch/00-billing-objects` | 0 | Bootstraps billing and commerce object definitions. |
+| `govcon-objects-batch` | batch, oAuthApplicationHeadlessServer | `batch/govcon-requests`, `batch/govcon-utilities`, `batch/picklists`, `batch/govcon-grid` | 0 | Deploys core GovCon requests, utilities, picklists, and grid configurations. |
+| `govcon-provisioning-object-batch` | batch, oAuthApplicationHeadlessServer | `batch/client-provisioning` $\rightarrow$ `batch/client-provisioning` | 0 | Provisions client-specific enterprise onboarding object definitions. |
+| `govcon-user-invite-object-batch` | batch, oAuthApplicationHeadlessServer | `batch/00-user-invite-request`, `batch/01-user-invite` | 0 | Initializes user invitation request schemas and token states. |
+| `nirvanalogic-objects-batch` | batch, oAuthApplicationHeadlessServer | `batch/nirvanalogic-requests` $\rightarrow$ `batch/nirvanalogic-requests` | 0 | Deploys NirvanaLogic custom tenant request definitions. |
+
+---
+
+## SDK Data Access & API Integration Layer
+
+The frontend applications interact with Liferay Headless APIs and custom OSGi endpoints via `packages/sdk` and `packages/ui`. The table below outlines core data-fetching services, HTTP methods, and remote endpoints.
+
+| Service / Module Path | HTTP Method | Endpoint Target | Function Reference | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `packages/sdk` | GET | `/api/jsonws/group/get-groups` | `src/LiferayService.js#fetchAssetLibraries` | Fetches available Liferay asset libraries and sites. |
+| `packages/sdk` | GET | `/o/headless-admin-user/v1.0/roles/${id}` | `src/ObjectService.js#get@47:8` | Retrieves administrative user role details. |
+| `packages/sdk` | PUT | `/o/headless-admin-user/v1.0/roles/${id}` | `src/ObjectService.js#update` | Updates user role assignments and permissions. |
+| `packages/sdk` | GET | `/o/object-admin/v1.0/object-definitions/by-external-reference-code/${erc}` | `src/ObjectService.js#definitionByERC` | Queries Liferay object definitions by External Reference Code. |
+| `packages/sdk` | POST | `/o/object-admin/v1.0/object-definitions` | `src/ObjectService.js#createDefinition` | Creates new custom Liferay object definitions dynamically. |
+| `packages/sdk` | POST | `/o/object-admin/v1.0/object-definitions/${id}/object-relationships` | `src/ObjectService.js#createRelationship` | Establishes relational links between custom object definitions. |
+| `packages/sdk` | GET | `/o/object-admin/v1.0/object-folders/by-external-reference-code/${erc}` | `src/ObjectService.js#getByERC` | Retrieves object folder hierarchies by ERC. |
+| `packages/ui` | GET | `/o/c/forms/by-external-reference-code/${erc}` | `src/form/services.js#fetchForm` | Fetches dynamic form builder schemas from object storage. |
+
+---
+
+## Environment Configuration & Search Indexing
+
+Persistence and search infrastructure parameters are governed by OSGi configuration files (`.config`) located in the environment directories. 
+
+| Configuration File Path | Environment | Key Parameters | Operational Description |
+| :--- | :--- | :--- | :--- |
+| `configs/prod/osgi/configs/com.liferay.portal.search.elasticsearch.configuration.ElasticsearchConfiguration.config` | PRODUCTION | `networkHostAddresses`, `productionModeEnabled` | Configures production cluster connection endpoints and forces strict production search isolation. |
+| `configs/uat/osgi/configs/com.liferay.portal.search.elasticsearch.configuration.ElasticsearchConfiguration.config` | UAT | `logExceptionsOnly`, `networkHostAddresses`, `productionModeEnabled` | Configures UAT search clustering with relaxed exception logging for diagnostic tracing. |

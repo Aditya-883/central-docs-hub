@@ -2,10 +2,16 @@
 id: "get-api-vendor-v1-spending-over-time"
 title: "GET /api/vendor/v1/spending-over-time"
 sidebar_position: 3
-description: "Retrieve vendor spending over time by organization key and agency parameters."
+description: "Retrieve vendor spending over time data by organization key and type."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../vendor-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
@@ -13,32 +19,31 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../vendor-apis
 
 Get agencies vendor by org key.
 
-| Property | Value |
-| :--- | :--- |
-| **Authentication** | Required |
-| **Response Schema** | `Wrapper` |
+:::note[Authentication]
+This endpoint requires authentication (`auth_required: true`).
+:::
 
-#### Parameters
+#### Query Parameters
 
-| Parameter | Location | Type | Required | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `uei` | query | `string` | Yes | Unique Entity Identifier for the vendor. |
-| `type` | query | `string` | Yes | The spending type parameter. |
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `uei` | `string` | Yes | The Unique Entity Identifier for the vendor. |
+| `type` | `string` | Yes | The type parameter for filtering spending data. |
 
 #### Request Example
 
 ```http
 GET /api/vendor/v1/spending-over-time?uei=ABC123XYZ789&type=fiscal_year HTTP/1.1
 Host: nl-govcon-agency-api-qa-internal.nlproducts.net
-Authorization: Bearer <token>
+Authorization: Bearer <your_token>
 ```
 
 #### Response Example
 
 ```json
 {
-  "success": true,
-  "status": 200,
+  "status": "success",
+  "code": 200,
   "data": {
     "uei": "ABC123XYZ789",
     "type": "fiscal_year",
@@ -52,16 +57,6 @@ Authorization: Bearer <token>
         "amount": 2300000.00
       }
     ]
-  },
-  "error": null
+  }
 }
 ```
-
-#### Error Codes
-
-| Status Code | Description |
-| :--- | :--- |
-| `400` | Missing or invalid required query parameters (`uei`, `type`). |
-| `401` | Unauthorized (missing or invalid bearer token). |
-| `404` | Vendor not found for the specified organizational key. |
-| `500` | Internal server error processing the spending data. |

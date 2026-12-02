@@ -2,7 +2,7 @@
 id: "get-api-vendor-v1-sba-entities"
 title: "GET /api/vendor/v1/sba-entities"
 sidebar_position: 2
-description: "Retrieves SBA entity details based on the optional entity_detail_id and UEI parameters."
+description: "Retrieves SBA entity details based on optional parameters."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../vendor-apis-overview.mdx)
@@ -13,18 +13,14 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../vendor-apis
 
 Retrieves SBA entity details based on the optional `entity_detail_id` and `uei` parameters.
 
-| Property | Value |
-| :--- | :--- |
-| **Authentication** | Required (`true`) |
-| **Controller / Tag** | `Vendor APIs` |
-| **Response Schema** | `Wrapper` |
+- **Authentication Required:** Yes
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `entity_detail_id` | query | string | No | Unique identifier for the entity detail. |
-| `uei` | query | string | No | Unique Entity Identifier (UEI) associated with the entity. |
+| `entity_detail_id` | query | string | No | Optional SBA entity detail identifier. |
+| `uei` | query | string | No | Optional Unique Entity Identifier (UEI). |
 
 #### Request Example
 
@@ -38,19 +34,14 @@ Authorization: Bearer <token>
 
 ```json
 {
-  "success": true,
-  "status": 200,
+  "status": "success",
   "data": {
-    "entity_detail_id": "ED-987654",
+    "entity_detail_id": "ED-98765",
     "uei": "ABC123XYZ789",
-    "entity_name": "Acme GovCon Solutions LLC",
+    "business_name": "Example Vendor LLC",
     "sba_certifications": [
-      {
-        "program": "8(a)",
-        "status": "Active",
-        "start_date": "2022-01-15",
-        "end_date": "2027-01-15"
-      }
+      "8(a)",
+      "HUBZone"
     ]
   }
 }

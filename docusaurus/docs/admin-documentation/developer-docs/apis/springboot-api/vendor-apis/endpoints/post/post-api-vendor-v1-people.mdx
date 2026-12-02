@@ -2,7 +2,7 @@
 id: "post-api-vendor-v1-people"
 title: "POST /api/vendor/v1/people"
 sidebar_position: 5
-description: "Create or retrieve vendor people data using the GovCon API."
+description: "Retrieve vendor contact and people data via the GovCon API."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../vendor-apis-overview.mdx)
@@ -15,26 +15,28 @@ Get Vendors people data
 
 | Property | Value |
 | :--- | :--- |
-| **Method** | `POST` |
-| **Path** | `/api/vendor/v1/people` |
-| **Base Path** | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
-| **Authentication** | Required (`true`) |
-| **Controller** | `Vendor APIs` |
+| Method | `POST` |
+| Path | `/api/vendor/v1/people` |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+| Authentication | Required (`true`) |
+| Controller / Tag | `Vendor APIs` |
+| Request Schema | `PeopleSearchCriteria` |
+| Response Schema | `DataList` |
 
-#### Query Parameters
+#### Parameters
 
-| Parameter | Location | Type | Required | Description |
+| Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `page` | `query` | `integer(int32)` | Yes | Page number (0-based) |
-| `limit` | `query` | `integer(int32)` | Yes | Items per page |
+| `page` | query | `integer(int32)` | Yes | Page number (0-based) |
+| `limit` | query | `integer(int32)` | Yes | Items per page |
 
 #### Request Body (`PeopleSearchCriteria`)
 
 ```json
 {
   "vendorId": "string",
-  "name": "string",
-  "email": "string"
+  "nameSearch": "string",
+  "activeOnly": true
 }
 ```
 
@@ -42,23 +44,22 @@ Get Vendors people data
 
 ```json
 {
-  "page": 0,
-  "limit": 10,
-  "total": 1,
-  "items": [
+  "content": [
     {
       "id": "string",
       "firstName": "string",
       "lastName": "string",
-      "email": "string"
+      "email": "string",
+      "phone": "string"
     }
-  ]
+  ],
+  "page": 0,
+  "limit": 10,
+  "totalElements": 1
 }
 ```
 
 #### Error Codes
 
-| Code | Description |
-| :--- | :--- |
-| `400` | Invalid input parameters |
-| `500` | Internal server error |
+- `400: Invalid input parameters`
+- `500: Internal server error`

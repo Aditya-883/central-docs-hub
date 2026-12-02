@@ -2,43 +2,28 @@
 id: "vendors"
 title: "Vendors"
 sidebar_position: 3
-description: "View and filter vendor records and contracting statistics associated with a specific government agency."
+description: "View and filter vendor records associated with specific government agencies."
 ---
 
-The **Vendors** view displays a comprehensive, searchable list of commercial vendors and contractors receiving award obligations from the selected government agency. You can reach this page by navigating to **Agencies → Agency Details → Vendors** within your [Market Intelligence](../features/market-intelligence.mdx) workflow.
+Explore vendor-specific contract data and obligations associated with an agency profile by navigating to **Agencies → Agency Details → Vendors**.
 
-![Vendors]( /img/public/057-data-sidebar-vendors-screenshot.png)
+![Vendors](/img/public/057-data-sidebar-vendors-screenshot.png)
 
-## Agency details and profile summary
+## Vendor search and filters
 
-The top section of the page provides core organizational metadata for the selected parent department or agency, including its official seal, acronym, CGAC code, hierarchy level, contact address, top office, telephone contact, and official website link (such as `https://www.defense.gov`). 
+Use the search tools and filters at the top of the **Vendors** table to narrow down recipient organizations.
 
-Use the left-hand navigation sidebar to switch between different data categories for the agency:
-- **Agency Overview**: General organizational profile and funding summary metrics.
-- **Award Spending**: Breakdown of award obligations and financial trends.
-- **Vendors**: Active contractors and suppliers receiving funds from the agency.
-- **Classifications**: Associated NAICS and PSC codes linked to agency awards.
-- **Solicitations**: Active and historical procurement notices.
-- **Hierarchy**: Organizational tree and reporting offices.
+1. Type keywords in the search bar, such as recipient name, business type codes, parent legal business name, or city.
+2. Select an operator from the dropdown (such as **Contains**) to refine your text match.
+3. Click **Apply** to execute your filter criteria.
 
-## Searching and filtering vendors
+## Vendor data table
 
-You can refine the vendor data table using the keyword search and advanced filter controls located above the results grid.
+The vendors table lists active organizations receiving contract obligations from the agency.
 
-1. Click the **Keyword** or **Filter** button to open search criteria options.
-2. Select an operator from the dropdown (such as **Contains**, **Starting**, **Ending**, or **Exact match**).
-3. Type your search criteria into the **Type Recipient Name, Business Type Codes, Parent Legal Business Name, City** text field.
-4. Click **Apply** to update the vendor table.
-
-## Vendor records table
-
-The main data grid lists all matching vendors sorted by total obligations. 
-
-| Column Header | Description |
-| --- | --- |
-| **Vendor Name** | Legal business name of the awarded contractor or supplier. |
-| **UEI** | Unique Entity Identifier assigned to the vendor organization. |
-| **Total Obligation** | Total dollar amount of funding obligated to the vendor by the agency. |
-| **Count** | Total number of contract awards or transactions associated with the vendor. |
-
-Use the pagination controls at the bottom of the table to navigate through large result sets or jump to specific entry ranges.
+| Column | What it does |
+| :--- | :--- |
+| **Vendor Name** | Displays the legal business name of the recipient organization. |
+| **UEI** | Displays the Unique Entity Identifier for the vendor. |
+| **Total Obligation** | Shows the cumulative dollar obligation amount committed to the vendor. |
+| **Count** | Indicates the total number of transactions or awards associated with the vendor. |

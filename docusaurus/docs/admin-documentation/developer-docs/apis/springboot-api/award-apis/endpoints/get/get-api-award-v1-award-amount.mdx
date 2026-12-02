@@ -2,7 +2,7 @@
 id: "get-api-award-v1-award-amount"
 title: "GET /api/award/v1/award-amount"
 sidebar_position: 14
-description: "Retrieve federal account balances by generated unique award ID."
+description: "Retrieve federal account balances for a specific award."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
@@ -15,21 +15,22 @@ Get federal account balances
 
 | Property | Value |
 | :--- | :--- |
-| **Authentication Required** | `true` |
-| **Response Schema** | `Wrapper` |
+| Authentication | Required (`true`) |
+| Controller / Tag | Award APIs |
+| Response Schema | `Wrapper` |
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `generated_unique_award_id` | query | `string` | **Yes** | Type (e.g., Generated Unique Award Id) |
+| `generated_unique_award_id` | query | string | Yes | Type (e.g., Generated Unique Award Id) |
 
 #### Request Example
 
 ```http
-GET /api/award/v1/award-amount?generated_unique_award_id=AWARD-12345 HTTP/1.1
+GET /api/award/v1/award-amount?generated_unique_award_id=AWARD_12345 HTTP/1.1
 Host: nl-govcon-agency-api-qa-internal.nlproducts.net
-Authorization: Bearer <token>
+Accept: application/json
 ```
 
 #### Response Example
@@ -39,13 +40,13 @@ Authorization: Bearer <token>
   "status": "success",
   "code": 200,
   "data": {
-    "generated_unique_award_id": "AWARD-12345",
+    "generated_unique_award_id": "AWARD_12345",
     "federal_account_balances": [
       {
         "account_title": "Federal Acquisition Service",
         "treasury_account_symbol": "047-2021/2023-0400-000",
-        "obligated_amount": 1250000.00,
-        "outlayed_amount": 950000.00
+        "obligated_amount": 150000.00,
+        "outlayed_amount": 120000.00
       }
     ]
   }

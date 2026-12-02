@@ -1,0 +1,123 @@
+---
+id: "nl-login"
+title: "nl-login"
+sidebar_position: 12
+description: "Detailed architecture and class reference for the nl-login common OSGi module."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Dependencies
+
+The `nl-login` module (`modules/common/nl-login`) is a core Liferay OSGi component responsible for handling user authentication flows, B2B login operations, OpenID Connect (OIDC) identity provider integration, session management, and login history tracking. It implements custom MVC portlets, resource commands, servlet filters, and lifecycle hooks.
+
+```mermaid
+flowchart TD
+    subgraph Portal["Liferay Portal Core"]
+        Req["HTTP Request / Lifecycle Event"]
+    end
+
+    subgraph Filters["Servlet Filters & Hooks"]
+        RDF["Govcon360RedirectFilter"]
+        HUF["HomeURLFilter"]
+        OLF["OidcLogoutFilter"]
+        OCF["OidcCallbackResultFilter"]
+        PLH["PostLoginLifecycleAction"]
+        PRL["PreLogoutLifecycleAction"]
+        OLR["OidcLoginRedirectAction"]
+    end
+
+    subgraph Portlet["Portlet & Actions"]
+        LP["NLLoginB2BPortlet"]
+        AC["NLB2BLoginMVCActionCommand"]
+        RC["CaptchaMVCResourceCommand"]
+        SC["SearchUEIMVCResource"]
+    end
+
+    subgraph OIDC["OIDC & Security Layer"]
+        OPR["OidcProviderResolver"]
+        OLB["OidcLogoutURLBuilder"]
+        ORS["OidcRedirectState"]
+        OLE["OidcLoginError"]
+    end
+
+    subgraph Schedulers["Schedulers & Monitoring"]
+        PLC["GOVCON360LiveCheck"]
+        LHC["LoginHistoryCleanupScheduler"]
+    end
+
+    Req --> RDF
+    Req --> HUF
+    Req --> OLF
+    Req --> OCF
+    Req --> PLH
+    Req --> PRL
+    Req --> OLR
+    
+    OLR --> OPR
+    OLF --> OLB
+    PLH --> LHC
+    
+    Req --> LP
+    LP --> AC
+    LP --> RC
+    LP --> SC
+```
+
+## Class & Method Reference
+
+The module provides 28 custom classes spanning OSGi components, action commands, resource commands, filters, configuration interfaces, hooks, and utility helpers.
+
+| Class | Package / Annotations | Relationships (Extends / Implements / @Reference DI) | Method | Input Parameters | Return Type | Description & Dependencies |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `CaptchaMVCResourceCommand` | `nl.login.portlet.actions`<br/>`@Component` | Extends `BaseMVCResourceCommand` | `doServeResource` | `ResourceRequest resourceRequest`, `ResourceResponse resourceResponse` | `void` | Handles CAPTCHA resource rendering and validation. |
+| `SearchUEIMVCResource` | `nl.login.portlet.actions`<br/>`@Component` | Extends `BaseMVCResourceCommand`<br/>`@Reference` AccountEntryLocalService, CompanyLocalService, UserLocalService | `doServeResource` | `ResourceRequest resourceRequest`, `ResourceResponse resourceResponse` | `void` | Performs backend UEI validation and lookup queries. |
+| `GOVCON360LiveCheck` | `nl.login.scheduler`<br/>`@Component` | Implements `SchedulerJobConfiguration`<br/>`@Reference` MailService | `_checkSite`<br/>`_drain`<br/>`_probe`<br/>`_sendAlertEmail`<br/>`getJobExecutorUnsafeRunnable`<br/>`getTriggerConfiguration` | `HttpURLConnection connection`<br/>`String details`<br/>*(Others void)* | `void`<br/>`void`<br/>`String`<br/>`void`<br/>`UnsafeRunnable<Exception>`<br/>`TriggerConfiguration` | Executes periodic site connectivity probes and sends alert emails on failure. |
+| `Govcon360RedirectFilter` | `nl.login.portlet.filter`<br/>`@Component` | Implements `Filter` | `destroy`<br/>`doFilter`<br/>`init` | `ServletRequest req`, `ServletResponse res`, `FilterChain chain`<br/>`FilterConfig filterConfig` | `void`<br/>`void`<br/>`void` | Intercepts requests to enforce Govcon360 redirect logic. |
+| `HomeURLFilter` | `nl.login.portlet.filter`<br/>`@Component` | Extends `BaseFilter`<br/>`@Reference` ConfigurationProvider | `_getGroupConfiguration`<br/>`getLog`<br/>`processFilter` | `long groupId`<br/>*(None)*<br/>`HttpServletRequest httpServletRequest`, `HttpServletResponse httpServletResponse`, `FilterChain filterChain` | `HomeURLFilterConfiguration`<br/>`Log`<br/>`void` | Validates and rewrites home page URLs based on site configurations. |
+| `HomeURLFilterConfiguration` | `nl.login.configuration`<br/>`@ExtendedObjectClassDefinition`, `Meta.OCD` | Interface definition | `defaultRedirectUrl` | *(None)* | `String` | Defines configuration parameters for home URL redirection. |
+| `LoginHistoryCleanupConfiguration` | `nl.login.configuration`<br/>`@ExtendedObjectClassDefinition`, `Meta.OCD` | Interface definition | `batchSize`<br/>`cronExpression`<br/>`enabled`<br/>`retentionDays` | *(None)* | `int`<br/>`String`<br/>`boolean`<br/>`int` | Defines cleanup batch size, cron schedule, and retention duration. |
+| `LoginHistoryCleanupScheduler` | `nl.login.scheduler`<br/>`@Component` | Implements `SchedulerJobConfiguration`<br/>`@Reference` ObjectDefinitionLocalService, ObjectEntryLocalService | `activate`<br/>`_cleanup`<br/>`_getExpiredEntries`<br/>`getJobExecutorUnsafeRunnable`<br/>`getTriggerConfiguration` | `Map<String,Object> properties`<br/>*(None)*<br/>`long companyId`, `long objectDefinitionId`, `Date cutoff`, `int batchSize`<br/>*(None)*<br/>*(None)* | `void`<br/>`void`<br/>`List<ObjectEntry>`<br/>`UnsafeRunnable<Exception>`<br/>`TriggerConfiguration` | Periodically cleans up expired login history records from Liferay Objects. |
+| `NLB2BLoginMVCActionCommand` | `nl.login.portlet.actions`<br/>`@Component` | Extends `BaseMVCActionCommand` | `doProcessAction` | `ActionRequest actionRequest`, `ActionResponse actionResponse` | `void` | Processes B2B login form submissions. |
+| `NLLoginB2BPortlet` | `nl.login.portlet`<br/>`@Component` | Extends `MVCPortlet`<br/>`@Reference` GroupLocalService | `render` | `RenderRequest renderRequest`, `RenderResponse renderResponse` | `void` | Main B2B login portlet controller. |
+| `OidcCallbackResultFilter` | `nl.login.portlet.filter`<br/>`@Component` | Extends `BaseFilter` | `getLog`<br/>`processFilter` | *(None)*<br/>`HttpServletRequest request`, `HttpServletResponse response`, `FilterChain chain` | `Log`<br/>`void` | Filters OIDC callback execution results and error conditions. |
+| `OidcLoginRedirectAction` | `nl.login.hooks`<br/>`@Component` | Implements `LifecycleAction`<br/>`@Reference` ConfigurationProvider, OpenIdConnect, OidcProviderResolver, OpenIdConnectAuthenticationHandler | `activate`<br/>`processLifecycleEvent` | *(None)*<br/>`LifecycleEvent lifecycleEvent` | `void`<br/>`void` | Intercepts login lifecycle to enforce OIDC redirect flows. |
+| `OidcLoginRedirectConfiguration` | `nl.login.configuration`<br/>`@ExtendedObjectClassDefinition`, `Meta.OCD` | Interface definition | `additionalLoginFriendlyURLs`<br/>`allowManualLoginBypass`<br/>`enabled`<br/>`errorPagePath`<br/>`excludedGroupIds`<br/>`loginFriendlyURL`<br/>`logoutEnabled`<br/>`postLogoutRedirectPath`<br/>`providerName` | *(None)* | `String[]`<br/>`boolean`<br/>`boolean`<br/>`String`<br/>`String[]`<br/>`String`<br/>`boolean`<br/>`String`<br/>`String` | Configuration schema for OIDC login provider mapping and endpoints. |
+| `OidcLogoutFilter` | `nl.login.portlet.filter`<br/>`@Component` | Extends `BaseFilter`<br/>`@Reference` ConfigurationProvider, OidcLogoutURLBuilder | `getLog`<br/>`processFilter` | *(None)*<br/>`HttpServletRequest request`, `HttpServletResponse response`, `FilterChain chain` | `Log`<br/>`void` | Intercepts logout requests to orchestrate centralized OIDC provider session termination. |
+| `OidcLogoutURLBuilder` | `nl.login.oidc`<br/>`@Component` | `@Reference` OidcProviderResolver, OpenIdConnectSessionLocalService | `build`<br/>`buildLogoutURL`<br/>`encode`<br/>`getIdToken`<br/>`getLogoutEndpoint`<br/>`getPostLogoutRedirectURI` | `long companyId`, `OidcLoginRedirectConfiguration configuration`, `HttpServletRequest request`<br/>`String logoutEndpoint`, `String clientId`, `String idToken`, `String redirectURI`<br/>`String value`<br/>`HttpServletRequest request`<br/>`OAuthClientEntry clientEntry`<br/>`OidcLoginRedirectConfiguration configuration`, `HttpServletRequest request` | `String` | Constructs single logout (SLO) URLs targeting external OIDC identity providers. |
+| `OidcProviderResolver` | `nl.login.oidc`<br/>`@Component` | `@Reference` OAuthClientEntryLocalService | `isBlank`<br/>`providerName`<br/>`resolve`<br/>`resolveIndex` | `String value`<br/>`String clientName`<br/>`long companyId`, `String providerName`<br/>`List<String> clientNames`, `String providerName` | `boolean`<br/>`String`<br/>`OAuthClientEntry`<br/>`int` | Resolves OAuth client entries and provider configurations for enterprise SSO. |
+| `PostLoginLifecycleAction` | `nl.login.hooks`<br/>`@Component` | Implements `LifecycleAction`<br/>`@Reference` ConfigurationProvider | `_getGroupConfiguration`<br/>`_logStage`<br/>`addLoginHistoryEntry`<br/>`getGroupId`<br/>`getOidcProviderName`<br/>`getOidcReferenceId`<br/>`processLifecycleEvent`<br/>`recordLoginHistoryEntry` | `long groupId`<br/>`String stage`, `long startedAt`<br/>`LoginSnapshot snapshot`, `User adminUser`, `ObjectDefinition objectDefinition`<br/>`HttpServletRequest request`<br/>`long companyId`<br/>`javax.servlet.http.HttpSession session`<br/>`LifecycleEvent lifecycleEvent`<br/>`LoginSnapshot snapshot` | `Optional<ProvisioningPostLoginConfiguration>`<br/>`void`<br/>`long`<br/>`long`<br/>`String`<br/>`String`<br/>`void`<br/>`long` | Post-authentication lifecycle hook that records login history and establishes session state. |
+| `PreLogoutLifecycleAction` | `nl.login.hooks`<br/>`@Component` | Implements `LifecycleAction` | `addLogoutTimestamp`<br/>`executeLoginHistoryUpdate`<br/>`getSessionDurationSeconds`<br/>`processLifecycleEvent`<br/>`updateLoginHistoryWithLogoutTime` | `User adminUser`, `ObjectEntry objectEntry`, `String logoutTime`, `String logoutType`<br/>`long objectEntryId`, `String logoutTime`, `String logoutType`<br/>`Object loginTime`, `String logoutTime`<br/>`LifecycleEvent lifecycleEvent`<br/>`long objectEntryId`, `String logoutTime`, `String logoutType` | `void`<br/>`void`<br/>`Long`<br/>`void`<br/>`void` | Pre-logout lifecycle hook that updates session termination timestamps in login history. |
+| `ProvisioningPostLoginConfiguration` | `nl.login.configuration`<br/>`@ExtendedObjectClassDefinition`, `Meta.OCD` | Interface definition | `postLoginRedirectPath` | *(None)* | `String` | Configuration parameters for post-login landing paths. |
+| `ClientAddressUtil` | `nl.login.util` | Utility helper | `getClientAddress` | `HttpServletRequest request` | `String` | Resolves client IP addresses from incoming HTTP requests. |
+| `LocalRedirectPathValidator` | `nl.login.util` | Utility helper | `getOrDefault`<br/>`isValid`<br/>`require`<br/>`trimToNull` | `String configuredPath`, `String defaultPath`<br/>`String path`<br/>`String configuredPath`, `String configurationName`<br/>`String value` | `String`<br/>`boolean`<br/>`String`<br/>`String` | Validates relative redirect paths to prevent open redirect vulnerabilities. |
+| `LoginHistoryState` | `nl.login.hooks` | Implements `Serializable` | `complete`<br/>`logout` | `long entryId`<br/>`String logoutTime`, `String logoutType` | `LogoutSnapshot`<br/>`long` | Holds state for active login sessions. |
+| `NlLoginPortletKeys` | `nl.login.constants` | Constants class | *(None)* | *(None)* | *(None)* | Defines portlet keys, action names, and init parameters. |
+| `OidcLoginError` | `nl.login.oidc` | Error handler helper | `_findRootCause`<br/>`_hasCause`<br/>`create`<br/>`encode`<br/>`log`<br/>`publicCode`<br/>`publicReason`<br/>`redirectURL`<br/>`respond` | `Throwable exception`<br/>`Throwable exception`, `String simpleClassName`<br/>`String reference`, `boolean startingLogin`, `String providerError`, `Throwable exception`, `String serverReason`<br/>`String value`<br/>`Log log`, `long companyId`, `Throwable exception`, `String serverReason`<br/>*(None)*<br/>*(None)*<br/>`String path`<br/>`HttpServletRequest request`, `HttpServletResponse response`, `String configuredPath`, `Log log` | `Throwable`<br/>`boolean`<br/>`OidcLoginError`<br/>`String`<br/>`void`<br/>`String`<br/>`String`<br/>`String`<br/>`void` | Captures, logs, and formats OIDC authentication failures for end-user display. |
+| `OidcRedirectPolicy` | `nl.login.oidc` | Policy validator helper | `errorPagePath`<br/>`matches`<br/>`matchesLayout` | `String configuredPath`<br/>`String configuredURL`, `String friendlyURL`<br/>`OidcLoginRedirectConfiguration configuration`, `String friendlyURL` | `String`<br/>`boolean`<br/>`boolean` | Evaluates OIDC redirect routing and layout matches. |
+| `OidcRedirectState` | `nl.login.oidc` | Session state helper | `begin`<br/>`clear`<br/>`consumeErrorLanding`<br/>`errorPath`<br/>`failed`<br/>`isPending`<br/>`markErrorLanding`<br/>`reference`<br/>`saveErrorPath`<br/>`startedAt` | `HttpSession session`<br/>`HttpSession session`<br/>`HttpSession session`<br/>`HttpSession session`<br/>`HttpSession session`<br/>`HttpSession session`<br/>`HttpSession session`<br/>`HttpSession session`<br/>`HttpSession session`, `String path`<br/>`HttpSession session` | `void`<br/>`void`<br/>`boolean`<br/>`String`<br/>`void`<br/>`boolean`<br/>`void`<br/>`String`<br/>`void`<br/>`long` | Manages OIDC authentication handshake state within HTTP sessions. |
+| `PermissionContext` | `nl.login.hooks` | Record definition | *(None)* | *(None)* | *(None)* | Encapsulates permission context data during login lifecycle events. |
+| `ProvisioningPostLoginUtil` | `nl.login.util` | Utility helper | `detectBrowser`<br/>`extractUserAgent`<br/>`getAdminUser`<br/>`getRoleByName` | `String userAgent`<br/>`HttpServletRequest request`<br/>`long companyId`<br/>`long companyId`, `String roleStrId` | `String`<br/>`String`<br/>`User`<br/>`Role` | Provides utility functions for user provisioning and environment inspection post-login. |
+
+## Module Configurations & Embedded Frontend
+
+### Language Properties (`Language.properties`)
+The module bundles localization keys under `src/main/resources/content/Language.properties`. Sensitive keys are designated for secure handling.
+
+| Key | Description / Sensitivity |
+| :--- | :--- |
+| `connect-with-sso` | SSO / social login |
+| `forgot-password` | Sensitive authentication action |
+| `log-in-to-your-account` | Login page - general |
+| `login-background-alt` | Image alt text |
+| `login-history-cleanup-batch-size` | Login history cleanup configuration parameter |
+| `login-history-cleanup-batch-size-desc` | Description for cleanup batch size |
+
+### Frontend Integration (`login_b2b.js`)
+The embedded JavaScript client asset (`modules/common/nl-login/src/main/resources/META-INF/resources/js/login_b2b.js`) interacts with backend resource commands via standard fetch APIs:
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `<anonymous@1:2>.<callback@56:51>` | `POST` | `ueiSearchUrl` | **Request Body:** `new URLSearchParams({ uei, email })`<br/>**Error Handling:** `try/catch` block wrapping `fetch` execution. |

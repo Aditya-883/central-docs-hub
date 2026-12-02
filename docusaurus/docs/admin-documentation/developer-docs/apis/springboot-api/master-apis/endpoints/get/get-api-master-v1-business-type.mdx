@@ -2,7 +2,7 @@
 id: "get-api-master-v1-business-type"
 title: "GET /api/master/v1/business-type"
 sidebar_position: 16
-description: "Retrieve the list of business types from the GovCon Master APIs."
+description: "Retrieve the list of business types from the Master API."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
@@ -23,31 +23,41 @@ Retrieves the list of business types. Supports optional keyword-based searching 
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keyword` | query | string | No | Optional keyword to filter business types. |
-| `search_option` | query | string | No | Search matching option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
+| `keyword` | query | string | No | Search term to filter business types. |
+| `search_option` | query | string | No | Matching strategy (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
 
-#### Response Example (`200 OK`)
+#### Request Example
+
+```http
+GET /api/master/v1/business-type?keyword=small&search_option=CONTAINS HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Authorization: Bearer <token>
+```
+
+#### Response Example
 
 ```json
 {
-  "status": "SUCCESS",
-  "code": 200,
+  "success": true,
   "message": "Business types retrieved successfully",
   "data": [
     {
       "id": "1",
-      "code": "CORP",
-      "name": "Corporation"
+      "code": "SB",
+      "name": "Small Business"
     },
     {
       "id": "2",
-      "code": "LLC",
-      "name": "Limited Liability Company"
+      "code": "WOSB",
+      "name": "Women-Owned Small Business"
     }
-  ]
+  ],
+  "error": null
 }
 ```
 
 #### Error Codes
 
-- `500`: Internal server error
+| Code | Description |
+| :--- | :--- |
+| `500` | Internal server error |

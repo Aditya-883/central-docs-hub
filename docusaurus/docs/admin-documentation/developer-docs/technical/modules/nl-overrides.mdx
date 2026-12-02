@@ -1,0 +1,66 @@
+---
+id: "nl-overrides"
+title: "nl-overrides"
+sidebar_position: 13
+description: "Detailed architecture and class reference for the nl-overrides Liferay OSGi module."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Dependencies
+
+The `nl-overrides` module (`modules/common/nl-overrides`) is a custom Liferay OSGi component designed to handle system-level overrides, specifically managing Client Extension Theme (CET) configurations, control panel layout bindings, and portal resource relationships across companies and groups.
+
+```mermaid
+flowchart TD
+    subgraph LiferayPortal["Liferay Portal Core"]
+        MSL["ModuleServiceLifecycle"]
+        Portal["Portal"]
+        LocalServices["Local Services<br/>(Company, Group, Layout, CET, Rel)"]
+    end
+
+    subgraph NLOverrides["modules/common/nl-overrides"]
+        CETCF["CETConfigurationFactory.java<br/>(@Component)"]
+    end
+
+    CETCF -->|"@Reference DI"| MSL
+    CETCF -->|"@Reference DI"| Portal
+    CETCF -->|"@Reference DI"| LocalServices
+```
+
+### Module Characteristics & Configuration
+
+| Parameter | Value / Detail |
+| :--- | :--- |
+| **Domain** | `common` |
+| **Module Path** | `modules/common/nl-overrides` |
+| **Primary Responsibility** | Runtime OSGi component lifecycle management and programmatic mapping of Client Extension Themes (CET) to control panel layouts. |
+| **Custom Class Count** | `1` |
+| **Generated Class Count** | `0` |
+
+---
+
+## Class & Method Reference
+
+The module contains a single primary OSGi component (`CETConfigurationFactory`) responsible for intercepting lifecycle events and wiring control panel themes with client extension entry relations.
+
+| Class | Package / Annotations | Relationships (Extends / Implements / @Reference DI) | Method | Input Parameters | Return Type | Description & Dependencies |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **CETConfigurationFactory** | `nl.govcon.overrides`<br/><br/>`@Component` | **Injected Services (@Reference):**<br/>• `CETManager _cetManager`<br/>• `ClientExtensionEntryRelLocalService _clientExtensionEntryRelLocalService`<br/>• `CompanyLocalService _companyLocalService`<br/>• `GroupLocalService _groupLocalService`<br/>• `LayoutLocalService _layoutLocalService`<br/>• `ModuleServiceLifecycle _moduleServiceLifecycle`<br/>• `Portal _portal` | `activate` | `Map<String,Object> properties` | `void` | Component activation lifecycle hook; registers listeners and triggers initial configuration bindings. |
+| | | | `deactivate` | *None* | `void` | Component deactivation lifecycle hook; cleans up resources and active bindings. |
+| | | | `modified` | `Map<String,Object> properties` | `void` | Handles configuration updates dynamically when OSGi properties change. |
+| | | | `_addControlPanelThemeCSSClientExtensionEntryRel` | `Long companyId` | `void` | Binds the Control Panel theme CSS Client Extension Entry Relation to the specified company. |
+| | | | `_getControlPanelLayout` | `long companyId` | `Layout` | Retrieves the administrative Control Panel layout instance for the given company ID. |
+| | | | `_getExternalReferenceCode` | `Map<String,Object> properties` | `String` | Extracts the external reference code property from the provided configuration map. |
+
+---
+
+## Module Configurations & Embedded Frontend
+
+This backend OSGi module relies on standard Liferay service components and declarative services annotations (`@Component`, `@Activate`, `@Deactivate`, `@Modified`, `@Reference`). 
+
+### OSGi Service Interractions
+- **`ModuleServiceLifecycle` Dependency:** Ensures that component execution waits until Liferay's portal lifecycle reaches the `PORTAL_INITIALIZED` state, preventing premature service calls during startup.
+- **Client Extension Integration:** Interfaces directly with Liferay's `ClientExtensionEntryRelLocalService` and `CETManager` to programmatically associate theme client extensions with portal administrative layouts without requiring manual UI configuration.

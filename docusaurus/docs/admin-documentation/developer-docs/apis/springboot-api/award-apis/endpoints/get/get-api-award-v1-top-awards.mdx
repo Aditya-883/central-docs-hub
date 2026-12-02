@@ -7,64 +7,40 @@ description: "Retrieve top awards for a specified recipient UEI."
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
 
+| Property | Value |
+| :--- | :--- |
+| Deployed as | `GovCon API` |
+| Endpoints | `1` |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
 ## Endpoints
 
 ### GET `/api/award/v1/top/awards`
 
-Get top awards for a specified recipient using their Unique Entity Identifier (`uei`).
+Get top awards.
 
-| Property | Value |
-| :--- | :--- |
-| **Authentication** | Required (`Bearer` token) |
-| **Base Path** | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
-| **Response Schema** | `Wrapper` |
+- **Authentication:** Required (`Bearer` token)
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `uei` | query | `string` | Yes | Recipient UEI (Unique Entity Identifier) |
+| `uei` | query | string | true | recipient uei |
 
-#### Request Example
+#### Response
 
-```http
-GET /api/award/v1/top/awards?uei=ABC123XYZ890 HTTP/1.1
-Host: nl-govcon-agency-api-qa-internal.nlproducts.net
-Authorization: Bearer <your_access_token>
-Accept: application/json
-```
-
-#### Response Example
+`ResponseEntity<Wrapper>`
 
 ```json
 {
-  "success": true,
-  "status": 200,
-  "message": "Top awards retrieved successfully",
+  "status": "success",
   "data": [
     {
-      "awardId": "AWARD-2023-001",
-      "awardTitle": "Enterprise Cloud Migration",
-      "agency": "Department of Defense",
-      "totalValue": 1250000.00,
-      "awardDate": "2023-06-15"
-    },
-    {
-      "awardId": "AWARD-2022-045",
-      "awardTitle": "Cybersecurity Operations Support",
-      "agency": "Department of Homeland Security",
-      "totalValue": 850000.00,
-      "awardDate": "2022-11-10"
+      "awardId": "AWARD-001",
+      "title": "Enterprise Cloud Services",
+      "amount": 1500000.00,
+      "uei": "ABC123XYZ789"
     }
   ]
 }
 ```
-
-#### Error Codes
-
-| Status Code | Description |
-| :--- | :--- |
-| `400 Bad Request` | Missing or invalid `uei` query parameter. |
-| `401 Unauthorized` | Missing, invalid, or expired authentication token. |
-| `404 Not Found` | No awards found for the specified UEI. |
-| `500 Internal Server Error` | An unexpected error occurred while processing the request. |

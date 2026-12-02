@@ -2,41 +2,36 @@
 id: "name"
 title: "Name"
 sidebar_position: 2
-description: "Documentation for Name."
+description: "Manage organization users, roles, statuses, and seat utilization."
 ---
 
-Manage your organization's user accounts and monitor license utilization from the **Administration** module.
+Manage and monitor organization users, roles, statuses, and seat allocations from the Administration module. Access this view by navigating to **Administration** in the top navigation bar.
 
 ![Name](/img/client/006-users-tab-name-screenshot.png)
 
-## User management metrics
+## Seat utilization metrics
 
-The top summary metrics bar provides an immediate overview of your organization's seat allocation and license capacity:
+The summary cards at the top of the page track your organization's licensing capacity and usage metrics:
 
 | Metric | Description |
 | :--- | :--- |
-| **Seats in Use** | The total number of active and pending user seats currently occupied. |
-| **Available Seats** | Remaining user seats available for assignment under your plan. |
-| **Total Licenses** | The maximum number of licenses purchased for your organization. |
-| **Utilization** | A progress bar and percentage indicating total license consumption against your capacity. |
+| **Seats in Use** | The total number of active user seats currently assigned. |
+| **Available Seats** | The number of unassigned seats remaining in your license tier. |
+| **Total Licenses** | The maximum number of user licenses purchased for your organization. |
+| **Utilization** | A progress bar and percentage indicating total license consumption against your total limit. |
 
-## User search and filters
+## User management table
 
-Use the search bar and dropdown menus above the user table to quickly locate specific accounts:
+The main table lists all registered users in your organization along with their assigned roles and account status. You can search or filter the list using the controls above the table.
 
-1. Type a user's name into the **Search user by name** input field.
-2. Filter accounts by permission level using the **All Roles** dropdown.
-3. Filter accounts by account status using the **All Statuses** dropdown.
-
-## User directory table
-
-The user directory table displays all registered accounts along with their current access details. Click on any user name to view or modify their account details.
-
-| Column | Description |
+| Field / Column | Description |
 | :--- | :--- |
-| **Name** | The user's full name and associated email address. |
-| **Role** | The security role assigned to the user (e.g., `GOVCON360 User` or `Unassigned role`). |
-| **Status** | The current account state (e.g., **Active**, **Deactivated**, or **Activation Pending**). |
-| **Last Activity** | Timestamp of the user's most recent system sign-in or session activity. |
+| **Search user by name** | Filter the user list by entering a specific name or keyword. |
+| **All Roles** | Filter users by their assigned role (e.g., Unassigned role, GOVCON360 User). |
+| **All Statuses** | Filter users by their account status (e.g., Active, Deactivated, Activation Pending). |
+| **Name** | Displays the user's display name and email address. Click any user name to view or edit their profile. |
+| **Role** | The security role assigned within the platform. |
+| **Status** | Current operational status of the account. |
+| **Last Activity** | Timestamp of the user's last recorded platform session. |
 
-Use the pagination controls at the top right and bottom of the table to navigate through large user lists or adjust page entries.
+Use the pagination controls at the bottom right of the table to navigate through large user directories, or adjust the **user-management-page-size** and **Jump to page** fields to view specific records.

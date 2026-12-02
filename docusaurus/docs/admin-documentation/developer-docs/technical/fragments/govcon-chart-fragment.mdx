@@ -1,0 +1,116 @@
+---
+id: "govcon-chart-fragment"
+title: "govcon-chart-fragment"
+sidebar_position: 4
+description: "Documentation for govcon-chart-fragment."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Overview & Architectural Flow
+
+The `govcon-chart-fragment` collection provides standalone D3.js visualization components designed to render financial and budgetary analytics within Liferay DXP portals. The fragment contains three distinct chart implementations: a Donut Chart (`donut-chart`), a Line and Area Trend Chart (`line-chart`), and a Simple Bar Chart (`simple-barchart`). Each visualization processes raw API payloads, scales data points dynamically, manages DOM mounting, and provides custom interactive tooltips with currency formatting.
+
+```mermaid
+flowchart TD
+    subgraph Portal["Liferay Portal (Fragment Container)"]
+        DC["Donut Chart Module\n(donut-chart/index.js)"]
+        LC["Line Chart Module\n(line-chart/index.js)"]
+        BC["Bar Chart Module\n(simple-barchart/index.js)"]
+    end
+
+    subgraph D3["D3.js Visualization Engine"]
+        D3Core["d3.select / d3.sum / d3.line / d3.scaleBand"]
+        Tooltip["Dynamic Tooltip Manager\n(jQuery & DOM Injection)"]
+    end
+
+    subgraph Data["API & Data Source"]
+        API["Raw JSON Payload / REST Endpoint"]
+    end
+
+    API -->|Raw Dataset| DC
+    API -->|Agency Obligations| LC
+    API -->|Budgetary Data| BC
+
+    DC --> D3Core
+    LC --> D3Core
+    BC --> D3Core
+
+    DC --> Tooltip
+    BC --> Tooltip
+```
+
+---
+
+## Module Architecture & Deployment
+
+The fragment package is deployed as a Liferay site builder fragment bundle. Each chart module operates independently, relying on external D3.js and jQuery script injections in the portal head.
+
+| Fragment Module | Entry Point File | Core Responsibility | External Dependencies |
+| :--- | :--- | :--- | :--- |
+| **Donut Chart** | `fragments/govcon-chart-fragment/donut-chart/index.js` | Renders proportioned donut/pie slices for categorical financial breakdowns. | D3.v7, jQuery |
+| **Line Chart** | `fragments/govcon-chart-fragment/line-chart/index.js` | Renders cumulative obligation trends over fiscal periods using smooth curves. | D3.v7 |
+| **Simple Bar Chart** | `fragments/govcon-chart-fragment/simple-barchart/index.js` | Renders historical fiscal year budget comparisons with grid lines. | D3.v7, jQuery |
+
+---
+
+## Component Architecture
+
+The visualization scripts follow a functional procedural pattern where container elements are selected via DOM IDs, SVG viewboxes are constructed, and data arrays are bound via D3 data joins.
+
+| Component / File | Props / Parameters | State & Hooks Managed | Child Elements Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `donut-chart/index.js` | `chartId`, `rawData`, `tooltipId` | Local timer references (`hideTimer`) | `.chart-wrapper`, SVG arcs, tooltip `div` | Proportional category comparison. |
+| `line-chart/index.js` | `chartId`, `rawData` | Period-to-month mappings, chart dimensions | `<svg>`, `<g>`, `<path>` (line and area generators) | Fiscal period obligation tracking. |
+| `simple-barchart/index.js` | `chartId`, `rawData` | Scale configurations (`CHART_CONFIG`) | SVG background grid lines, bar paths | Fiscal year budgetary comparisons. |
+
+---
+
+## Functionality & Execution Workflows
+
+The following tables document the primary internal functions across the fragment files, detailing their execution flow and method calls.
+
+### Donut Chart (`donut-chart/index.js`)
+
+| Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `loadPieChart` | `chartId`, `rawData = api`, `tooltipId` | `void` (DOM side effects) | `initTooltip`, `rawData.results.map`, `d3.sum`, `d3.select`, `root.html` | Initializes container wrapper and constructs SVG arc elements. |
+| `initTooltip` | `tooltipId` | jQuery element object | `$`, `$("body").append`, `$().css` | Injects absolute-positioned tooltip container into document body. |
+| `formatUSD` | `v` | `string` (Formatted currency) | `Intl.NumberFormat` | Formats raw numeric values into USD currency strings. |
+| `showTooltip` | `event`, `d`, `total`, `tooltipId`, `keyMap` | `void` | `clearTimeout`, `$().html`, `formatUSD` | Populates and displays tooltip on mouseover with percentage calculations. |
+| `hideTooltip` | `tooltipId` | `void` | `setTimeout` | Delays tooltip disappearance on mouseout. |
+
+### Line Chart (`line-chart/index.js`)
+
+| Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `periodToMonth` | `p` | `string` | Array lookup (`MONTHS`) | Converts numeric period index to calendar month label. |
+| `toB` | `v` | `number` | Direct return | Normalizes or passes raw financial values. |
+| `totalObligationChart` | `chartId`, `rawData` | `void` | `d3.select`, `sort`, `periodToMonth`, `svg.append` | Parses obligation periods, computes domain bounds, and appends SVG graph. |
+| `lineGen` | `key` | `d3.line` generator | `d3.line`, `d3.curveCatmullRom` | Generates smooth interpolation paths for trend lines. |
+| `areaGen` | `key` | `d3.area` generator | `d3.area`, `d3.curveCatmullRom` | Generates shaded area beneath trend lines. |
+
+### Simple Bar Chart (`simple-barchart/index.js`)
+
+| Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `loadChart` | `chartId`, `rawData` | `void` | `map`, `sort`, `slice`, `initTooltip`, `createSVGBg`, `drawBars` | Filters, sorts, and slices raw data to render the last 5 periods. |
+| `createSVGBg` | `chartId` | `void` | `d3.scaleBand`, `d3.scaleLinear`, `d3.select`, `svg.append` | Sets up X/Y scales and draws background grid lines. |
+| `drawBars` | `chartId` | `void` | `d3.select`, `selectAll`, `data`, `join` | Binds visible dataset to SVG path elements for bar visualization. |
+| `initTooltip` | `chartId` | jQuery element object | `$`, `$("body").append`, `$().css` | Injects budgetary tooltip DOM element. |
+| `formatUSD` | `v` | `string` | `Intl.NumberFormat` | Formats numbers into USD currency strings. |
+| `showTooltip` | `event`, `d` | `void` | `clearTimeout`, `$().html`, `formatUSD` | Populates budgetary tooltip with fiscal year details. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The fragments rely on external API injection (`api` or `apiResponse` global objects) provided by parent client extensions or page context. Data flows unidirectionally from raw JSON objects through transformation callbacks into D3 selection bindings.
+
+| Integration Point | Source / Target | Data Structure | Error Handling |
+| :--- | :--- | :--- | :--- |
+| **Donut Data Binding** | `rawData.results` | Array of objects (`label`, `value`) | Handled via D3 data join defaults. |
+| **Line Chart Obligations** | `yd.agency_obligation_by_period` | Array sorted by period index | Fallback to period string if month lookup fails. |
+| **Bar Chart Filtering** | `rawData` | Array of fiscal year objects (`fy`, value metrics) | Console error logged via `console.error('loadChart: no data to render after filtering.')` if empty. |

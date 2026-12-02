@@ -2,14 +2,14 @@
 id: "get-api-award-v1-agency-summary"
 title: "GET /api/award/v1/agency-summary"
 sidebar_position: 16
-description: "Retrieve agency summary details for a recipient via UEI."
+description: "Retrieve agency summary details for a specific recipient (PG) via UEI."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
 
 | Property | Value |
 | :--- | :--- |
-| Endpoints | `1` |
+| Endpoints | 1 |
 | Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
@@ -18,7 +18,9 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-
 
 Get agency summary for a recipient (PG)
 
-| Parameter | Location | Type | Required | Description |
+#### Parameters
+
+| Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `uei` | query | string | **Yes** | Recipient UEI |
 | `page` | query | integer(int32) | No | - |
@@ -26,11 +28,12 @@ Get agency summary for a recipient (PG)
 
 #### Response
 
-`200 OK` - Returns `DataList` containing the agency summary.
+`DataList`
 
 ```json
 {
-  "content": [
+  "status": "success",
+  "data": [
     {
       "agencyName": "Department of Defense",
       "agencyCode": "097",
@@ -38,8 +41,10 @@ Get agency summary for a recipient (PG)
       "awardCount": 14
     }
   ],
-  "page": 1,
-  "limit": 10,
-  "totalElements": 1
+  "pagination": {
+    "page": 1,
+    "limit": 10,
+    "totalCount": 1
+  }
 }
 ```

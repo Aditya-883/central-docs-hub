@@ -1,0 +1,108 @@
+---
+id: "nl-asset-display-page-resolver"
+title: "nl-asset-display-page-resolver"
+sidebar_position: 27
+description: "Documentation for nl-asset-display-page-resolver."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Dependencies
+
+The `nl-asset-display-package-resovler` module (`modules/marketing-accelerator/nl-asset-display-page-resolver`) is a Liferay OSGi headless REST application that exposes customized API endpoints for managing Liferay asset display pages, friendly URLs, asset metadata, display page templates, and friendly URL separators.
+
+```mermaid
+flowchart TD
+    subgraph Liferay["Liferay Portal Core Services"]
+        CN[ClassNameLocalService]
+        FU[FriendlyURLEntryLocalService]
+        GR[GroupLocalService]
+        KB[KBArticleLocalService]
+    end
+
+    subgraph Module["nl-asset-display-page-resolver-impl"]
+        AD[AssetDisplayPageResourceImpl]
+        AF[AssetFriendlyURLResourceImpl]
+        AI[AssetInfoResourceImpl]
+        DP[DisplayPageTemplateResourceImpl]
+        FS[FriendlyURLSeparatorResourceImpl]
+        PC[LiberalPermissionChecker]
+    end
+
+    AD -->|Resolves Asset & Layout| CN
+    AF -->|Manages Friendly URLs| FU
+    AF -->|Resolves Group Context| GR
+    AI -->|Aggregates Asset Info| CN
+    AI -->|Aggregates Asset Info| FU
+    DP -->|Queries Templates| CN
+    FS -->|Updates Separators| PC
+```
+
+## Class & Method Reference
+
+The module contains 6 custom Java classes implementing JAX-RS REST resources and security checkers within `net.nlproduct.marcom.internal`.
+
+| Class | Package / Annotations | Relationships (Extends / Implements / @Reference DI) | Method | Input Parameters | Return Type | Description & Dependencies |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `AssetDisplayPageResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetDisplayPageResourceImpl` | `_reindexAsset` | `String className`, `long resourcePrimKey` | `void` | Triggers indexing for assets. |
+| `AssetDisplayPageResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetDisplayPageResourceImpl` | `_resolveResourcePrimKey` | `long siteId`, `String className`, `long classPK` | `long` | Resolves primary key for target asset. |
+| `AssetDisplayPageResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetDisplayPageResourceImpl` | `_toDTO` | `String className`, `long classNameId`, `long classPK`, `AssetDisplayPageEntry entry` | `AssetDisplayPage` | Maps entity entries to DTO models. |
+| `AssetDisplayPageResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetDisplayPageResourceImpl` | `batchSetAssetDisplayPage` | `Long siteId`, `BatchSetAssetDisplayPageRequest batchSetAssetDisplayPageRequest` | `AssetDisplayPageList` | Batch updates display page configurations. |
+| `AssetDisplayPageResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetDisplayPageResourceImpl` | `getAssetDisplayPage` | `Long siteId`, `String className`, `Long classPK` | `AssetDisplayPage` | Retrieves assigned display page for an asset. |
+| `AssetDisplayPageResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetDisplayPageResourceImpl` | `setAssetDisplayPage` | `Long siteId`, `SetAssetDisplayPageRequest setAssetDisplayPageRequest` | `AssetDisplayPage` | Sets display page mapping for an asset. |
+| `AssetFriendlyURLResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetFriendlyURLResourceImpl`<br/>Injects: `ClassNameLocalService`, `FriendlyURLEntryLocalService`, `GroupLocalService`, `KBArticleLocalService` | `_getUniqueUrlTitle` | `long siteId`, `long classNameId`, `long classPK`, `String urlTitle`, `String languageId` | `String` | Generates or verifies unique URL titles. |
+| `AssetFriendlyURLResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetFriendlyURLResourceImpl`<br/>Injects: `ClassNameLocalService`, `FriendlyURLEntryLocalService`, `GroupLocalService`, `KBArticleLocalService` | `_resolveResourcePrimKey` | `long siteId`, `String className`, `long classPK` | `long` | Resolves primary key for friendly URL mapping. |
+| `AssetFriendlyURLResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetFriendlyURLResourceImpl`<br/>Injects: `ClassNameLocalService`, `FriendlyURLEntryLocalService`, `GroupLocalService`, `KBArticleLocalService` | `_toAssetFriendlyURLList` | `FriendlyURLEntry entry` | `AssetFriendlyURLList` | Converts friendly URL entries to DTO lists. |
+| `AssetFriendlyURLResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetFriendlyURLResourceImpl`<br/>Injects: `ClassNameLocalService`, `FriendlyURLEntryLocalService`, `GroupLocalService`, `KBArticleLocalService` | `getAssetFriendlyURLs` | `Long siteId`, `String className`, `Long classPK` | `AssetFriendlyURLList` | Retrieves all friendly URLs associated with an asset. |
+| `AssetFriendlyURLResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetFriendlyURLResourceImpl`<br/>Injects: `ClassNameLocalService`, `FriendlyURLEntryLocalService`, `GroupLocalService`, `KBArticleLocalService` | `setAssetFriendlyURL` | `Long siteId`, `SetAssetFriendlyURLRequest request` | `AssetFriendlyURLList` | Configures asset friendly URL entries. |
+| `AssetInfoResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetInfoResourceImpl`<br/>Injects: `ClassNameLocalService`, `FriendlyURLEntryLocalService`, `GroupLocalService`, `KBArticleLocalService` | `_getAssetInfo` | `long siteId`, `String className`, `Long classPK` | `AssetInfo` | Helper method to retrieve detailed asset information. |
+| `AssetInfoResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetInfoResourceImpl`<br/>Injects: `ClassNameLocalService`, `FriendlyURLEntryLocalService`, `GroupLocalService`, `KBArticleLocalService` | `_getDisplayPage` | `long siteId`, `String className`, `long resolvedClassPK` | `AssetDisplayPage` | Internal resolver for display page metadata. |
+| `AssetInfoResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetInfoResourceImpl`<br/>Injects: `ClassNameLocalService`, `FriendlyURLEntryLocalService`, `GroupLocalService`, `KBArticleLocalService` | `_getFriendlyURLs` | `long siteId`, `String className`, `long resolvedClassPK` | `AssetFriendlyURLList` | Internal resolver for friendly URL entries. |
+| `AssetInfoResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetInfoResourceImpl`<br/>Injects: `ClassNameLocalService`, `FriendlyURLEntryLocalService`, `GroupLocalService`, `KBArticleLocalService` | `_getUniqueUrlTitle` | `long siteId`, `long classNameId`, `long classPK`, `String urlTitle`, `String languageId` | `String` | Ensures unique friendly URL title constraints. |
+| `AssetInfoResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetInfoResourceImpl`<br/>Injects: `ClassNameLocalService`, `FriendlyURLEntryLocalService`, `GroupLocalService`, `KBArticleLocalService` | `_reindexAsset` | `String className`, `long resourcePrimKey` | `void` | Reindexes updated assets in search engine. |
+| `AssetInfoResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetInfoResourceImpl`<br/>Injects: `ClassNameLocalService`, `FriendlyURLEntryLocalService`, `GroupLocalService`, `KBArticleLocalService` | `_resolveResourcePrimKey` | `long siteId`, `String className`, `long classPK` | `long` | Resolves primary key based on asset criteria. |
+| `AssetInfoResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetInfoResourceImpl`<br/>Injects: `ClassNameLocalService`, `FriendlyURLEntryLocalService`, `GroupLocalService`, `KBArticleLocalService` | `_setAssetInfo` | `long siteId`, `SetAssetInfoRequest request` | `AssetInfo` | Internal setter for comprehensive asset attributes. |
+| `AssetInfoResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetInfoResourceImpl`<br/>Injects: `ClassNameLocalService`, `FriendlyURLEntryLocalService`, `GroupLocalService`, `KBArticleLocalService` | `_setDisplayPage` | `long siteId`, `String className`, `long resolvedClassPK`, `SetAssetInfoRequest request` | `AssetDisplayPage` | Sets display page configuration during asset info update. |
+| `AssetInfoResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetInfoResourceImpl`<br/>Injects: `ClassNameLocalService`, `FriendlyURLEntryLocalService`, `GroupLocalService`, `KBArticleLocalService` | `_setFriendlyURL` | `long siteId`, `String className`, `long resolvedClassPK`, `String urlTitle`, `String languageId` | `AssetFriendlyURLList` | Sets friendly URL configuration during asset info update. |
+| `AssetInfoResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetInfoResourceImpl`<br/>Injects: `ClassNameLocalService`, `FriendlyURLEntryLocalService`, `GroupLocalService`, `KBArticleLocalService` | `_toDisplayPageDTO` | `String className`, `long classNameId`, `long classPK`, `AssetDisplayPageEntry entry` | `AssetDisplayPage` | Converts display page entry to DTO. |
+| `AssetInfoResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetInfoResourceImpl`<br/>Injects: `ClassNameLocalService`, `FriendlyURLEntryLocalService`, `GroupLocalService`, `KBArticleLocalService` | `_toFriendlyURLList` | `FriendlyURLEntry entry` | `AssetFriendlyURLList` | Converts friendly URL entry to DTO list. |
+| `AssetInfoResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseAssetInfoResourceImpl`<br/>Injects: `ClassNameLocalService`, `FriendlyURLEntryLocalService`, `GroupLocalService`, `KBArticleLocalService` | `batchGetAssetInfo` | `Long siteId`, `BatchGetAssetInfoRequest batchGetAssetInfoRequest` | `AssetInfoList` | Batch retrieval endpoint for multiple asset information records. |
+| `DisplayPageTemplateResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseDisplayPageTemplateResourceImpl` | `_toDTO` | `LayoutPageTemplateEntry entry` | `DisplayPageTemplate` | Converts layout page template entries to DTOs. |
+| `DisplayPageTemplateResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseDisplayPageTemplateResourceImpl` | `getDisplayPageTemplate` | `Long siteId`, `Long templateId` | `DisplayPageTemplate` | Retrieves a specific display page template by template ID. |
+| `DisplayPageTemplateResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseDisplayPageTemplateResourceImpl` | `getDisplayPageTemplates` | `Long siteId`, `String className`, `Long classTypeId`, `Boolean defaultOnly` | `DisplayPageTemplateList` | Queries available display page templates with filtering. |
+| `DisplayPageTemplateResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseDisplayPageTemplateResourceImpl` | `updateDisplayPageTemplateFriendlyUrlByPlid` | `Long siteId`, `Long plid`, `UpdateFriendlyUrlRequest updateFriendlyUrlRequest` | `DisplayPageTemplate` | Updates friendly URL associated with a display page template by PLID. |
+| `DisplayPageTemplateResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseDisplayPageTemplateResourceImpl` | `updateDisplayPageTemplateFriendlyUrlByTemplateId` | `Long siteId`, `Long templateId`, `UpdateFriendlyUrlRequest updateFriendlyUrlRequest` | `DisplayPageTemplate` | Updates friendly URL associated with a display page template by template ID. |
+| `FriendlyURLSeparatorResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseFriendlyURLSeparatorResourceImpl`<br/>Injects: `FriendlyURLSeparatorConfigurationManager`, `ConfigurationProvider` | `_saveCommerceConfiguration` | `long companyId`, `String className`, `String value` | `void` | Persists commerce friendly URL separator configuration. |
+| `FriendlyURLSeparatorResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseFriendlyURLSeparatorResourceImpl`<br/>Injects: `FriendlyURLSeparatorConfigurationManager`, `ConfigurationProvider` | `_toFriendlyURLSeparators` | `JSONObject jsonObject` | `FriendlyURLSeparators` | Maps JSON configuration data to separator DTOs. |
+| `FriendlyURLSeparatorResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseFriendlyURLSeparatorResourceImpl`<br/>Injects: `FriendlyURLSeparatorConfigurationManager`, `ConfigurationProvider` | `_updateSeparator` | `JSONObject jsonObject`, `String className`, `String separator` | `void` | Updates specific separator values in configuration objects. |
+| `FriendlyURLSeparatorResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseFriendlyURLSeparatorResourceImpl`<br/>Injects: `FriendlyURLSeparatorConfigurationManager`, `ConfigurationProvider` | `getFriendlyURLSeparators` | `Long companyId` | `FriendlyURLSeparators` | Retrieves configured friendly URL separators for a company. |
+| `FriendlyURLSeparatorResourceImpl` | `net.nlproduct.marcom.internal.resource.v1_0`<br/>`@Component` | Extends `BaseFriendlyURLSeparatorResourceImpl`<br/>Injects: `FriendlyURLSeparatorConfigurationManager`, `ConfigurationProvider` | `updateFriendlyURLSeparator` | `Long companyId`, `FriendlyURLSeparatorEntry friendlyURLSeparatorEntry` | `FriendlyURLSeparators` | Updates friendly URL separator settings. |
+| `LiberalPermissionChecker` | `net.nlproduct.marcom.internal.security.permission` | Implements `PermissionChecker` | `clone` | None | `PermissionChecker` | Clones current permission checker instance. |
+| `LiberalPermissionChecker` | `net.nlproduct.marcom.internal.security.permission` | Implements `PermissionChecker` | `getCompanyId` | None | `long` | Returns associated company ID. |
+| `LiberalPermissionChecker` | `net.nlproduct.marcom.internal.security.permission` | Implements `PermissionChecker` | `getGuestUserRoleIds` | None | `long[]` | Returns guest user role IDs. |
+| `LiberalPermissionChecker` | `net.nlproduct.marcom.internal.security.permission` | Implements `PermissionChecker` | `getOwnerResourceBlockIds` | `long companyId`, `long groupId`, `String name`, `String actionId` | `List<Long>` | Deprecated resource block ID retrieval. |
+| `LiberalPermissionChecker` | `net.nlproduct.marcom.internal.security.permission` | Implements `PermissionChecker` | `getOwnerRoleId` | None | `long` | Returns owner role ID. |
+| `LiberalPermissionChecker` | `net.nlproduct.marcom.internal.security.permission` | Implements `PermissionChecker` | `getPermissionChecksMap` | None | `Map<Object,Object>` | Returns permission check map. |
+| `LiberalPermissionChecker` | `net.nlproduct.marcom.internal.security.permission` | Implements `PermissionChecker` | `getResourceBlockIds` | `long companyId`, `long groupId`, `long userId`, `String name`, `String actionId` | `List<Long>` | Deprecated resource block ID lookup. |
+| `LiberalPermissionChecker` | `net.nlproduct.marcom.internal.security.permission` | Implements `PermissionChecker` | `getRoleIds` | `long userId`, `long groupId` | `long[]` | Resolves role IDs for given user and group. |
+| `LiberalPermissionChecker` | `net.nlproduct.marcom.internal.security.permission` | Implements `PermissionChecker` | `getUser` | None | `User` | Returns associated user object. |
+| `LiberalPermissionChecker` | `net.nlproduct.marcom.internal.security.permission` | Implements `PermissionChecker` | `getUserBag` | None | `UserBag` | Returns user security bag. |
+| `LiberalPermissionChecker` | `net.nlproduct.marcom.internal.security.permission` | Implements `PermissionChecker` | `getUserId` | None | `long` | Returns user ID. |
+| `LiberalPermissionChecker` | `net.nlproduct.marcom.internal.security.permission` | Implements `PermissionChecker` | `hasOwnerPermission` | `long companyId`, `String name`, `long primKey`, `long ownerId`, `String actionId` | `boolean` | Checks owner-level permission constraints with permissive defaults. |
+
+## Module Configurations & Properties
+
+The module is configured using REST declaration properties and OpenAPI definitions located in `nl-asset-display-page-resolver-impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/`.
+
+| File Path | File Type | Key Categories / Properties |
+| :--- | :--- | :--- |
+| `modules/.../rest-config.yaml` | YAML | `apiDir`, `apiPackagePath`, `application`, `application.baseURI`, `application.className`, `application.name`, `author`, `generateGraphQL` |
+| `modules/.../rest-openapi.yaml` | YAML | `openapi`, `info`, `servers`, `paths./api/sites/{siteId}/display-page-templates` |
+| `modules/.../asset-display-page.properties` | PROPERTIES | `api.version`, `entity.class.name`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |
+| `modules/.../asset-friendly-url.properties` | PROPERTIES | `api.version`, `entity.class.name`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |
+| `modules/.../asset-info.properties` | PROPERTIES | `api.version`, `entity.class.name`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |
+| `modules/.../display-page-template.properties` | PROPERTIES | `api.version`, `entity.class.name`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |
+| `modules/.../friendly-url-separator.properties` | PROPERTIES | `api.version`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |
+| `modules/.../openapi.properties` | PROPERTIES | `api.version`, `openapi.resource`, `openapi.resource.path`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |

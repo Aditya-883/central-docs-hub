@@ -2,49 +2,49 @@
 id: "invoices-and-payment-published"
 title: "Invoices And Payment Published"
 sidebar_position: 5
-description: "Create, review, and publish invoices with configurable billing details, recipient settings, and seat calculations."
+description: "Review and publish customer invoices and billing summaries."
 ---
 
 ![Invoices And Payment Published](/img/admin/015-invoices-and-payment-published-screenshot.png)
 
-Manage invoice generation, billing schedules, and recipient details through the [Customer Contract](../customer-contract/customer-contract.mdx) management workspace. 
+Use the Upload Invoice interface to generate, review, and finalize customer billing details, contract terms, and seat allocations.
 
-## Recipient and contract settings
+## Recipient details
 
-Configure the target account and associated contract parameters for the invoice.
+Configure the recipient organization and review associated contract terms and billing periods.
 
-| Field | Type | Required | Notes |
-| :--- | :--- | :--- | :--- |
-| **Name** | Dropdown | No | Selects the recipient account organization. |
-| **Contract terms** | Text | No | Displays the agreed contract duration (e.g., **1 year**). |
-| **Committed seats** | Text | No | Shows the number of committed user seats. |
-| **Billing period** | Text | No | Defines the billing cycle frequency (e.g., **Quarterly**). |
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| **Name** | Select-one | Select the target account recipient. |
+| **Contract terms** | Text | Displays the active contract duration (e.g., 1 year). |
+| **Committed seats** | Text | Shows the number of committed user seats. |
+| **Billing period** | Text | Indicates the billing frequency (e.g., Quarterly). |
 
 ## Invoice details
 
-Set the unique identifiers and date ranges for the billing cycle.
+Set the numbering and schedule for the invoice.
 
-| Field | Type | Required | Notes |
-| :--- | :--- | :--- | :--- |
-| **Invoice number** | Text | No | Unique identifier for the invoice record. |
-| **Invoice date** | Date | No | The date the invoice is issued. |
-| **Due date** | Date | No | The payment deadline for the invoice. |
-| **Billing period start** | Date | No | The beginning date of the service period. |
-| **Billing period end** | Date | No | The final date of the service period. |
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| **Invoice number** | Text | Unique identifier for the invoice. |
+| **Invoice date** | Date | Date the invoice is issued. |
+| **Due date** | Date | Payment due date. |
+| **Billing period start** | Date | Start date for the billing cycle. |
+| **Billing period end** | Date | End date for the billing cycle. |
 
 ## Seats and summary
 
-Review seat allocations and financial totals before publishing. You can manage existing users directly via the [User Profile](../../../user-profile-account-settings/user-management/user-profile.mdx) section.
+Review seat allocation and billing calculations before publishing.
 
-- **Seats:** Displays committed seat counts and allows quick navigation to **View all users in User Management**.
-- **Extra Seats:** Highlights any additional seat allocations outside the core commitment for the current billing cycle.
+- **Seats:** Lists committed seats and provides a shortcut to **View all users in User Management**.
+- **Extra Seats:** Displays any additional seats billed during the current period.
 - **Billing Contacts:** Shows designated contacts receiving billing notifications.
-- **Invoice Summary:** Pre-fills charges based on committed seats and prorated adjustments. 
+- **Invoice Summary:** Calculates totals based on committed and prorated extra seats.
 
-## Action buttons
+## Actions
 
-Use the controls at the bottom of the form to manage the invoice lifecycle:
+Complete your workflow using the action buttons at the bottom of the page:
 
-1. Click **Cancel** to discard changes and return to the previous view.
-2. Click **Save as Draft** to store progress without issuing the invoice.
-3. Click **Publish Invoice** to finalize and issue the billing statement.
+1. Click **Save as Draft** to preserve your progress without issuing the invoice.
+2. Click **Publish Invoice** to finalize and issue the invoice.
+3. Click **Cancel** or **Go Back** to return to the previous screen.

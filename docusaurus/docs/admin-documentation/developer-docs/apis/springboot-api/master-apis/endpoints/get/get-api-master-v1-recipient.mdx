@@ -2,7 +2,7 @@
 id: "get-api-master-v1-recipient"
 title: "GET /api/master/v1/recipient"
 sidebar_position: 6
-description: "Retrieve Recipient master list endpoint for GovCon API."
+description: "Retrieve Recipient master list endpoint for the GovCon API."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
@@ -17,41 +17,46 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis
 
 ### GET `/api/master/v1/recipient`
 
-Retrieves the list of recipients. With `search_option` CONTAINS, STARTS_WITH, PREFIX, FUZZY, PHRASE or ALL the keyword is a typeahead search: the last word matches as a prefix, words may contain typos, a full UEI matches exactly, and results are ranked best first with larger award totals ahead. EXACT, ENDS_WITH and the other options keep their literal SQL meaning. `page` (0-based) and `limit` page the results; without a limit up to 1000 rows are returned. If no keyword is provided, the recipients with the largest award totals come first.
+Retrieve Recipient master list.
+
+Retrieves the list of recipients. With search_option CONTAINS, STARTS_WITH, PREFIX, FUZZY, PHRASE or ALL the keyword is a typeahead search: the last word matches as a prefix, words may contain typos, a full UEI matches exactly, and results are ranked best first with larger award totals ahead. EXACT, ENDS_WITH and the other options keep their literal SQL meaning. page (0-based) and limit page the results; without a limit up to 1000 rows are returned. If no keyword is provided, the recipients with the largest award totals come first.
 
 #### Authentication
 
-- **Required:** `true`
+- `auth_required`: `true`
 
-#### Query Parameters
+#### Parameters
 
-| Name | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `keyword` | `string` | No | Search keyword for recipient lookup. |
-| `search_option` | `string` | No | Search matching option (CONTAINS, STARTS_WITH, PREFIX, FUZZY, PHRASE, ALL, EXACT, ENDS_WITH). |
-| `page` | `integer(int32)` | No | Page number for pagination (0-based). |
-| `limit` | `integer(int32)` | No | Maximum number of rows to return (up to 1000). |
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `keyword` | query | string | No | Search keyword string |
+| `search_option` | query | string | No | Search option method (e.g., CONTAINS, STARTS_WITH, PREFIX, FUZZY, PHRASE, ALL, EXACT, ENDS_WITH) |
+| `page` | query | integer (int32) | No | Page number (0-based) |
+| `limit` | query | integer (int32) | No | Number of records to return (defaults up to 1000 rows) |
 
-#### Response
-
-- **Schema:** `Wrapper`
+#### Response Example
 
 ```json
 {
-  "success": true,
-  "status": 200,
-  "message": "Recipients retrieved successfully",
-  "data": [
+  "content": [
     {
-      "recipientId": "REC-00123",
-      "recipientName": "ACME Technologies Inc.",
-      "uei": "ABC123XYZ789",
-      "awardTotal": 15400000.00
+      "recipientId": "12345",
+      "name": "ACME Defense Solutions LLC",
+      "uei": "ABC123XYZ890",
+      "awardTotal": 15000000.00
     }
-  ]
+  ],
+  "pageable": {
+    "pageNumber": 0,
+    "pageSize": 20
+  },
+  "totalElements": 1,
+  "totalPages": 1
 }
 ```
 
 #### Error Codes
 
-- `500: Internal server error`
+| Code | Description |
+| :--- | :--- |
+| `500` | Internal server error |

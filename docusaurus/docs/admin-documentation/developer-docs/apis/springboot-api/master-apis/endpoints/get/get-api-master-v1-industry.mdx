@@ -2,47 +2,51 @@
 id: "get-api-master-v1-industry"
 title: "GET /api/master/v1/industry"
 sidebar_position: 10
-description: "Retrieve self industry master list via GovCon API."
+description: "Retrieve self industry master list via the GovCon API."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
-
-| Property | Value |
-| :--- | :--- |
-| Deployed as | GovCon API |
-| Endpoints | 1 |
-| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
 ### GET `/api/master/v1/industry`
 
-Retrieve self industry master list.
-
 Retrieves the list of industry. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all contract key are returned.
 
-#### Authentication
-- Authentication is **Required** (`Bearer` token or API key).
+| Property | Value |
+| :--- | :--- |
+| **Method** | `GET` |
+| **Path** | `/api/master/v1/industry` |
+| **Authentication** | Required (`true`) |
+| **Response Schema** | `Wrapper` |
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keyword` | query | string | No | Search keyword string to filter industries. |
-| `search_option` | query | string | No | Search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). |
+| `keyword` | `query` | `string` | No | Optional keyword for filtering industries. |
+| `search_option` | `query` | `string` | No | Search option: `EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`. |
 
-#### Response
+#### Request Example
+
+```http
+GET /api/master/v1/industry?keyword=technology&search_option=CONTAINS HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Authorization: Bearer <token>
+```
+
+#### Response Example
 
 ```json
 {
-  "status": "success",
-  "code": 200,
+  "success": true,
+  "status": 200,
   "message": "Industries retrieved successfully",
   "data": [
     {
       "id": "ind-001",
       "industry_name": "Information Technology",
-      "code": "541512"
+      "code": "IT-5415"
     }
   ]
 }

@@ -2,41 +2,42 @@
 id: "task-orders-2"
 title: "Task Orders (2)"
 sidebar_position: 19
-description: "View and filter task orders associated with a specific contract vehicle."
+description: "View and filter task orders associated with a specific vehicle contract."
 ---
 
 ![Task Orders](/img/client/084-data-sidebar-task-orders-screenshot.png)
 
-The Task Orders page displays all task orders and award records tied to a specific contract vehicle. Access this view by selecting a vehicle from [Vehicles](../market-intel/vehicles.mdx) and choosing **Task Orders** from the left navigation panel.
+The Task Orders page displays all task orders associated with a specific contract vehicle, allowing you to search, filter, and export contract data. Reach this view by navigating to **Vehicles** and selecting a specific vehicle record.
 
-## Vehicle Summary
+## Vehicle details summary
 
-The top panel summarizes the high-level details for the selected vehicle:
+The top section of the page provides high-level metadata regarding the selected contract vehicle.
 
-| Field / Metric | Description |
-| --- | --- |
-| **Vehicle Type** | Name and category of the indefinite delivery/indefinite quantity vehicle. |
-| **Awards** | Total count of associated awards and unique awardees. |
-| **Amount** | Ceiling amount and obligated funding till date. |
-| **Dates** | Issue date and base period end date. |
+| Element | Description |
+| :--- | :--- |
+| **Vehicle Type** | The agency and contract vehicle classification. |
+| **Awards** | Total count of associated awards and awardees. |
+| **Amount** | Financial details including ceiling amount and obligated date. |
+| **Dates** | Key milestone dates such as issue date and base period end date. |
+| **Go Back** | Returns to the previous vehicle listing page. |
 
-## Filtering and Searching Task Orders
+## Searching and filtering task orders
 
-Use the search and filtering tools above the data table to narrow down records:
+Use the search and filter tools above the data table to narrow down task orders.
 
-1. Click **Keyword** or **Filter** to toggle advanced search criteria.
-2. Select an operator from the dropdown (such as **Contains**) and enter your search terms in the input field.
-3. Click **Apply** to execute the search.
-4. Click **Export** to download the current result set.
+1. Click **Keyword** to search records by entering keywords or use the search input to query by vehicle, contract, award ID, office, or recipient.
+2. Click **Filter** to configure advanced query clauses and conditional operators (such as **Contains**, **Starting**, **Ending**, or **Exact match**).
+3. Click **Apply** to execute your search parameters against the dataset.
+4. Click **Export** to download the records.
 
-## Task Orders Table
+## Task orders data table
 
-The data table lists all individual task orders matching the vehicle and applied filters. Columns include:
+The data table lists individual task orders matching your criteria, complete with sorting indicators and pagination controls at the bottom.
 
 | Column | Description |
-| --- | --- |
+| :--- | :--- |
 | **Vehicle** | Vehicle associated with the award. |
-| **Contract #** | Identifier of the awarded contract. |
+| **Contract #** | Name or identifier of the awarded contract. |
 | **Award ID** | Unique identifier assigned to the award record. |
 | **Total Obligation** | Total obligated funding amount committed under the award. |
 | **Parent Recipient Name** | Parent organization associated with the contract. |

@@ -2,7 +2,7 @@
 id: "vendor-apis-overview"
 title: "Vendor APIs Overview"
 sidebar_position: 1
-description: "Overview of the GovCon API Vendor module endpoints, configuration, and data structures."
+description: "High-level overview of the GovCon API Vendor module architecture and schemas."
 ---
 
 | Property | Value |
@@ -15,31 +15,53 @@ description: "Overview of the GovCon API Vendor module endpoints, configuration,
 
 ```mermaid
 flowchart TD
-    Caller["Client Application"] --> Auth["API Gateway / Auth"]
-    Auth --> Controller["Vendor Controller"]
-    Controller --> Service["Vendor Service"]
-    Service --> DB[("Database / External Store")]
-    DB --> Service
-    Service --> Controller
-    Controller --> Caller
+    subgraph Client["API Client"]
+        Caller["Caller / Consumer"]
+    end
+
+    subgraph Gateway["GovCon Gateway"]
+        Auth["Auth & Validation"]
+    end
+
+    subgraph Controller["GovCon API Controller"]
+        Resource["Vendor Resource Controller"]
+    end
+
+    subgraph ServiceLayer["Service Layer"]
+        Service["Vendor Service"]
+    end
+
+    subgraph Store["Data Layer"]
+        DB[("Database / External Store")]
+    end
+
+    Caller -->|HTTPS Request| Auth
+    Auth -->|Validates Token| Resource
+    Resource -->|Invokes Methods| Service
+    Service -->|Queries Data| DB
+    DB -->|Returns Records| Service
+    Service -->|DTO Response| Resource
+    Resource -->|HTTP Response| Caller
 ```
 
 ## Configuration
 
-- Auth required: `true` (Bearer Token / API Key)
-- Base URL: `https://nl-govcon-agency-api-qa-internal.nlproducts.net`
+- `auth_required`: `true` - Requests must supply valid authorization credentials via request headers.
+- `base_url`: `https://nl-govcon-agency-api-qa-internal.nlproducts.net`
 
 ## Data
 
-Referenced schemas include:
+The following schemas are referenced across the Vendor API module:
+
 - `VendorInput`
 - `DataList`
 - `Wrapper`
 - `SbaEntities`
 - `PeopleSearchCriteria`
 
-## Endpoints
+## Endpoints Overview
 
-For detailed information on available endpoints, please refer to the method overviews:
+For detailed endpoint documentation, please refer to the specific method overviews below:
+
 - [GET Overview](./endpoints/get/get-overview.mdx)
 - [POST Overview](./endpoints/post/post-overview.mdx)

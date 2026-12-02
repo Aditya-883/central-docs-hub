@@ -7,54 +7,50 @@ description: "Retrieve total award obligation and count for a recipient UEI."
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
 
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
 ## Endpoints
 
-### GET `/api/award/v1/recipient-summary`
+### GET /api/award/v1/recipient-summary
 
 Get total award obligation and count for a recipient UEI.
 
-| Property | Value |
-| :--- | :--- |
-| **Authentication** | Required (`true`) |
-| **Controller / Tag** | `Award APIs` |
-| **Response Schema** | `DataList` |
+:::note[Authentication]
+This endpoint requires authentication (`auth_required: true`).
+:::
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `uei` | query | string | **Yes** | Recipient UEI |
-| `page` | query | integer(int32) | No | Page number for pagination |
-| `limit` | query | integer(int32) | No | Number of results per page |
+| `uei` | query | `string` | **Yes** | Recipient UEI |
+| `page` | query | `integer(int32)` | No | Page number for pagination |
+| `limit` | query | `integer(int32)` | No | Number of records per page |
 
-#### Request Example
+#### Response
 
-```http
-GET /api/award/v1/recipient-summary?uei=ABC123XYZ456&page=1&limit=10 HTTP/1.1
-Host: nl-govcon-agency-api-qa-internal.nlproducts.net
-Accept: application/json
-```
-
-#### Response Example (`200 OK`)
+| Status | Type | Description |
+| :--- | :--- | :--- |
+| `200 OK` | `DataList` | Successful retrieval of recipient summary data. |
 
 ```json
 {
   "status": "success",
   "data": [
     {
-      "uei": "ABC123XYZ456",
-      "total_obligation": 1250000.00,
-      "award_count": 5
+      "uei": "SAMPLEUEI1234",
+      "total_obligation": 1500000.00,
+      "award_count": 12
     }
   ],
-  "pagination": {
+  "meta": {
     "page": 1,
     "limit": 10,
-    "total_records": 1
+    "total": 1
   }
 }
 ```
-
-:::note[Authentication]
-This endpoint requires a valid authorization token included in the request headers (e.g., `Authorization: Bearer <token>`).
-:::

@@ -2,7 +2,7 @@
 id: "get-api-master-v1-set-aside"
 title: "GET /api/master/v1/set-aside"
 sidebar_position: 4
-description: "Retrieve the list of set-asides with optional keyword searching."
+description: "Retrieves the list of set-asides with optional keyword filtering."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
@@ -17,31 +17,32 @@ Retrieves the list of set-asides. Supports optional keyword-based searching usin
 | :--- | :--- |
 | **Authentication** | Required (`true`) |
 | **Controller / Tag** | `Master APIs` |
+| **Response Schema** | `Wrapper` |
 
-#### Parameters
+#### Query Parameters
 
-| Name | Location | Type | Required | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `keyword` | query | `string` | No | Optional search keyword to filter set-asides. |
-| `search_option` | query | `string` | No | Search option: `EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`. |
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `keyword` | `string` | No | Search keyword to filter set-asides. |
+| `search_option` | `string` | No | Search option to apply (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
 
-#### Response
-
-- **Type:** `Wrapper`
-- **Error Codes:** 
-  - `500`: Internal server error
+#### Response Example
 
 ```json
 {
   "success": true,
-  "status": 200,
+  "code": 200,
   "message": "Set-asides retrieved successfully",
   "data": [
     {
       "id": "1",
       "code": "SBA",
-      "name": "Small Business Administration"
+      "name": "Small Business Administration Set-Aside"
     }
   ]
 }
 ```
+
+#### Error Codes
+
+- `500`: Internal server error

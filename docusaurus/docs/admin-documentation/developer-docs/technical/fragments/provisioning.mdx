@@ -1,0 +1,82 @@
+---
+id: "provisioning"
+title: "provisioning"
+sidebar_position: 9
+description: "Provisioning fragment collection implementation details and dynamic rendering workflows."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `provisioning` collection contains Liferay frontend fragments engineered to handle dynamic grid column manipulation, user interaction workflows, and asynchronous data fetching. These fragments rely on jQuery-driven DOM manipulation and DataTables integration to render responsive administrative views within the portal experience.
+
+```mermaid
+flowchart TD
+    subgraph Browser["Browser / Client Runtime"]
+        UI["Liferay Fragment Engine"] -->|Loads| AddUpdate["addupdategridcolumn/index.js"]
+        UI -->|Loads| GridMgr["grid-management/index.js"]
+        GridMgr -->|Renders| DataTable["DataTables UI Component"]
+        AddUpdate -->|Updates DOM| DOM["DOM Elements (#grid, #label, etc.)"]
+    end
+
+    subgraph Portal["Liferay Portal Server"]
+        DataTable -->|HTTP GET/POST| API["Provisioning Backend Services"]
+        API -->|JSON Response| GridMgr
+        API -->|Column Metadata| AddUpdate
+    end
+```
+
+### Fragment Files & Responsibilities
+
+| File Path | Primary Role | External Dependencies |
+| :--- | :--- | :--- |
+| `fragments/provisioning/addupdategridcolumn/index.js` | Manages form state population, input synchronization, and success/error handling for column configuration. | jQuery (`$`) |
+| `fragments/provisioning/grid-management/index.js` | Initializes and controls data tables, formatting boolean values, and managing asynchronous loading states. | jQuery (`$`), DataTables |
+
+---
+
+## Component Architecture
+
+The provisioning interface breaks down into discrete functional blocks that manage form state or tabular data grids.
+
+| Component / Script | Props / Context | State & Hooks Managed | Child Elements / Selectors | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `addupdategridcolumn` | `response` (Object) | DOM element values and checkbox properties | `#grid`, `#label`, `#name`, `#gridVisible`, `#sortable`, `#filterable`, `#multiSelect`, `#external` | Populates form elements with server-supplied column metadata upon successful retrieval. |
+| `grid-management` | `data`, `type`, `meta` (DataTable render context) | Table pagination info, loader display status | `#table_info`, `.loader_area`, DataTables API | Renders custom table cells, handles boolean formatting, manages pagination info text, and controls loading spinners. |
+
+---
+
+## Functionality & Execution Workflows
+
+The table below outlines the core functions within the provisioning fragment scripts, detailing their inputs, outputs, and internal event flows.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `addupdategridcolumn/index.js` | `success` | `response` | `void` | `$(\"#grid\").val(response.columnObject).trigger(\"change\")`, `$(\"#label\").val(...)`, `$(\"#gridVisible\").prop(...)` | Populates grid column configuration forms using response payload. |
+| `addupdategridcolumn/index.js` | `error` | `xhr`, `status`, `error` | `void` | `console.error(\"Error:\", error)` | Logs AJAX transmission failures during form data loading. |
+| `grid-management/index.js` | `success` | `response` | `void` | N/A | Handles successful retrieval of grid management data sets. |
+| `grid-management/index.js` | `error` | `xhr`, `status`, `error` | `void` | `console.error(...)` | Logs errors encountered while fetching grid management data. |
+| `grid-management/index.js` | `boolDisplay` | `value` | `String` (`'Yes'` / `'No'`) | `return value ? 'Yes' : 'No'` | Translates boolean flags into human-readable table cell strings. |
+| `grid-management/index.js` | `render` (Column 1) | `data`, `type`, `meta` | `String` | `return meta.columnObject \|\| '--'` | Safely renders column object identifiers or fallback placeholders. |
+| `grid-management/index.js` | `render` (Column 2) | `data`, `type`, `meta` | `String` (HTML anchor) | `return meta.columnLabel ? ... : ...` | Generates hyperlinks pointing to individual column configuration views using `meta.id`. |
+| `grid-management/index.js` | `render` (Visibility) | `data`, `type`, `meta` | `String` | `boolDisplay(meta.gridVisible)` | Formats the grid visibility indicator column. |
+| `grid-management/index.js` | `fnDrawCallback` | `oSettings` | `void` | `this.api()`, `api.page.info()`, `$('#table_info').text(...)` | Updates dynamic table pagination info text ("Showing X to Y of Z entries") on redraw. |
+| `grid-management/index.js` | `initComplete` | `settings`, `json` | `void` | `$('.loader_area').css('display', 'none')`, `setTimeout(...)` | Hides loading overlays once the DataTable initialization sequence finishes. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The fragments interact with backend provisioning endpoints via asynchronous operations handled through DataTables and jQuery AJAX callbacks.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `addupdategridcolumn/index.js` | `GET` / `POST` | `/add-edit-column` | **Request:** Column configuration payloads. <br/>**Response:** JSON object containing `columnObject`, `columnLabel`, `columnName`, and checkbox states. <br/>**Error:** Caught via `error(xhr, status, error)` and logged to console. |
+| `grid-management/index.js` | `GET` | Provisioning Grid API | **Request:** Table query parameters. <br/>**Response:** Array of column meta objects (`gridVisible`, `sortable`, `filterEnabled`, etc.). <br/>**Error:** Handled by `error` callback and logged via `console.error`. |
+
+### Navigation & Routing
+- Column management links direct users to `/add-edit-column?gridColumnId={meta.id}` for deep-linked editing.
+- State is preserved across table redraws via DataTables API lifecycle hooks (`fnDrawCallback` and `initComplete`).

@@ -2,29 +2,23 @@
 id: "get-api-master-v1-contract-key"
 title: "GET /api/master/v1/contract-key"
 sidebar_position: 13
-description: "Retrieve Contract key master list via GET /api/master/v1/contract-key"
+description: "Retrieve Contract key master list."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
-
-| Property | Value |
-| :--- | :--- |
-| Deployed as | GovCon API |
-| Endpoints | 1 |
-| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
 ### GET `/api/master/v1/contract-key`
 
-Retrieves the list of contract key. Supports optional keyword-based searching using the specified search option (EXACT, STARTS_WITH, ENDS_WITH, or CONTAINS). If no keyword is provided, all contract key are returned.
+Retrieves the list of contract key. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all contract keys are returned.
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keyword` | query | string | No | Search keyword to filter contract keys |
-| `search_option` | query | string | No | Search matching strategy (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`) |
+| `keyword` | query | string | No | Search term to filter contract keys. |
+| `search_option` | query | string | No | Matching rule (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
 
 #### Request Example
 
@@ -40,18 +34,18 @@ Authorization: Bearer <token>
 {
   "success": true,
   "status": 200,
+  "message": "Contract keys retrieved successfully",
   "data": [
     {
-      "contractKeyId": "CK-1001",
-      "contractName": "Contract A"
+      "contract_key_id": "CK-1001",
+      "contract_key_name": "ContractA-2026"
     }
-  ],
-  "error": null
+  ]
 }
 ```
 
 #### Error Codes
 
-| Status Code | Description |
+| Code | Description |
 | :--- | :--- |
 | `500` | Internal server error |

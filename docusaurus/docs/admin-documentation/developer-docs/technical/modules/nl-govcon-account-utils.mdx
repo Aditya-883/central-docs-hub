@@ -1,0 +1,78 @@
+---
+id: "nl-govcon-account-utils"
+title: "nl-govcon-account-utils"
+sidebar_position: 6
+description: "Documentation for nl-govcon-account-utils."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Dependencies
+
+The `nl-govcon-account-utils` module resides in `modules/common/nl-govcon-account-utils` and provides core backend utility services for multi-tenant account resolution, role verification, and access evaluation across GovCon360 Liferay OSGi services. It encapsulates Liferay's low-level APIs (`AccountEntryLocalService`, `UserLocalService`, `ObjectEntryLocalService`) into expressive domain-specific components and records.
+
+```mermaid
+flowchart TD
+    subgraph Portal["Liferay OSGi Container"]
+        U["UserLocalService"]
+        A["AccountEntryLocalService"]
+        O["ObjectEntryLocalService"]
+        
+        subgraph AccountUtilsModule["nl-govcon-account-utils"]
+            AU["AccountUtils"]
+            AAC["AccountAccessChecker"]
+            ISAR["InternalStaffAccountResolver"]
+            LOEQ["LocalObjectEntryQuery"]
+            AR["AccessRequest (Record)"]
+            AS["AccessResult (Record)"]
+            MP["MatchPolicy (Enum)"]
+        end
+    end
+
+    AU -->|Delegates checks| AAC
+    AU -->|Resolves staff| ISAR
+    AAC -->|Validates roles| U
+    AAC -->|Queries accounts| A
+    ISAR -->|Queries entries| LOEQ
+    LOEQ -->|Executes queries| O
+    AAC -->|Uses| AR
+    AAC -->|Returns| AS
+    AR -->|Uses| MP
+```
+
+### Module Package Structure
+
+- `nl.govcon.account`: Public utility entry points (`AccountUtils`, `LocalObjectEntryQuery`) and query bindings.
+- `nl.govcon.account.internal`: Internal OSGi components enforcing security rules (`AccountAccessChecker`, `InternalStaffAccountResolver`).
+- `nl.govcon.account.dto`: Immutable data structures (`AccessRequest`, `AccessResult`, `MatchPolicy`) governing evaluation policies.
+
+---
+
+## Class & Method Reference
+
+The module exposes 8 custom classes encompassing access control logic, internal staff resolution, object querying, and immutable DTO records.
+
+| Class | Package / Annotations | Relationships (Extends / Implements / @Reference DI) | Method | Input Parameters | Return Type | Description & Dependencies |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **AccountAccessChecker** | `nl.govcon.account.internal`<br/>`@Component` | Injects: `RoleLocalService`, `UserLocalService`, `AccountEntryLocalService`<br/>Internal: `AccountUtils`, `AccessRequest`, `AccessResult` | `checkReadAccess`<br/>`checkWriteAccess`<br/>`evaluateReadAccess`<br/>`evaluateWriteAccess`<br/>`hasAdministratorRole`<br/>`getUserRolesDescription` | `AccessRequest request`<br/>`AccessRequest request`<br/>`AccessRequest request`<br/>`AccessRequest request`<br/>`User user`<br/>`long userId, List<String> accountIds` | `void`<br/>`void`<br/>`AccessResult`<br/>`AccessResult`<br/>`boolean`<br/>`String` | Evaluates read/write authorization based on user roles, account membership, and bypass policies.<br/><br/>*Private helpers:* `_evaluateConfiguredRoles`, `_hasMatchingBypassRole`, `_hasRegularRole`, `_hasRole`, `_logDecision`, `_validateAndFetchUser`. |
+| **AccountUtils** | `nl.govcon.account`<br/>`@Component` | Injects: `AccountEntryLocalService`, `AccountAccessChecker`, `InternalStaffAccountResolver`, `UserLocalService` | `canManageClients`<br/>`canManageCompanyUsers`<br/>`canResetCompanyUserPassword`<br/>`getPrimaryUserAccountId`<br/>`getServiceAccountUser`<br/>`getUserAccountContext`<br/>`getUserAccountIds`<br/>`getUserRolesDescription`<br/>`hasGovcon360UserAccountWriteAccess`<br/>`hasGovcon360UserWorkspaceAccess`<br/>`isAccountCheckBypassed` | `User user`<br/>`User user, long targetCompanyId`<br/>`User user, long targetCompanyId`<br/>`User user`<br/>`long companyId`<br/>`long companyId, long userId`<br/>`User user`<br/>`long userId, List<String> accountIds`<br/>`long companyId, User user, String accountERC`<br/>`User user, List<String> accountIds`<br/>`User user` | `boolean`<br/>`boolean`<br/>`boolean`<br/>`String`<br/>`User`<br/>`AccountContext`<br/>`List<String>`<br/>`String`<br/>`boolean`<br/>`boolean`<br/>`boolean` | Primary public facade for account validation, workspace access checking, and context retrieval.<br/><br/>*Dependencies:* `AccountAccessChecker`, `InternalStaffAccountResolver`. |
+| **InternalStaffAccountResolver** | `nl.govcon.account.internal`<br/>`@Component` | Injects: `AccountAccessChecker`, `AccountEntryLocalService`, `AccountEntryUserRelLocalService`, `ConfigurationAdmin`, `LocalObjectEntryQuery`, `ObjectDefinitionLocalService`, `ObjectEntryLocalService`, `OrganizationLocalService` | `fetchAccountEntry`<br/>`fetchAccountEntryByERC`<br/>`getAccountMasterRows`<br/>`getDefaultCompanyId`<br/>`getInternalOrganizationName`<br/>`isAccountMember`<br/>`isAccountTeamReader`<br/>`isInternalOrganizationMember`<br/>`isInternalStaffReader`<br/>`isOmniadmin`<br/>`resolve`<br/>`resolveLocation` | `long accountId`<br/>`String accountERC, long companyId`<br/>`String uei`<br/>*(none)*<br/>*(none)*<br/>`long accountEntryId, long userId`<br/>`User user, String accountERC`<br/>`User user, long companyId`<br/>`User user`<br/>`User user`<br/>`String accountERC`<br/>`String accountERC, long defaultCompanyId` | `AccountEntry`<br/>`AccountEntry`<br/>`List<AccountMasterRow>`<br/>`long`<br/>`String`<br/>`boolean`<br/>`boolean`<br/>`boolean`<br/>`boolean`<br/>`boolean`<br/>`AccountLocation`<br/>`AccountLocation` | Resolves internal staff memberships, account entry pointers, organization boundaries, and master row mappings.<br/><br/>*Dependencies:* `LocalObjectEntryQuery`, `AccountAccessChecker`. |
+| **LocalObjectEntryQuery** | `nl.govcon.account`<br/>`@Component` | Injects: `ObjectEntryLocalService`, `ObjectFieldLocalService`, `Portal`, `UserLocalService` | `count`<br/>`flag`<br/>`list`<br/>`number`<br/>`text`<br/>`toDTO`<br/>`values` | `ObjectDefinition definition, Predicate predicate`<br/>`ObjectDefinition definition, String field`<br/>`ObjectDefinition definition, Predicate predicate, int start, int end, OrderByExpression order`<br/>`ObjectDefinition definition, String field`<br/>`ObjectDefinition definition, String field`<br/>`ObjectEntryModel entry`<br/>`Map<String,?> properties` | `int`<br/>`Expression<Boolean>`<br/>`List<ObjectEntryModel>`<br/>`Expression<Long>`<br/>`Expression<String>`<br/>`ObjectEntry`<br/>`Map<String,Serializable>` | Helper utility for querying Liferay Custom Object entries with strongly typed property mappings and predicates.<br/><br/>*Private helpers:* `_from`, `_scope`. |
+| **AccessRequest** | `nl.govcon.account.dto`<br/>`RECORD` | Internal: `MatchPolicy` | Constructors (3 overloads) | `long companyId, long userId, Collection<String> allowedRegularRoles, Collection<String> bypassRoles, boolean allowAdminWrite, MatchPolicy matchPolicy`<br/>`long companyId, long userId, Set<String> allowedRegularRoles, MatchPolicy matchPolicy`<br/>`long companyId, long userId, Set<String> allowedRegularRoles` | *Constructors* | Immutable record capturing parameters for access validation requests. |
+| **AccessResult** | `nl.govcon.account.dto`<br/>`RECORD` | None | `assertGranted`<br/>`denied`<br/>`granted` | *(none)*<br/>`String reason, long userId, Long accountId`<br/>`String reason, long userId, Long accountId` | `void`<br/>`AccessResult`<br/>`AccessResult` | Immutable record representing the outcome of an access check, providing factory methods and assertion capabilities. |
+| **MatchPolicy** | `nl.govcon.account.dto`<br/>`ENUM` | None | *(Enum values)* | *(none)* | *Enum* | Defines matching behavior policies (e.g., ALL vs ANY) when evaluating multiple roles. |
+| **AccountAccessCheckerTest** | `nl.govcon.account.internal`<br/>`@Test` | Tests: `AccountAccessChecker`<br/>Internal: `AccessRequest`, `MatchPolicy` | `administratorWriteStillRequiresExplicitPermission`<br/>`checker`<br/>`clientAdminCanWriteWithoutAccountMembership`<br/>`differentCompanyStillDeniesReadAndWrite`<br/>`inactiveAndGuestUsersStillDenied`<br/>`missingRegularRoleStillDeniesReadAndWrite`<br/>`proxy`<br/>`regularUserCanReadWithoutAccountMembership`<br/>`request`<br/>`set`<br/>`userRoleDoesNotGrantClientAdminWriteAccess` | *(Test methods)* | `void`<br/>`AccountAccessChecker`<br/>`void`<br/>`void`<br/>`void`<br/>`void`<br/>`Class<T> type, InvocationHandler handler`<br/>`void`<br/>`Set<String> roles`<br/>`Object target, String name, Object value`<br/>`void` | Unit test suite verifying security boundary conditions, role bypass rules, and permission matrix enforcement. |
+
+---
+
+## Module Configurations & Embedded Frontend
+
+The module is built as a standard Liferay OSGi bundle (`bnd.bnd`) publishing service components to the OSGi service registry.
+
+### BND & OSGi Declarations
+- **Bundle-SymbolicName**: `nl.govcon.account.utils`
+- **Export-Package**: `nl.govcon.account`, `nl.govcon.account.dto`
+- **Private-Package**: `nl.govcon.account.internal`
+- **Component Registry**: Discovered via declarative services annotations (`@Component`) scanned by Liferay's OSGi runtime.

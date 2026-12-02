@@ -2,14 +2,14 @@
 id: "post-analytics-settings-rest-v1-0-configuration-w-453225"
 title: "POST /analytics-settings-rest/v1.0/configuration/wizard-mode"
 sidebar_position: 2
-description: "Configure wizard mode settings for analytics settings rest."
+description: "Configure wizard mode settings for analytics via the Global REST API."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
 
 | Property | Value |
 | :--- | :--- |
-| Deployed as | Liferay DXP Module |
+| Deployed as | Global REST API - OpenAPI |
 | Endpoints | 1 |
 | Base path | `https://platform.nlproducts.net/o` |
 
@@ -19,26 +19,30 @@ Back to [Method Overview](./post-overview.mdx) | [API Overview](../../analyticss
 
 `[AnalyticsDXPEntityBatchExporter] AnalyticsSettingsRest.v1.0.postConfigurationWizardMode`
 
-:::note[Authentication]
-This endpoint requires authentication via OAuth 2.0 or Basic Authentication configured in the Liferay portal.
+:::note[Authentication Required]
+This endpoint requires authentication (`auth_required: true`).
 :::
-
-#### Parameters
-
-*None*
-
-#### Request Body
-
-*None*
 
 #### Responses
 
-| Status | Media Type | Description |
+| Code | Description | Media Type |
 | :--- | :--- | :--- |
-| `200` | `application/json`, `application/xml` | default response |
+| `200` | default response | `application/json`, `application/xml` |
+
+**JSON Response**
 
 ```json
 {
-  "status": "success"
+  "status": "success",
+  "message": "Wizard mode configuration updated successfully."
 }
+```
+
+**XML Response**
+
+```xml
+<response>
+  <status>success</status>
+  <message>Wizard mode configuration updated successfully.</message>
+</response>
 ```

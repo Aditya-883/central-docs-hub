@@ -2,43 +2,35 @@
 id: "user-feedback-requests-plus-form"
 title: "User Feedback Requests Plus Form"
 sidebar_position: 2
-description: "Manage and submit user feedback requests using the feedback details and metadata form."
+description: "Manage and review user feedback requests and form submissions within administration."
 ---
 
 ![User Feedback Requests Plus Form](/img/admin/028-user-feedback-requests-plus-form-screenshot.png)
 
-Use the User Feedback Requests form to review, update, or record feedback details submitted by users. Access this page via **Dashboard → Administration → User Feedback Requests**.
+Review and process user feedback submissions through the **Administration** module. Access this form by navigating to **Dashboard → Administration → User Feedback Requests**.
 
-## Feedback details
+## Details and metadata fields
 
-The form captures contact information and the primary message submitted by the user.
+The user feedback form is organized into **Details** and **Meta Data** sections to capture submitter information and system tracking properties.
 
 | Field | Type | Required | Notes |
-| --- | --- | --- | --- |
+| :--- | :--- | :--- | :--- |
 | **First Name** | Text | No | Submitter's first name. |
 | **Last Name** | Text | No | Submitter's last name. |
-| **Email Address** | Text | No | Submitter's email address. |
-| **Company Name** | Text | No | Submitter's organization or company. |
-| **Message** | Textarea | No | The core user feedback or request details. |
-| **Application Status** | Dropdown | Yes | Current processing status (e.g., **Pending**). |
-| **Phone Number** | Text | No | Submitter's phone number. |
+| **Email Address** | Text | No | Submitter's contact email. |
+| **Company Name** | Text | No | Submitter's organization. |
+| **Message** | Textarea | No | The feedback content or inquiry text. |
+| **Application Status** | Dropdown | Yes | Current processing state (defaults to **Pending**). |
+| **Phone Number** | Text | No | Submitter's contact number. |
+| **ID** | Text | No | System-generated record identifier. |
+| **External Reference Code** | Text | No | External tracking identifier. |
+| **Site Id** | Text | No | Associated site identifier. |
+| **Instance Id** | Text | No | Associated instance identifier. |
+| **Create Date** | Text | No | Timestamp of record creation. |
+| **Modified Date** | Text | No | Timestamp of last record modification. |
 
-## Metadata
+## Managing feedback actions
 
-System-generated attributes track the record's identifiers and lifecycle timestamps.
-
-| Field | Type | Required | Notes |
-| --- | --- | --- | --- |
-| **ID** | Text | No | System-assigned unique identifier. |
-| **External Reference Code** | Text | No | External integration reference code. |
-| **Site Id** | Text | No | Identifier for the site instance. |
-| **Instance Id** | Text | No | Object instance identifier. |
-| **Create Date** | Text (Date) | No | Timestamp when the request was created. |
-| **Modified Date** | Text (Date) | No | Timestamp when the request was last updated. |
-
-## Form actions
-
-Use the action buttons at the bottom of the form to save changes or cancel your updates. 
-
-- Click **Save** to record any changes to the application status or metadata.
-- Click **Cancel** to discard changes and return to the previous view.
+1. Review the submitted information in the **Details** and **Meta Data** sections.
+2. Update the **Application Status** dropdown as needed to track review progress.
+3. Click **Save** to record changes or **Cancel** to discard edits.

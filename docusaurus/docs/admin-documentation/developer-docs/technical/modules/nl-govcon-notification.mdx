@@ -1,0 +1,98 @@
+---
+id: "nl-govcon-notification"
+title: "nl-govcon-notification"
+sidebar_position: 7
+description: "Backend architecture and class reference for the nl-govcon-notification module."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Dependencies
+
+The `nl-govcon-notification` module (`modules/common/nl-govcon-notification`) is a core Liferay OSGi multi-module project responsible for handling system notifications, user alerts, and outbound email messaging. It exposes enterprise REST APIs via Liferay's OpenAPI/Headless framework, manages portlet UI rendering via MVC portlets, and encapsulates business logic within core service interfaces.
+
+```mermaid
+flowchart TD
+    subgraph Core["nl-govcon-notification-core"]
+        ES["EmailSenderServiceImpl"]
+        EN["EmailNotificationServiceImpl"]
+        UN["UserNotificationServiceImpl"]
+        UD["NlGovconUserNotificationDefinition"]
+        UH["NlGovconUserNotificationHandler"]
+    end
+
+    subgraph REST["nl-govcon-notification-rest-impl"]
+        ER["EmailResourceImpl"]
+        NR["NotificationResourceImpl"]
+        PC["LiberalPermissionChecker"]
+    end
+
+    subgraph Portlet["nl-notification"]
+        CP["CustomNotificationPortlet"]
+        AC["NotificationMvcActionCommand"]
+        DC["DeleteNotificationActionCommand"]
+        MC["MarkNotificationReadActionCommand"]
+    end
+
+    ER --> ES
+    NR --> UN
+    CP --> UN
+    AC --> UN
+    DC --> UN
+    MC --> UN
+    EN --> Mail["Liferay MailService"]
+    ES --> Mail
+```
+
+### Package Structure & Responsibilities
+
+- **`nl.govcon.notification.core.api`**: Defines service contracts (`EmailNotificationService`, `EmailSenderService`, `UserNotificationService`) consumed across the suite.
+- **`nl.govcon.notification.core.internal`**: Implements core delivery engines for SMTP dispatch (`EmailSenderServiceImpl`) and templated email generation (`EmailNotificationServiceImpl`).
+- **`nl.govcon.notification.core.internal.user.notification`**: Provides Liferay User Notification definitions (`NlGovconUserNotificationDefinition`) and event handlers (`NlGovconUserNotificationHandler`).
+- **`nl.govcon.notification.rest.internal.resource.v1_0`**: Headless JAX-RS resource implementations (`EmailResourceImpl`, `NotificationResourceImpl`) extending base generated classes.
+- **`nl.notification.portlet` & `com.nl.notification.command`**: Liferay MVC Portlet and Action Commands rendering notification center views and handling state transitions (marking read, deleting).
+
+---
+
+## Class & Method Reference
+
+The following table documents custom classes, interfaces, records, and exceptions within the notification module, detailing their package location, inheritance, dependency injections, and methods.
+
+| Class | Package / Annotations | Relationships (Extends / Implements / @Reference DI) | Method | Input Parameters | Return Type | Description & Dependencies |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `EmailResourceImpl` | `nl.govcon.notification.rest.internal.resource.v1_0`<br/>`@Component` | Extends: `BaseEmailResourceImpl`<br/>DI: `EmailSenderService _emailSenderService` | `getSiteEmailSettings`<br/>`postSiteEmail`<br/>`_getAttachments`<br/>`_getEmailMessage`<br/>`_getGroup`<br/>`_getUserId`<br/>`_toList` | `Long siteId`<br/>`Long siteId, MultipartBody multipartBody`<br/>`MultipartBody`<br/>`MultipartBody`<br/>`Long siteId`<br/>*(none)*<br/>`String[]` | `EmailSettings`<br/>`EmailSendResult`<br/>`List<EmailAttachment>`<br/>`EmailMessage`<br/>`Group`<br/>`long`<br/>`List<String>` | REST endpoint implementation for site-scoped email configuration retrieval and multipart outbound email dispatch. |
+| `NotificationResourceImpl` | `nl.govcon.notification.rest.internal.resource.v1_0`<br/>`@Component` | Extends: `BaseNotificationResourceImpl`<br/>DI: `UserNotificationService _userNotificationService` | `deleteNotification`<br/>`getNotifications`<br/>`markNotificationRead`<br/>`_getUserId`<br/>`_toNotificationItem`<br/>`_toNotificationPage` | `Long notificationId`<br/>`Integer page, Integer size, Boolean unreadOnly`<br/>`Long notificationId`<br/>*(none)*<br/>`nl.govcon.notification.core.dto.NotificationItem`<br/>`nl.govcon.notification.core.dto.NotificationPage` | `Response`<br/>`NotificationPage`<br/>`Response`<br/>`long`<br/>`NotificationItem`<br/>`NotificationPage` | REST endpoint implementation for managing user notifications, supporting pagination, filtering, and status updates. |
+| `CustomNotificationPortlet` | `nl.notification.portlet`<br/>`@Component` | Extends: `MVCPortlet`<br/>DI: `UserNotificationEventLocalService _userNotificationEventLocalService` | `render`<br/>`_applyAttributes`<br/>`_buildQuery`<br/>`_toNotification` | `RenderRequest, RenderResponse`<br/>`RenderRequest, List<Map<String,Object>>, int, int, int, int`<br/>`long, String, boolean`<br/>`UserNotificationEvent, ServiceContext` | `void`<br/>`void`<br/>`DynamicQuery`<br/>`Map<String,Object>` | MVC Portlet controller rendering the notification widget UI, querying user events, and passing attributes to JSPs. |
+| `DeleteNotificationActionCommand` | `com.nl.notification.command`<br/>`@Component` | Extends: `BaseMVCActionCommand`<br/>DI: `UserNotificationEventLocalService _userNotificationEventLocalService` | `doProcessAction` | `ActionRequest, ActionResponse` | `void` | MVC action command processing deletion requests for individual user notifications. |
+| `EmailNotificationServiceImpl` | `nl.govcon.notification.core.internal`<br/>`@Component` | Implements: `EmailNotificationService`<br/>DI: `MailService _mailService`, `NotificationTemplateLocalService _notificationTemplateLocalService` | `activate`<br/>`getSharedFilterNotificationTemplateErc`<br/>`isSharedFilterEmailNotificationEnabled`<br/>`sendEmailNotification`<br/>`sendEmailNotification`<br/>`_getAddresses`<br/>`_getFromAddress`<br/>`_processTemplate`<br/>`_toInternetAddress` | `Map<String,Object>`<br/>*(none)*<br/>*(none)*<br/>`long, String`<br/>`long, String, String, Map<String,Object>`<br/>`NotificationRecipient, String, Locale`<br/>`NotificationRecipient, Locale`<br/>`long, String, Map<String,Object>`<br/>`String, String` | `void`<br/>`String`<br/>`boolean`<br/>`void`<br/>`void`<br/>`InternetAddress[]`<br/>`InternetAddress`<br/>`String`<br/>`InternetAddress` | Core service for generating and dispatching template-driven email notifications using company configurations. |
+| `EmailSenderConfiguration` | `nl.govcon.notification.core.configuration`<br/>`@ExtendedObjectClassDefinition`, `Meta.OCD` | Interface | `allowedRoleNames`<br/>`fromAddress`<br/>`fromName`<br/>`maxAttachments`<br/>`maxAttachmentsSizeMB`<br/>`maxRecipients` | *(none)* | `String[]`<br/>`String`<br/>`String`<br/>`int`<br/>`int`<br/>`int` | OSGi configuration definition interface governing email sender quotas, addresses, and allowed roles. |
+| `EmailSenderServiceImpl` | `nl.govcon.notification.core.internal`<br/>`@Component` | Implements: `EmailSenderService`<br/>DI: `MailService _mailService`, `RoleLocalService _roleLocalService` | `activate`<br/>`getSettings`<br/>`hasSendPermission`<br/>`sendEmail`<br/>`_createMimeMessage`<br/>`_deliver`<br/>`_getFromAddress`<br/>`_getFromName`<br/>`_getMaxAttachmentsSize`<br/>`_toAttachmentPart`<br/>`_toBaseContentType`<br/>`_toFromAddress`<br/>`_toHtmlDocument`<br/>`_toInternetAddresses`<br/>`_validateAttachments` | `Map<String,Object>`<br/>*(none)*<br/>`long, long`<br/>`long, long, OutgoingEmail`<br/>`Session, InternetAddress, InternetAddress[], InternetAddress[], InternetAddress[], String, String, List<EmailAttachment>`<br/>`long, Session, MimeMessage`<br/>`EmailSenderConfiguration`<br/>`EmailSenderConfiguration`<br/>`EmailSenderConfiguration`<br/>`EmailAttachment`<br/>`String`<br/>`String, String`<br/>`String`<br/>`String, List<String>`<br/>`List<EmailAttachment>, EmailSenderConfiguration` | `void`<br/>`EmailSenderSettings`<br/>`boolean`<br/>`EmailSendReceipt`<br/>`MimeMessage`<br/>`void`<br/>`String`<br/>`String`<br/>`long`<br/>`MimeBodyPart`<br/>`String`<br/>`InternetAddress`<br/>`String`<br/>`InternetAddress[]`<br/>`void` | Robust email dispatch service enforcing validation, size limits, attachment handling, and SMTP delivery. |
+| `MarkAllNotificationsReadActionCommand` | `com.nl.notification.command`<br/>`@Component` | Extends: `BaseMVCActionCommand`<br/>DI: `UserNotificationEventLocalService _userNotificationEventLocalService` | `doProcessAction` | `ActionRequest, ActionResponse` | `void` | MVC action command marking all unread notifications as read for the current user. |
+| `MarkNotificationReadActionCommand` | `com.nl.notification.command`<br/>`@Component` | Extends: `BaseMVCActionCommand`<br/>DI: `UserNotificationEventLocalService _userNotificationEventLocalService` | `doProcessAction` | `ActionRequest, ActionResponse` | `void` | MVC action command marking a specific notification event as read. |
+| `NlGovconNotificationConfiguration` | `nl.govcon.notification.core.configuration`<br/>`@ExtendedObjectClassDefinition`, `Meta.OCD` | Interface | `sharedFilterEmailNotification`<br/>`sharedFilterTemplateErc`<br/>`sharedFilterUserNotification`<br/>`sharedFilterUserNotificationTemplateErc`<br/>`supportEmail` | *(none)* | `boolean`<br/>`String`<br/>`boolean`<br/>`String`<br/>`String` | Global configuration interface defining shared filter notification toggles and support email endpoints. |
+| `NlGovconUserNotificationDefinition` | `nl.govcon.notification.core.internal.user.notification`<br/>`@Component` | Extends: `UserNotificationDefinition` | *(Constructors only)* | *(none)* | *(none)* | Defines the Liferay user notification delivery types and configurations for the module. |
+| `NlGovconUserNotificationHandler` | `nl.govcon.notification.core.internal.user.notification`<br/>`@Component` | Extends: `BaseUserNotificationHandler` | `getBody`<br/>`getLink` | `UserNotificationEvent, ServiceContext`<br/>`UserNotificationEvent, ServiceContext` | `String`<br/>`String` | Handles formatting of notification bodies and target navigation links when rendered in the portal. |
+| `NotificationConfig` | `com.nl.notification.configuration`<br/>`@Meta.OCD` | Interface | `configuredPortletView`<br/>`redirectPageUrl` | *(none)* | `String`<br/>`String` | Portlet instance configuration interface for view selection and redirection targets. |
+| `NotificationConfigAction` | `com.nl.notification.configuration`<br/>`@Component` | Extends: `DefaultConfigurationAction` | `activate`<br/>`getJspPath`<br/>`include`<br/>`processAction` | `Map<Object,Object>`<br/>`HttpServletRequest`<br/>`PortletConfig, HttpServletRequest, HttpServletResponse`<br/>`PortletConfig, ActionRequest, ActionResponse` | `void`<br/>`String`<br/>`void`<br/>`void` | Configuration action controller managing portlet settings persistence and JSP rendering. |
+| `NotificationMvcActionCommand` | `com.nl.notification.command`<br/>`@Component` | Extends: `BaseMVCActionCommand`<br/>DI: `UserNotificationEventLocalService notificationEventLocalService` | `doProcessAction` | `ActionRequest, ActionResponse` | `void` | Handles general notification MVC actions within the portlet workflow. |
+| `UserNotificationServiceImpl` | `nl.govcon.notification.core.internal.user.notification`<br/>`@Component` | Implements: `UserNotificationService`<br/>DI: `NotificationTemplateLocalService _notificationTemplateLocalService`, `UserNotificationEventLocalService _userNotificationEventLocalService` | `activate`<br/>`deleteNotification`<br/>`getNotifications`<br/>`getSharedFilterUserNotificationTemplateErc`<br/>`getUnreadCount`<br/>`markRead`<br/>`sendUserNotification`<br/>`_buildQuery`<br/>`_fetchOwnedEvent`<br/>`_isSharedFilterUserNotificationEnabled`<br/>`_processTemplate`<br/>`_toNotificationItem` | `Map<String,Object>`<br/>`long, long`<br/>`long, boolean, int, int`<br/>*(none)*<br/>`long`<br/>`long, long`<br/>`long, long, String, String, Map<String,Object>`<br/>`long, boolean`<br/>`long, long`<br/>*(none)*<br/>`long, String, Map<String,Object>`<br/>`UserNotificationEvent` | `void`<br/>`void`<br/>`NotificationPage`<br/>`String`<br/>`long`<br/>`void`<br/>`void`<br/>`DynamicQuery`<br/>`UserNotificationEvent`<br/>`boolean`<br/>`String`<br/>`NotificationItem` | Core service managing user notification persistence, retrieval, unread counts, and event dispatching. |
+| `LiberalPermissionChecker` | `nl.govcon.notification.rest.internal.security.permission` | Implements: `PermissionChecker` | `clone`<br/>`getCompanyId`<br/>`getGuestUserRoleIds`<br/>`getOwnerResourceBlockIds`<br/>`getOwnerRoleId`<br/>`getPermissionChecksMap`<br/>`getResourceBlockIds`<br/>`getRoleIds`<br/>`getUser`<br/>`getUserBag`<br/>`getUserId`<br/>`hasOwnerPermission` | `User` (Constructor)<br/>*(none)*<br/>*(none)*<br/>`long, long, String, String`<br/>*(none)*<br/>*(none)*<br/>`long, long, long, String, String`<br/>`long, long`<br/>*(none)*<br/>*(none)*<br/>*(none)*<br/>`long, String, long, long, String` | `PermissionChecker`<br/>`long`<br/>`long[]`<br/>`List<Long>`<br/>`long`<br/>`Map<Object,Object>`<br/>`List<Long>`<br/>`long[]`<br/>`User`<br/>`UserBag`<br/>`long`<br/>`boolean` | Permissive security permission checker utilized in headless REST endpoints where standard security contexts require relaxation. |
+
+---
+
+## Module Configurations & Embedded Frontend
+
+The module relies on several configuration files and metadata properties to define REST services, OpenAPI schemas, and portlet localizations.
+
+### Configuration Files Overview
+
+| File Path | File Type | Key Configurations |
+| :--- | :--- | :--- |
+| `.../rest-config.yaml` | YAML | Defines JAX-RS application base URI, class name (`NlGovconNotificationRestApplication`), and API package paths. |
+| `.../rest-openapi.yaml` | YAML | OpenAPI 3.0 specification defining `/notifications` endpoints, query parameters (`page`, `size`, `unreadOnly`), and response schemas. |
+| `.../email.properties` | PROPERTIES | OSGi JAX-RS application select and resource bindings for the email REST API (`v1_0`). |
+| `.../notification.properties` | PROPERTIES | OSGi JAX-RS application select and resource bindings for the notification REST API (`v1_0`). |
+| `.../openapi.properties` | PROPERTIES | Exposes OpenAPI documentation endpoints for the module's REST services. |
+| `.../content/Language.properties` | PROPERTIES | Portlet display titles (`javax.portlet.title.nl_notification_NlNotificationPortlet`) and captions. |

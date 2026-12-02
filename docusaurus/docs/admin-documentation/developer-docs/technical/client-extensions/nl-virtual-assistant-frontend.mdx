@@ -1,0 +1,110 @@
+---
+id: "nl-virtual-assistant-frontend"
+title: "nl-virtual-assistant-frontend"
+sidebar_position: 43
+description: "Documentation for nl-virtual-assistant-frontend."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview & Deployment
+
+The `nl-virtual-assistant-frontend` client extension delivers the user-facing AI Chat widget, voice-enabled assistant interface, and administrative manager dashboard within Liferay. Built using React and packaged as an ECMAScript Module (ESM), the bundle mounts via custom web elements (`nl-virtual-assistant`, `nl-virtual-assistant-manager`) injected into the Liferay portal.
+
+```mermaid
+flowchart TD
+  subgraph LiferayPortal["Liferay Portal (OSGi Runtime)"]
+    CE["client-extension.yaml"]
+    WS["Virtual Assistant Widget"]
+    WM["Virtual Assistant Manager"]
+  end
+
+  subgraph ReactApp["React Frontend (nl-virtual-assistant-frontend)"]
+    Idx["src/index.js"]
+    App["src/App.js"]
+    
+    subgraph Contexts["Context Providers"]
+      ASC["AppStateContext.js"]
+      MC["ManagerContext.js"]
+    end
+
+    subgraph Pages["Pages & UI"]
+      Chat["pages/chat/Chat.js"]
+      Widget["pages/chat/Widget.js"]
+      Manager["pages/manager/Manager.js"]
+    end
+
+    subgraph Services["Services & SDK"]
+      CS["ChatService.js"]
+      SS["SpeechService.js"]
+      SDK["@package/sdk"]
+    end
+  end
+
+  CE -->|"Registers ESM bundle"| Idx
+  Idx -->|"Mounts React tree"| App
+  App -->|"Wraps with Providers"| Contexts
+  Contexts -->|"Queries Objects"| SDK
+  Pages -->|"Invokes Chat & Speech"| Services
+  WS -->|"Renders Widget UI"| Widget
+  WM -->|"Renders Management UI"| Manager
+```
+
+### Client Extension Configurations
+
+| Configuration Key | Friendly URL Mapping | Type | Use ESM | Target HTML Element |
+| :--- | :--- | :--- | :--- | :--- |
+| `nl-virtual-assistant-global-js` | — | `globalJS` | `true` | — |
+| `nl-virtual-assistant-manager` | `nl-virtual-assistant-manager` | `customElement` | `true` | `nl-virtual-assistant-manager` |
+| `nl-virtual-assistant-element` | `nl-virtual-assistant` | `customElement` | `true` | `nl-virtual-assistant` |
+
+---
+
+## Component Architecture
+
+The React component tree splits responsibilities between the end-user chat experience and the administrative agent manager. State management relies on `@tanstack/react-query` combined with custom context providers (`AppStateContext` and `ManagerContext`).
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `App` | `assistant`, `manager` | None | `AppProvider`, `ManagerProvider`, `Chat`, `Manager`, `QueryClientProvider` | Root router selecting between chat widgets and manager views. |
+| `AppProvider` | `children` | `selectedThreadId`, `selectedAvatar` | `AppStateContext.Provider` | Provides global chat settings, questions, and thread queries via React Query. |
+| `ManagerProvider` | `children` | `selectedSite`, `selectedThreadId`, `selectedAvatar` | `AppStateContext.Provider` | Provides administrative site, page, model, and avatar datasets for agent configuration. |
+| `Chat` | `assistant` | `avatars`, `messages`, `selectedQuestions`, `input`, `isLoading`, `voiceMode`, `isListening`, `streamingText` | `AiTopHead`, `ChatUI`, `ChatWidget`, `ThreadSidebar` | Full-page conversational interface coordinating message streaming and thread history. |
+| `Widget` | None | `messages`, `selectedQuestions`, `input`, `isLoading`, `voiceMode`, `isListening`, `streamingText` | `ChatWidget` | Floating collapsible chat launcher for portal integration. |
+| `ChatWidget` | `handleClearChat`, `input`, `isLoading`, `messages`, `onInputChange`, `onSendMessage`, `onSuggestionClick`, `suggestions` | `toggle`, `expanded` | `ChatLauncher`, `ChatModal` | Manages the floating action button and modal dialog container for chat. |
+| `Manager` | None | `view`, `selectedAgent`, `agents`, `loading` | `Header`, `Welcome`, `ListView`, `AgentForm`, `ViewAgentForm` | Administrative orchestrator for creating, editing, and deleting AI agents. |
+| `AgentForm` | `agent`, `isEdit`, `onBack` | `activeTab`, `permissions`, `loading`, `fields` | `AgentDetailsForm`, `AgentScopesTable`, `AgentHistoryTable` | Comprehensive form interface for configuring agent parameters, scopes, and model bindings. |
+
+---
+
+## Functionality & Execution Workflows
+
+Core application operations handle message streaming, speech synthesis integration, and Object REST API synchronization through `@package/sdk`.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `src/context/AppStateContext.js` | `customUseQuery` | `options` | `UseQueryResult` | `useQuery` | Wraps React Query with standard stale-time and window-focus policies. |
+| `src/context/AppStateContext.js` | `AppProvider` | `{children}` | JSX Element | `customUseQuery` | Fetches base configuration, questions, and creator threads on initialization. |
+| `src/pages/chat/Chat.js` | `handleSendMessage` | `e, input` | `Promise<void>` | `chatService.current.streamResponse`, `updateThread` | Appends user prompt, triggers streaming response, and persists thread state. |
+| `src/pages/chat/Chat.js` | `updateThread` | `{assistantMessage, summary, userMessage}` | `Promise<void>` | `upsertObject` | Persists user/assistant message pairs and updates thread summaries in Liferay Object storage. |
+| `src/pages/chat/Chat.js` | `fetchThreadMessages` | `thread` | `Promise<void>` | `thread.messages.flatMap` | Formats and loads historical message trees into local component state. |
+| `src/pages/manager/Manager.js` | `fetchAgent` | `_agent` | `Promise<void>` | `getObjectByERC` | Loads full configuration and nested API permissions for a selected agent definition. |
+| `src/pages/manager/Manager.js` | `handleDeleteAgent` | `_agent` | `Promise<void>` | `getObjectByFilter`, `deleteObject` | Cascades deletion across associated threads, messages, permissions, and agent settings. |
+| `src/pages/manager/components/AgentForm.js` | `handleSubmit` | `e` | `Promise<void>` | `upsertObject`, `onBack` | Serializes field configurations and site bindings into object storage. |
+
+---
+
+## API Integration, Routing & State Flow
+
+Data synchronization relies on Liferay Object Definitions accessed via the `@package/sdk` library. Queries are governed by `@tanstack/react-query` to prevent redundant network requests and manage cache invalidation.
+
+| Owner / Function | HTTP Method | Endpoint / Object | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `AppProvider` (Questions) | `GET` | `/o/c/aiquestions` | Retrieves predefined prompt suggestions; defaults to empty array on failure. |
+| `AppProvider` (Settings) | `GET` | `/o/c/aisettings` | Fetches active agent parameters filtered by Liferay site group ID. |
+| `AppProvider` (Threads) | `GET` | `/o/c/aithreads` | Queries user-specific conversation threads filtered by `creatorId`. |
+| `ChatMessages` (`handleSpeak`) | `POST` | `/convert_stream` | Sends text payload to OAuth2 speech synthesis endpoint; returns base64 audio stream. |
+| `AgentForm` (`handleSubmit`) | `POST / PUT` | `/o/c/aisettings` | Upserts agent configuration fields, serializing site IDs as JSON strings. |
+| `ThreadSidebar` (`onDeleteThread`) | `DELETE` | `/o/c/aimessages`, `/o/c/aithreads` | Cascades deletion of messages and parent threads by ID. |

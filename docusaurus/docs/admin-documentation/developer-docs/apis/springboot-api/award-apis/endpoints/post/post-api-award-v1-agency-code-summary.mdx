@@ -9,50 +9,47 @@ Back to [Method Overview](./post-overview.mdx) | [API Overview](../../award-apis
 
 | Property | Value |
 | :--- | :--- |
-| Deployed as | GovCon API |
-| Endpoints | 1 |
+| Deployed as | `GovCon API` |
+| Endpoints | `1` |
 | Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
 ### POST `/api/award/v1/agency-code-summary`
 
-Get code-wise obligation summary for an agency (PG).
+Get code-wise obligation summary for an agency (PG)
 
-**Authentication Required:** `true`
+#### Parameters
 
-#### Query Parameters
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `awarding_org_key` | query | integer(int32) | No | Awarding Agency Org Key |
+| `funding_org_key` | query | integer(int32) | No | Funding Agency Org Key |
+| `code_field` | query | string | **Yes** | Code field (e.g., naicsCode, productOrServiceCode, popStateCode) |
+| `description_field` | query | string | No | Description field (e.g., naicsDescription, productOrServiceDescription) |
+| `level` | query | integer(int32) | No | - |
+| `page` | query | integer(int32) | No | - |
+| `limit` | query | integer(int32) | No | - |
 
-| Name | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `awarding_org_key` | `integer(int32)` | No | Awarding Agency Org Key |
-| `funding_org_key` | `integer(int32)` | No | Funding Agency Org Key |
-| `code_field` | `string` | **Yes** | Code field (e.g., naicsCode, productOrServiceCode, popStateCode) |
-| `description_field` | `string` | No | Description field (e.g., naicsDescription, productOrServiceDescription) |
-| `level` | `integer(int32)` | No | Level filter |
-| `page` | `integer(int32)` | No | Page number for pagination |
-| `limit` | `integer(int32)` | No | Number of records per page |
+#### Request Body
 
-#### Request Body Schema (`AgencyCode`)
+- **Schema:** `AgencyCode`
 
 ```json
 {
-  "code": "string",
-  "description": "string"
+  "agencyCode": "string"
 }
 ```
 
-#### Response Schema (`DataList`)
+#### Response
+
+- **Schema:** `DataList`
 
 ```json
 {
-  "totalCount": 0,
-  "data": [
-    {
-      "code": "string",
-      "description": "string",
-      "totalObligation": 0.0
-    }
-  ]
+  "data": [],
+  "total": 0,
+  "page": 1,
+  "limit": 10
 }
 ```

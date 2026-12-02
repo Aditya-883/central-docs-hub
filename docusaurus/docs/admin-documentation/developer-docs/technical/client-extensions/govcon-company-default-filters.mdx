@@ -1,0 +1,125 @@
+---
+id: "govcon-company-default-filters"
+title: "govcon-company-default-filters"
+sidebar_position: 11
+description: "Documentation for govcon-company-default-filters."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `govcon-company-default-filters` client extension is a React 18 / TypeScript single-page application packaged as a Liferay custom element. It renders user preference and filter configuration interfaces—including hierarchical NAICS code trees, Product Service Code (PSC) selection trees, location regional filters, and master dropdown choices—persisted through Liferay object services and specialized client REST endpoints.
+
+```mermaid
+flowchart TD
+    subgraph Portal["Liferay Portal"]
+        CE["company-default-filters Custom Element"]
+    end
+    subgraph AppContainer["React Application Container"]
+        IDX["src/index.tsx"] --> APP["src/App.tsx"]
+        APP --> CDF["CompanyDefaultFilters.tsx"]
+    end
+    subgraph Elements["UI Selectors & Trees"]
+        CDF --> AR["AddressRegionSelect2.tsx"]
+        CDF --> CL["CodeLookupSelect2.tsx"]
+        CDF --> LT["LeadTypeSelect2.tsx"]
+        CDF --> MS["MasterSelect2.tsx"]
+        CDF --> NS["NaicsSelection.tsx"]
+        CDF --> PS["PscSelection.tsx"]
+        CDF --> S2["Select2Field.tsx"]
+        CDF --> GT["GovconToast.tsx"]
+    end
+    subgraph ApiLayer["API Client"]
+        AR --> API["companyApi.ts"]
+        CL --> API
+        MS --> API
+        NS --> API
+        PS --> API
+        CDF --> API
+    end
+    subgraph Endpoints["Liferay & REST Endpoints"]
+        API --> L["Liferay Headless & Object APIs"]
+    end
+
+    CE --> IDX
+```
+
+### Configuration & Build Assembly
+
+- **Client Extension YAML Key:** `company-default-filters`
+- **Type:** `customElement`
+- **Friendly URL Mapping / HTML Element:** `company-default-filters`
+- **ES Modules (ESM):** Enabled (`useESM: true`)
+- **Assembly Rules:** Assembles `.vite` build assets into `static` (`from: ".vite"`, `into: "static"`).
+- **External Dependencies:** `@vitejs/plugin-react`, `path`, `react`, `react-dom`, `url`, `vite`.
+
+---
+
+## Component Architecture
+
+The React component hierarchy manages state and user interactions across filtering criteria, master lookups, and hierarchical code selectors.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| --- | --- | --- | --- | --- |
+| `App` | `{children}` | None (`useId` / standard) | None | Root wrapper component passing children through. |
+| `CompanyDefaultFilters` | None | `leadTypes`, `leadTypeOptions`, `federalOptions`, `nonFederalOptions`, `agencyOptions`, `masterLoading`, `masterError`, `federalCertifications`, `nonFederalCertifications`, `agencies` | `CodeTable`, `CustomCheckbox`, `GovconToast`, `LeadTypeSelect2`, `LocationGroup`, `MasterSelect2`, `NaicsSelection`, `PscSelection`, `Section`, `Select2Field` | Main orchestrator managing default filter states, loading existing configurations, and saving updates. |
+| `AddressRegionSelect2` | `id`, `value`, `selectedLabel`, `placeholder`, `countryId`, `onChange`, `disabled` | Hooks: `useEffect`, `useRef` | None | Integrates Select2 regional dropdown selectors with Liferay address region endpoints. |
+| `CodeLookupSelect2` | `id`, `kind`, `value`, `selectedLabel`, `placeholder`, `onChange` | Hooks: `useEffect`, `useRef` | None | Renders code lookup dropdowns for NAICS/PSC parameters. |
+| `GovconToast` | `message`, `type`, `onClose`, `duration` | State: `visible`<br/>Hooks: `useEffect`, `useState` | Portal to `document.body` | Displays animated toast notifications for save success or error feedback. |
+| `LeadTypeSelect2` | `id`, `value`, `options`, `onChange`, `disabled` | None | None | Renders lead type option dropdowns. |
+| `MasterSelect2` | `value`, `selectedLabel`, `onChange`, `placeholder`, `resource`, `initialOptions`, `id`, `excludedIds` | Hooks: `useEffect`, `useRef` | None | Generic Select2 wrapper for dynamic master option data pagination and selection. |
+| `NaicsSelection` | `initialSelected`, `lockedCodes`, `onCancel`, `onAdd`, `breadcrumbParent` | State: `options`, `selected`, `searchInput`, `search`, `loading`, `error`, `expanded` | `NaicsTreeNode` | Modal/inline component for navigating and selecting hierarchical NAICS codes. |
+| `NaicsTreeNode` | `node`, `depth`, `selectedCodes`, `onToggle`, `onExpand`, `expanded`, `lockedCodes` | Hooks: `useEffect`, `useRef` | `NaicsTreeNode` (recursive) | Renders tree branch nodes and checkboxes for NAICS sector hierarchies. |
+| `PscSelection` | `initialSelected`, `onCancel`, `onAdd` | State: `options`, `selected`, `searchInput`, `search`, `loading`, `error`, `expanded` | `PscTreeNode` | Modal/inline component for navigating and selecting Product Service Codes (PSC). |
+| `PscTreeNode` | `node`, `depth`, `selectedCodes`, `onToggle`, `onExpand`, `expanded` | Hooks: `useEffect`, `useRef`, `useMemo` | `PscTreeNode` (recursive) | Renders PSC category hierarchies with partial check and leaf selection support. |
+| `Select2Field` | `id`, `value`, `options`, `placeholder`, `onChange`, `disabled` | Hooks: `useEffect`, `useRef` | None | Standardized Select2 form select field wrapper. |
+
+---
+
+## Functionality & Execution Workflows
+
+Core utility functions and helper workflows managing data formatting, tree structures, and lifecycle orchestration.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| --- | --- | --- | --- | --- | --- |
+| `src/index.tsx` | `prepareRuntimeConfiguration` | None | `Promise<void>` | `Promise.resolve`, `new Promise` | Prepares runtime configurations before mounting the custom element root. |
+| `src/index.tsx` | `mount` | None | `void` | `prepareRuntimeConfiguration`, `createRoot`, `root.render` | Initializes React root and mounts `CompanyDefaultFilters` into the custom element DOM node. |
+| `src/elements/company-default-filters/CompanyDefaultFilters.tsx` | `parseCertificationRows` | `value: unknown` | `CertificationRow[]` | `JSON.parse`, `String.split`, `Array.map` | Parses stored JSON or delimited certification strings into structured rows. |
+| `src/elements/company-default-filters/CompanyDefaultFilters.tsx` | `toCertificationKeywords` | `federal: CertificationRow[]`, `nonFederal: CertificationRow[]` | `string[]` | `Array.filter`, `Array.map` | Serializes federal and non-federal certification rows into keyword arrays. |
+| `src/elements/company-default-filters/CompanyDefaultFilters.tsx` | `moveItem` | `items: T[]`, `fromIndex: number`, `toIndex: number` | `T[]` | `Array.splice` | Reorders items within array collections (e.g., drag-and-drop rows). |
+| `src/elements/company-default-filters/CompanyDefaultFilters.tsx` | `toStoredList` | `value: unknown` | `string[]` | `parseStoredJson`, `Array.isArray`, `String.split` | Normalizes stored string values or JSON arrays into clean string collections. |
+| `src/elements/company-default-filters/NaicsSelection.tsx` | `buildHierarchy` | `options: SelectOption[]` | `NaicsNode[]` | `Array.forEach`, `Array.from`, `sortTree` | Converts flat NAICS option lists into a structured parent-sector hierarchy. |
+| `src/elements/company-default-filters/PscSelection.tsx` | `filterTree` | `nodes: PscTreeNodeData[]`, `search: string` | `PscTreeNodeData[]` | `search.trim.toLowerCase`, `nodes.map(filterNode)` | Filters PSC tree nodes recursively based on search input terms. |
+| `src/elements/company-default-filters/companyApi.ts` | `parseObjectResponse` | `response: Response` | `Promise<any>` | `response.text`, `JSON.parse` | Safely parses JSON response bodies or falls back to text strings. |
+| `src/elements/company-default-filters/companyApi.ts` | `getObjectApiHeaders` | None | `HeadersInit` | `getCsrfToken` | Builds standard headers including CSRF tokens for Liferay object REST requests. |
+| `src/elements/company-default-filters/companyApi.ts` | `getCompanyDefaultFilter` | `uei: string` | `Promise<any \| null>` | `fetch`, `getObjectApiHeaders`, `parseObjectResponse` | Retrieves existing company default filter configurations by UEI. |
+| `src/elements/company-default-filters/companyApi.ts` | `saveCompanyDefaultFilter` | `payload: Record<string, any>`, `existingId: number \| string` | `Promise<any>` | `fetch`, `JSON.stringify`, `getObjectApiHeaders` | Creates (POST) or updates (PATCH) company default filter records. |
+| `src/elements/company-default-filters/companyApi.ts` | `getFreshClientData` | `resource: string`, `uei: string`, `signal: AbortSignal` | `Promise<any>` | `fetch`, `buildClientApiUrl`, `response.json` | Fetches non-cached client enterprise data via REST endpoints. |
+| `src/elements/company-default-filters/companyApi.ts` | `unwrapResponse` | `payload: any` | `any` | Property access checks (`payload.data`, `payload.item`, etc.) | Normalizes API response payloads to extract core data entities. |
+| `src/utils/liferayUrl.ts` | `resolveLiferayUrl` | `url: string` | `string` | `getLiferayBaseUrl`, `RegExp.test` | Resolves relative Liferay asset and API URLs against the current portal origin. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The extension communicates with Liferay Headless APIs, Object services, and internal GovCon microservices using the `fetch` API wrapped in `companyApi.ts`.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| --- | --- | --- | --- |
+| `getCompanyDefaultFilter` | `GET` | `url` (Liferay Object REST) | Retrieves object records by UEI; throws detailed error messages on non-200 responses. |
+| `saveCompanyDefaultFilter` | `PATCH` / `POST` | `url` (Liferay Object REST) | Persists filter configuration payload (`JSON.stringify(payload)`); uses `POST` for creation and `PATCH` for updates. |
+| `getFreshClientData` / `getClientData` | `GET` | `buildClientApiUrl(resource, uei)` | Fetches fresh or cached client enterprise data with `AbortSignal` support. |
+| `getAllPagedItems` | `GET` | `${baseUrl}${separator}page=${page}&pageSize=${pageSize}` | Retrieves paginated master or lookup option collections. |
+| `getAddressRegions` | `GET` | `${getLiferayBaseUrl()}/o/headless-admin-address/v1.0/countries/${encodeURIComponent(String(countryId))}/regions?page=1&pageSize=200` | Fetches administrative regions for a specified country ID. |
+| `getAddressRegionsPage` | `GET` | `${getLiferayBaseUrl()}/o/headless-admin-address/v1.0/countries?fields=id,a2,name&search=United%20States&page=1&pageSize=20` | Searches for United States country records with try/catch error handling. |
+| `getCurrentUserAccount` | `GET` | `${getLiferayBaseUrl()}/o/headless-admin-user/v1.0/my-user-account` | Retrieves the authenticated Liferay user account profile. |
+| `fetchNaicsHierarchy` / `fetchPscHierarchy` | `GET` | `getNaicsHierarchyApiUrl()` / `getPscHierarchyApiUrl()` | Loads hierarchical classification codes for NAICS and PSC selectors. |
+| `getClientProfileSettings` | `GET` | `${getLiferayBaseUrl()}/o/govcon-client-rest/v1.0/client/profile-setting/${encodeURIComponent(normalizedUei)}` | Retrieves company profile configuration settings. |
+| `getClientCompanyPortfolio` | `GET` | `${getLiferayBaseUrl()}/o/govcon-client-rest/v1.0/client/company-portfolio/${encodeURIComponent(normalizedUei)}` | Fetches company portfolio records associated with the client UEI. |
+| `getSicOptions` | `POST` | `${baseUrl}?page=${page}&limit=20` | Requests paginated SIC options with payload `JSON.stringify({ sort_field: 'code', sort_order: 'asc', search: '' })`. |
+| `putClientCompanyBanner` | `PUT` | `url` | Updates company banner records with JSON payload. |
+| `postClientProfileCapabilitiesAttachment` | `POST` | `url` | Uploads profile capability attachments using `FormData`. |
+| `deleteClientProfileCapabilitiesAttachment` | `DELETE` | `url` | Deletes specified capability attachments. |

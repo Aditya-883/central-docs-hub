@@ -1,0 +1,66 @@
+---
+title: "Technical Documentation Summary"
+sidebar_label: "Summary"
+sidebar_position: 1
+description: "Repository-wide technical inventory, architecture metrics, and drill-down index for GovCon360."
+---
+
+:::warning[INTERNAL]
+This documentation is for engineering and operations. It documents internal services, modules, client extensions, fragments, and configurations without exposing credentials.
+:::
+
+## Repository Inventory Summary
+
+Workspace **`azure-source-code`** (Liferay Workspace: `True`) contains **4,579** total files across backend OSGi modules, client extensions, Liferay fragments, shared workspace packages, and environment configurations.
+
+| Component / Metric | Count | Source Folder(s) | Analysis Source |
+| :--- | ---: | :--- | :--- |
+| **Total Repository Files** | 4,579 | `./` | `repository-analysis.json` |
+| **Java Classes (OSGi Modules)** | 1,286 | `modules/` | `modules-analysis.json` |
+| **Java Classes (Tools)** | 0 | `tools/` | `repository-analysis.json` |
+| **Liferay Client Extensions** | 43 | `client-extensions/` | `client-extensions-analysis.json` |
+| **Frontend Modules (Client Extensions + Modules)** | 33 | `client-extensions/`, `modules/` | `client-extensions-analysis.json`, `modules-analysis.json` |
+| **Liferay Fragments (JS Analyzed)** | 166 | `fragments/` | `fragments-analysis.json` |
+| **Gradle Build Files** | 113 | Workspace & Modules | All analysis files |
+| **OSGi BND Descriptors** | 81 | `modules/` | `modules-analysis.json` |
+| **Module & Root Config Files** | 197 | `modules/`, `configs/` | `modules-analysis.json`, `repository-analysis.json` |
+
+## File Classification by Type
+
+| File Type | Total Files |
+| :--- | ---: |
+| `JAVA` | 1,286 |
+| `JSON` | 1,056 |
+| `JAVASCRIPT` | 537 |
+| `OTHER` | 354 |
+| `TYPESCRIPT` | 220 |
+| `HTML` | 201 |
+| `CSS` | 195 |
+| `PROPERTIES` | 141 |
+| `GRADLE` | 113 |
+| `YAML` | 92 |
+| `BND` | 81 |
+| `STYLESHEETS` | 76 |
+| `PYTHON` | 75 |
+| `MARKDOWN` | 48 |
+| `GIT` | 46 |
+| `JSP` | 27 |
+| `XML` | 15 |
+| `DOCKER` | 6 |
+| `SHELL` | 5 |
+| `DOCUMENTATION` | 2 |
+| `TOML` | 2 |
+| `WINDOWS_SCRIPT` | 1 |
+
+## Technical Documentation Sections
+
+| Section | Coverage | Link |
+| :--- | :--- | :--- |
+| **Architecture & Repository Overview** | Folder classification, shared SDK/UI packages, Gradle build, and environment configs. | [Open Architecture & Repository Overview](./architecture-overview.mdx) |
+| **Database Overview** | Data models, Liferay Objects, datalake services, persistence, and search/indexing configurations. | [Open Database Overview](./database-overview.mdx) |
+| **Authentication Overview** | Keycloak OIDC/SSO, login filters, role sync listener, OAuth2 client extensions, and security configurations. | [Open Authentication Overview](./authentication-overview.mdx) |
+| **Integrations Overview** | External APIs, SAM.gov enrichment, headless REST services, commerce/billing cron, email/James, and notifications. | [Open Integrations Overview](./integrations-overview.mdx) |
+| **Infrastructure Overview** | Liferay Workspace Gradle/BND build, environment configs (DEV/UAT/PROD), Docker, OSGi overrides, logging, and provisioning. | [Open Infrastructure Overview](./infrastructure-overview.mdx) |
+| **Liferay OSGi Modules** | Java package architecture, @Reference DI, class relationships, method input/output tables, Gradle/BND configs. | [Open Liferay OSGi Modules](./modules/index.mdx) |
+| **Client Extensions** | 42 client extensions: client-extension.yaml, React component hierarchy, hooks, API integration, and workflows. | [Open Client Extensions](./client-extensions/index.mdx) |
+| **Liferay Fragments** | Fragment JS/TS collections, portal workflows, and API calls. | [Open Liferay Fragments](./fragments/index.mdx) |

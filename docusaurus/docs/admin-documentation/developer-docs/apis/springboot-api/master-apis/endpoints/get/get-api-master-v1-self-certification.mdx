@@ -2,52 +2,49 @@
 id: "get-api-master-v1-self-certification"
 title: "GET /api/master/v1/self-certification"
 sidebar_position: 5
-description: "Retrieve self-certification master list endpoint documentation."
+description: "Retrieve self-certification master list endpoint for GovCon API."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
 
 | Property | Value |
 | :--- | :--- |
-| Deployed as | `GovCon API` |
-| Endpoints | `1` |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
 | Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
 ### GET `/api/master/v1/self-certification`
 
-Retrieves the list of self certification. Supports optional keyword-based searching using the specified search option (EXACT, STARTS_WITH, ENDS_WITH, or CONTAINS). If no keyword is provided, all contract key are returned.
+Retrieve self certification master list.
 
-#### Authentication
-
-`Bearer Token` (Required)
+Retrieves the list of self certification. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all contract key are returned.
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keyword` | query | string | No | Search keyword string |
-| `search_option` | query | string | No | Search option (EXACT, STARTS_WITH, ENDS_WITH, CONTAINS) |
+| `keyword` | query | string | No | Search keyword for filtering results. |
+| `search_option` | query | string | No | Matching strategy: `EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`. |
 
-#### Response
-
-| Status | Type | Description |
-| :--- | :--- | :--- |
-| `200 OK` | `Wrapper` | Successful retrieval of the self-certification master list. |
-| `500 Internal Server Error` | `String` | Internal server error. |
+#### Response Example
 
 ```json
 {
-  "success": true,
-  "code": 200,
-  "message": "Success",
+  "status": "success",
   "data": [
     {
       "id": "1",
       "code": "WOSB",
-      "description": "Women-Owned Small Business"
+      "name": "Women-Owned Small Business"
     }
   ]
 }
 ```
+
+#### Error Codes
+
+| Code | Description |
+| :--- | :--- |
+| `500` | Internal server error |

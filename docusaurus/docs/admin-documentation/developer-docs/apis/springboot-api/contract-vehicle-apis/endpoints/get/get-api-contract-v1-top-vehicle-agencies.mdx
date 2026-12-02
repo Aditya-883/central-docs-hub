@@ -2,7 +2,7 @@
 id: "get-api-contract-v1-top-vehicle-agencies"
 title: "GET /api/contract/v1/top/vehicle/agencies"
 sidebar_position: 5
-description: "Retrieve top agency contract vehicle data."
+description: "Retrieve top agency contract vehicle data for a given IDV group."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../contract-vehicle-apis-overview.mdx)
@@ -15,45 +15,53 @@ Get top agency contract vehicle.
 
 | Property | Value |
 | :--- | :--- |
-| Authentication | Required (`Bearer` token) |
-| Response Type | `DataList` |
+| **Authentication** | Required (`Bearer` Token) |
+| **Response Schema** | `DataList` |
 
 #### Query Parameters
 
-| Name | Type | Required | Description |
+| Parameter | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
 | `idv_group` | `string` | Yes | Contract key |
 
-#### Request Example
+#### Response Examples
 
-```http
-GET /api/contract/v1/top/vehicle/agencies?idv_group=SAMPLE-IDV-GROUP HTTP/1.1
-Host: nl-govcon-agency-api-qa-internal.nlproducts.net
-Authorization: Bearer <token>
-```
-
-#### Response Example
+**200 OK**
 
 ```json
 {
-  "status": "success",
+  "success": true,
   "data": [
     {
-      "agency_name": "Department of Defense",
       "agency_code": "097",
-      "total_obligations": 1500000000.00,
-      "vehicle_count": 45
+      "agency_name": "Department of Defense",
+      "total_obligated_amount": 1250000000.00,
+      "action_count": 450
     },
     {
-      "agency_name": "General Services Administration",
       "agency_code": "047",
-      "total_obligations": 850000000.00,
-      "vehicle_count": 28
+      "agency_name": "General Services Administration",
+      "total_obligated_amount": 450000000.00,
+      "action_count": 180
     }
   ]
 }
 ```
 
-:::note[Authentication]
-This endpoint requires a valid Bearer token passed in the `Authorization` header. Ensure your service account has appropriate permissions to query contract vehicle data.
-:::
+**400 Bad Request**
+
+```json
+{
+  "error": "BAD_REQUEST",
+  "message": "Missing required query parameter: idv_group"
+}
+```
+
+**401 Unauthorized**
+
+```json
+{
+  "error": "UNAUTHORIZED",
+  "message": "Authentication token is missing or invalid."
+}
+```

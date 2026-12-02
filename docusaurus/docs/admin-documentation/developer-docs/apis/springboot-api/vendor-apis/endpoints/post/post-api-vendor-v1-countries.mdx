@@ -15,36 +15,32 @@ Fetch a list of unique countries where vendors are located.
 
 | Property | Value |
 | :--- | :--- |
-| Authentication | Required (`true`) |
-| Response Schema | `DataList` |
+| **Method** | `POST` |
+| **Path** | `/api/vendor/v1/countries` |
+| **Authentication** | Required |
+| **Response Schema** | `DataList` |
 
-#### Query Parameters
+#### Parameters
 
-| Name | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `page` | `integer(int32)` | Yes | Page number |
-| `limit` | `integer(int32)` | Yes | Items per page |
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `page` | `query` | `integer(int32)` | Yes | Page number |
+| `limit` | `query` | `integer(int32)` | Yes | Items per page |
 
-#### Response Example
+#### Response Examples
 
 ```json
 {
-  "success": true,
-  "data": [
+  "page": 1,
+  "limit": 10,
+  "total": 2,
+  "items": [
     "United States",
-    "Canada",
     "United Kingdom"
-  ],
-  "pagination": {
-    "page": 1,
-    "limit": 10,
-    "total": 3
-  }
+  ]
 }
 ```
 
 #### Error Codes
 
-| Code | Description |
-| :--- | :--- |
-| `500` | Internal server error |
+- `500`: Internal server error

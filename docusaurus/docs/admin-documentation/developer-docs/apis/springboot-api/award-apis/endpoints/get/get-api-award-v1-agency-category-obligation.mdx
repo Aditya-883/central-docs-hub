@@ -2,35 +2,36 @@
 id: "get-api-award-v1-agency-category-obligation"
 title: "GET /api/award/v1/agency-category-obligation"
 sidebar_position: 18
-description: "Retrieve category obligation (PG) by agency org key."
+description: "Retrieve category obligation (PG) by agency organization key."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
-
-## Endpoints
-
-### GET `/api/award/v1/agency-category-obligation`
 
 Get category obligation (PG) by agency org key.
 
 | Property | Value |
 | :--- | :--- |
-| **Authentication** | Required (`true`) |
-| **Base Path** | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+| Authentication | Required |
+| Location | Query Parameters |
+| Response Type | `Wrapper` |
 
-#### Query Parameters
+### Parameters
 
-| Parameter | Location | Type | Required | Description |
+| Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `org_key` | query | `integer(int64)` | **Yes** | Agency organization key |
-| `agency_type` | query | `string` | **Yes** | Type of the agency |
-| `agency_tier` | query | `string` | **Yes** | Tier level of the agency |
+| `org_key` | query | integer (int64) | **Yes** | Agency organization key |
+| `agency_type` | query | string | **Yes** | Type of agency |
+| `agency_tier` | query | string | **Yes** | Tier level of agency |
 
-#### Response
+### Example Request
 
-| Status | Schema | Description |
-| :--- | :--- | :--- |
-| `200 OK` | `Wrapper` | Successful retrieval of agency category obligation data. |
+```http
+GET /api/award/v1/agency-category-obligation?org_key=12345&agency_type=federal&agency_tier=tier1 HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Accept: application/json
+```
+
+### Example Response
 
 ```json
 {
@@ -39,8 +40,8 @@ Get category obligation (PG) by agency org key.
   "message": "Success",
   "data": {
     "org_key": 12345,
-    "agency_type": "Federal",
-    "agency_tier": "Tier 1",
+    "agency_type": "federal",
+    "agency_tier": "tier1",
     "obligations": [
       {
         "category": "Products",
@@ -50,3 +51,12 @@ Get category obligation (PG) by agency org key.
   }
 }
 ```
+
+### Error Codes
+
+| Status Code | Description |
+| :--- | :--- |
+| `400` | Bad Request - Missing or invalid query parameters |
+| `401` | Unauthorized - Missing or invalid authentication token |
+| `404` | Not Found - Agency category obligation not found for the given key |
+| `500` | Internal Server Error - An unexpected error occurred on the server |

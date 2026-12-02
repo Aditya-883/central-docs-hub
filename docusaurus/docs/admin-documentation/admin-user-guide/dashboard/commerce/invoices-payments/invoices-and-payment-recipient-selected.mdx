@@ -2,50 +2,54 @@
 id: "invoices-and-payment-recipient-selected"
 title: "Invoices And Payment Recipient Selected"
 sidebar_position: 3
-description: "Select a recipient to generate or manage invoices and track billing information for B2B customers."
+description: "Manage B2B customer invoices, track payment statuses, and configure recipient billing details from the Commerce section."
 ---
 
 ![Invoices And Payment Recipient Selected](/img/admin/013-invoices-and-payment-recipient-selected-screenshot.png)
 
-Manage invoices, track payment status, and keep all billing information organized in one place for B2B customers from the **Commerce → Invoices and Payment** section of your [Dashboard](../../accounts/accounts-home.mdx).
+Manage invoices, track payment status, and keep all billing information organized in one place for B2B customers. Reach this view via **Commerce → Invoices and Payment**.
 
-## Select recipient
+## Invoice metrics and management
 
-When uploading or creating new invoices, use the **Select Recipient** modal to choose the target B2B customer. Payment terms and seat details populate automatically once selected.
+The top metrics cards summarize billing activity, while the table lists all active invoices with their statuses, dates, and amounts.
 
-1. Click **Upload Invoice** at the top right of the Invoices and Payment page.
-2. In the **Select Recipient** modal, select a customer from the **Recipient name** dropdown field.
-3. Click **Continue** to proceed or **Cancel** to abort the selection.
+| Metric card | What it tracks |
+| --- | --- |
+| **Outstanding** | Total amount currently pending payment |
+| **Overdue** | Total amount past the payment due date |
+| **Draft** | Number of invoices currently saved as drafts |
 
-## Invoices and payment metrics
+| Table column | What it displays |
+| --- | --- |
+| **Name** | Recipient or B2B customer name |
+| **Invoice Number** | Unique system identifier for the invoice |
+| **Invoice Date** | Date the invoice was generated |
+| **Due date** | Payment deadline |
+| **Billing period** | Active service or billing window |
+| **Amount** | Total financial value |
+| **Payment Method** | Selected transaction channel (e.g., ACH) |
+| **Status** | Current state (e.g., Paid, Invoice Sent) |
 
-The page provides summary metric cards tracking your billing pipeline totals:
+## Uploading invoices
 
-| Metric card | Description |
-| :--- | :--- |
-| **Outstanding** | Total monetary value of unpaid invoices. |
-| **Overdue** | Total monetary value of past-due invoices. |
-| **Draft** | Number of invoice drafts currently saved. |
+1. Click **Upload Invoice** in the upper-right corner of the main panel.
+2. Complete the required billing details in the modal dialog.
+3. Submit or save your changes.
 
-## Invoice search and filters
+## Select recipient modal
 
-Use the controls above the invoice table to locate specific billing records:
+When adding or modifying an invoice, use the **Select Recipient** dialog to auto-populate terms and seat details.
 
-| Control | Type | Description |
-| :--- | :--- | :--- |
-| **Search by recipient name or invoice numnber** | Text input | Filters records by customer name or invoice number. |
-| **All Status** | Dropdown | Filters records by invoice status (e.g., Paid, Invoice Sent). |
-| **All Payment Method** | Dropdown | Filters records by payment method (e.g., ACH). |
+| Field / Button | Type | Required | Notes |
+| --- | --- | --- | --- |
+| **Recipient name** | Dropdown / Text | Yes | Selects the target organization to auto-populate payment terms and seat details. |
+| **Cancel** | Button | No | Discards the recipient selection and closes the modal. |
+| **Continue** | Button | Yes | Confirms the recipient selection and proceeds with the invoice flow. |
 
-## Invoice records table
+## Filtering and search
 
-The main table lists all billing records with the following columns:
+Use the filter controls above the data table to narrow down records:
 
-- **Name**: The B2B customer or recipient name.
-- **Invoice Number**: Unique tracking identifier for the invoice.
-- **Invoice Date**: Date the invoice was issued.
-- **Due date**: Date payment is due.
-- **Billing piriod**: The active billing cycle timeframe.
-- **Amount**: Monetary value of the invoice.
-- **Payment Method**: Method designated or used for payment.
-- **Status**: Current status of the billing item.
+- **Search by recipient name or invoice number**: Enter keywords to locate specific billing records.
+- **All Status**: Filter invoices by their current processing status.
+- **All Payment Method**: Filter invoices by the transaction method used.

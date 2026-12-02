@@ -15,8 +15,9 @@ Retrieve a paginated list of order fields.
 
 | Property | Value |
 | :--- | :--- |
-| **Authentication** | `Required` |
-| **Controller** | `AnalyticsSettingsRest` |
+| **Method** | `GET` |
+| **Path** | `/analytics-settings-rest/v1.0/fields/orders` |
+| **Authentication** | Required (`true`) |
 | **Response Schema** | `AnalyticsSettingsRest.v1.0.PageField` |
 
 #### Query Parameters
@@ -32,15 +33,15 @@ Retrieve a paginated list of order fields.
 
 ```json
 {
-  "page": 1,
-  "pageSize": 20,
-  "totalCount": 1,
   "items": [
     {
-      "id": "field_order_01",
-      "name": "Order Total",
-      "dataType": "decimal"
+      "id": "field-001",
+      "name": "Order ID",
+      "type": "string"
     }
-  ]
+  ],
+  "page": 1,
+  "pageSize": 20,
+  "totalCount": 1
 }
 ```

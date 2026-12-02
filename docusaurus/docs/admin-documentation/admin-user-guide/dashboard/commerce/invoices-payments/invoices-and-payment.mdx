@@ -2,46 +2,45 @@
 id: "invoices-and-payment"
 title: "Invoices and Payment"
 sidebar_position: 1
-description: "Manage invoices, track payment status, and organize billing information for B2B customers."
+description: "Manage B2B invoices, track payment status, and organize billing information."
 ---
-
-Manage invoices, track payment status, and keep all billing information organized in one place for B2B customers from the **Commerce** tab.
 
 ![Invoices and Payment](/img/admin/011-invoices-and-payment-screenshot.png)
 
-## Invoice summary metrics
+Manage invoices, track payment status, and keep all billing information organized in one place for B2B customers from the **Commerce** tab under **Invoices and Payment**.
 
-The top section provides a high-level overview of your billing metrics across three distinct status categories:
+## Invoice metrics
 
-- **Outstanding**: Displays the total monetary amount of unpaid invoices currently pending payment.
-- **Overdue**: Shows the total count of invoices that have passed their payment due date.
-- **Draft**: Displays the total count of invoices currently saved in draft status.
+The top summary cards provide a high-level overview of your current billing pipeline:
 
-## Search and filter tools
+| Metric card | What it shows |
+| --- | --- |
+| **Outstanding** | Total monetary value of unpaid invoices currently pending payment. |
+| **Overdue** | Total number of invoices that have passed their payment due date. |
+| **Draft** | Total number of invoices currently saved in draft status. |
 
-Use the search bar and filter dropdowns above the invoice table to locate specific billing records quickly:
+## Managing invoices
 
-| Field | Type | Required | Notes |
-| :--- | :--- | :--- | :--- |
-| **Search by recipient name or invoice numnber** | Text | No | Enter keywords to filter the table by client name or invoice identifier. |
-| **All Status** | Dropdown | No | Filter records by invoice status (e.g., Paid, Invoice Sent). |
-| **All Payment Method** | Dropdown | No | Filter records by payment method (e.g., ACH). |
+Use the search bar and filter dropdowns above the invoice table to locate specific records, or click **Upload Invoice** to add new billing documents.
 
-## Invoices table
+| Control | Type | Purpose |
+| --- | --- | --- |
+| **Search by recipient name or invoice number** | Text input | Filter invoices by typing a recipient name or invoice number. |
+| **All Status** | Dropdown | Filter the list by invoice status (e.g., Paid, Invoice Sent). |
+| **All Payment Method** | Dropdown | Filter invoices by specific payment methods such as ACH. |
+| **Upload Invoice** | Button | Upload a new billing document into the system. |
 
-The main table lists all billing records matching your current search criteria and filters.
+## Invoice table
 
-| Column Header | Description |
-| :--- | :--- |
-| **Name** | The B2B customer or recipient name associated with the invoice. |
+The invoice table displays the following columns for each billing record:
+
+| Column | Description |
+| --- | --- |
+| **Name** | The name of the B2B customer or recipient. |
 | **Invoice Number** | The unique identifier assigned to the invoice. |
 | **Invoice Date** | The date the invoice was issued. |
 | **Due date** | The date payment is due. |
-| **Billing piriod** | The service or billing timeframe covered by the invoice. |
+| **Billing period** | The service or billing timeframe covered by the invoice. |
 | **Amount** | The total monetary value of the invoice. |
-| **Payment Method** | The method used or designated for payment (such as ACH). |
+| **Payment Method** | The method used or designated for payment (e.g., ACH). |
 | **Status** | The current lifecycle state of the invoice (e.g., Paid, Invoice Sent). |
-
-## Uploading new invoices
-
-To add a new billing record to the system, click the **Upload Invoice** button located in the top-right corner of the main panel to launch the upload utility.

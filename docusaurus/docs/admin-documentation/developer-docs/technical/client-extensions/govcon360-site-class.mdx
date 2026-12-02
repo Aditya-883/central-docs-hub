@@ -1,0 +1,68 @@
+---
+id: "govcon360-site-class"
+title: "govcon360-site-class"
+sidebar_position: 33
+description: "Technical reference for the govcon360-site-class Liferay client extension providing global JavaScript injection across portal sites."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `govcon360-site-class` client extension is located at `client-extensions/govcon/govcon360-site-class`. It acts as a Liferay global JavaScript client extension, injecting site-specific CSS classes or DOM behaviors across public sites, the main portal, and customer environments.
+
+```mermaid
+flowchart TD
+    subgraph Liferay["Liferay DXP Runtime"]
+        CFG["client-extension.yaml"]
+        EXT1["GovCon360 Site Class - Public Site"]
+        EXT2["GovCon360 Site Class - Main Portal"]
+        EXT3["GovCon360 Site Class - Customer Portal"]
+    end
+
+    subgraph Assets["Module Assets"]
+        AST["assets/ folder"]
+    end
+
+    CFG --> EXT1
+    CFG --> EXT2
+    CFG --> EXT3
+    AST -->|assembled into static| CFG
+```
+
+### Configuration & Assembly Table
+
+| Configuration Key | Name | Type | Assembly Rule | Root Evidence |
+| :--- | :--- | :--- | :--- | :--- |
+| `govcon360-site-class-public` | GovCon360 Site Class - Public Site | `globalJS` | `assets` copied into `static` | `client-extension.yaml` |
+| `govcon360-site-class-main` | GovCon360 Site Class - Main Portal | `globalJS` | `assets` copied into `static` | `client-extension.yaml` |
+| `govcon360-site-class-customer` | GovCon360 Site Class - Customer Portal | `globalJS` | `assets` copied into `static` | `client-extension.yaml` |
+
+## Component Architecture
+
+As a lightweight `globalJS` client extension configured via `client-extension.yaml`, this module does not use complex React component hierarchies. Instead, it serves compiled or static assets directly to the Liferay frontend runtime.
+
+| Component / Entry | Target Scope | Runtime Injection | Responsibility |
+| :--- | :--- | :--- | :--- |
+| `govcon360-site-class-public` | Public Pages | Global JavaScript | Applies public-facing site classes and initialization hooks. |
+| `govcon360-site-class-main` | Main Portal | Global JavaScript | Applies core portal branding and container classes. |
+| `govcon360-site-class-customer` | Customer Portal | Global JavaScript | Applies customer-specific workspace DOM markers and extensions. |
+
+## Functionality & Execution Workflows
+
+The extension packages assets from the local repository directory and exposes them to Liferay via the workspace build system.
+
+| File / Source | Function / Target | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `client-extension.yaml` | Workspace Assembly | Build metadata | Static asset bundling | Liferay Gradle Workspace Build | Maps static assets from `assets` into the Liferay `static` deployment directory. |
+| `assets/` | Runtime Execution | DOM State | Script execution in browser | Liferay DXP Asset Pipeline | Injects global JavaScript behavior matching the configured site profiles. |
+
+## API Integration, Routing & State Flow
+
+Because `govcon360-site-class` operates as a `globalJS` extension, it interacts directly with the browser's Document Object Model (DOM) and Liferay client APIs rather than maintaining independent REST endpoints or internal state routing.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| Liferay Portal Integration | N/A (DOM Mutation) | Browser Runtime | Injects global scripts into active Liferay pages based on the assigned site scope (`public`, `main`, or `customer`). |

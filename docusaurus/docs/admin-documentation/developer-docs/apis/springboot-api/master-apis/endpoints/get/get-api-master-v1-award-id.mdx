@@ -13,37 +13,30 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis
 
 Retrieves the list of award IDs. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all award IDs are returned.
 
-#### Authentication
-
-`Bearer Token` (Required)
-
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keyword` | query | string | No | Search keyword to filter award IDs. |
-| `search_option` | query | string | No | Search strategy (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
+| `keyword` | query | string | No | Optional keyword to filter award IDs. |
+| `search_option` | query | string | No | Search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
 
 #### Response
 
-| Status | Content-Type | Schema | Description |
-| :--- | :--- | :--- | :--- |
-| `200 OK` | `application/json` | `Wrapper` | Successfully retrieved the award ID master list. |
-| `500 Internal Server Error` | `application/json` | Error | Internal server error. |
+| Status | Type | Description |
+| :--- | :--- | :--- |
+| `200 OK` | `Wrapper` | Successful retrieval of the award ID master list. |
+| `500 Internal Server Error` | `String` | Internal server error. |
 
 ```json
 {
   "success": true,
   "status": 200,
-  "message": "Award IDs retrieved successfully",
+  "message": "Success",
   "data": [
     {
-      "id": "AWARD-2023-001",
-      "awardName": "Defense Logistics Modernization"
-    },
-    {
-      "id": "AWARD-2023-002",
-      "awardName": "Cloud Infrastructure Migration"
+      "id": "AWARD-10023",
+      "awardId": "GS00Q14OAD0001",
+      "description": "Sample Award Description"
     }
   ]
 }

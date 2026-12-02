@@ -2,35 +2,32 @@
 id: "get-api-award-v1-federal-account-balances"
 title: "GET /api/award/v1/federal-account-balances"
 sidebar_position: 9
-description: "Retrieve federal account balances by award identifier."
+description: "Retrieve federal account balances for federal awards."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
 
+## GET `/api/award/v1/federal-account-balances`
+
+Retrieve federal account balances associated with a specific award or identifier.
+
 | Property | Value |
 | :--- | :--- |
-| Deployed as | GovCon API |
-| Endpoints | 1 |
-| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+| **Method** | `GET` |
+| **Path** | `/api/award/v1/federal-account-balances` |
+| **Authentication** | Required |
+| **Response Schema** | `DataList` |
 
-## Endpoints
-
-### GET `/api/award/v1/federal-account-balances`
-
-Retrieve federal account balances based on award identifiers or filter criteria.
+### Query Parameters
 
 | Parameter | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `type` | query | string | No | Type (e.g., `AWARD_ID`) |
-| `value` | query | string | Yes | Award ID or identifier value |
-| `page` | query | integer (int32) | No | Page number for pagination |
-| `limit` | query | integer (int32) | No | Number of records per page |
+| `type` | query | `string` | No | Type (e.g., `AWARD_ID`) |
+| `value` | query | `string` | Yes | Award ID or identifier value |
+| `page` | query | `integer (int32)` | No | Page number for pagination |
+| `limit` | query | `integer (int32)` | No | Number of results per page |
 
-:::note[Authentication]
-This endpoint requires authentication (`auth_required: true`).
-:::
-
-#### Example Request
+### Request Example
 
 ```http
 GET /api/award/v1/federal-account-balances?type=AWARD_ID&value=CONT_AWD_12345&page=1&limit=10 HTTP/1.1
@@ -38,24 +35,30 @@ Host: nl-govcon-agency-api-qa-internal.nlproducts.net
 Authorization: Bearer <token>
 ```
 
-#### Example Response (`DataList`)
+### Response Example
 
 ```json
 {
-  "status": "success",
+  "total": 1,
+  "page": 1,
+  "limit": 10,
   "data": [
     {
       "federalAccountId": "097-0100",
-      "accountName": "Operation and Maintenance, Defense-Wide",
-      "budgetAuthorityAmount": 1500000.00,
-      "obligatedAmount": 1250000.00,
-      "outlayedAmount": 1000000.00
+      "federalAccountName": "Department of Defense - Military Operations",
+      "obligationAmount": 1500000.00,
+      "outlayAmount": 1200000.00,
+      "unobligatedBalance": 300000.00
     }
-  ],
-  "pagination": {
-    "page": 1,
-    "limit": 10,
-    "totalRecords": 1
-  }
+  ]
 }
 ```
+
+### Error Codes
+
+| Status Code | Description |
+| :--- | :--- |
+| `400 Bad Request` | Missing required `value` parameter or invalid query parameter format. |
+| `401 Unauthorized` | Missing or expired authentication token. |
+| `404 Not Found` | The specified award or federal account balance could not be found. |
+| `500 Internal Server Error` | An unexpected error occurred on the server. |

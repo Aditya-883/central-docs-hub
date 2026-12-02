@@ -9,8 +9,8 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-
 
 | Property | Value |
 | :--- | :--- |
-| Deployed as | `GovCon API` |
-| Endpoints | `1` |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
 | Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
@@ -19,8 +19,8 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-
 
 Returns the total number of unique award IDs and the sum of total obligations for the given recipient UEI.
 
-:::note[Authentication Required]
-This endpoint requires valid authentication credentials.
+:::note[Authentication]
+This endpoint requires authentication (`auth_required`: `true`).
 :::
 
 #### Parameters
@@ -33,18 +33,18 @@ This endpoint requires valid authentication credentials.
 
 | Status | Description | Schema |
 | :--- | :--- | :--- |
-| `200 OK` | Successful response containing unique award summary data. | `DataList` |
+| `200 OK` | Successful response containing the unique awards summary. | `DataList` |
+| `400 Bad Request` | Missing or invalid UEI. | - |
+| `500 Internal Server Error` | Server error. | - |
 
 ```json
 {
-  "unique_awards_count": 125,
-  "total_obligation": 15450000.00
+  "status": "success",
+  "data": [
+    {
+      "uniqueAwardCount": 142,
+      "totalObligation": 48500000.00
+    }
+  ]
 }
 ```
-
-#### Error Codes
-
-| Status Code | Description |
-| :--- | :--- |
-| `400` | Missing or invalid UEI |
-| `500` | Server error |

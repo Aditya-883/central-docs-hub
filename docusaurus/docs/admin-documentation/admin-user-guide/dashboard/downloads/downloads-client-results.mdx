@@ -2,38 +2,44 @@
 id: "downloads-client-results"
 title: "Downloads Client Results"
 sidebar_position: 2
-description: "View and filter exported data files and download statuses for specific clients."
+description: "View and filter exported data and downloaded files for specific clients."
 ---
 
-The Downloads Client Results page provides a centralized location to access exported data and downloaded files filtered by organization. Access this page from the main dashboard or navigation menu to monitor data exports.
+The Downloads Client Results page provides a centralized location to access exported data and downloaded files filtered by specific client accounts. Reach this page by navigating through your [Accounts](../accounts/accounts-home.mdx) or data management modules.
 
 ![Downloads Client Results](/img/admin/036-downloads-client-results-screenshot.png)
 
-## Filter and search options
+## Client filtering and search
 
-Use the search bar at the top of the table to filter results for a specific organization.
+Use the **Client List** search field to narrow down downloads and exports by specific organizations.
 
-| Field | Type | Required | Notes |
-| :--- | :--- | :--- | :--- |
-| **Client List** | Text / Search | No | Enter or select an organization name (e.g., **Asponte Technology Inc**) to narrow down export results. |
+| Field / Control | Type | Required | Description |
+| --- | --- | --- | --- |
+| **Client List** | Text / Search | No | Filters export and download results by the specified client name. |
 
 ## Export status tabs
 
-Switch between export categories using the status tabs located above the data table:
+Toggle between different states of your data exports using the status tabs below the search filter.
 
-- **In Progress**: Displays exports that are currently being generated or processed by the system.
-- **Completed**: Displays finished export files that are ready for download.
+| Tab | Description |
+| --- | --- |
+| **In Progress** | Displays data exports and file generation tasks that are currently processing. |
+| **Completed** | Displays finished exports and files that are ready for download. |
 
-## Export results table
+## Download results table
 
-When exports match your search criteria or status selection, the table displays the following columns:
+When search results match your criteria, the table details each file using the following columns:
 
 | Column Header | Description |
-| :--- | :--- |
-| **Actions** | Available actions for the export file, such as downloading or deleting. |
+| --- | --- |
+| **Actions** | Available actions for the export or downloaded file. |
 | **File Name** | The name of the exported file. |
 | **Size** | The file size of the export. |
-| **Source/Module** | The system module or feature where the export originated. |
-| **Exported By** | The user who initiated the export request. |
-| **Exported On** | The date and timestamp when the export was generated. |
-| **Records/Items** | The total count of records or items included in the export file. |
+| **Source/Module** | The GovCon360 module where the export originated. |
+| **Exported By** | The user account that initiated the export. |
+| **Exported On** | The timestamp when the export was created. |
+| **Records/Items** | The total count of records or items contained in the export. |
+
+:::note[No Results]
+If no files match your search criteria or selected client filter, the table displays a **No results were found** message. Adjust your keywords or clear the **Client List** filter to view available files.
+:::

@@ -2,37 +2,32 @@
 id: "invoices-and-payment-continue"
 title: "Invoices And Payment Continue"
 sidebar_position: 4
-description: "Review and generate customer invoices with detailed line items, billing contacts, and seat allocations."
+description: "Documentation for Invoices And Payment Continue."
 ---
 
-Review recipient details, invoice metadata, seat allocations, and billing summaries before publishing an invoice. Access this view under **Commerce** → **Invoices and Payment**.
+Review and manage invoice details, recipient information, seat allocations, and billing summaries before publishing. Access this view through **Commerce** → **Invoices and Payment**.
 
 ![Invoices And Payment Continue](/img/admin/014-invoices-and-payment-continue-screenshot.png)
 
-## Upload invoice details
-
-Configure the core parameters and billing timeline for the invoice using the form fields described below.
+## Upload invoice form fields
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
-| **Name** | Select | Recipient organization or company name. |
-| **Contract terms** | Text | Duration or terms of the contract (e.g., 1 year). |
-| **Committed seats** | Text | Number of committed user seats included in the base agreement. |
-| **Billing period** | Text | Frequency of the billing cycle (e.g., Quarterly). |
-| **Invoice number** | Text | Unique identifier for the invoice. |
+| **Name** | Select | Select the recipient organization. |
+| **Contract terms** | Text | Displays the active contract term duration. |
+| **Committed seats** | Text | Shows the number of committed user seats. |
+| **Billing period** | Text | Indicates the billing frequency (e.g., **Quarterly**). |
+| **Invoice number** | Text | Unique identifier generated for the invoice. |
 | **Invoice date** | Date | Date the invoice is issued. |
-| **Due date** | Date | Payment due date. |
+| **Due date** | Date | Payment due date for the invoice. |
 | **Billing period start** | Date | Start date covered by the billing cycle. |
 | **Billing period end** | Date | End date covered by the billing cycle. |
 
-## Seats and billing contacts
+## Seats and billing summary
 
-Review the seat allocation breakdown and associated contacts linked to the billing profile.
+The lower section of the page provides visibility into user seat allocations and financial totals:
 
-- **Seats:** Displays committed seat counts. You can navigate directly to manage users via **View all users in User Management**.
-- **Extra Seats:** Indicates any additional seat usage beyond the committed baseline for the billing period.
-- **Billing Contacts:** Lists designated points of contact receiving billing notifications and invoice statements.
-
-## Invoice summary
-
-The summary card pre-fills totals based on committed seats and prorated adjustments. Edit the billing period or seat counts to automatically recalculate totals before finalizing your actions using **Go Back**.
+- **Seats:** Displays committed seat counts. You can navigate directly to manage users via the **View all users in User Management** link.
+- **Extra Seats:** Indicates any additional seats outside the base commitment for the billing period.
+- **Billing Contacts:** Shows assigned contacts responsible for billing notifications.
+- **Invoice Summary:** Calculates financial totals pre-filled from committed and prorated seats. Edit the billing period to recalculate amounts.

@@ -7,34 +7,36 @@ description: "Search IDV Group data based on ceiling range criteria."
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../contract-vehicle-apis-overview.mdx)
 
+| Property | Value |
+| :--- | :--- |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+
 ## Endpoints
 
 ### POST `/api/contract/v1/vehicles`
 
 Search IDV Group data based on ceiling range criteria.
 
-| Property | Value |
-| :--- | :--- |
-| **Method** | `POST` |
-| **Path** | `/api/contract/v1/vehicles` |
-| **Authentication** | Required (`true`) |
-| **Request Schema** | `IDVGroupInput` |
-| **Response Schema** | `DataList` |
+- **Authentication:** Required (`true`)
+- **Controller/Tag:** Contract Vehicle APIs
+- **Request Body Schema:** `IDVGroupInput`
+- **Response Schema:** `DataList`
 
 #### Query Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `page` | `query` | `integer(int32)` | Yes | Page number |
-| `limit` | `query` | `integer(int32)` | Yes | Number of records per page |
+| `page` | query | integer(int32) | Yes | Page number |
+| `limit` | query | integer(int32) | Yes | Number of records per page |
 
 #### Request Body Example
 
 ```json
 {
-  "ceilingMin": 1000000,
-  "ceilingMax": 50000000,
-  "groupName": "IDV Group Alpha"
+  "minCeiling": 1000000,
+  "maxCeiling": 50000000,
+  "vehicleType": "IDV"
 }
 ```
 
@@ -42,14 +44,14 @@ Search IDV Group data based on ceiling range criteria.
 
 ```json
 {
-  "totalRecords": 25,
+  "totalRecords": 1,
   "page": 1,
   "limit": 10,
   "data": [
     {
-      "idvGroupId": "IDV-998877",
-      "groupName": "IDV Group Alpha",
-      "ceilingAmount": 15000000
+      "groupId": "IDV-98765",
+      "groupName": "Enterprise IT Solutions",
+      "ceiling": 25000000
     }
   ]
 }

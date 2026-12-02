@@ -1,0 +1,78 @@
+---
+id: "nirvanalogic-site-initializer"
+title: "nirvanalogic-site-initializer"
+sidebar_position: 38
+description: "Technical reference for the nirvanalogic-site-initializer Liferay client extension."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `nirvanalogic-site-initializer` client extension provisions layout templates, web content structures, site templates, and pre-configured instance settings for the Nirvana Logic public site. It coordinates automated site bootstrapping and packages custom fragment logic for form validation and country code handling.
+
+```mermaid
+flowchart TD
+    subgraph Liferay["Liferay DXP Runtime"]
+        CE["nirvanalogic-site-initializer"] -->|Deploys Site Template| ST["Site Initializer"]
+        CE -->|Registers OAuth Server| OA["OAuth Application Headless Server"]
+        CE -->|Applies Settings| IS["Instance Settings"]
+    end
+
+    subgraph Fragments["Embedded Fragments"]
+        PN["phone-number-with-country-code"] -->|GET /o/headless-admin-address/v1.0/countries| HAA["Headless Admin Address API"]
+        VT["validated-text-input"] -->|Local DOM Validation| DOM["Form Elements"]
+    end
+
+    CE --> Fragments
+```
+
+### Client Extension Configuration (`client-extension.yaml`)
+
+| Configuration Key | Type | Description / Scopes |
+| :--- | :--- | :--- |
+| `nirvana-logic-site-initializer` | `siteInitializer` | Primary site initialization routine defining layout structures and default content assets. |
+| `nirvana-logic-site-initializer-oauth-application-headless-server` | `oAuthApplicationHeadlessServer` | Headless authentication server granting `Liferay.Headless.Site.everything` scopes. |
+| `lr-accessibility-menu-nirvana-logic-public-site-configuration` | `instanceSettings` | Public site accessibility menu defaults and configuration mapping. |
+| `lr-cookie-banner-nirvana-logic-public-site-configuration` | `instanceSettings` | Cookie banner visibility, compliance notices, and banner placement rules. |
+| `lr-cookie-consent-nirvana-logic-public-site-configuration` | `instanceSettings` | Consent tracking parameters and storage preferences. |
+| `lr-cookie-preference-handling-nirvana-logic-public-site-configuration` | `instanceSettings` | User consent category preferences and cookie blocking behavior. |
+| `nl-analytics-nirvana-logic-public-site-configuration` | `instanceSettings` | Site analytics tracking identifier and script injection properties. |
+| `lr-seo-nirvana-logic-public-site-configuration` | `instanceSettings` | Search engine optimization metadata defaults and sitemap rules. |
+
+### Assembly Mapping
+
+| Source Directory (`from`) | Target Destination (`into`) | Description |
+| :--- | :--- | :--- |
+| `site-initializer` | `site-initializer` | Bundles site pages, structured content templates, and fragment assets into the deployment archive. |
+
+---
+
+## Component Architecture
+
+The module incorporates fragment scripts that manage UI state and validate user inputs at runtime without external heavy JavaScript framework dependencies.
+
+| Component / Fragment | Props / Selectors | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `phone-number-with-country-code` | DOM select elements for phone inputs and country selects | Async fetch execution state (`loadCountries`) | Native HTML `<select>` options | Fetches active country codes via Liferay headless address services to populate phone prefix options. |
+| `validated-text-input` | DOM input bindings, error text nodes, regex patterns | CSS class toggling (`is-invalid`, `is-valid`, `d-none`) | Native HTML input elements | Performs real-time field validation against required and format constraints, updating validation error message visibility. |
+
+---
+
+## Functionality & Execution Workflows
+
+| File Path | Function Name | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `site-initializer/fragments/.../validated-text-input/index.js` | `validate` | None (reads DOM element) | `boolean` | `inputElement.value.trim`, `hideErrors`, `showError`, `regex.test`, `inputElement.classList.add`, `console.error` | Executes trimming, checks required and format regular expressions, and controls error state rendering. |
+| `site-initializer/fragments/.../validated-text-input/index.js` | `showError` | `errorElement` | `void` | `inputElement.classList.add`, `errorElement.classList.remove` | Marks the input field invalid and reveals the specified error message node. |
+| `site-initializer/fragments/.../validated-text-input/index.js` | `hideErrors` | None | `void` | `inputElement.classList.remove`, `errorRequired.classList.add`, `errorInvalid.classList.add` | Clears validation classes and hides all associated error messages. |
+
+---
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `<anonymous@1:2>.loadCountries` | `GET` | `/o/headless-admin-address/v1.0/countries?pageSize=300&sort=name:asc` | Requests paginated country listing sorted alphabetically by name. Implements standard `try/catch` error handling during response parsing and DOM population. |

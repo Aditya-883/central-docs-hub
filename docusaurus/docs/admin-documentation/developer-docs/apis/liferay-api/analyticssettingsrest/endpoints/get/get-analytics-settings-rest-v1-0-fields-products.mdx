@@ -2,7 +2,7 @@
 id: "get-analytics-settings-rest-v1-0-fields-products"
 title: "GET /analytics-settings-rest/v1.0/fields/products"
 sidebar_position: 11
-description: "Retrieve a paginated list of product fields from AnalyticsSettingsRest."
+description: "Retrieve a paginated list of product fields for analytics settings."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
@@ -17,18 +17,20 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticsse
 
 ### GET `/analytics-settings-rest/v1.0/fields/products`
 
-Retrieve a paginated list of product fields.
+Retrieve a paginated list of product fields for analytics settings.
 
-- **Authentication Required:** Yes
+:::note[Authentication]
+This endpoint requires authentication (`auth_required: true`).
+:::
 
-#### Parameters
+#### Query Parameters
 
-| Name | Location | Type | Required | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `keyword` | query | string | No | Search keyword to filter fields. |
-| `page` | query | string | No | Page number for pagination. |
-| `pageSize` | query | string | No | Number of items per page. |
-| `sort` | query | string | No | Sorting criteria for the results. |
+| Name | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `keyword` | `string` | Optional | Search keyword to filter product fields. |
+| `page` | `string` | Optional | Page number for pagination. |
+| `pageSize` | `string` | Optional | Number of items per page. |
+| `sort` | `string` | Optional | Sorting criteria for the results. |
 
 #### Response
 
@@ -36,15 +38,15 @@ Retrieve a paginated list of product fields.
 
 ```json
 {
-  "page": 1,
-  "pageSize": 20,
-  "totalCount": 1,
   "items": [
     {
       "id": "field_prod_01",
       "name": "Product Category",
       "type": "string"
     }
-  ]
+  ],
+  "page": 1,
+  "pageSize": 20,
+  "totalCount": 1
 }
 ```

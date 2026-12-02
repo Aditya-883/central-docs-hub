@@ -1,0 +1,109 @@
+---
+id: "govcon-saved-filters"
+title: "govcon-saved-filters"
+sidebar_position: 27
+description: "Technical reference for the govcon-saved-filters React client extension."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview & System Flow
+
+The `govcon-saved-filters` client extension is a React 18 / TypeScript single-page application packaged as a Liferay custom element (`<govcon-saved-filters>`). It empowers users to create, modify, execute, and share custom filter definitions across system entities. It integrates directly with Liferay's headless REST services (`/o/nl-data-headless/v1.0/filters`) and manages UI interactions through a rich suite of data tables, modals, and third-party calendar bridge integrations.
+
+```mermaid
+flowchart TD
+  subgraph Liferay["Liferay Portal"]
+    CF["Custom Element `<govcon-saved-filters>`"]
+    Auth["Liferay Auth / Token Bridge (`window.Liferay.authToken`)"]
+  end
+
+  subgraph Extension["govcon-saved-filters Client Extension"]
+    Idx["`src/index.tsx` (Bootstrap & Root Mount)"]
+    Page["`SavedFiltersPage.tsx` (State & Management Orchestration)"]
+    Bridge["`savedFilterCalendar.ts` (Date Range Picker Bridge)"]
+    Loader["`apiLoader.ts` (Global Fetch Interceptor & Spinner)"]
+  end
+
+  subgraph Headless["Backend Services"]
+    API["`/o/nl-data-headless/v1.0/filters`"]
+  end
+
+  CF -->|Initializes| Idx
+  Idx -->|Mounts with Auth Check| Page
+  Page -->|Imports & Installs| Bridge
+  Page -->|Intercepts via Fetch| Loader
+  Loader -->|GET / POST / PUT / DELETE| API
+  Page -->|Provides Liferay Token| Auth
+```
+
+---
+
+## Module Architecture & Deployment
+
+The module is structured as an isolated Vite-powered bundle that compiles down to static assets assembled into Liferay's deployment structure via `client-extension.yaml`.
+
+| Configuration Key | Setting Name | Type | Friendly URL Mapping | HTML Element Name | ESM Support |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `govcon-saved-filters` | Saved Filters | `customElement` | `govcon-saved-filters` | `govcon-saved-filters` | `true` |
+
+### Assembly Rules
+- **Source:** `.vite`
+- **Destination:** `static`
+
+---
+
+## Component Architecture
+
+The React component hierarchy manages fine-grained UI state, modal overlays, filter editing parameters, and pagination controls.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `SavedFiltersPage` | None | None | `ManageFilterListDataTable` | Root page container wrapping the data management table. |
+| `ManageFilterListDataTable` | None | `filters`, `loading`, `error`, `sortDescending`, `currentPage`, `pageSize`, `activeTab`, `editingFilter`, `editingSourceTab`, `shareFilter` | `FilterEditor`, `SavedFilterList`, `SharePeopleModal` | Manages active tabs (`mine` vs `shared`), data fetching, and dialog states. |
+| `SavedFilterList` | `filters`, `loading`, `error`, `sortDescending`, `setSortDescending`, `currentPage`, `setCurrentPage`, `pageSize`, `setPageSize`, `onEdit`, `onAddPeople`, `onDelete`, `activeTab`, `onTabChange` | `jumpPage` (useState) | `SavedFilterPagination`, `SharedUserAvatar` | Renders tabular listing of filters with pagination, search sorting, and action triggers. |
+| `FilterEditor` | `filter`, `sourceTab`, `onBack`, `onSaved` | `gridKey`, `gridName`, `fields`, `staticParameters`, `rows`, `name`, `saving`, `loading`, `editorError`, `people` | `FilterRow`, `SharedUserAvatar`, `SiteUserSelect2`, `ViewerDropdown` | Provides full editing capabilities for filter rows, metadata, and sharing lists. |
+| `FilterRow` | `row`, `index`, `fields`, `onChange`, `onAdd`, `onRemove`, `staticParameters`, `selectedFieldIds`, `readOnly`, `canAdd` | None | `ValueSelect2` | Represents an individual criteria row inside a filter definition. |
+| `SharePeopleModal` | `filter`, `selectedPeople`, `availablePeople`, `onClose`, `onSave` | `draftPeople`, `saving`, `error`, `addPeopleOpen`, `openViewerId`, `ownerEmail`, `modalHost` | `SharedUserAvatar`, `SiteUserSelect2`, `ViewerDropdown` | Modal dialog for managing user access permissions and sharing lists. |
+| `SaveFilterModal` | `open`, `filterName`, `gridKey`, `users`, `onFilterNameChange`, `onSave`, `onClose` | None | None | Dialog prompt for naming and saving a newly configured filter. |
+| `SavedFilterPagination` | `safePage`, `totalPages`, `setCurrentPage`, `ariaLabel` | None | None | Renders pagination controls and page-jump inputs. |
+| `SharedUserAvatar` | `user` | `error` (useState) | None | Displays user avatars with graceful fallback handling on load failure. |
+| `SiteUserSelect2` | `users`, `onSelect`, `dropdownParentSelector` | None | None | Select dropdown component for querying and adding portal users. |
+| `ViewerDropdown` | `person`, `openId`, `onToggle`, `onRemove` | None | None | Contextual dropdown menu for managing individual shared user permissions. |
+
+---
+
+## Functionality & Execution Workflows
+
+Core operational logic is distributed across utility modules, calendar bridge helpers, API fetch loaders, and bootstrap entry points.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `src/index.tsx` | `prepareRuntimeConfiguration` | None | `Promise<void>` | `waitForAccessToken` | Resolves Liferay authentication tokens before mounting the React root. |
+| `src/index.tsx` | `connectedCallback` | None | `void` | `prepareRuntimeConfiguration`, `createRoot` | Custom element lifecycle hook mounting the React component into the DOM. |
+| `src/index.tsx` | `disconnectedCallback` | None | `void` | `this.root?.unmount` | Cleans up and unmounts the React root upon element removal. |
+| `src/index.tsx` | `waitForAccessToken` | `timeout = 10000`, `interval = 100` | `Promise<void>` | Polling loop checking `window.Liferay.authToken`. | Waits for Liferay auth context to become available on the window object. |
+| `src/elements/saved-filters/SavedFiltersPage.tsx` | `liferayFetch` | `url: string`, `init: RequestInit = {}` | `Promise<T>` | `getLiferayAuthToken`, `fetch`, `response.text` | Generic authenticated fetch wrapper injecting Liferay headers and credentials. |
+| `src/elements/saved-filters/SavedFiltersPage.tsx` | `showSavedFilterToast` | `title: string`, `description: string`, `variant: 'success' \| 'error' \| 'warning' \| 'info' \| 'gray'` | `void` | DOM manipulation for alert banners | Renders floating notification toasts in the viewport. |
+| `src/elements/saved-filters/SavedFiltersPage.tsx` | `extractFilters` | `payload: FiltersResponse \| SavedFilter[]` | `SavedFilter[]` | Payload structure unspooling | Normalizes disparate API payload schemas into a standard filter array. |
+| `src/elements/saved-filters/savedFilterCalendar.ts` | `installSavedFilterCalendarBridge` | None | `() => void` | `initializeAll`, `MutationObserver` | Patches date input fields with custom date-picker bindings and DOM observers. |
+| `src/elements/saved-filters/savedFilterCalendar.ts` | `setReactInputValue` | `input: HTMLInputElement`, `value: string` | `void` | `setter.call`, `input.dispatchEvent` | Forces React-tracked inputs to register programmatic calendar value changes. |
+| `src/utils/apiLoader.ts` | `installApiLoader` | None | `void` | `window.fetch`, event listeners | Globally intercepts fetch requests to activate loading spinners and block UI interactions. |
+| `src/utils/apiLoader.ts` | `beginApiLoader` / `endApiLoader` | None | `void` | `beginRequest` / `endRequest` | Manages active request counters for global API loading states. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The extension relies on Liferay headless endpoints for persistence and state synchronization.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `liferayFetch` | `GET` | `url` (dynamic headless endpoints) | Sends `Accept: application/json` and `X-CSRF-Token` headers with `credentials: 'include'`. Catches non-200 responses, parses text payloads, and throws formatted Error objects containing status codes. |
+| `getFiltersApi` | `GET` | `/o/nl-data-headless/v1.0/filters?filterTypes=shared&pageSize=...` | Dynamic tab-based query generation (`mine` vs `shared`). |
+
+### State Flow & Interceptors
+1. **API Loading Interceptor:** `apiLoader.ts` monkey-patches or wraps global `fetch` events. When requests are active, it applies `.govcon-api-loading` classes to document roots and captures click/mousedown/mouseup events to prevent duplicate submissions.
+2. **Calendar Bridge:** `savedFilterCalendar.ts` observes DOM mutations to locate `.custom-calendar-input` fields, replacing raw inputs with interactive date pickers while synchronizing state back to React inputs via synthetic events.

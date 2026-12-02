@@ -2,38 +2,38 @@
 id: "affiliate-requests-plus-form"
 title: "Affiliate Requests Plus Form"
 sidebar_position: 2
-description: "Manage and review affiliate request details, application statuses, and system metadata."
+description: "Manage and review affiliate request details and application statuses."
 ---
 
 ![Affiliate Requests Plus Form](/img/admin/020-affiliate-requests-plus-form-screenshot.png)
 
-Review and process affiliate sign-up submissions, update application statuses, and inspect record metadata. Access this form by navigating to **Administration** and selecting an individual affiliate request record.
+Review and update affiliate request submissions, contact details, and application statuses.
 
 ## General information
 
-The **General** section captures basic contact and organizational details for the affiliate applicant.
+The **General** section captures the submitter's core contact information.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| **First Name** | Text | No | Applicant's first name. |
-| **Last Name** | Text | No | Applicant's last name. |
-| **Company Name** | Text | No | Organization or company name. |
-| **Email Address** | Text | No | Applicant's contact email. |
+| **First Name** | Text | No | Submitter's first name. |
+| **Last Name** | Text | No | Submitter's last name. |
+| **Company Name** | Text | No | Associated organization or company. |
+| **Email Address** | Text | No | Primary contact email address. |
 
 ## Actions
 
-The **Actions** section lets administrators manage the review lifecycle of the request.
+The **Actions** section manages the processing state of the affiliate request.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| **Application Status** | Dropdown | Yes | Current review status (e.g., **Pending**). |
+| **Application Status** | Dropdown | Yes | Current state of the application (defaults to **Pending**). |
 
 ## Metadata
 
-The collapsible **METADATA** section displays system-generated tracking details for the record.
+The **Metadata** expandable section displays system-generated tracking details for the record.
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| **ID** | Text | No | Unique system identifier for the request. |
-| **Create Date** | Text (Date picker) | No | Date and time when the request was submitted. |
-| **Modified Date** | Text (Date picker) | No | Date and time of the last update. |
+| **ID** | Text | No | Unique system identifier for the record. |
+| **Create Date** | Text | No | Timestamp when the request was originally created. |
+| **Modified Date** | Text | No | Timestamp when the request was last updated. |

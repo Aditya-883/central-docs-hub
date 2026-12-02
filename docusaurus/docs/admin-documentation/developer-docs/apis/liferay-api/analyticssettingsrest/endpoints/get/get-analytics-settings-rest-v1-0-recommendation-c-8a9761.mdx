@@ -2,35 +2,42 @@
 id: "get-analytics-settings-rest-v1-0-recommendation-c-8a9761"
 title: "GET /analytics-settings-rest/v1.0/recommendation/configuration"
 sidebar_position: 13
-description: "Retrieve recommendation configuration details for AnalyticsSettingsRest."
+description: "Retrieve recommendation configuration settings for analytics."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | Global REST API - OpenAPI |
+| Endpoints | 1 |
+| Base path | `https://platform.nlproducts.net/o` |
 
 ## Endpoints
 
 ### GET `/analytics-settings-rest/v1.0/recommendation/configuration`
 
-`[RecommendationConfiguration] AnalyticsSettingsRest.v1.0.getRecommendationConfiguration`
+Retrieve recommendation configuration settings for analytics.
 
-Retrieves the recommendation configuration settings for the AnalyticsSettingsRest service.
+| Parameter | Type | In | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `Authorization` | `string` | header | Yes | Bearer token for authentication. |
 
-| Property | Value |
-| :--- | :--- |
-| **Authentication** | Required (`true`) |
-| **Response Schema** | `AnalyticsSettingsRest.v1.0.RecommendationConfiguration` |
-
-#### Parameters
-
-This endpoint does not require any path or query parameters.
+:::note[Authentication]
+This endpoint requires `true` authentication via the `Authorization` header.
+:::
 
 #### Response
 
+`200 OK` - Returns the `AnalyticsSettingsRest.v1.0.RecommendationConfiguration` schema.
+
 ```json
 {
-  "recommendationEnabled": true,
-  "modelType": "collaborative-filtering",
-  "maxRecommendations": 10,
-  "threshold": 0.75
+  "recommendationConfigurationId": "string",
+  "enabled": true,
+  "settings": {
+    "maxResults": 10,
+    "algorithm": "collaborative-filtering"
+  }
 }
 ```

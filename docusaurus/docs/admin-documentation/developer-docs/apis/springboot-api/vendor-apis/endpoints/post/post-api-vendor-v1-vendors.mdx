@@ -2,7 +2,7 @@
 id: "post-api-vendor-v1-vendors"
 title: "POST /api/vendor/v1/vendors"
 sidebar_position: 2
-description: "Search vendor details based on filters such as city, state, country, or business keywords."
+description: "Search vendor details using filters like city, state, country, or business keywords."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../vendor-apis-overview.mdx)
@@ -19,38 +19,40 @@ Back to [Method Overview](./post-overview.mdx) | [API Overview](../../vendor-api
 
 Search for vendors based on filters such as city, state, country, or business keywords.
 
+**Authentication:** Required (`true`)
+
 #### Query Parameters
 
-| Parameter | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `page` | `integer (int32)` | Yes | Page number |
-| `limit` | `integer (int32)` | Yes | Items per page |
+| Parameter | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `page` | `query` | `integer(int32)` | Yes | Page number |
+| `limit` | `query` | `integer(int32)` | Yes | Items per page |
 
-#### Request Body (`VendorInput`)
+#### Request Body Schema (`VendorInput`)
 
 ```json
 {
-  "city": "Washington",
-  "state": "DC",
-  "country": "USA",
-  "keywords": "defense consulting"
+  "city": "string",
+  "state": "string",
+  "country": "string",
+  "keyword": "string"
 }
 ```
 
-#### Response (`DataList`)
+#### Response Schema (`DataList`)
 
 ```json
 {
   "page": 1,
   "limit": 10,
-  "total": 1,
+  "total": 100,
   "items": [
     {
-      "vendorId": "vnd-12345",
-      "name": "Acme Defense Solutions",
-      "city": "Washington",
-      "state": "DC",
-      "country": "USA"
+      "vendorId": "string",
+      "name": "string",
+      "city": "string",
+      "state": "string",
+      "country": "string"
     }
   ]
 }
@@ -58,7 +60,5 @@ Search for vendors based on filters such as city, state, country, or business ke
 
 #### Error Codes
 
-| Status Code | Description |
-| :--- | :--- |
-| `400` | Invalid input parameters |
-| `500` | Server error |
+- `400`: Invalid input parameters
+- `500`: Server error

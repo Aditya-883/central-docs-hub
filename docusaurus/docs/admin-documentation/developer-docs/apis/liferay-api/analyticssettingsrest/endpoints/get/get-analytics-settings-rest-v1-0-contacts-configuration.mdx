@@ -2,15 +2,15 @@
 id: "get-analytics-settings-rest-v1-0-contacts-configuration"
 title: "GET /analytics-settings-rest/v1.0/contacts/configuration"
 sidebar_position: 5
-description: "Retrieve contact configuration settings via the AnalyticsSettingsRest API."
+description: "Retrieve contact configuration settings for analytics."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
 
 | Property | Value |
 | :--- | :--- |
-| Deployed as | `Global REST API - OpenAPI` |
-| Endpoints | `1` |
+| Deployed as | Global REST API - OpenAPI |
+| Endpoints | 1 |
 | Base path | `https://platform.nlproducts.net/o` |
 
 ## Endpoints
@@ -19,28 +19,35 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticsse
 
 `[ContactConfiguration] AnalyticsSettingsRest.v1.0.getContactConfiguration`
 
+Retrieves the contact configuration settings for the analytics platform.
+
 #### Authentication
 
-`auth_required`: `true` (Requires a valid platform session token or OAuth authentication).
+| Type | Required | Description |
+| :--- | :--- | :--- |
+| Bearer Token / API Key | Yes | Requires valid user or service authentication to access analytics settings. |
+
+#### Parameters
+
+*None*
 
 #### Response
 
-| Field | Type | Description |
+| Status | Schema | Description |
 | :--- | :--- | :--- |
-| `schema` | `AnalyticsSettingsRest.v1.0.ContactConfiguration` | The contact configuration settings object. |
+| `200 OK` | `AnalyticsSettingsRest.v1.0.ContactConfiguration` | Contact configuration retrieved successfully. |
+| `401 Unauthorized` | `Error` | Authentication credentials missing or invalid. |
+| `403 Forbidden` | `Error` | Insufficient permissions to access contact configuration. |
 
 ```json
 {
-  "analyticsEnabled": true,
-  "trackingCode": "UA-12345678-9",
-  "contactMode": "standard"
+  "enabled": true,
+  "syncIntervalMinutes": 60,
+  "defaultListId": "list_default_01",
+  "fieldMappings": {
+    "firstName": "given_name",
+    "lastName": "family_name",
+    "email": "email_address"
+  }
 }
 ```
-
-#### Error Codes
-
-| Status | Code | Description |
-| :--- | :--- | :--- |
-| `401` | `UNAUTHORIZED` | Authentication credentials are missing or invalid. |
-| `403` | `FORBIDDEN` | Caller lacks permissions to access contact configuration. |
-| `404` | `NOT_FOUND` | Contact configuration could not be found. |

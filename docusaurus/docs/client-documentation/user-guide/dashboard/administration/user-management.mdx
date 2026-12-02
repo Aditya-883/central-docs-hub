@@ -2,41 +2,39 @@
 id: "user-management"
 title: "User Management"
 sidebar_position: 3
-description: "Manage system users, view license utilization, and filter user accounts across your organization."
+description: "Manage tenant users, track license utilization, and configure user access roles."
 ---
 
 ![User Management](/img/client/047-user-management-asponte-technology-inc-screenshot.png)
 
-The User Management page allows administrators to monitor license utilization and manage user accounts within the portal. Access this page by navigating to **Administration** → **User Management**.
+Manage your organization's user accounts, monitor license consumption, and filter access rights by navigating to **Administration** → **User Management**.
 
-## License utilization summary
+## License utilization
 
-The top metrics summary displays current seat allocation and system utilization across your organization:
+The top metrics bar summarizes your organization's subscription seat consumption at a glance:
 
 | Metric | Description |
 | :--- | :--- |
 | **Seats in Use** | The total number of active user seats currently assigned. |
-| **Available Seats** | The remaining number of unassigned seats available under your license. |
-| **Total Licenses** | The maximum number of user licenses purchased for your organization. |
-| **Utilization** | A progress indicator and percentage showing license consumption. |
+| **Available Seats** | The number of remaining open seats on your current plan. |
+| **Total Licenses** | The maximum licensed capacity purchased for your tenant. |
+| **Utilization** | A progress indicator reflecting current license capacity percentage. |
 
 ## User search and filters
 
-Use the search bar and dropdown filters to locate specific users or review accounts by criteria:
+Use the controls above the user table to quickly locate specific accounts:
 
-1. Type a name into the **Search user by name** field to filter results instantly.
-2. Select a specific permission level from the **All Roles** dropdown (e.g., **GOVCON360 User**, **GOVCON360 Client Admin**, or **Unassigned role**).
-3. Filter account states using the **AllStatuses** dropdown (e.g., **Active**).
+1. Type a user's name into the **Search user by name** field.
+2. Filter accounts by selecting a specific permission tier from the **All Roles** dropdown.
+3. Narrow results by account state using the **All Statuses** dropdown.
 
 ## User directory table
 
-The main directory lists all registered user accounts and their current activity metrics with the following columns:
+The user list displays all registered accounts with the following columns:
 
 | Column | Description |
 | :--- | :--- |
-| **Name** | The user's display name and link to their account profile. |
-| **Role** | The assigned system role or permission badge (e.g., **GOVCON360 User**, **GOVCON360 Client Admin**). |
-| **Status** | The current status of the user account (e.g., **Active**). |
-| **Last Activity** | Timestamp of the user's most recent portal activity. |
-
-Use the pagination controls at the bottom right of the table to navigate through large user directories.
+| **Name** | The user's display name and profile link. |
+| **Role** | The assigned system permissions (e.g., **GOVCON360 User**, **GOVCON360 Client Admin**, or **Unassigned role**). |
+| **Status** | The account operational state (**Active**). |
+| **Last Activity** | Timestamp of the user's most recent portal session. |

@@ -5,22 +5,29 @@ sidebar_position: 2
 description: "Documentation for Subsidiaries."
 ---
 
-View associated entities and subsidiaries linked to your organization profile by accessing your company details via **Administration** and opening the **Subsidiaries** modal.
+View your organization's subsidiary information by accessing your company profile from the [Dashboard](./../../general/dashboard.mdx).
 
 ![Subsidiaries](/img/client/049-company-information-modal-subsidiaries-screenshot.png)
 
-## Associated entities table
+## Subsidiary entities
 
-The modal displays a list of associated entities and subsidiaries with corresponding vendor metrics. You can filter the results using the search input.
+The modal displays a list of associated entities and child organizations tied to your corporate structure. You can locate specific entities using the search and filtering tools.
 
-| Field / Column | Type / Description |
+| Field / Control | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| **Type Keyword** | Search | No | Enter a search term to filter subsidiary records by name, UEI, or other attributes. |
+| **Apply** | Button | No | Executes the keyword filter against the subsidiary list. |
+
+### Subsidiary columns
+
+The subsidiary table displays the following data points for each associated entity:
+
+| Column Header | Description |
 | :--- | :--- |
-| **Type Keyword** | Search input to filter the associated entities list. |
-| **Apply** | Button to execute the keyword search filter. |
-| **Vendor Name** | The registered name of the subsidiary or associated vendor. |
-| **UEI** | Unique Entity Identifier of the vendor. |
-| **CAGE Code** | Commercial and Government Entity code. |
-| **DUNS** | Data Universal Numbering System number. |
-| **Last Full FY Obligations** | Financial obligation amounts from the last full fiscal year. |
-| **Total Transactions** | Total count of recorded transactions. |
-| **Location** | Geographic location of the associated entity. |
+| **Vendor Name** | The official business name of the subsidiary or associated entity. |
+| **UEI** | The Unique Entity Identifier assigned to the entity. |
+| **CAGE Code** | The Commercial and Government Entity code. |
+| **DUNS** | The Dun & Bradstreet number for the entity. |
+| **Last Full FY Obligations** | Financial obligation data from the most recent full fiscal year. |
+| **Total Transactions** | The aggregate number of recorded transactions. |
+| **Location** | The geographic address or region of the entity. |

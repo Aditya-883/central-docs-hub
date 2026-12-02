@@ -1,0 +1,106 @@
+---
+id: "govcon-lead-finder"
+title: "govcon-lead-finder"
+sidebar_position: 18
+description: "Documentation for govcon-lead-finder."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `govcon-lead-finder` module is a Liferay Client Extension packaged as a custom element (`lead-finder`). It provides an advanced React-based dashboard for searching, filtering, managing, and exporting government contracting (GovCon) leads, workspaces, and opportunities.
+
+```mermaid
+flowchart TD
+    subgraph Portal["Liferay Portal (Custom Element)"]
+        CE["Client Extension: lead-finder\n(src/index.js)"]
+    end
+
+    subgraph Views["React Views & Dashboards"]
+        App["App.jsx\n(LeadFinderDashboard)"]
+        Workspace["LeadWorkspace.jsx\n(LeadWorkspace)"]
+        OppWorkspace["OpportunitiesWorkspace.jsx\n(OpportunitiesWorkspace)"]
+        Details["OpportunityDetails.jsx\n(OpportunityDetails)"]
+    end
+
+    subgraph Services["Services Layer"]
+        GovCon["GovConService.js\n(customFetch)"]
+        LeadService["LeadFinderService.js\n(searchLeads)"]
+        WorkspaceService["LeadWorkspaceService.js\n(getLeadWorkspaceGroups)"]
+        FilterService["filterService.js\n(loadFilters)"]
+        ExtService["externalSourceService.js\n(fetchExternalOptions)"]
+    end
+
+    CE --> App
+    CE --> Workspace
+    CE --> OppWorkspace
+    CE --> Details
+
+    App --> GovCon
+    App --> LeadService
+    App --> FilterService
+    App --> ExtService
+    Workspace --> WorkspaceService
+    Workspace --> GovCon
+    OppWorkspace --> GovCon
+    Details --> GovCon
+```
+
+### Build & Assembly Configuration
+
+- **`client-extension.yaml`**: Defines the custom element entry point (`lead-finder`), mapping the friendly URL and HTML element name (`lead-finder`).
+- **`craco.config.js`**: Overrides standard Create React App webpack configurations to support Liferay asset bundling.
+- **`assemble` rules**:
+  - `build/static` $\rightarrow$ `static`
+  - `src/assets` $\rightarrow$ `static/assets`
+
+---
+
+## Component Architecture
+
+The application is structured around a central dashboard (`App.jsx`), a Kanban-style workspace (`LeadWorkspace.jsx`), opportunities management (`OpportunitiesWorkspace.jsx`), and detail views (`OpportunityDetails.jsx`).
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `LeadFinderDashboard` | `{layout, name, onAddToCapture}` | `useState` (searchScope, keyword, viewMode, filterPanelOpen, checkboxes, etc.) | `LegacyLeadFinderDashboard`, `NewLeadFinderDashboard`, `GridLeadCard`, `LeadListCard` | Main lead discovery dashboard supporting facet filtering, keyword search, and grid/list view toggling. |
+| `ClauseRow` | `[availableSections, canRemove, clause, error, onAdd, onCategoryChange, onRemove, onToggleEnabled, onValuesChange, optionsReady]` | None | `FilterValueSelect`, `Select2` | Renders individual query filter clauses with dynamic category selection and value pickers. |
+| `SmartLeadFilter` | `[onItemsChange, section, values]` | `open` (`useState`) | None | Advanced dropdown selector for specific facet filters. |
+| `LeadWorkspace` | None | `search`, `agency`, `setAside`, `naics`, `leadType`, `estimatedValue`, `appliedFilters`, `draggedItem`, `editingItem` (`useState`) | `LeadWorkspaceBoard`, `LeadWorkspaceFilters`, `LeadWorkspaceHeader`, `ResultsPagination` | Kanban board interface for managing captured leads across custom pipeline stages. |
+| `OpportunitiesWorkspace` | None | `search`, `agency`, `setAside`, `naics`, `leadType`, `estimatedValue`, `appliedFilters`, `opportunities`, `draggedItem` (`useState`) | `OpportunitiesWorkspaceBoard`, `OpportunitiesWorkspaceFilters`, `OpportunitiesWorkspaceHeader` | Workspace for tracking and advancing converted sales opportunities. |
+| `OpportunityDetails` | `{opportunityId}` | `activeTab` (`useState`) | `OpportunityOverview`, `ImportantDates`, `OpportunityNotes`, `OpportunityDocuments` | Deep-dive view for a single GovCon opportunity, showing metadata, team assignments, and documents. |
+| `ExportDropdown` | `[filter, gridKey, page, pageSize, resource, sortField, sortOrder]` | `selectedFormat`, `startRange`, `endRange` (`useState`) | None | Dropdown for exporting search results to Excel, CSV, or PDF with record range selection. |
+| `SaveFilterModal` | `[clauses, existingFilterNames, existingSavedFilter, filterSections, gridKey, onClose, onSaved, open, searchType]` | `screen`, `saveMode`, `filterName`, `nameError`, `isSaving`, `selectedUsers` (`useState`) | `UserAvatar`, `UserPicker`, `ViewerDropdown` | Modal dialog for saving active filter configurations and sharing them with team members. |
+
+---
+
+## Functionality & Execution Workflows
+
+The frontend interacts with backend OSGi headless endpoints through standardized service modules.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `src/services/GovConService.js` | `customFetch` | `{body, headers, method, url, useGovconHostname}` | `Promise<Response>` | `isExternalRequest`, `getBearerToken`, `fetchFn`, `resolveUrl` | Centralized fetch wrapper handling Liferay authentication tokens, tenant context, and error logging. |
+| `src/services/LeadFinderService.js` | `searchLeads` | `{body, method, page, pageSize, parameters, responsePath, sortField, sortOrder, url}` | `Promise<{items, leadFacets, totalCount}>` | `customFetch`, `withQuery`, `extractByPath`, `readTotalCount` | Queries the lead finder endpoint with pagination, sorting, and dynamic filter payloads. |
+| `src/services/LeadWorkspaceService.js` | `getLeadWorkspaceGroupItems` | `{filters, groupId, page, pageSize, sortField, sortOrder}` | `Promise<Object>` | `query.set`, `customFetch` | Fetches items belonging to a specific workspace Kanban column. |
+| `src/services/filterService.js` | `loadFilters` | `gridKey` | `Promise<{recommendedFilters, savedFilters}>` | `customFetch`, `withQuery`, `scopeFiltersByGrid` | Loads saved and recommended filter definitions for a given grid key. |
+| `src/services/externalSourceService.js` | `mapExternalOptions` | `(data, column)` | `Array<Object>` | `isNaicsOrPscSource`, `extractByPath`, `mapExternalOption` | Normalizes external API autocomplete options (e.g., NAICS, PSC codes) into standard dropdown formats. |
+| `src/utils/mapLead.js` | `mapApiLeadToCard` | `lead` | `Object` | `formatSetAside`, `formatLocation`, `formatCurrency` | Maps raw API lead responses into UI-friendly card metadata models. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The application communicates with Liferay headless REST services and backend microservices mounted under `/o/`.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `GovConService.js` (`getCurrentUserRoles`) | `GET` | `/o/headless-admin-user/v1.0/my-user-account` | Retrieves current authenticated user details and role briefs. Throws formatted error on failure. |
+| `LeadFinderService.js` (`searchLeads`) | `POST` / `GET` | `DEFAULT_ENDPOINT` (`/o/nl-lead-finder/v1.0/...`) | Sends filter criteria payload and query parameters; returns items array, facets, and total count. |
+| `LeadWorkspaceService.js` (`moveLeadWorkspaceItems`) | `POST` | `WORKSPACE_MOVE_ITEMS_ENDPOINT` | Moves a lead workspace item between pipeline groups. Optimistic updates are handled via TanStack Query. |
+| `LeadWorkspaceService.js` (`deleteLeadWorkspaceItem`) | `DELETE` | `WORKSPACE_ITEMS_ENDPOINT/{itemId}` | Removes a lead from the user's workspace. |
+| `filterService.js` (`createFilter`) | `POST` | `FILTERS_PATH` | Persists a new saved filter definition with clause configuration and sharing permissions. |
+| `ExportDropdown.jsx` (`exportData`) | `POST` | `EXPORT_URL` | Submits asynchronous export generation requests for CSV/Excel/PDF reports. |
+| `CustomerContentContextBar.jsx` (`findCustomerName`) | `GET` | `/o/govcon-client-rest/v1.0/client-profiles` | Resolves account profile names based on `accountExternalReferenceCode` query parameters. |

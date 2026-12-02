@@ -1,0 +1,100 @@
+---
+id: "govcon-commerce"
+title: "govcon-commerce"
+sidebar_position: 8
+description: "Documentation for govcon-commerce."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview & Deployment
+
+The `govcon-commerce` client extension implements multiple Custom Element widgets for Liferay Commerce, managing subscription contract lifecycles, billing operations, and invoice upload workflows. It relies on Liferay headless APIs and React Query to orchestrate client-side state across three distinct UI entry points.
+
+```mermaid
+flowchart TD
+    subgraph Portal["Liferay Portal"]
+        CE["Custom Elements<br/>(govcon-commerce, payment-management, customer-contract)"]
+    end
+
+    subgraph App["govcon-commerce Client Extension"]
+        Root["src/index.js"]
+        MainApp["src/App.jsx"]
+        PaymentApp["src/payment-management/App.tsx"]
+        Hooks["src/hooks.js"]
+        Services["src/services.js"]
+    end
+
+    subgraph API["Liferay Commerce & Headless APIs"]
+        Headless["Liferay REST / Headless Delivery / Channels"]
+    end
+
+    CE --> Root
+    Root --> MainApp
+    Root --> PaymentApp
+    MainApp --> Hooks
+    PaymentApp --> Hooks
+    Hooks --> Services
+    Services --> Headless
+```
+
+### Configuration & Assembly
+Defined via `client-extension.yaml`, the module exposes three Custom Elements bundled via CRAC/Webpack:
+
+| Key | HTML Element Name | Friendly URL Mapping | Type | ESM Support |
+| :--- | :--- | :--- | :--- | :--- |
+| `commerce` | `govcon-commerce` | `commerce` | `customElement` | Yes |
+| `payment-management` | `payment-management` | `payment-management` | `customElement` | Yes |
+| `customer-contract` | `customer-contract` | `customer-contract` | `customElement` | Yes |
+
+### Assembly Rules
+- `build/static` is assembled into `static`.
+- `src/assets` is assembled into `static/assets`.
+
+---
+
+## Component Architecture
+
+The extension features 13 custom React components and 3 custom hooks managing forms, modals, tables, and invoicing logic.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `App` | None | `page`, `accountId`, `showRecipient`, `useAccounts` | `InvoicesAndPayment`, `RecipientModal`, `UploadInvoice` | Root router for invoice list, upload view, and recipient selection. |
+| `ContractModal` | `accounts`, `accountsLoading`, `contract`, `onClose`, `onSaved`, `renewFrom` | `form`, `errors`, `message`, `saving`, `useChannel`, `useSeatPrices` | `FieldError` | Manages creation, editing, and renewal of billing contracts with seat allocation checks. |
+| `InvoiceViewModal` | `invoice`, `onClose` | `useOrder`, `useInvoiceNotificationTemplate`, `useRef` | None | Renders and prints localized invoice notifications using FreeMarker-lite templates. |
+| `MarkPaidModal` | `invoice`, `onClose`, `onPaid` | `comments`, `error`, `paymentDate`, `paymentMethod`, `proof`, `saving` | None | Records manual payment proofs and transitions invoice statuses to paid. |
+| `RecipientModal` | `accounts`, `isLoading`, `onClose`, `onContinue` | `accountId` | None | Prompts users to select a B2B recipient account before initiating invoice creation. |
+| `PaymentManagement` | None | `activeView`, `useState` | `BillingDetails`, `InvoicePayments` | Sub-tabbed wrapper for client-side portal billing administration. |
+
+---
+
+## Functionality & Execution Workflows
+
+Core operations are distributed across domain services and hooks. The table below outlines major execution functions and control flows:
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `src/App.jsx` | `startUpload` | `selectedAccountId` | `void` | Updates `accountId`, resets recipient visibility, sets page to `upload`. | Navigates the application view into the invoice upload form for a given B2B account. |
+| `src/components/ContractModal.jsx` | `handleSubmit` | `event` | `Promise<void>` | `validate`, `fetchActiveContracts`, `provisionContractProduct`, `saveBillingContract` | Validates contract terms, checks for date overlaps, provisions products, and persists contracts. |
+| `src/services.js` | `findInvoiceForPeriod` | `channelId`, `accountId`, `startDate`, `endDate` | `Promise<Object\|null>` | `toDateKey`, `liferayFetch` | Queries account placed orders to detect duplicate invoices within a billing cycle. |
+| `src/pages/upload-invoice/submit.js` | `createInvoice` | Destructured payload object | `Promise<string>` | `buildCartItems`, `findInvoiceForPeriod`, `uploadInvoiceFile`, `emailInvoice` | Orchestrates cart item generation, duplicate validation, file attachment upload, and email dispatch. |
+| `src/payment-management/services/BillingContactsService.ts` | `fetchBillingContacts` | `clientUEI: string` | `Promise<BillingContactEntry[]>` | `getLiferay().Util.fetch`, `response.json()` | Fetches authorized billing contacts associated with a client UEI. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The application relies on TanStack React Query for asynchronous data fetching and state caching, communicating with Liferay headless endpoints through wrapper utilities.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `src/hooks.js` (`useAccounts`) | `GET` | `clientProfilesUrl({ accountType: 'B2B', ... })` | Fetches B2B client profiles; filters and maps response items into account references. |
+| `src/hooks.js` (`useActiveContract`) | `GET` | `billingContractsUrl({ filter: ... })` | Queries active contracts filtered by `accountId` and `contractStatus eq 'active'`. |
+| `src/services.js` (`provisionContractProduct`) | `POST` / `PATCH` | `adminProductUrl`, `adminProductCloneUrl` | Clones default subscription products, updates pricing fields, and links products to channels. |
+| `src/payment-management/services/liferay.ts` | `GET` | `${CLIENT_UEI_ENDPOINT}/${groupId}` | Resolves current Site Group ID to fetch corresponding client UEI. |
+
+### Routing and Navigation
+- **Query Parameter Routing**: Relies on `window.location.search` parameters (such as `?id=...`) to determine edit states, upload triggers, and contract details views.
+- **History Management**: Uses `window.history.replaceState` for clean view transitions without full page reloads inside custom element boundaries.

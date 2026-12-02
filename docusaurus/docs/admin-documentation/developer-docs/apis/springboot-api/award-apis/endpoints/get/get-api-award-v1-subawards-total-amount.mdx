@@ -2,7 +2,7 @@
 id: "get-api-award-v1-subawards-total-amount"
 title: "GET /api/award/v1/subawards/total-amount"
 sidebar_position: 4
-description: "Retrieve the total subaward amount for a parent award PIID."
+description: "Get total subaward amount for a parent award PIID (PG)"
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
@@ -17,19 +17,20 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-
 
 ### GET `/api/award/v1/subawards/total-amount`
 
-Get total subaward amount for a parent award PIID (PG).
+Get total subaward amount for a parent award PIID (PG)
 
-**Authentication Required:** `true`
+#### Parameters
 
-#### Query Parameters
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `parent_award_pi_id` | query | string | **Yes** | Parent Award PIID |
+| `page` | query | integer(int32) | No | - |
+| `limit` | query | integer(int32) | No | - |
 
-| Name | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `parent_award_pi_id` | `string` | Yes | Parent Award PIID |
-| `page` | `integer(int32)` | No | Page number for pagination |
-| `limit` | `integer(int32)` | No | Number of results per page |
+#### Response
 
-#### Response Example (`200 OK`)
+- **Type:** `DataList`
+- **Authentication Required:** Yes
 
 ```json
 {

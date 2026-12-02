@@ -2,39 +2,41 @@
 id: "user-management-overview"
 title: "User Management Overview"
 sidebar_position: 1
-description: "View and manage user licenses, roles, statuses, and account activity within your organization."
+description: "Manage organizational user licenses, roles, statuses, and last activity from the User Management Overview page."
 ---
 
 ![User Management Overview](/img/client/005-users-tab-user-management-screenshot.png)
 
-Manage organization user accounts, track license utilization, and review user activity metrics. Access this page via the **Administration** navigation menu.
+The User Management Overview page allows administrators to monitor license utilization, search for registered users, and review user roles and activity statuses. Reach this page through the **Administration** navigation menu.
 
-## Seat and license metrics
+## License metrics
 
-The top summary metrics provide an immediate overview of seat allocation and license capacity within your organization:
+The metric summary cards at the top of the page provide real-time counts for seat allocation and license utilization within your organization.
 
 | Metric | Description |
-| --- | --- |
-| **Seats in Use** | The total number of active seats currently assigned to users. |
-| **Available Seats** | The remaining number of unassigned seats available for new users. |
-| **Total Licenses** | The total license pool purchased or allocated for your organization. |
-| **Utilization** | A progress indicator showing the percentage of total licenses currently consumed. |
+| :--- | :--- |
+| **Seats in Use** | Total number of active user seats currently assigned. |
+| **Available Seats** | Number of remaining user seats available for assignment. |
+| **Total Licenses** | Total license capacity purchased for your organization. |
+| **Utilization** | Percentage indicator showing current license consumption against total capacity. |
 
-## User search and filtering
+## User search and filters
 
-Use the search bar and filter dropdowns to locate specific accounts in the user directory:
+You can narrow down the user list using the search bar and filter dropdowns located above the data table.
 
-1. Type a user's name into the **Search user by name** text box to quickly filter the list.
-2. Filter accounts by permission level using the **All Roles** dropdown.
-3. Filter accounts by activity state using the **All Statuses** dropdown.
+| Field | Type | Required | Notes |
+| :--- | :--- | :--- | :--- |
+| **Search user by name** | Text | No | Type a user's name to filter the table in real time. |
+| **All Roles** | Select | No | Filter users by their assigned role (e.g., **GOVCON360 User**, **GOVCON360 Client Admin**, or **Unassigned role**). |
+| **All Statuses** | Select | No | Filter users by status (such as **Active**). |
 
 ## User directory table
 
-The user directory displays active and inactive accounts in your organization with the following columns:
+The user directory displays all accounts registered under your organization with their associated credentials and activity history.
 
 | Column | Description |
-| --- | --- |
-| **Name** | The user's full name and account link. |
-| **Role** | The assigned permission role (e.g., **GOVCON360 User**, **GOVCON360 Client Admin**, or **Unassigned role**). |
-| **Status** | The current account status (e.g., **Active**). |
-| **Last Activity** | Timestamp recording the user's most recent login or activity within the platform. |
+| :--- | :--- |
+| **Name** | The user's full name and account identifier. Selecting a name opens their user profile details. |
+| **Role** | The security role assigned within the platform (e.g., Client Admin, User). |
+| **Status** | Current account status, indicating whether the user is **Active**. |
+| **Last Activity** | Timestamp recording the user's most recent system login or activity. |
