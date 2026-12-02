@@ -1,0 +1,157 @@
+name: Test Portal URLs (Runner + VPN)
+on:
+  workflow_dispatch:
+    inputs:
+      public_url:
+        description: 'Public portal URL'
+        default: 'https://www.nlproducts.net/'
+      client_url:
+        description: 'Client portal URL'
+        default: 'https://asponte-stg.nlproducts.net/'
+      admin_url:
+        description: 'Admin portal URL'
+        default: 'https://platform.nlproducts.net/'
+      run_browser_test:
+        description: 'Browser (Playwright) test bhi chalao'
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  test-urls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PUBLIC_URL: ${{ inputs.public_url }}
+      CLIENT_URL: ${{ inputs.client_url }}
+      ADMIN_URL: ${{ inputs.admin_url }}
+      PW_IMAGE: mcr.microsoft.com/playwright:v1.65.1-noble
+    steps:
+      # ---------- Helper script (curl timing + DNS + route) ----------
+      - name: Create check script
+        run: |
+          cat > /tmp/check.sh <<'EOF'
+          #!/usr/bin/env bash
+          LABEL="$1"
+          echo "=================== $LABEL ==================="
+          for NAME in PUBLIC_URL CLIENT_URL ADMIN_URL; do
+            URL="${!NAME}"; [ -n "$URL" ] || continue
+            HOST=$(printf "%s" "$URL" | sed -E 's#^[a-z]+://##; s#[/:?].*$##')
+            IP=$(getent hosts "$HOST" | awk '{print $1; exit}')
+            echo "--- $NAME  host=$HOST  ip=${IP:-DNS FAILED}"
+            if [ -n "$IP" ]; then
+              echo "route: $(ip route get "$IP" 2>/dev/null | head -n 1)"
+            fi
+            for i in 1 2 3; do
+              curl -sS -o /dev/null -m 30 -L \
+                -w "try $i: http=%{http_code} dns=%{time_namelookup}s connect=%{time_connect}s tls=%{time_appconnect}s ttfb=%{time_starttransfer}s total=%{time_total}s\n" \
+                "$URL" || echo "try $i: FAILED (curl exit $?)"
+            done
+          done
+          EOF
+          chmod +x /tmp/check.sh
+
+      # ---------- Stage 1: VPN ke BINA ----------
+      - name: "Stage 1 - Without VPN (runner internet)"
+        continue-on-error: true
+        run: /tmp/check.sh "WITHOUT VPN"
+
+      # ---------- Stage 2: VPN connect (master pipeline wala same step) ----------
+      - name: Connect to OpenVPN (Host)
+        env:
+          VPN_CONFIG_BASE64: ${{ secrets.VPN_CONFIG_BASE64 }}
+          VPN_USERNAME: ${{ secrets.VPN_USERNAME }}
+          VPN_PASSWORD: ${{ secrets.VPN_PASSWORD }}
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends openvpn iproute2
+          printf "%s" "$VPN_CONFIG_BASE64" | tr -d '[:space:]' | base64 -d > /tmp/vpn.ovpn
+          sed -i 's/\r$//; /block-outside-dns/d; /redirect-gateway/d' /tmp/vpn.ovpn
+          printf "%s\n" "$VPN_PASSWORD" > /tmp/vpn-pass.txt
+          chmod 600 /tmp/vpn-pass.txt
+          if grep -q "auth-user-pass" /tmp/vpn.ovpn && [ -n "$VPN_USERNAME" ]; then
+            printf "%s\n%s\n" "$VPN_USERNAME" "$VPN_PASSWORD" > /tmp/vpn-auth.txt
+            chmod 600 /tmp/vpn-auth.txt
+            sudo openvpn --config /tmp/vpn.ovpn --askpass /tmp/vpn-pass.txt --auth-user-pass /tmp/vpn-auth.txt \
+              --disable-dco --providers legacy default --pull-filter ignore "redirect-gateway" \
+              --daemon --writepid /tmp/openvpn.pid --log /tmp/openvpn.log
+          else
+            sudo openvpn --config /tmp/vpn.ovpn --askpass /tmp/vpn-pass.txt \
+              --disable-dco --providers legacy default --pull-filter ignore "redirect-gateway" \
+              --daemon --writepid /tmp/openvpn.pid --log /tmp/openvpn.log
+          fi
+          for i in $(seq 1 30); do
+            if ip link show tun0 >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          if ! ip link show tun0 >/dev/null 2>&1; then
+            sudo cat /tmp/openvpn.log
+            exit 1
+          fi
+          echo "VPN connected (tun0 is up)"
+          echo "--- routes pushed by VPN:"
+          ip route | grep tun0 || true
+
+      - name: "Stage 2 - With VPN (host curl)"
+        continue-on-error: true
+        run: /tmp/check.sh "WITH VPN"
+
+      # ---------- Stage 3: Docker container se (crawler jaisa environment) ----------
+      - name: "Stage 3 - curl from inside Docker (--network host)"
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          docker pull "$PW_IMAGE" >/dev/null
+          for NAME in PUBLIC_URL CLIENT_URL ADMIN_URL; do
+            URL="${!NAME}"; [ -n "$URL" ] || continue
+            echo "--- $NAME (container)"
+            docker run --rm --network host "$PW_IMAGE" \
+              curl -sS -o /dev/null -m 30 -L \
+              -w "http=%{http_code} dns=%{time_namelookup}s connect=%{time_connect}s ttfb=%{time_starttransfer}s total=%{time_total}s\n" \
+              "$URL" || echo "FAILED (container)"
+          done
+
+      # ---------- Stage 4: Real browser, crawler jaisa goto ----------
+      - name: "Stage 4 - Playwright goto (domcontentloaded + load)"
+        if: ${{ inputs.run_browser_test }}
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          mkdir -p /tmp/pwtest
+          cat > /tmp/pwtest/test.js <<'EOF'
+          const { chromium } = require('playwright');
+          (async () => {
+            const urls = [process.env.PUBLIC_URL, process.env.CLIENT_URL, process.env.ADMIN_URL].filter(Boolean);
+            const browser = await chromium.launch({ headless: true });
+            for (const url of urls) {
+              const page = await browser.newPage();
+              const t0 = Date.now();
+              try {
+                await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 90000 });
+                const dcl = Date.now() - t0;
+                let load = 'NOT FIRED in 30s';
+                try {
+                  await page.waitForLoadState('load', { timeout: 30000 });
+                  load = (Date.now() - t0) + 'ms';
+                } catch (e) {}
+                console.log(`OK   ${url} -> final=${page.url()} domcontentloaded=${dcl}ms load=${load}`);
+              } catch (e) {
+                console.log(`FAIL ${url} -> ${e.message.split('\n')[0]} (after ${Date.now() - t0}ms)`);
+              }
+              await page.close();
+            }
+            await browser.close();
+          })();
+          EOF
+          docker run --rm --init --ipc=host --network host \
+            -v /tmp/pwtest:/work -w /work \
+            -e PUBLIC_URL -e CLIENT_URL -e ADMIN_URL \
+            "$PW_IMAGE" \
+            bash -c 'npm init -y >/dev/null 2>&1 && npm i playwright@1.65.1 --no-audit --no-fund --silent && node test.js'
+
+      - name: Disconnect OpenVPN
+        if: always()
+        run: |
+          if [ -f /tmp/openvpn.pid ]; then sudo kill -TERM "$(cat /tmp/openvpn.pid)" || true; fi
+          sudo killall openvpn 2>/dev/null || true
+          sudo rm -f /tmp/vpn.ovpn /tmp/vpn-pass.txt /tmp/vpn-auth.txt /tmp/openvpn.log /tmp/openvpn.pid
