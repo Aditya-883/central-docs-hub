@@ -7,28 +7,32 @@ description: "Retrieve a paginated list of contact organizations via the Analyti
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
 
+| Property | Value |
+| :--- | :--- |
+| Deployed as | Global REST API - OpenAPI |
+| Endpoints | 1 |
+| Base path | `https://platform.nlproducts.net/o` |
+
 ## Endpoints
 
 ### GET /analytics-settings-rest/v1.0/contacts/organizations
 
 `[ContactOrganization] AnalyticsSettingsRest.v1.0.getContactOrganizationsPage`
 
-Retrieves a paginated list of contact organizations.
-
-| Property | Value |
-| :--- | :--- |
-| **Authentication** | Required (`true`) |
-| **Controller** | `AnalyticsSettingsRest` |
-| **Response Schema** | `AnalyticsSettingsRest.v1.0.PageContactOrganization` |
-
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keywords` | `query` | `string` | No | Search keywords for filtering contact organizations. |
-| `page` | `query` | `string` | No | Page number for pagination. |
-| `pageSize` | `query` | `string` | No | Number of items per page. |
-| `sort` | `query` | `string` | No | Sorting criteria for the results. |
+| `keywords` | query | `string` | No | Filter records matching specified keywords. |
+| `page` | query | `string` | No | Page number for pagination. |
+| `pageSize` | query | `string` | No | Number of items per page. |
+| `sort` | query | `string` | No | Sorting criteria for the results. |
+
+#### Request Example
+
+```json
+{}
+```
 
 #### Response Example
 
@@ -39,9 +43,9 @@ Retrieves a paginated list of contact organizations.
   "totalCount": 1,
   "items": [
     {
-      "id": "12345",
+      "id": "org_12345",
       "name": "Example Organization",
-      "createdAt": "2023-01-01T00:00:00Z"
+      "dateCreated": "2023-01-01T00:00:00Z"
     }
   ]
 }

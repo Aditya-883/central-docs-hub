@@ -17,31 +17,32 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis
 
 ### GET `/api/master/v1/industry`
 
+Retrieve self industry master list.
+
 Retrieves the list of industry. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all contract key are returned.
+
+#### Authentication
+- Authentication is **Required** (`Bearer` token or API key).
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keyword` | query | string | No | Search keyword for filtering industries. |
-| `search_option` | query | string | No | Search matching option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
+| `keyword` | query | string | No | Search keyword string to filter industries. |
+| `search_option` | query | string | No | Search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). |
 
-#### Response Example (`200 OK`)
+#### Response
 
 ```json
 {
-  "success": true,
-  "message": "Industries retrieved successfully.",
+  "status": "success",
+  "code": 200,
+  "message": "Industries retrieved successfully",
   "data": [
     {
-      "id": 101,
-      "name": "Information Technology",
-      "code": "IT"
-    },
-    {
-      "id": 102,
-      "name": "Defense and Aerospace",
-      "code": "DA"
+      "id": "ind-001",
+      "industry_name": "Information Technology",
+      "code": "541512"
     }
   ]
 }
@@ -49,4 +50,6 @@ Retrieves the list of industry. Supports optional keyword-based searching using 
 
 #### Error Codes
 
-- `500`: Internal server error
+| Code | Description |
+| :--- | :--- |
+| `500` | Internal server error |

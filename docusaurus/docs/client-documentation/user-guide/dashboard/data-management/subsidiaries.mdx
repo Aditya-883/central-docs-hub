@@ -5,27 +5,36 @@ sidebar_position: 9
 description: "View and filter associated subsidiary entities for a specific federal award."
 ---
 
-The Subsidiaries modal displays associated vendor entities connected to a selected federal award. You can reach this view from an award details page by selecting the subsidiaries option within the [Awards](../market-intel/awards.mdx) data management sections.
+The **Subsidiaries** modal displays associated vendor entities, parent organizations, and contractor branches linked to a specific federal award. You can access this view from the [Awards](./awards.mdx) details page by selecting the associated entities or subsidiaries option on an award record.
 
 ![Subsidiaries](/img/client/075-data-award-ht940216c0001-modal-subsidiaries-screenshot.png)
 
-## Associated entities table
+## Associated entities view
 
-The **Associated Entities** tab lists affiliated vendor records and organizational metrics associated with the primary award holder.
+The modal window is organized into the following tabs and sections to help you navigate vendor relationships:
+
+| Tab / Section | Description |
+| :--- | :--- |
+| **Summary** | Displays high-level information about the primary vendor and organization profile. |
+| **Associated Entities** | Lists subsidiary companies, branch offices, and affiliated vendor records linked to the award. |
+
+## Searching and filtering subsidiaries
+
+Use the search tools within the **Associated Entities** tab to locate specific vendor branches or parent organizations.
+
+1. Type a company name, keyword, or identifier into the **Type Keyword** search field.
+2. Click **Apply** to execute the search query against the subsidiary list.
+
+## Subsidiary table columns
+
+When subsidiary records match your search criteria, the results table provides the following details:
 
 | Column | Description |
 | :--- | :--- |
-| **Vendor Name** | The legal business name of the subsidiary or associated entity. |
-| **UEI** | The Unique Entity Identifier assigned to the vendor. |
+| **Vendor Name** | The official legal or doing-business-as (DBA) name of the subsidiary entity. |
+| **UEI** | The Unique Entity Identifier assigned to the vendor entity in SAM.gov. |
 | **CAGE Code** | The Commercial and Government Entity code for the location. |
-| **DUNS** | The Dun & Bradstreet number for the vendor entity. |
-| **Last Full FY Obligations** | Total financial obligations recorded during the previous full fiscal year. |
-| **Total Transactions** | The aggregate number of transactions linked to the entity. |
-| **Location** | The geographic address and region of the subsidiary. |
-
-## Filtering entities
-
-You can filter the list of associated entities to locate specific vendors:
-
-1. Type a search term into the **Type Keyword** field.
-2. Click **Apply** to execute the keyword filter against the table results.
+| **DUNS** | The legacy Dun & Bradstreet number associated with the entity. |
+| **Last Full FY Obligations** | The total financial obligations directed to the entity during the last full fiscal year. |
+| **Total Transactions** | The aggregate count of transactions recorded for the subsidiary under this award. |
+| **Location** | The physical address and congressional district of the vendor entity. |

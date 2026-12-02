@@ -7,30 +7,24 @@ description: "Documentation for Contract."
 
 ![Contract](/img/public/047-contract-govcon-360-public-site-liferay-screenshot.png)
 
-The Contract page displays comprehensive information for a selected government contract record, including key dates, recipient details, and associated task orders. Access this page by selecting a contract record from your [Contracts](../explore/contracts.mdx) list or [Dashboard](./dashboard.mdx).
+The Contract page displays comprehensive information for a specific government award record, including key dates, recipient organizations, awarding agencies, summary data, and timeline milestones. Access this view by selecting a specific contract record from your search results or through the [Contracts](../explore/contracts.mdx) explorer.
 
-## Contract details and metadata
+## Contract overview and metadata
 
-The header section displays the unique contract number, contract description, and high-level metadata attributes:
+The top section of the page provides core identification details and high-level metadata regarding the selected contract.
 
-| Element | Description |
+| Metadata element | Description |
 | :--- | :--- |
-| **Start Date** / **End Date** | The active lifecycle dates of the contract. |
-| **Recipient Name** | The primary vendor or contractor holding the award (links to the [Vendor](./vendor.mdx) profile). |
-| **Solicitation #** | The solicitation identifier associated with the procurement. |
-| **Agencies** | The awarding and funding government organizations, such as the [Department of Defense](./agency.mdx). |
+| **Contract #** | The unique contract identifier or number (e.g., **N0024404D0014**). |
+| **Start Date** / **End Date** | The official active period of performance dates for the contract. |
+| **Recipient Name** | The primary vendor or contractor holding the award (links to the corresponding [Vendor](./vendor.mdx) profile). |
+| **Solicitation #** | The associated solicitation reference number, if applicable. |
+| **Agencies** | The government entities involved, including the Awarding agency (links to the corresponding [Agency](./agency.mdx) profile) and Funding office. |
 
-## Contract overview and timeline
+## Contract sections and timeline
 
-The **Contract Overview** section provides a summary description of the contract scope, vehicle details, and classification codes. 
+Below the header metadata, the page breaks down specific intelligence and historical data:
 
-Below the summary, the **Timeline** chart visualizes the contract's active period relative to its start and end milestones, helping you track active versus historical performance periods.
-
-## Task orders and navigation
-
-Use the left-hand navigation menu to switch between different data views for the current record:
-
-- **Contract Overview**: Returns to the main summary and timeline view.
-- **Task Orders**: Displays child task orders and sub-awards associated with this contract.
-
-Click **Go Back** in the top-right corner to return to your previous search or list view.
+- **Contract Overview:** Displays raw summary strings and transactional payloads associated with the vehicle, such as office codes, product service codes (PSCs), and address details.
+- **Timeline:** Provides an interactive chronological timeline tracking the contract lifecycle from its **Start Date** through its **End Date** relative to historical and current dates.
+- **Task Orders:** Use the left-hand navigation pane to toggle between **Contract Overview** and **Task Orders** to examine subordinate task orders tied to this vehicle.

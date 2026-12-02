@@ -2,7 +2,7 @@
 id: "get-api-misc-v1-psc-categories-detailed"
 title: "GET /api/misc/v1/psc/categories/detailed"
 sidebar_position: 3
-description: "Retrieve unique Level 1 and Level 2 PSC category combinations with IDs and full names."
+description: "Retrieve unique PSC categories with IDs and full names from the GovCon API."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../miscellaneous-apis-overview.mdx)
@@ -15,15 +15,15 @@ Returns unique Level 1 and Level 2 PSC category combinations along with PSC entr
 
 | Property | Value |
 | :--- | :--- |
-| **Authentication** | Required (`true`) |
+| **Authentication** | Required (`Bearer Token`) |
 | **Response Schema** | `DataList` |
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `page` | `query` | `integer(int32)` | Yes | Page number |
-| `limit` | `query` | `integer(int32)` | Yes | Items per page |
+| `page` | query | `integer(int32)` | Yes | Page number |
+| `limit` | query | `integer(int32)` | Yes | Items per page |
 
 #### Response Example
 
@@ -31,13 +31,26 @@ Returns unique Level 1 and Level 2 PSC category combinations along with PSC entr
 {
   "page": 1,
   "limit": 10,
-  "total": 50,
-  "data": [
+  "total": 1,
+  "items": [
     {
-      "id": "1",
-      "psc_full_name": "Level 1 - Category A",
-      "level": 1
+      "level1_category": "A",
+      "level2_category": "A1",
+      "psc_entries": [
+        {
+          "id": "A101",
+          "psc_full_name": "Research and Development"
+        }
+      ]
     }
   ]
 }
 ```
+
+#### Error Codes
+
+| Status Code | Description |
+| :--- | :--- |
+| `401 Unauthorized` | Missing or invalid authentication token. |
+| `400 Bad Request` | Invalid query parameters (`page` or `limit`). |
+| `500 Internal Server Error` | An unexpected error occurred on the server. |

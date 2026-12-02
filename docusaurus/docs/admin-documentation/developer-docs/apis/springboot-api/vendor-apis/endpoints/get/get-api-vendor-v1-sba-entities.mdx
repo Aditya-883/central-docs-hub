@@ -16,28 +16,41 @@ Retrieves SBA entity details based on the optional `entity_detail_id` and `uei` 
 | Property | Value |
 | :--- | :--- |
 | **Authentication** | Required (`true`) |
-| **Controller / Tag** | Vendor APIs |
+| **Controller / Tag** | `Vendor APIs` |
 | **Response Schema** | `Wrapper` |
 
 #### Parameters
 
-| Name | Location | Data Type | Required | Description |
+| Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `entity_detail_id` | query | string | No | Optional SBA entity detail identifier. |
-| `uei` | query | string | No | Optional Unique Entity Identifier (UEI). |
+| `entity_detail_id` | query | string | No | Unique identifier for the entity detail. |
+| `uei` | query | string | No | Unique Entity Identifier (UEI) associated with the entity. |
 
-#### Response Examples
+#### Request Example
+
+```http
+GET /api/vendor/v1/sba-entities?uei=ABC123XYZ789 HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Authorization: Bearer <token>
+```
+
+#### Response Example
 
 ```json
 {
-  "status": "success",
+  "success": true,
+  "status": 200,
   "data": {
-    "entity_detail_id": "SBA-12345",
-    "uei": "ABC123XYZ890",
-    "entity_name": "Example Small Business LLC",
-    "program_eligibility": [
-      "8(a)",
-      "HUBZone"
+    "entity_detail_id": "ED-987654",
+    "uei": "ABC123XYZ789",
+    "entity_name": "Acme GovCon Solutions LLC",
+    "sba_certifications": [
+      {
+        "program": "8(a)",
+        "status": "Active",
+        "start_date": "2022-01-15",
+        "end_date": "2027-01-15"
+      }
     ]
   }
 }

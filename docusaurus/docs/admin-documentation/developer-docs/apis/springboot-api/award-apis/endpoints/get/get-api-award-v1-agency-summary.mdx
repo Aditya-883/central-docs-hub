@@ -2,15 +2,14 @@
 id: "get-api-award-v1-agency-summary"
 title: "GET /api/award/v1/agency-summary"
 sidebar_position: 16
-description: "Retrieve agency summary details for a recipient based on UEI."
+description: "Retrieve agency summary details for a recipient via UEI."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
 
 | Property | Value |
 | :--- | :--- |
-| Deployed as | GovCon API |
-| Endpoints | 1 |
+| Endpoints | `1` |
 | Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
@@ -19,28 +18,28 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-
 
 Get agency summary for a recipient (PG)
 
-- **Authentication Required:** `true`
-
-#### Query Parameters
-
-| Name | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `uei` | `string` | **Yes** | Recipient UEI |
-| `page` | `integer(int32)` | No | - |
-| `limit` | `integer(int32)` | No | - |
+| Parameter | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `uei` | query | string | **Yes** | Recipient UEI |
+| `page` | query | integer(int32) | No | - |
+| `limit` | query | integer(int32) | No | - |
 
 #### Response
 
-- **Schema:** `DataList`
+`200 OK` - Returns `DataList` containing the agency summary.
 
 ```json
 {
-  "status": "success",
-  "data": [],
-  "pagination": {
-    "page": 1,
-    "limit": 10,
-    "total": 0
-  }
+  "content": [
+    {
+      "agencyName": "Department of Defense",
+      "agencyCode": "097",
+      "totalObligation": 1250000.00,
+      "awardCount": 14
+    }
+  ],
+  "page": 1,
+  "limit": 10,
+  "totalElements": 1
 }
 ```

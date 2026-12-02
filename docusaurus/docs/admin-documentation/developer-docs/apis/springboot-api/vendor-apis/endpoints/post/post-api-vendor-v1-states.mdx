@@ -7,41 +7,50 @@ description: "Fetch a list of unique states where vendors are located."
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../vendor-apis-overview.mdx)
 
-| Property | Value |
-| :--- | :--- |
-| Endpoints | 1 |
-| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
-
 ## Endpoints
 
 ### POST `/api/vendor/v1/states`
 
 Fetch a list of unique states where vendors are located.
 
-#### Parameters
+| Property | Value |
+| :--- | :--- |
+| **Method** | `POST` |
+| **Path** | `/api/vendor/v1/states` |
+| **Auth Required** | `true` |
+| **Response Schema** | `DataList` |
+
+#### Query Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `page` | query | integer(int32) | Yes | Page number |
-| `limit` | query | integer(int32) | Yes | Items per page |
+| `page` | `query` | `integer(int32)` | Yes | Page number |
+| `limit` | `query` | `integer(int32)` | Yes | Items per page |
 
-#### Response
+#### Request Example
 
-| Status | Schema | Description |
-| :--- | :--- | :--- |
-| `200 OK` | `DataList` | Successful retrieval of distinct vendor states |
-| `500 Internal Server Error` | - | Internal server error |
+```json
+{
+  "page": 1,
+  "limit": 10
+}
+```
+
+#### Response Example
 
 ```json
 {
   "data": [
     "CA",
     "NY",
-    "TX",
-    "VA"
+    "TX"
   ],
   "page": 1,
   "limit": 10,
-  "total": 4
+  "total": 3
 }
 ```
+
+#### Error Codes
+
+- `500: Internal server error`

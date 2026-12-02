@@ -2,7 +2,7 @@
 id: "get-api-contract-v1-top-vehicle-agencies"
 title: "GET /api/contract/v1/top/vehicle/agencies"
 sidebar_position: 5
-description: "Retrieve top agency contract vehicles."
+description: "Retrieve top agency contract vehicle data."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../contract-vehicle-apis-overview.mdx)
@@ -13,31 +13,47 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../contract-ve
 
 Get top agency contract vehicle.
 
-:::note[Authentication]
-This endpoint requires authentication (`auth_required: true`).
-:::
+| Property | Value |
+| :--- | :--- |
+| Authentication | Required (`Bearer` token) |
+| Response Type | `DataList` |
 
-#### Parameters
+#### Query Parameters
 
-| Name | Location | Type | Required | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `idv_group` | query | string | Yes | contract key |
+| Name | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `idv_group` | `string` | Yes | Contract key |
 
-#### Response
+#### Request Example
 
-| Status | Type | Description |
-| :--- | :--- | :--- |
-| `200 OK` | `DataList` | Successful retrieval of top agency contract vehicles. |
+```http
+GET /api/contract/v1/top/vehicle/agencies?idv_group=SAMPLE-IDV-GROUP HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Authorization: Bearer <token>
+```
+
+#### Response Example
 
 ```json
 {
   "status": "success",
   "data": [
     {
-      "agency_code": "4732",
-      "agency_name": "Federal Acquisition Service",
-      "total_obligations": 125000000.00
+      "agency_name": "Department of Defense",
+      "agency_code": "097",
+      "total_obligations": 1500000000.00,
+      "vehicle_count": 45
+    },
+    {
+      "agency_name": "General Services Administration",
+      "agency_code": "047",
+      "total_obligations": 850000000.00,
+      "vehicle_count": 28
     }
   ]
 }
 ```
+
+:::note[Authentication]
+This endpoint requires a valid Bearer token passed in the `Authorization` header. Ensure your service account has appropriate permissions to query contract vehicle data.
+:::

@@ -2,10 +2,16 @@
 id: "get-api-misc-v1-naics-hierarchy"
 title: "GET /api/misc/v1/naics/hierarchy"
 sidebar_position: 5
-description: "Returns the full hierarchy (ancestors) for a given NAICS code, along with the immediate children."
+description: "Retrieve the full NAICS hierarchy and immediate children."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../miscellaneous-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
@@ -13,51 +19,44 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../miscellaneo
 
 Returns the full hierarchy (ancestors) for a given NAICS code, along with the immediate children.
 
+#### Authentication
+- **Required:** Yes
+
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `naicsCode` | query | string | Yes | NAICS code for which to fetch hierarchy |
 | `page` | query | integer(int32) | No | Page number for pagination |
-| `limit` | query | integer(int32) | No | Number of items per page |
-
-#### Request Example
-
-```http
-GET /api/misc/v1/naics/hierarchy?naicsCode=541512&page=1&limit=10 HTTP/1.1
-Host: nl-govcon-agency-api-qa-internal.nlproducts.net
-Authorization: Bearer <token>
-```
+| `limit` | query | integer(int32) | No | Number of results per page |
 
 #### Response Example
 
 ```json
 {
-  "success": true,
   "data": [
     {
-      "code": "54",
-      "title": "Professional, Scientific, and Technical Services",
-      "level": 2,
+      "naicsCode": "541512",
+      "title": "Computer Systems Design Services",
+      "level": 4,
+      "ancestors": [
+        {
+          "naicsCode": "54",
+          "title": "Professional, Scientific, and Technical Services"
+        },
+        {
+          "naicsCode": "541",
+          "title": "Professional, Scientific, and Technical Services"
+        },
+        {
+          "naicsCode": "5415",
+          "title": "Computer Systems Design and Related Services"
+        }
+      ],
       "children": [
         {
-          "code": "541",
-          "title": "Professional, Scientific, and Technical Services",
-          "level": 3,
-          "children": [
-            {
-              "code": "5415",
-              "title": "Computer Systems Design and Related Services",
-              "level": 4,
-              "children": [
-                {
-                  "code": "541512",
-                  "title": "Computer Systems Design Services",
-                  "level": 5
-                }
-              ]
-            }
-          ]
+          "naicsCode": "541512A",
+          "title": "Example Sub-Category"
         }
       ]
     }
@@ -72,7 +71,5 @@ Authorization: Bearer <token>
 
 #### Error Codes
 
-| Code | Description |
-| :--- | :--- |
-| `400` | Missing or invalid NAICS code |
-| `500` | Internal server error |
+- `400` - Missing or invalid NAICS code
+- `500` - Internal server error

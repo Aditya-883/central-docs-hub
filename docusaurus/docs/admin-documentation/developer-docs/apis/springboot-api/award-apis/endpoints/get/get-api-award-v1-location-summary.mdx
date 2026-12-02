@@ -2,7 +2,7 @@
 id: "get-api-award-v1-location-summary"
 title: "GET /api/award/v1/location-summary"
 sidebar_position: 8
-description: "Get location summary for a recipient."
+description: "Get location summary for a recipient"
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
@@ -17,39 +17,39 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-
 
 ### GET `/api/award/v1/location-summary`
 
-Get location summary for a recipient
+Get location summary for a recipient.
 
-**Authentication:** Required (`Bearer` token)
+:::note[Authentication]
+This endpoint requires authentication (`auth_required: true`).
+:::
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `uei` | query | string | **Yes** | Recipient UEI |
-| `page` | query | integer(int32) | No | - |
-| `limit` | query | integer(int32) | No | - |
+| `uei` | query | `string` | **Yes** | Recipient UEI |
+| `page` | query | `integer(int32)` | No | - |
+| `limit` | query | `integer(int32)` | No | - |
 
-#### Response
+#### Response Schema
 
-`DataList`
+Response data structure uses type `DataList`.
 
 ```json
 {
-  "content": [
+  "data": [
     {
-      "uei": "SAMPLEUEI123",
-      "location_name": "Headquarters",
-      "address": "123 GovCon Way",
-      "city": "Arlington",
-      "state": "VA",
-      "zip": "22202",
-      "total_awards": 15,
-      "total_value": 4500000.00
+      "location_id": "loc_01HXYZ789",
+      "uei": "SAMPLEUEI1234",
+      "city": "Washington",
+      "state": "DC",
+      "zip_code": "20001",
+      "award_count": 14,
+      "total_obligation": 4500000.00
     }
   ],
   "page": 1,
   "limit": 10,
-  "total_elements": 1,
-  "total_pages": 1
+  "total_records": 1
 }
 ```

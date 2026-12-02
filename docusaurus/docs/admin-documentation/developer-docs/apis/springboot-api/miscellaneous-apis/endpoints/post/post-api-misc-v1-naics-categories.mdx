@@ -2,7 +2,7 @@
 id: "post-api-misc-v1-naics-categories"
 title: "POST /api/misc/v1/naics/categories"
 sidebar_position: 4
-description: "Retrieve all unique NAICS codes and descriptions."
+description: "Retrieve all unique NAICS codes and descriptions with pagination and filtering support."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../miscellaneous-apis-overview.mdx)
@@ -15,37 +15,41 @@ Get all unique NAICS codes and descriptions.
 
 | Property | Value |
 | :--- | :--- |
-| Authentication | Required (`true`) |
-| Controller / Tag | `Miscellaneous APIs` |
-| Request Body Schema | `NaicsInput` |
-| Response Schema | `DataList` |
+| **Authentication** | Required (`Bearer` token) |
+| **Base path** | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 #### Query Parameters
 
 | Parameter | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `is_autocomplete` | query | boolean | false | - |
-| `page` | query | integer(int32) | true | Page number |
-| `limit` | query | integer(int32) | true | Items per page |
+| `is_autocomplete` | query | boolean | No | Filter results for autocomplete usage |
+| `page` | query | integer(int32) | Yes | Page number |
+| `limit` | query | integer(int32) | Yes | Items per page |
 
-#### Request Body Example
+#### Request Body (`NaicsInput`)
 
 ```json
 {
-  "search": "string"
+  "search_term": "string"
 }
 ```
 
-#### Response Example
+#### Response Example (`DataList`)
 
 ```json
 {
+  "total": 100,
+  "page": 1,
+  "limit": 10,
   "data": [
     {
       "naics_code": "541512",
-      "naics_description": "Computer Systems Design Services"
+      "description": "Computer Systems Design Services"
     }
-  ],
-  "total": 1
+  ]
 }
 ```
+
+:::note[Authentication]
+This endpoint requires a valid authorization token passed in the `Authorization` request header.
+:::

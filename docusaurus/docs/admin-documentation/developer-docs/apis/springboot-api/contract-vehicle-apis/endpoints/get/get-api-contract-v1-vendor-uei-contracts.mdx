@@ -7,41 +7,39 @@ description: "Retrieve distinct contract numbers, keys, and titles for a vendor 
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../contract-vehicle-apis-overview.mdx)
 
-## `GET` `/api/contract/v1/vendor/{uei}/contracts`
+## Endpoints
+
+### GET `/api/contract/v1/vendor/{uei}/contracts`
 
 Get distinct contract number, key and title for a vendor by UEI.
 
-| Property | Value |
-| :--- | :--- |
-| Authentication | Required |
-| Controller / Tag | Contract Vehicle APIs |
-| Response Schema | `Wrapper` |
-
-### Parameters
-
-| Name | Location | Type | Required | Description |
+| Parameter | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `uei` | path | string | Yes | Vendor UEI |
 
-### Response Example
+#### Authentication
+- `Bearer Token` (Required)
+
+#### Error Codes
+
+| Status | Description |
+| :--- | :--- |
+| `400` | Invalid UEI |
+| `500` | Server error |
+
+#### Response Example
 
 ```json
 {
   "success": true,
+  "status": 200,
+  "message": "Contracts retrieved successfully",
   "data": [
     {
-      "contractNumber": "GS-35F-0143N",
-      "contractKey": "CNT-987654",
-      "contractTitle": "Enterprise IT Solutions Schedule"
+      "contractNumber": "GS-35F-0143M",
+      "contractKey": "contract_key_12345",
+      "contractTitle": "Information Technology Schedule 70"
     }
-  ],
-  "error": null
+  ]
 }
 ```
-
-### Error Codes
-
-| Code | Description |
-| :--- | :--- |
-| `400` | Invalid UEI |
-| `500` | Server error |

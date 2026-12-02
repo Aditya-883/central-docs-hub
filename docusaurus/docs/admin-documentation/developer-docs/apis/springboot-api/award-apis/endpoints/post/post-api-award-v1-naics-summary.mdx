@@ -2,10 +2,16 @@
 id: "post-api-award-v1-naics-summary"
 title: "POST /api/award/v1/naics-summary"
 sidebar_position: 6
-description: "Retrieve NAICS summary information for a specific recipient by UEI."
+description: "Retrieve NAICS summary data for a recipient by UEI."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | `GovCon API` |
+| Endpoints | `1` |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
@@ -13,21 +19,20 @@ Back to [Method Overview](./post-overview.mdx) | [API Overview](../../award-apis
 
 Get NAICS summary for a recipient.
 
-| Property | Value |
-| :--- | :--- |
-| **Method** | `POST` |
-| **Path** | `/api/award/v1/naics-summary` |
-| **Authentication** | Required |
+- **Authentication:** Required (`true`)
+- **Controller / Tag:** `Award APIs`
 
 #### Query Parameters
 
-| Parameter | Type | Required | Description |
+| Name | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
 | `uei` | `string` | **Yes** | Recipient UEI |
 | `page` | `integer(int32)` | No | Page number for pagination |
-| `limit` | `integer(int32)` | No | Maximum number of results per page |
+| `limit` | `integer(int32)` | No | Number of items per page |
 
-#### Request Body Schema (`Naics`)
+#### Request Body
+
+- **Schema:** `Naics`
 
 ```json
 {
@@ -36,19 +41,21 @@ Get NAICS summary for a recipient.
 }
 ```
 
-#### Response Schema (`DataList`)
+#### Response
+
+- **Schema:** `DataList`
 
 ```json
 {
+  "total": 0,
   "page": 1,
   "limit": 10,
-  "total": 1,
   "data": [
     {
       "naicsCode": "541512",
       "description": "Computer Systems Design Services",
       "totalAwards": 15,
-      "totalObligatedAmount": 4500000.00
+      "totalObligationAmount": 1250000.00
     }
   ]
 }
@@ -58,7 +65,7 @@ Get NAICS summary for a recipient.
 
 | Status Code | Description |
 | :--- | :--- |
-| `400` | Bad Request — Missing or invalid query parameters. |
+| `400` | Bad Request — Missing or invalid `uei` query parameter. |
 | `401` | Unauthorized — Missing or invalid authentication token. |
-| `404` | Not Found — No NAICS summary data found for the provided UEI. |
-| `500` | Internal Server Error — An unexpected error occurred on the server. |
+| `404` | Not Found — No recipient found for the provided UEI. |
+| `500` | Internal Server Error — An unexpected error occurred. |

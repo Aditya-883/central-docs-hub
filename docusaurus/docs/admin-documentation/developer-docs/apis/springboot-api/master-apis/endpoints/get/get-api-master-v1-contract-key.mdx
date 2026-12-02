@@ -2,43 +2,51 @@
 id: "get-api-master-v1-contract-key"
 title: "GET /api/master/v1/contract-key"
 sidebar_position: 13
-description: "Retrieve Contract key master list endpoint documentation."
+description: "Retrieve Contract key master list via GET /api/master/v1/contract-key"
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
 ### GET `/api/master/v1/contract-key`
 
-Retrieves the list of contract key. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all contract key are returned.
-
-#### Authentication
-- **Required**: `true`
+Retrieves the list of contract key. Supports optional keyword-based searching using the specified search option (EXACT, STARTS_WITH, ENDS_WITH, or CONTAINS). If no keyword is provided, all contract key are returned.
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keyword` | `query` | `string` | No | Optional keyword-based search string. |
-| `search_option` | `query` | `string` | No | Search option such as `EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`. |
+| `keyword` | query | string | No | Search keyword to filter contract keys |
+| `search_option` | query | string | No | Search matching strategy (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`) |
 
-#### Response
+#### Request Example
 
-- **Schema**: `Wrapper`
+```http
+GET /api/master/v1/contract-key?keyword=ContractA&search_option=STARTS_WITH HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Authorization: Bearer <token>
+```
+
+#### Response Example
 
 ```json
 {
   "success": true,
-  "code": 200,
-  "message": "Success",
+  "status": 200,
   "data": [
     {
       "contractKeyId": "CK-1001",
-      "contractName": "Enterprise Software Licensing",
-      "agency": "Department of Defense"
+      "contractName": "Contract A"
     }
-  ]
+  ],
+  "error": null
 }
 ```
 

@@ -2,38 +2,38 @@
 id: "downloads-client-results"
 title: "Downloads Client Results"
 sidebar_position: 2
-description: "View and filter exported data and downloaded files for specific clients."
+description: "View and filter exported data files and download statuses for specific clients."
 ---
+
+The Downloads Client Results page provides a centralized location to access exported data and downloaded files filtered by organization. Access this page from the main dashboard or navigation menu to monitor data exports.
 
 ![Downloads Client Results](/img/admin/036-downloads-client-results-screenshot.png)
 
-The Downloads Client Results page provides a centralized location to access and manage your exported data and downloaded files. Access this page via your [Dashboard](../accounts/accounts-home.mdx).
+## Filter and search options
 
-## Search and filter
+Use the search bar at the top of the table to filter results for a specific organization.
 
-Use the search bar at the top of the main panel to filter downloads by specific clients or keywords.
-
-| Field | Type | Required | Description |
+| Field | Type | Required | Notes |
 | :--- | :--- | :--- | :--- |
-| **Client List** | Text | No | Enter a company name or keyword to filter export results. |
+| **Client List** | Text / Search | No | Enter or select an organization name (e.g., **Asponte Technology Inc**) to narrow down export results. |
 
-## Download status tabs
+## Export status tabs
 
-The page organizes files into two tabs depending on their processing status:
+Switch between export categories using the status tabs located above the data table:
 
-- **In Progress**: Displays files that are currently being generated or exported.
-- **Completed**: Displays successfully generated files available for immediate download.
+- **In Progress**: Displays exports that are currently being generated or processed by the system.
+- **Completed**: Displays finished export files that are ready for download.
 
 ## Export results table
 
-When search results match your criteria, data is presented in a table with the following columns:
+When exports match your search criteria or status selection, the table displays the following columns:
 
 | Column Header | Description |
 | :--- | :--- |
-| **Actions** | Available management options for the file. |
+| **Actions** | Available actions for the export file, such as downloading or deleting. |
 | **File Name** | The name of the exported file. |
 | **Size** | The file size of the export. |
-| **Source/Module** | The system module that generated the export. |
-| **Exported By** | The user account that initiated the export. |
-| **Exported On** | The date and time when the export was created. |
-| **Records/Items** | The total number of records included in the file. |
+| **Source/Module** | The system module or feature where the export originated. |
+| **Exported By** | The user who initiated the export request. |
+| **Exported On** | The date and timestamp when the export was generated. |
+| **Records/Items** | The total count of records or items included in the export file. |

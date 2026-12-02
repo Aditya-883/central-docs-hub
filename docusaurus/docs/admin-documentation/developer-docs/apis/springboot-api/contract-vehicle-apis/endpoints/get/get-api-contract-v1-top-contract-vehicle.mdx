@@ -7,42 +7,54 @@ description: "Retrieve the top contract vehicle details for a given recipient UE
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../contract-vehicle-apis-overview.mdx)
 
-| Property | Value |
-| :--- | :--- |
-| Deployed as | GovCon API |
-| Endpoints | 1 |
-| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
-
 ## Endpoints
 
 ### GET `/api/contract/v1/top/contract-vehicle`
 
-Retrieve top contract vehicle information based on the provided recipient Unique Entity Identifier (UEI).
+Retrieve the top contract vehicle based on the provided recipient Unique Entity Identifier (UEI).
 
-- **Summary:** Get top contract vehicle
-- **Controller/Tag:** Contract Vehicle APIs
-- **Authentication Required:** Yes
+| Property | Value |
+| :--- | :--- |
+| **Method** | `GET` |
+| **Path** | `/api/contract/v1/top/contract-vehicle` |
+| **Authentication** | Required (`Bearer` Token) |
+| **Response Schema** | `Wrapper` |
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `uei` | query | string | Yes | recipient uei |
+| `uei` | `query` | `string` | Yes | Recipient Unique Entity Identifier (UEI) |
 
-#### Response
+#### Example Request
 
-- **Schema:** `Wrapper`
+```http
+GET /api/contract/v1/top/contract-vehicle?uei=ABC123XYZ890 HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Authorization: Bearer <token>
+```
+
+#### Example Response
 
 ```json
 {
   "success": true,
-  "code": 200,
-  "message": "Success",
+  "status": 200,
+  "message": "Top contract vehicle retrieved successfully",
   "data": {
-    "contractVehicle": "SEWP V",
-    "totalObligatedAmount": 15000000.00,
-    "agency": "National Aeronautics and Space Administration (NASA)",
-    "uei": "ABC123XYZ789"
+    "contractVehicleName": "NASA SEWP V",
+    "vehicleType": "GWAC",
+    "totalObligatedAmount": 1250000.00,
+    "agency": "National Aeronautics and Space Administration"
   }
 }
 ```
+
+#### Error Codes
+
+| Status Code | Description |
+| :--- | :--- |
+| `400 Bad Request` | Missing or invalid `uei` query parameter. |
+| `401 Unauthorized` | Missing or invalid authentication token. |
+| `404 Not Found` | No contract vehicle found for the specified UEI. |
+| `500 Internal Server Error` | An unexpected error occurred on the server. |

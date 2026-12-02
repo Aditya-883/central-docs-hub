@@ -2,7 +2,7 @@
 id: "post-api-award-v1-agency-vendors"
 title: "POST /api/award/v1/agency/vendors"
 sidebar_position: 8
-description: "Retrieve agency vendors by organization key via POST /api/award/v1/agency/vendors."
+description: "Retrieve agency vendors by organization key via POST."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
@@ -19,43 +19,36 @@ Back to [Method Overview](./post-overview.mdx) | [API Overview](../../award-apis
 
 Get agencies vendor by org key.
 
-:::note[Authentication]
-This endpoint requires authentication (`auth_required: true`).
-:::
+#### Parameters
 
-#### Query Parameters
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `org_key` | query | integer(int32) | **Yes** | Agency Org Key |
+| `page` | query | integer(int32) | No | - |
+| `limit` | query | integer(int32) | No | - |
 
-| Parameter | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `org_key` | `integer(int32)` | **Yes** | Agency Org Key |
-| `page` | `integer(int32)` | No | Page number for pagination |
-| `limit` | `integer(int32)` | No | Number of records per page |
+#### Request Body
 
-#### Request Body Schema (`AgencyVendor`)
+- **Schema:** `AgencyVendor`
 
 ```json
 {
-  "org_key": 12345,
-  "vendor_name": "Example Vendor Inc.",
-  "vendor_identifier": "V12345678"
+  "org_key": 12345
 }
 ```
 
-#### Response Schema (`DataList`)
+#### Response
+
+- **Schema:** `DataList`
 
 ```json
 {
   "status": "success",
-  "pagination": {
-    "page": 1,
-    "limit": 10,
-    "total_records": 1
-  },
   "data": [
     {
-      "org_key": 12345,
-      "vendor_name": "Example Vendor Inc.",
-      "vendor_identifier": "V12345678"
+      "vendor_id": "v-001",
+      "vendor_name": "Acme Corp",
+      "org_key": 12345
     }
   ]
 }

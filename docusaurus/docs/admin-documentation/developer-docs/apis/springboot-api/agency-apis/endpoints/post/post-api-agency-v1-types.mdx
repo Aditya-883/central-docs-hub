@@ -2,10 +2,16 @@
 id: "post-api-agency-v1-types"
 title: "POST /api/agency/v1/types"
 sidebar_position: 2
-description: "Fetches a list of all unique agency types available in the Agency data."
+description: "Fetch a list of all unique agency types available in the Agency data."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../agency-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
@@ -13,12 +19,7 @@ Back to [Method Overview](./post-overview.mdx) | [API Overview](../../agency-api
 
 Fetches a list of all unique agency types available in the Agency data.
 
-| Property | Value |
-| :--- | :--- |
-| **Method** | `POST` |
-| **Path** | `/api/agency/v1/types` |
-| **Authentication** | Required (`true`) |
-| **Response Schema** | `DataList` |
+**Authentication Required:** Yes
 
 #### Query Parameters
 
@@ -27,21 +28,33 @@ Fetches a list of all unique agency types available in the Agency data.
 | `page` | `integer(int32)` | Yes | Page number |
 | `limit` | `integer(int32)` | Yes | Items per page |
 
+#### Request Example
+
+```json
+{
+  "page": 1,
+  "limit": 10
+}
+```
+
 #### Response Example
 
 ```json
 {
-  "content": [
-    "Federal",
-    "State",
-    "Local"
-  ],
-  "page": 1,
-  "limit": 10,
-  "totalElements": 3
+  "status": "success",
+  "data": [
+    {
+      "id": 1,
+      "type": "Federal"
+    },
+    {
+      "id": 2,
+      "type": "State"
+    }
+  ]
 }
 ```
 
 #### Error Codes
 
-- `500`: Internal server error
+- `500: Internal server error`

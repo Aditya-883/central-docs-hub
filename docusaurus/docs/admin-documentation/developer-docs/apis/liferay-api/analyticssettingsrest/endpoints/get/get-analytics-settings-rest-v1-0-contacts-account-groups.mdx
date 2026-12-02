@@ -7,49 +7,48 @@ description: "Retrieve a paginated list of contact account groups."
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
 
-## GET `/analytics-settings-rest/v1.0/contacts/account-groups`
+| Property | Value |
+| :--- | :--- |
+| Deployed as | `Global REST API - OpenAPI` |
+| Endpoints | `1` |
+| Base path | `https://platform.nlproducts.net/o` |
 
-Retrieves a paginated list of contact account groups based on optional search keywords, sorting parameters, and pagination criteria.
+## Endpoints
 
-### Authentication
-- **Required**: Yes
-- **Type**: Bearer Token / OAuth2 (Managed via platform gateway)
+### GET `/analytics-settings-rest/v1.0/contacts/account-groups`
 
-### Parameters
+`[ContactAccountGroup] AnalyticsSettingsRest.v1.0.getContactAccountGroupsPage`
+
+#### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keywords` | query | string | No | Search keywords to filter contact account groups. |
-| `page` | query | string | No | The page number to return (zero-indexed or one-indexed depending on implementation). |
-| `pageSize` | query | string | No | The number of items to include per page. |
-| `sort` | query | string | No | Sorting criteria in the format `property,direction` (e.g., `name,asc`). |
+| `keywords` | `query` | `string` | No | Search keywords to filter account groups. |
+| `page` | `query` | `string` | No | Page number for pagination. |
+| `pageSize` | `query` | `string` | No | Number of items per page. |
+| `sort` | `query` | `string` | No | Sorting criteria for the results. |
 
-### Response
+#### Request Example
 
-- **Status**: `200 OK`
-- **Schema**: `AnalyticsSettingsRest.v1.0.PageContactAccountGroup`
+```http
+GET /analytics-settings-rest/v1.0/contacts/account-groups?page=1&pageSize=20 HTTP/1.1
+Host: platform.nlproducts.net
+Accept: application/json
+```
+
+#### Response Example
 
 ```json
 {
   "items": [
     {
-      "id": "12345",
+      "id": "group-001",
       "name": "Enterprise Accounts",
-      "description": "Account group for enterprise-tier contacts",
-      "dateCreated": "2023-01-15T09:30:00Z",
-      "dateModified": "2023-06-20T14:15:00Z"
+      "description": "Primary enterprise contact groups"
     }
   ],
-  "page": "1",
-  "pageSize": "20",
+  "page": 1,
+  "pageSize": 20,
   "totalCount": 1
 }
 ```
-
-### Error Codes
-
-| Status Code | Description |
-| :--- | :--- |
-| `401 Unauthorized` | Authentication token is missing, expired, or invalid. |
-| `403 Forbidden` | The authenticated user lacks permissions to view contact account groups. |
-| `500 Internal Server Error` | An unexpected error occurred on the server while processing the request. |

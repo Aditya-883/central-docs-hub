@@ -2,36 +2,43 @@
 id: "user-feedback-requests-plus-form"
 title: "User Feedback Requests Plus Form"
 sidebar_position: 2
-description: "Manage and review user feedback requests and form details within administration settings."
+description: "Manage and submit user feedback requests using the feedback details and metadata form."
 ---
 
 ![User Feedback Requests Plus Form](/img/admin/028-user-feedback-requests-plus-form-screenshot.png)
 
-Review and manage user feedback submissions and associated metadata entries. Access this interface via **Dashboard → Administration → User Feedback Requests**.
+Use the User Feedback Requests form to review, update, or record feedback details submitted by users. Access this page via **Dashboard → Administration → User Feedback Requests**.
 
-## Details and metadata fields
+## Feedback details
 
-The form is organized into two primary sections containing user submission details and system metadata.
+The form captures contact information and the primary message submitted by the user.
 
 | Field | Type | Required | Notes |
-| :--- | :--- | :--- | :--- |
+| --- | --- | --- | --- |
 | **First Name** | Text | No | Submitter's first name. |
 | **Last Name** | Text | No | Submitter's last name. |
-| **Email Address** | Text | No | Submitter's contact email. |
-| **Company Name** | Text | No | Submitter's company or organization. |
-| **Message** | Textarea | No | Content of the feedback request. |
-| **Application Status** | Select | Yes | Current workflow state (e.g., **Pending**). |
+| **Email Address** | Text | No | Submitter's email address. |
+| **Company Name** | Text | No | Submitter's organization or company. |
+| **Message** | Textarea | No | The core user feedback or request details. |
+| **Application Status** | Dropdown | Yes | Current processing status (e.g., **Pending**). |
 | **Phone Number** | Text | No | Submitter's phone number. |
-| **ID** | Text | No | System record identifier. |
+
+## Metadata
+
+System-generated attributes track the record's identifiers and lifecycle timestamps.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| **ID** | Text | No | System-assigned unique identifier. |
 | **External Reference Code** | Text | No | External integration reference code. |
-| **Site Id** | Text | No | Associated platform site identifier. |
-| **Instance Id** | Text | No | Platform instance identifier. |
-| **Create Date** | Date | No | Timestamp when the record was created. |
-| **Modified Date** | Date | No | Timestamp of the last record update. |
+| **Site Id** | Text | No | Identifier for the site instance. |
+| **Instance Id** | Text | No | Object instance identifier. |
+| **Create Date** | Text (Date) | No | Timestamp when the request was created. |
+| **Modified Date** | Text (Date) | No | Timestamp when the request was last updated. |
 
-## Action buttons
+## Form actions
 
-Use the following controls to save, update, or discard changes to the feedback request:
+Use the action buttons at the bottom of the form to save changes or cancel your updates. 
 
-- **Save**: Commits any updates made to the record.
-- **Cancel**: Discards changes and returns to the previous view.
+- Click **Save** to record any changes to the application status or metadata.
+- Click **Cancel** to discard changes and return to the previous view.

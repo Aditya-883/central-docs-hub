@@ -2,15 +2,10 @@
 id: "get-api-master-v1-contract-number"
 title: "GET /api/master/v1/contract-number"
 sidebar_position: 12
-description: "Retrieve Contract Number master list."
+description: "Retrieve Contract Number master list"
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
-
-| Property | Value |
-| :--- | :--- |
-| Endpoints | 1 |
-| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
@@ -18,20 +13,27 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis
 
 Retrieve the list of contract numbers. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all contract numbers are returned.
 
-:::note[Authentication]
-This endpoint requires authentication (`auth_required: true`).
-:::
+| Property | Value |
+| :--- | :--- |
+| **Authentication** | Required |
+| **Response Schema** | `Wrapper` |
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `keyword` | query | string | No | Search keyword to filter contract numbers. |
-| `search_option` | query | string | No | Search matching rule (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
+| `search_option` | query | string | No | Matching strategy: `EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`. |
 
-#### Response
+#### Example Request
 
-- **Schema:** `Wrapper`
+```http
+GET /api/master/v1/contract-number?keyword=GS-00F&search_option=STARTS_WITH HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Authorization: Bearer <token>
+```
+
+#### Example Response
 
 ```json
 {
@@ -40,9 +42,14 @@ This endpoint requires authentication (`auth_required: true`).
   "message": "Contract numbers retrieved successfully",
   "data": [
     {
-      "contractNumberId": "cnt-001",
-      "contractNumber": "GS-35F-0123X",
-      "description": "IT Schedule 70 Contract"
+      "contractNumberId": 101,
+      "contractNumber": "GS-00F-1234S",
+      "description": "General Schedule Federal Supply Service"
+    },
+    {
+      "contractNumberId": 102,
+      "contractNumber": "GS-00F-5678T",
+      "description": "Information Technology Professional Services"
     }
   ]
 }

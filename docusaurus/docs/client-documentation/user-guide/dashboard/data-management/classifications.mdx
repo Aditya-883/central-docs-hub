@@ -2,31 +2,31 @@
 id: "classifications"
 title: "Classifications"
 sidebar_position: 4
-description: "Documentation for Classifications."
+description: "Review and filter North American Industry Classification System (NAICS) and Product and Service Code (PSC) data for specific government agencies."
 ---
 
-Review agency classification data and industry codes under an agency's profile. Reach this view via **Market Intel → Agencies** or by selecting an agency profile and clicking **Classifications** in the left navigation.
+View industry classifications and service codes associated with government agencies by navigating to **Market Intel → Agencies**, selecting an agency, and clicking **Classifications** in the left sidebar.
 
 ![Classifications](/img/client/079-data-sidebar-classifications-screenshot.png)
 
-## Agency classification overview
+## Agency overview and metadata
 
-The Classifications view provides a detailed breakdown of North American Industry Classification System (NAICS) codes and Product and Service Codes (PSC) associated with a specific government agency's spending and contract awards.
+The top section of the page provides core details for the selected agency, including its acronym, CGAC code, hierarchy level, address, top office, phone number, and official website link.
 
-## Viewing NAICS and PSC codes
+## NAICS and PSC classifications
 
-You can switch between industry and service classifications using the toggle buttons at the top of the data panel.
+Use the tab toggle in the main panel to switch between the **NAICS** and **PSC** classification views. 
 
-| Control tab | Description |
-| --- | --- |
-| **NAICS** | Displays industry classifications, corresponding codes, award counts, and total obligations. |
-| **PSC** | Displays Product and Service Codes associated with the agency's procurement activities. |
+1. Select **NAICS** or **PSC** to view the relevant industry or service codes tied to the agency's spending and contracts.
+2. Enter terms in the **Search by NAICS Title** or **Search by PSC Code, PSC Title** field.
+3. Refine results using the operator dropdown (such as **Contains**) and click **Apply**.
+4. Click **Export** to download the current table records.
 
-## Searching and filtering classifications
+### Classification table columns
 
-Use the built-in search and filter tools to narrow down specific classification records:
-
-1. Click **Keyword** or use the search box (**Search by NAICS Title** or **Search by PSC Code, PSC Title**) to look up specific terms.
-2. Select a conditional operator from the dropdown (such as **Contains**) to refine text matching.
-3. Type your search criteria and click **Apply** to update the table results.
-4. Click **Export** to download the current classification records.
+| Column | Description |
+| :--- | :--- |
+| **NAICS Code** / **PSC Code** | Unique classification identifier code. |
+| **NAICS Title** / **PSC Title** | Descriptive title of the industry or service code. |
+| **Number of Awards** | Total count of awards associated with the code. |
+| **Total Obligations** | Total obligated funding amount linked to the classification. |

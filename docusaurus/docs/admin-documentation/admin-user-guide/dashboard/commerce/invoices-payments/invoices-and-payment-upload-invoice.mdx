@@ -2,35 +2,45 @@
 id: "invoices-and-payment-upload-invoice"
 title: "Invoices And Payment Upload Invoice"
 sidebar_position: 2
-description: "Initiate the invoice upload process by selecting a recipient and automatically loading their billing terms."
+description: "Upload new B2B customer invoices and manage payment records."
 ---
-
-Manage invoices, track payment status, and keep all billing information organized in one place for B2B customers. Access this feature directly from your [Commerce](./commerce.mdx) workspace.
 
 ![Invoices And Payment Upload Invoice](/img/admin/012-invoices-and-payment-upload-invoice-screenshot.png)
 
-## Select recipient modal
+Manage B2B invoices, track payment statuses, and upload new billing records by clicking **Upload Invoice** on the Invoices and Payment dashboard.
 
-When you click **Upload Invoice**, the **Select Recipient** modal opens to begin the creation workflow. Pick the recipient name first so that payment terms and seat details fill in automatically.
+## Uploading a new invoice
 
-| Field | Type | Required | Notes |
+1. Click **Upload Invoice** in the upper-right corner of the Invoices and Payment page to open the **Select Recipient** modal.
+2. Select the customer from the **Recipient name** dropdown menu. 
+   :::note[Automatic Population]
+   Payment terms and seat details fill in automatically once the recipient is selected.
+   :::
+3. Click **Continue** to proceed with the invoice document upload, or click **Cancel** to close the modal.
+
+## Invoice form fields and controls
+
+| Element | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
-| **Recipient name** | Dropdown / Select | Yes | Select the B2B customer recipient to auto-populate billing terms. |
+| **Search by recipient name or invoice number** | Text | No | Filter existing invoices by customer name or specific invoice number. |
+| **All Status** | Select | No | Filter invoice lists by payment status (e.g., Paid, Invoice Sent). |
+| **All Payment Method** | Select | No | Filter invoices by payment method (e.g., ACH). |
+| **Recipient name** | Select | Yes (in modal) | Selects the target B2B customer for the uploaded invoice. |
+| **Upload Invoice** | Button | Yes | Opens the modal to start a new invoice upload. |
+| **Cancel** | Button | No | Closes the recipient selection modal. |
+| **Continue** | Button | Yes | Advances past the recipient selection step. |
 
-## Modal actions
+## Invoice table columns
 
-| Button | Action |
+The main ledger tracks billing items across the following columns:
+
+| Column Header | Description |
 | :--- | :--- |
-| **Cancel** | Closes the modal and returns to the main invoices table. |
-| **Continue** | Proceeds to the invoice details form using the selected recipient's profile. |
-
-## Invoice management and filters
-
-The main invoice dashboard organizes billing records by status summary cards (**Outstanding**, **Overdue**, and **Draft**) alongside powerful filter controls.
-
-| Filter / Control | Type | Purpose |
-| :--- | :--- | :--- |
-| **Search by recipient name or invoice number** | Text input | Filter records by entering specific recipient names or invoice numbers. |
-| **All Status** | Dropdown | Filter records by invoice lifecycle status. |
-| **All Payment Method** | Dropdown | Filter records by payment method (such as ACH). |
-| **Upload Invoice** | Button | Opens the **Select Recipient** modal to upload a new invoice. |
+| **Name** | Customer or entity name associated with the invoice. |
+| **Invoice Number** | Unique tracking number for the billing document. |
+| **Invoice Date** | Date the invoice was issued. |
+| **Due date** | Date payment is due. |
+| **Billing period** | The active service time frame covered by the invoice. |
+| **Amount** | Total financial sum due. |
+| **Payment Method** | Transaction method used or assigned (such as ACH). |
+| **Status** | Current state of the invoice (e.g., Paid, Invoice Sent). |

@@ -2,7 +2,7 @@
 id: "architecture-overview"
 title: "Architecture Overview"
 sidebar_position: 1
-description: "Comprehensive architectural overview of the GovCon360 repository, detailing top-level folder classifications, backend-frontend integration, and build configurations."
+description: "Comprehensive architectural overview of the GovCon360 repository, detailing top-level folder classifications, backend-frontend integrations, and build configurations."
 ---
 
 :::warning[INTERNAL]
@@ -11,63 +11,61 @@ This page is for engineering and operations. It documents internal services, ext
 
 ## Repository Architecture & Folder Classification
 
-The GovCon360 platform repository is structured to support a multi-tier enterprise architecture combining Liferay OSGi backend services, Java modules, Python services, and TypeScript/React client extensions and fragments. 
+The GovCon360 system is engineered as a unified workspace combining Java-based Liferay OSGi backend modules, TypeScript/React frontend applications, Client Extensions, and Python-based automation and processing services. 
 
 ```mermaid
 flowchart TD
-    subgraph Root["GovCon360 Workspace"]
-        subgraph BE["Backend Services (Java & Python)"]
-            JAVA["Java OSGi Modules (1260 files)"]
-            PY["Python Services (75 files)"]
-        end
-        subgraph FE["Frontend & Client Extensions"]
-            TS["TypeScript / React Extensions (220 files)"]
-            JS["JavaScript Fragments (537 files)"]
-            CSS["Stylesheets & CSS (270 files)"]
-        end
-        subgraph Config["Configuration & Build"]
-            GRADLE["Gradle Workspaces (113 files)"]
-            BND["BND OSGi Manifests (81 files)"]
-            YAML["Environment YAML (92 files)"]
-        end
+    subgraph Root["GovCon360 Workspace Root"]
+        Java["Java / Liferay Modules\n(1260 files)"]
+        TS["TypeScript / React Frontend\n(220 files)"]
+        JS["JavaScript Components\n(537 files)"]
+        Python["Python Services & Tooling\n(75 files)"]
+        Config["Gradle, BND & YAML Configs\n(286+ configuration files)"]
     end
 
-    GRADLE -->|builds| JAVA
-    GRADLE -->|builds| TS
-    BND -->|packages| JAVA
-    YAML -->|configures| BE
-    YAML -->|configures| FE
+    subgraph Portal["Liferay Portal Runtime"]
+        OSGi["OSGi Container"]
+        CE["Client Extensions & Fragments"]
+    end
+
+    Java -->|Deploys to| OSGi
+    TS -->|Builds via Client Extensions| CE
+    Config -->|Orchestrates builds| Java
+    Config -->|Orchestrates builds| TS
 ```
 
-The following table outlines the top-level directory classifications, their primary responsibilities, and associated build and configuration artifacts within the workspace.
+The following table maps the top-level directory classifications, their architectural responsibilities, and associated build and configuration artifacts across the repository.
 
-| Top-Level Directory / Category | Primary Responsibility | Associated Build & Config Files | Language / File Breakdown |
+| Top-Level Classification | Primary Languages & Artifacts | Architectural Responsibility | Build & Configuration Files |
 | :--- | :--- | :--- | :--- |
-| **Java Modules (`JAVA`)** | Backend business logic, OSGi components, services, and Liferay platform integrations. | `BND` (81), `GRADLE` (113), `PROPERTIES` (141) | `JAVA` (1260) |
-| **Frontend Extensions (`TYPESCRIPT` / `JAVASCRIPT`)** | Client extensions, React applications, widgets, and dynamic UI fragments. | `JSON` (1056), `YAML` (92) | `TYPESCRIPT` (220), `JAVASCRIPT` (537) |
-| **Python Services (`PYTHON`)** | Automation, data processing, model interactions, and auxiliary microservices. | `TOML` (2), `DOCKER` (6) | `PYTHON` (75) |
-| **Styles & Assets (`CSS` / `STYLESHEETS`)** | Global design tokens, module-specific styles, and theme overrides. | `CSS` (194), `STYLESHEETS` (76) | `CSS`, `STYLESHEETS` |
-| **Markup & Templates (`HTML` / `JSP`)** | Liferay fragments, layout templates, and legacy server-rendered views. | `HTML` (201), `JSP` (27) | `HTML`, `JSP` |
+| **Backend Modules** | JAVA (1260), BND (81) | Implements Liferay OSGi components, headless REST endpoints, service builders, and core business logic. | `bnd.bnd`, `build.gradle` |
+| **Frontend Applications** | TYPESCRIPT (220), JAVASCRIPT (537), CSS (194), HTML (201) | Delivers single-page applications, custom client extensions, widgets, and dynamic UI fragments. | `package.json`, `client-extension.yaml` |
+| **Python Services & Tooling** | PYTHON (75) | Provides auxiliary ingestion pipelines, system utilities, and automation scripts. | `requirements.txt`, `pyproject.toml` |
+| **Configuration & Infrastructure** | YAML (92), PROPERTIES (141), DOCKER (6), GRADLE (113) | Manages container orchestration, environment properties, and multi-module workspace dependency resolution. | `settings.gradle`, `docker-compose.yml`, `configs/` |
 
 ---
 
 ## Backend & Frontend Integration
 
-The GovCon360 system bridges enterprise Java/OSGi backend modules with modern TypeScript and React-based frontend client extensions. Communication and build integration occur across defined boundaries:
+GovCon360 bridges backend OSGi components and modern frontend clients through a decoupled integration pattern. Liferay headless APIs and custom OSGi JAX-RS endpoints expose backend capabilities to the React and TypeScript frontend layers.
 
-1. **OSGi REST APIs & Headless Delivery:** Backend Java modules expose REST endpoints and headless services via Liferay JAX-RS / Service Builder frameworks.
-2. **Client Extensions (`client-extension.yaml`):** Frontend TypeScript/React applications are packaged as Liferay Client Extensions, registering custom elements and remote apps that consume backend APIs securely.
-3. **Shared State and Build Tooling:** Gradle orchestrates multi-project builds, compiling Java bundles alongside Node.js-based frontend bundles (`TYPESCRIPT`, `JAVASCRIPT`, `CSS`) before deployment into the Liferay runtime container.
+* **SDK & API Layer:** Shared TypeScript packages and generated API clients interact with Liferay headless endpoints (`/o/c/...` and custom `/o/govcon360/...` routes).
+* **Client Extensions:** Frontend applications are packaged via `client-extension.yaml` descriptors, deploying microfrontend widgets directly into the Liferay DXP runtime without modifying core portal container runtimes.
+* **Build Harmonization:** Gradle orchestrates the compilation of Java OSGi bundles alongside Node.js-based frontend bundles, ensuring synchronized deployments across staging and production environments.
 
 ---
 
 ## Build & Environment Configuration
 
-The workspace relies on a robust configuration ecosystem distributed across Gradle build scripts, OSGi bundle manifests (`BND`), and environment-specific parameter files.
+The workspace utilizes a multi-project Gradle setup combined with environment-specific configurations under the `configs/` directory.
 
-| Configuration Domain | File Types & Counts | Purpose & Scope |
-| :--- | :--- | :--- |
-| **Gradle Build System** | `GRADLE` (113) | Manages dependency resolution, multi-project module compilation, and artifact assembly across Java and frontend projects. |
-| **OSGi Bundling** | `BND` (81) | Defines bundle symbolic names, exported/imported packages, and OSGi service components for Liferay runtime deployment. |
-| **Environment & Deployment** | `YAML` (92), `PROPERTIES` (141) | Houses environment-specific configuration keys, database connection parameters, and feature toggles without exposing credentials. |
-| **Containerization & Orchestration** | `DOCKER` (6), `SHELL` (5) | Governs local development container spin-up, deployment pipelines, and operational scripts. |
+**Gradle & BND**
+
+* **Workspace Management:** `settings.gradle` and root `build.gradle` define multi-module dependency resolution, Java toolchains, and task hooks.
+* **OSGi Packaging:** BND files (`bnd.bnd`) strictly control bundle exports, imports, and component metadata for the Liferay OSGi runtime container.
+* **Exclusions & Overrides:** OSGi component blacklists and vendor overrides are managed via centralized properties files to prevent classpath collisions.
+
+**Environment Configs**
+
+* **Configuration Separation:** Environment-specific settings are isolated in YAML and properties files.
+* **Secret Management:** Credentials and sensitive connection strings are strictly injected via environment variables at runtime, keeping configuration files free of hardcoded secrets.

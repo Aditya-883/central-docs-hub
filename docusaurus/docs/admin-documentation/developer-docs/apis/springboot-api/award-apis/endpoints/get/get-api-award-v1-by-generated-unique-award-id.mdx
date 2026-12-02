@@ -2,10 +2,16 @@
 id: "get-api-award-v1-by-generated-unique-award-id"
 title: "GET /api/award/v1/by-generated-unique-award-id"
 sidebar_position: 10
-description: "Fetch full award details for a specific PIID using the generated unique award id."
+description: "Fetch full award details for a specific PIID (Procurement Instrument Identifier)."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
@@ -13,11 +19,9 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-
 
 Fetch full award details for a specific PIID (Procurement Instrument Identifier).
 
-| Property | Value |
-| :--- | :--- |
-| **Authentication Required** | Yes (`true`) |
-| **Controller / Tag** | Award APIs |
-| **Response Schema** | `Wrapper` |
+:::note[Authentication Required]
+This endpoint requires valid authentication credentials.
+:::
 
 #### Parameters
 
@@ -25,29 +29,23 @@ Fetch full award details for a specific PIID (Procurement Instrument Identifier)
 | :--- | :--- | :--- | :--- | :--- |
 | `generated-unique-award-id` | query | string | Yes | Generated unique award id |
 
-#### Response Examples
-
-:::note[Success Response]
-Returns a `Wrapper` object containing the award details.
-:::
+#### Response Example
 
 ```json
 {
   "status": "success",
-  "code": 200,
   "data": {
-    "generatedUniqueAwardId": "CONT_AWD_SAMPLE_12345",
-    "piid": "SAMPLEPIID1234",
-    "awardType": "CONTRACT",
-    "agency": "Department of Defense",
-    "totalValue": 1500000.00
+    "generatedUniqueAwardId": "CONT_AWD_12345_9876_...",
+    "piid": "ABC123XYZ",
+    "awardDetails": {
+      "agencyName": "Example Agency",
+      "obligationAmount": 50000.00
+    }
   }
 }
 ```
 
 #### Error Codes
 
-| Status Code | Description |
-| :--- | :--- |
-| `400` | Missing or invalid PIID |
-| `500` | Server error |
+- `400`: Missing or invalid PIID
+- `500`: Server error

@@ -9,8 +9,8 @@ Back to [Method Overview](./post-overview.mdx) | [API Overview](../../vendor-api
 
 | Property | Value |
 | :--- | :--- |
-| Deployed as | GovCon API |
-| Endpoints | 1 |
+| Deployed as | `GovCon API` |
+| Endpoints | `1` |
 | Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
@@ -22,40 +22,28 @@ Get vendors based on relationship type (sibling or child).
 Returns sibling vendors (same parent_uei as input UEI, excluding the input) or child vendors (whose parent_uei matches the input UEI), depending on the relationship type.
 
 #### Authentication
+- **Required**: `true`
 
-`Required`: Bearer token or API key authentication.
+#### Query Parameters
 
-#### Parameters
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `uei` | `string` | Yes | UEI of the vendor |
+| `type` | `string` | Yes | Relationship type: 'sibling' or 'child' |
+| `page` | `integer(int32)` | Yes | Page number |
+| `limit` | `integer(int32)` | Yes | Items per page |
 
-| Name | Location | Type | Required | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `uei` | query | string | **Yes** | UEI of the vendor |
-| `type` | query | string | **Yes** | Relationship type: 'sibling' or 'child' |
-| `page` | query | integer(int32) | **Yes** | Page number |
-| `limit` | query | integer(int32) | **Yes** | Items per page |
-
-#### Response
-
-`200 OK` - Returns a `DataList` containing the associated vendors.
+#### Response Example (`200 OK`)
 
 ```json
 {
-  "page": 1,
-  "limit": 10,
-  "total": 2,
-  "items": [
-    {
-      "uei": "ABC123XYZ789",
-      "legal_business_name": "Associated Sibling Vendor LLC",
-      "parent_uei": "PARENT999999"
-    },
-    {
-      "post_or_child": "child",
-      "uei": "DEF456UVW123",
-      "legal_business_name": "Associated Child Vendor Inc",
-      "parent_uei": "ABC123XYZ789"
-    }
-  ]
+  "status": "success",
+  "data": [],
+  "pagination": {
+    "page": 1,
+    "limit": 10,
+    "total": 0
+  }
 }
 ```
 

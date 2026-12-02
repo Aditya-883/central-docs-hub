@@ -2,10 +2,16 @@
 id: "get-api-master-v1-contract-vehicle"
 title: "GET /api/master/v1/contract-vehicle"
 sidebar_position: 11
-description: "Retrieves the list of contract vehicles with optional keyword-based searching."
+description: "Retrieve Contract Vehicle master list via GovCon API."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | `GovCon API` |
+| Endpoints | `1` |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
@@ -13,36 +19,27 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis
 
 Retrieves the list of contract vehicles. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all contract vehicles are returned.
 
-| Property | Value |
-| :--- | :--- |
-| **Authentication** | Required (`true`) |
-| **Controller / Tag** | `Master APIs` |
-| **Response Schema** | `Wrapper` |
-
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keyword` | `query` | `string` | No | Search term to filter contract vehicles. |
-| `search_option` | `query` | `string` | No | Matching rule (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
+| `keyword` | `query` | `string` | No | Search term to filter contract vehicles |
+| `search_option` | `query` | `string` | No | Search matching rule (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`) |
+
+#### Authentication
+
+Requires authentication (`auth_required: true`).
 
 #### Response Example
 
 ```json
 {
-  "success": true,
-  "status": 200,
-  "message": "Contract vehicles retrieved successfully.",
+  "status": "success",
   "data": [
     {
       "id": "cv-001",
-      "name": "SEWP V",
-      "description": "Solutions for Enterprise-Wide Procurement V"
-    },
-    {
-      "id": "cv-002",
       "name": "Alliant 2",
-      "description": "GSA Alliant 2 Government-Wide Acquisition Contract"
+      "agency": "GSA"
     }
   ]
 }
@@ -50,6 +47,4 @@ Retrieves the list of contract vehicles. Supports optional keyword-based searchi
 
 #### Error Codes
 
-| Code | Description |
-| :--- | :--- |
-| `500` | Internal server error |
+- `500: Internal server error`

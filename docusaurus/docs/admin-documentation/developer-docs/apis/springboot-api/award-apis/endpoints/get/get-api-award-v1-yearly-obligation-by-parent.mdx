@@ -2,10 +2,16 @@
 id: "get-api-award-v1-yearly-obligation-by-parent"
 title: "GET /api/award/v1/yearly-obligation-by-parent"
 sidebar_position: 2
-description: "Retrieve year-wise total obligation for a parent award PIID."
+description: "Retrieve year-wise total obligations for a parent award PIID."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
@@ -13,32 +19,36 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-
 
 Get year-wise total obligation for a parent award PIID i.e. contract_number.
 
-| Property | Value |
-| :--- | :--- |
-| **Authentication Required** | `true` |
-| **Response Schema** | `DataList` |
-
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `parent_award_pi_id` | query | `string` | **Yes** | Parent Award PIID |
-| `page` | query | `integer(int32)` | No | Page number for pagination |
-| `limit` | query | `integer(int32)` | No | Number of records to return per page |
+| `parent_award_pi_id` | query | string | **Yes** | Parent Award PIID |
+| `page` | query | integer(int32) | No | Page number for pagination |
+| `limit` | query | integer(int32) | No | Number of records per page |
+
+#### Request Example
+
+```http
+GET /api/award/v1/yearly-obligation-by-parent?parent_award_pi_id=CONT12345&page=1&limit=10 HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Authorization: Bearer <token>
+```
 
 #### Response Example
 
 ```json
 {
-  "status": "success",
+  "success": true,
+  "status": 200,
   "data": [
     {
       "fiscal_year": 2023,
-      "total_obligation": 1500000.00
+      "total_obligation": 1250000.00
     },
     {
       "fiscal_year": 2024,
-      "total_obligation": 2300000.50
+      "total_obligation": 3400000.00
     }
   ],
   "pagination": {

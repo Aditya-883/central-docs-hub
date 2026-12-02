@@ -7,32 +7,44 @@ description: "Fetch vendor information for the given UEI."
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../vendor-apis-overview.mdx)
 
-| Property | Value |
-| :--- | :--- |
-| Deployed as | GovCon API |
-| Endpoints | 1 |
-| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
-
 ## Endpoints
 
 ### GET `/api/vendor/v1/detail`
 
 Fetch vendor information for the given UEI.
 
-| Parameter | Location | Type | Required | Description |
+| Property | Value |
+| :--- | :--- |
+| **Method** | `GET` |
+| **Path** | `/api/vendor/v1/detail` |
+| **Base Path** | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+| **Authentication** | Required (`true`) |
+| **Response Schema** | `DataList` |
+
+#### Parameters
+
+| Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `uei` | query | string | Yes | Unique Entity Identifier (UEI) of the vendor |
 
-#### Response
+#### Request Example
 
-`DataList`
+```http
+GET /api/vendor/v1/detail?uei=ABC123XYZ789 HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Authorization: Bearer <token>
+```
+
+#### Response Example
 
 ```json
 {
+  "status": "success",
   "data": [
     {
       "uei": "ABC123XYZ789",
-      "vendorName": "Example Vendor LLC",
+      "vendorName": "Example Government Contractor LLC",
+      "cageCode": "12345",
       "status": "Active"
     }
   ]
@@ -41,5 +53,7 @@ Fetch vendor information for the given UEI.
 
 #### Error Codes
 
-- `400`: Invalid UEI parameter
-- `500`: Server error
+| Code | Description |
+| :--- | :--- |
+| `400` | Invalid UEI parameter |
+| `500` | Server error |

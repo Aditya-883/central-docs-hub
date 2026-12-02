@@ -2,7 +2,7 @@
 id: "get-api-master-v1-set-aside"
 title: "GET /api/master/v1/set-aside"
 sidebar_position: 4
-description: "Retrieve the list of set-asides with optional keyword-based searching."
+description: "Retrieve the list of set-asides with optional keyword searching."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
@@ -17,24 +17,19 @@ Retrieves the list of set-asides. Supports optional keyword-based searching usin
 | :--- | :--- |
 | **Authentication** | Required (`true`) |
 | **Controller / Tag** | `Master APIs` |
-| **Response Schema** | `Wrapper` |
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keyword` | query | string | No | Search term to filter set-asides. |
-| `search_option` | query | string | No | Search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
+| `keyword` | query | `string` | No | Optional search keyword to filter set-asides. |
+| `search_option` | query | `string` | No | Search option: `EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`. |
 
-#### Request Example
+#### Response
 
-```http
-GET /api/master/v1/set-aside?keyword=Small%20Business&search_option=CONTAINS HTTP/1.1
-Host: nl-govcon-agency-api-qa-internal.nlproducts.net
-Authorization: Bearer <token>
-```
-
-#### Response Example
+- **Type:** `Wrapper`
+- **Error Codes:** 
+  - `500`: Internal server error
 
 ```json
 {
@@ -45,14 +40,8 @@ Authorization: Bearer <token>
     {
       "id": "1",
       "code": "SBA",
-      "name": "Small Business Administration Set-Aside"
+      "name": "Small Business Administration"
     }
   ]
 }
 ```
-
-#### Error Codes
-
-| Status Code | Description |
-| :--- | :--- |
-| `500` | Internal server error |

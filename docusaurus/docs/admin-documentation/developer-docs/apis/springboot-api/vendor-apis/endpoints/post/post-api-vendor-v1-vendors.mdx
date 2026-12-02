@@ -23,25 +23,21 @@ Search for vendors based on filters such as city, state, country, or business ke
 
 | Parameter | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
-| `page` | `integer(int32)` | Yes | Page number |
-| `limit` | `integer(int32)` | Yes | Items per page |
+| `page` | `integer (int32)` | Yes | Page number |
+| `limit` | `integer (int32)` | Yes | Items per page |
 
-#### Request Body Schema
-
-`VendorInput`
+#### Request Body (`VendorInput`)
 
 ```json
 {
-  "city": "string",
-  "state": "string",
-  "country": "string",
-  "keyword": "string"
+  "city": "Washington",
+  "state": "DC",
+  "country": "USA",
+  "keywords": "defense consulting"
 }
 ```
 
-#### Response Schema
-
-`DataList`
+#### Response (`DataList`)
 
 ```json
 {
@@ -50,11 +46,11 @@ Search for vendors based on filters such as city, state, country, or business ke
   "total": 1,
   "items": [
     {
-      "vendorId": "string",
-      "name": "string",
-      "city": "string",
-      "state": "string",
-      "country": "string"
+      "vendorId": "vnd-12345",
+      "name": "Acme Defense Solutions",
+      "city": "Washington",
+      "state": "DC",
+      "country": "USA"
     }
   ]
 }
@@ -62,5 +58,7 @@ Search for vendors based on filters such as city, state, country, or business ke
 
 #### Error Codes
 
-- `400`: Invalid input parameters
-- `500`: Server error
+| Status Code | Description |
+| :--- | :--- |
+| `400` | Invalid input parameters |
+| `500` | Server error |

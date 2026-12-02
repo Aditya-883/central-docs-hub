@@ -2,35 +2,43 @@
 id: "vendors"
 title: "Vendors"
 sidebar_position: 3
-description: "View and filter vendor organizations associated with an agency profile."
+description: "View and filter vendor records and contracting statistics associated with a specific government agency."
 ---
 
-Explore vendor organizations, funding obligations, and contract counts associated with the selected agency profile. Reach this page by navigating to an agency details view and clicking **Vendors** in the left sidebar under **Data Management**.
+The **Vendors** view displays a comprehensive, searchable list of commercial vendors and contractors receiving award obligations from the selected government agency. You can reach this page by navigating to **Agencies → Agency Details → Vendors** within your [Market Intelligence](../features/market-intelligence.mdx) workflow.
 
-![Vendors](/img/public/057-data-sidebar-vendors-screenshot.png)
+![Vendors]( /img/public/057-data-sidebar-vendors-screenshot.png)
 
-## Agency vendor overview
+## Agency details and profile summary
 
-The top section displays metadata for the selected agency, including its official seal, department name, acronym, CGAC code, hierarchy level, address, top office, phone number, and official website link.
+The top section of the page provides core organizational metadata for the selected parent department or agency, including its official seal, acronym, CGAC code, hierarchy level, contact address, top office, telephone contact, and official website link (such as `https://www.defense.gov`). 
 
-## Vendor search and filtering
+Use the left-hand navigation sidebar to switch between different data categories for the agency:
+- **Agency Overview**: General organizational profile and funding summary metrics.
+- **Award Spending**: Breakdown of award obligations and financial trends.
+- **Vendors**: Active contractors and suppliers receiving funds from the agency.
+- **Classifications**: Associated NAICS and PSC codes linked to agency awards.
+- **Solicitations**: Active and historical procurement notices.
+- **Hierarchy**: Organizational tree and reporting offices.
 
-Use the search bar and filter controls above the vendor table to narrow down records.
+## Searching and filtering vendors
 
-1. Click **Keyword** or **Filter** to toggle search criteria.
-2. Select an operator from the dropdown (such as **Contains**).
-3. Type your search terms into the **Type Recipient Name, Business Type C** input field.
-4. Click **Apply** to execute the search query.
+You can refine the vendor data table using the keyword search and advanced filter controls located above the results grid.
+
+1. Click the **Keyword** or **Filter** button to open search criteria options.
+2. Select an operator from the dropdown (such as **Contains**, **Starting**, **Ending**, or **Exact match**).
+3. Type your search criteria into the **Type Recipient Name, Business Type Codes, Parent Legal Business Name, City** text field.
+4. Click **Apply** to update the vendor table.
 
 ## Vendor records table
 
-The vendor table lists all matching corporate entities receiving contract obligations from the agency. 
+The main data grid lists all matching vendors sorted by total obligations. 
 
 | Column Header | Description |
 | --- | --- |
-| **Vendor Name** | Legal business name of the recipient organization. |
-| **UEI** | Unique Entity Identifier assigned to the vendor. |
-| **Total Obligation** | Total dollar amount of funding obligated to the vendor. |
-| **Count** | Total number of awards or transactions associated with the vendor. |
+| **Vendor Name** | Legal business name of the awarded contractor or supplier. |
+| **UEI** | Unique Entity Identifier assigned to the vendor organization. |
+| **Total Obligation** | Total dollar amount of funding obligated to the vendor by the agency. |
+| **Count** | Total number of contract awards or transactions associated with the vendor. |
 
-Use the pagination controls at the bottom of the table to navigate through large result sets or jump to specific pages.
+Use the pagination controls at the bottom of the table to navigate through large result sets or jump to specific entry ranges.

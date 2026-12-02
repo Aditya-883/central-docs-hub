@@ -2,39 +2,52 @@
 id: "awards"
 title: "Awards"
 sidebar_position: 2
-description: "Search and analyze federal contract award data using filters, keywords, and customizable views."
+description: "Search, filter, and analyze federal award records and transaction data."
 ---
+
+Explore, filter, and analyze federal award records to support your market intelligence and business development workflows. You can reach this page via **Explore → Awards**.
 
 ![Awards](/img/public/023-awards-govcon-360-public-site-liferay-screenshot.png)
 
-Explore and filter comprehensive federal award records to support [Market Intelligence](../features/market-intelligence.mdx) and [Lead Prospector](./lead-prospector.mdx) workflows. 
+## Award search and filters
 
-## Searching and filtering awards
+Use the search bar and filter controls at the top of the page to query specific vehicles, contracts, award IDs, offices, and recipients.
 
-Use the top search bar and filter controls to narrow down millions of federal award records.
+1. Type your search criteria into the **Type Vehicle, Contract, Award Id, Awarding Office, Funding Office, Recipient** search box.
+2. Select an operator dropdown (such as **Contains**, **Starting**, **Ending**, or **Exact match**) to refine your keyword search.
+3. Click **Apply** to execute your search query.
+4. Click **Filter** to open advanced filtering criteria and build complex award queries.
+5. Use **Save Filter** or **Manage Saved Filters** to store your custom search criteria for future access.
 
-1. Click **Keyword** or **Filter** to open advanced search criteria.
-2. Select an operator from the dropdown (such as **Contains**, **Starting**, **Ending**, or **Exact match**).
-3. Enter your search terms in the input field (e.g., vehicle, contract, award ID, awarding office, funding office, or recipient).
-4. Click **Apply** to execute the search.
-5. Use **Save Filter** or **Manage Saved Filters** to store frequently used criteria for future sessions.
+## Award data columns
 
-## Award table columns
-
-The awards data table displays key contract metrics across the following columns:
+The awards data table organizes federal award records across the following columns:
 
 | Column Header | Description |
 | --- | --- |
-| **Vehicle** | Vehicle associated with the award. |
-| **Contract #** | Name or identifier of the awarded contract. |
-| **Award ID** | Unique identifier assigned to the award record. |
-| **Total Obligation** | Total obligated funding amount committed under the award. |
-| **Parent Recipient** | Ultimate parent organization of the recipient. |
-| **Recipient** | Direct recipient or vendor awarded the contract. |
-| **Contract Title** | Descriptive title of the contract. |
+| **Vehicle** | Vehicle associated with the award |
+| **Contract #** | Name or identifier of the awarded contract |
+| **Award ID** | Unique identifier assigned to the award record |
+| **Total Obligation** | Total obligated funding amount committed under the award |
+| **Parent Recipient** | Ultimate parent organization of the recipient |
+| **Recipient** | Entity receiving the award |
+| **Vendor Name** | Name of the vendor |
+| **UEI** | Unique Entity Identifier |
+| **CAGE Code** | Commercial and Government Entity code |
+| **DUNS** | Data Universal Numbering System identifier |
+| **Last Full FY Obligations** | Obligations from the previous full fiscal year |
+| **Total Transactions** | Count of transactions under the award |
+| **Location** | Geographic location of the recipient or performance |
+| **Awarding Agency** | Federal agency issuing the award |
+| **Funding Agency** | Agency providing the funding |
+| **NAICS** | North American Industry Classification System code |
+| **PSC** | Product Service Code |
+| **Subaward Count** | Number of subawards issued |
+| **Date Signed** | Date the award was signed |
+| **Start Date** | Period of performance start date |
+| **End Date** | Period of performance end date |
+| **Contract Title** | Descriptive title of the contract |
 
-Additional available data points include **Vendor Name**, **UEI**, **CAGE Code**, **DUNS**, **Last Full FY Obligations**, **Total Transactions**, **Location**, **Awarding Agency**, **Funding Agency**, **NAICS**, **PSC**, **Subaward Count**, **Date Signed**, **Start Date**, and **End Date**.
+## View modes and pagination
 
-## View options and pagination
-
-Switch between different presentation formats using the view options (**List View**, **Card**, **Chart View**, and **Map View**). Use the pagination controls at the bottom of the table to jump to specific pages, adjust the number of entries displayed per page, or navigate through the dataset.
+Switch between different visual representations of your award data using the view buttons, including **List View**, **Card**, **Chart View**, and **Map View**. Use the pagination controls at the bottom of the table to navigate through pages or use the **Jump To** input field to jump directly to a specific page number.

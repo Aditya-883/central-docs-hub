@@ -22,28 +22,30 @@ Get federal account balances
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `generated_unique_award_id` | query | string | true | Type (e.g., Generated Unique Award Id) |
+| `generated_unique_award_id` | query | `string` | **Yes** | Type (e.g., Generated Unique Award Id) |
 
-#### Example Request
+#### Request Example
 
 ```http
 GET /api/award/v1/award-amount?generated_unique_award_id=AWARD-12345 HTTP/1.1
 Host: nl-govcon-agency-api-qa-internal.nlproducts.net
-Accept: application/json
+Authorization: Bearer <token>
 ```
 
-#### Example Response
+#### Response Example
 
 ```json
 {
   "status": "success",
+  "code": 200,
   "data": {
     "generated_unique_award_id": "AWARD-12345",
     "federal_account_balances": [
       {
-        "account_title": "Operations and Maintenance",
-        "budget_function": "National Defense",
-        "amount": 1500000.00
+        "account_title": "Federal Acquisition Service",
+        "treasury_account_symbol": "047-2021/2023-0400-000",
+        "obligated_amount": 1250000.00,
+        "outlayed_amount": 950000.00
       }
     ]
   }

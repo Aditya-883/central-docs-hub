@@ -2,7 +2,7 @@
 id: "post-api-misc-v1-psc"
 title: "POST /api/misc/v1/psc"
 sidebar_position: 3
-description: "Retrieve all PSC entries with full metadata."
+description: "Retrieve all Product Service Code (PSC) entries with full metadata."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../miscellaneous-apis-overview.mdx)
@@ -19,51 +19,37 @@ Back to [Method Overview](./post-overview.mdx) | [API Overview](../../miscellane
 
 Get all PSC entries with full metadata.
 
-- **Authentication Required:** `true`
-- **Controller/Tag:** `Miscellaneous APIs`
-
-#### Parameters
-
-| Name | Location | Type | Required | Description |
+| Parameter | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `page` | `query` | `integer(int32)` | No | Page number for pagination |
-| `limit` | `query` | `integer(int32)` | No | Number of records to return per page |
+| `page` | query | integer(int32) | No | Page number for pagination |
+| `limit` | query | integer(int32) | No | Maximum number of results per page |
 
-#### Request Body
-
-- **Schema:** `PscInput`
+#### Request Body (`PscInput`)
 
 ```json
 {
-  "filter": {},
-  "search": ""
+  "search": "optional filter criteria"
 }
 ```
 
-#### Response
-
-- **Schema:** `DataList`
+#### Response (`DataList`)
 
 ```json
 {
-  "success": true,
+  "status": "success",
   "data": [
     {
       "code": "1000",
-      "description": "Sample PSC Entry",
-      "metadata": {}
+      "description": "Weapons",
+      "metadata": {
+        "category": "Defense"
+      }
     }
   ],
-  "total": 1,
-  "page": 1,
-  "limit": 10
+  "pagination": {
+    "page": 1,
+    "limit": 10,
+    "total": 1
+  }
 }
 ```
-
-#### Error Codes
-
-| Code | Description |
-| :--- | :--- |
-| `400` | Bad Request - Invalid parameters or request body |
-| `401` | Unauthorized - Authentication token is missing or invalid |
-| `500` | Internal Server Error - An unexpected error occurred on the server |

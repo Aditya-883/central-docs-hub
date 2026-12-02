@@ -2,7 +2,7 @@
 id: "get-api-master-v1-business-type"
 title: "GET /api/master/v1/business-type"
 sidebar_position: 16
-description: "Retrieve Business Type master list."
+description: "Retrieve the list of business types from the GovCon Master APIs."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
@@ -15,42 +15,34 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis
 
 ## Endpoints
 
-### GET /api/master/v1/business-type
-
-Retrieve Business Type master list.
+### GET `/api/master/v1/business-type`
 
 Retrieves the list of business types. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all business types are returned.
-
-#### Authentication
-
-`auth_required`: `true`
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keyword` | query | string | No | Search keyword string to filter business types |
-| `search_option` | query | string | No | Matching rule (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`) |
+| `keyword` | query | string | No | Optional keyword to filter business types. |
+| `search_option` | query | string | No | Search matching option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
 
-#### Response
-
-`Wrapper`
+#### Response Example (`200 OK`)
 
 ```json
 {
-  "success": true,
-  "status": 200,
+  "status": "SUCCESS",
+  "code": 200,
   "message": "Business types retrieved successfully",
   "data": [
     {
-      "id": "bt-01",
-      "code": "SB",
-      "name": "Small Business"
+      "id": "1",
+      "code": "CORP",
+      "name": "Corporation"
     },
     {
-      "id": "bt-02",
-      "code": "WOSB",
-      "name": "Women-Owned Small Business"
+      "id": "2",
+      "code": "LLC",
+      "name": "Limited Liability Company"
     }
   ]
 }

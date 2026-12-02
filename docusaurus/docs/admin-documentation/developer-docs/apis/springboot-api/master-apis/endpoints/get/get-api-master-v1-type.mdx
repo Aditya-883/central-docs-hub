@@ -2,16 +2,10 @@
 id: "get-api-master-v1-type"
 title: "GET /api/master/v1/type"
 sidebar_position: 2
-description: "Retrieve Award Type master list endpoint for GovCon API."
+description: "Retrieve Award Type master list."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
-
-| Property | Value |
-| :--- | :--- |
-| Deployed as | GovCon API |
-| Endpoints | 1 |
-| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
@@ -19,17 +13,23 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis
 
 Retrieves the list of award types. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all award types are returned.
 
+| Property | Value |
+| :--- | :--- |
+| **Authentication** | Required (`true`) |
+| **Controller / Tag** | `Master APIs` |
+| **Response Schema** | `Wrapper` |
+
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keyword` | query | string | No | Search term to filter award types. |
-| `search_option` | query | string | No | Matching strategy (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
+| `keyword` | query | string | No | Search keyword to filter award types. |
+| `search_option` | query | string | No | Search strategy (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
 
 #### Request Example
 
 ```http
-GET /api/master/v1/type?keyword=Contract&search_option=STARTS_WITH HTTP/1.1
+GET /api/master/v1/type?keyword=Contract&search_option=CONTAINS HTTP/1.1
 Host: nl-govcon-agency-api-qa-internal.nlproducts.net
 Authorization: Bearer <token>
 ```
@@ -39,18 +39,18 @@ Authorization: Bearer <token>
 ```json
 {
   "success": true,
-  "code": 200,
+  "status": 200,
   "message": "Award types retrieved successfully",
   "data": [
     {
       "id": 1,
-      "code": "CONT_FFP",
-      "name": "Firm Fixed Price Contract"
+      "code": "CON",
+      "name": "Contract"
     },
     {
       "id": 2,
-      "code": "CONT_T_M",
-      "name": "Time and Materials Contract"
+      "code": "SUB",
+      "name": "Subcontract"
     }
   ]
 }

@@ -9,8 +9,8 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../contract-ve
 
 | Property | Value |
 | :--- | :--- |
-| Deployed as | `GovCon API` |
-| Endpoints | `1` |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
 | Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
@@ -25,27 +25,21 @@ This endpoint requires authentication (`auth_required: true`).
 
 #### Query Parameters
 
-| Parameter | Location | Type | Required | Description |
+| Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `idv_group` | query | `string` | Yes | Group key identifier |
+| `idv_group` | `query` | `string` | Yes | Group key identifier |
 
 #### Response
 
-* **Schema:** `DataList`
+| Status | Description | Schema |
+| :--- | :--- | :--- |
+| `200` | Successful response | `DataList` |
+| `400` | Invalid group key | `String` |
+| `500` | Internal server error | `String` |
 
 ```json
 {
   "status": "success",
-  "data": [
-    {
-      "idv_group": "string",
-      "details": {}
-    }
-  ]
+  "data": []
 }
 ```
-
-#### Error Codes
-
-* `400`: Invalid group key
-* `500`: Internal server error

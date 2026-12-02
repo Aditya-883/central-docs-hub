@@ -7,30 +7,31 @@ description: "Retrieve the complete NAICS hierarchy as a tree structure."
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../miscellaneous-apis-overview.mdx)
 
-| Property | Value |
-| :--- | :--- |
-| Deployed as | GovCon API |
-| Endpoints | 1 |
-| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
-
 ## Endpoints
 
-### GET /api/misc/v1/naics/all/hierarchy
+### GET `/api/misc/v1/naics/all/hierarchy`
 
 Retrieves the complete NAICS (North American Industry Classification System) hierarchy as a tree structure. Each node contains its child NAICS classifications based on the parent-child relationship.
 
-**Authentication:** Required (`Bearer` token)
+| Property | Value |
+| :--- | :--- |
+| **Method** | `GET` |
+| **Path** | `/api/misc/v1/naics/all/hierarchy` |
+| **Authentication** | Required (`Bearer` token) |
+| **Controller** | `Miscellaneous APIs` |
+| **Response Schema** | `Wrapper` |
 
 #### Parameters
 
-*None*
+This endpoint does not require any path or query parameters.
 
 #### Request Example
 
 ```http
 GET /api/misc/v1/naics/all/hierarchy HTTP/1.1
 Host: nl-govcon-agency-api-qa-internal.nlproducts.net
-Authorization: Bearer <token>
+Authorization: Bearer <your_access_token>
+Accept: application/json
 ```
 
 #### Response Example
@@ -44,10 +45,12 @@ Authorization: Bearer <token>
     {
       "code": "11",
       "title": "Agriculture, Forestry, Fishing and Hunting",
+      "level": 2,
       "children": [
         {
           "code": "111",
           "title": "Crop Production",
+          "level": 3,
           "children": []
         }
       ]
@@ -58,6 +61,7 @@ Authorization: Bearer <token>
 
 #### Error Codes
 
-| Code | Description |
+| Status Code | Description |
 | :--- | :--- |
-| `500` | Internal server error |
+| `401` | Unauthorized - Missing or invalid authentication token. |
+| `500` | Internal Server Error - An unexpected error occurred while retrieving the hierarchy. |

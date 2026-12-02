@@ -19,40 +19,40 @@ Search subawards (PG)
 | **Path** | `/api/award/v1/subawards` |
 | **Authentication** | Required (`true`) |
 | **Controller / Tag** | `Award APIs` |
+| **Request Schema** | `SubAwardInput` |
+| **Response Schema** | `DataList` |
 
 #### Query Parameters
 
-| Parameter | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `page` | `integer(int32)` | Yes | Page number |
-| `limit` | `integer(int32)` | Yes | Items per page |
+| Parameter | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `page` | query | integer(int32) | Yes | Page number |
+| `limit` | query | integer(int32) | Yes | Items per page |
 
 #### Request Body (`SubAwardInput`)
 
 ```json
 {
-  "awardId": "string",
-  "subawardNumber": "string",
-  "recipientName": "string",
-  "minAmount": 0,
-  "maxAmount": 0
+  "award_id": "string",
+  "recipient_name": "string",
+  "min_amount": 0.0,
+  "max_amount": 0.0
 }
 ```
 
-#### Response (`DataList`)
+#### Response Example (`DataList`)
 
 ```json
 {
-  "total": 0,
+  "total": 1,
   "page": 1,
   "limit": 10,
   "items": [
     {
-      "subawardId": "string",
-      "awardId": "string",
-      "subawardNumber": "string",
-      "recipientName": "string",
-      "amount": 0
+      "subaward_id": "sub-100-2023",
+      "award_id": "awd-500-2023",
+      "recipient_name": "Acme Technologies LLC",
+      "amount": 150000.00
     }
   ]
 }

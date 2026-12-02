@@ -15,15 +15,15 @@ Fetch a list of unique cities where vendors are located.
 
 | Property | Value |
 | :--- | :--- |
-| **Authentication Required** | Yes |
+| **Authentication Required** | `Yes` |
 | **Response Schema** | `DataList` |
 
-#### Query Parameters
+#### Parameters
 
-| Name | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `page` | `integer(int32)` | Yes | Page number |
-| `limit` | `integer(int32)` | Yes | Items per page |
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `page` | `query` | `integer(int32)` | Yes | Page number |
+| `limit` | `query` | `integer(int32)` | Yes | Items per page |
 
 #### Response Example
 
@@ -34,12 +34,14 @@ Fetch a list of unique cities where vendors are located.
     "Arlington",
     "McLean"
   ],
+  "total": 3,
   "page": 1,
-  "limit": 10,
-  "total": 3
+  "limit": 10
 }
 ```
 
 #### Error Codes
 
-- `500`: Internal server error
+| Status Code | Description |
+| :--- | :--- |
+| `500` | Internal server error |

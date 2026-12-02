@@ -2,52 +2,38 @@
 id: "analyticssettingsrest-overview"
 title: "AnalyticsSettingsRest Overview"
 sidebar_position: 1
-description: "High-level overview and architecture for the AnalyticsSettingsRest API module."
+description: "Overview of the AnalyticsSettingsRest API module for managing global analytics configurations and settings."
 ---
 
 | Property | Value |
 | :--- | :--- |
 | Deployed as | Global REST API - OpenAPI |
 | Endpoints | 24 |
-| Base path | `https://platform.nlproducts.net/o` |
+| Base path | `` https://platform.nlproducts.net/o `` |
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    subgraph Client["Client Application"]
-        C["Caller"]
-    end
-
-    subgraph Gateway["GovCon360 Gateway"]
-        Auth["Authentication & Security"]
-    end
-
-    subgraph Service["AnalyticsSettingsRest Service"]
-        Controller["API Controller"]
-        Logic["Business Logic Handler"]
-    end
-
-    subgraph Storage["Data Tier"]
-        DB[("Database / Store")]
-    end
-
-    C -->|"HTTPS Request"| Auth
-    Auth -->|"Validates Token"| Controller
-    Controller -->|"Executes"| Logic
-    Logic -->|"Reads / Writes"| DB
-    DB -->|"Returns Data"| Logic
-    Logic -->|"Response"| C
+    Caller["API Caller / Client"] -->|"HTTPS Request"| Gateway["API Gateway / Auth"]
+    Gateway -->|"Authenticated Request"| Controller["AnalyticsSettingsRest Controller"]
+    Controller -->|"Business Logic"| Service["Global REST Service"]
+    Service -->|"Reads/Writes"| DB[("Analytics Database")]
+    DB --> Service
+    Service --> Controller
+    Controller --> Gateway
+    Gateway -->|"JSON Response"| Caller
 ```
 
 ## Configuration
 
-- `auth_required`: `true` (Requires valid API or user session credentials)
-- `Base URL`: `https://platform.nlproducts.net/o`
+- **Base URL**: `` https://platform.nlproducts.net/o ``
+- **Authentication**: Required (`auth_required: true`)
+- **Headers**: Standard REST headers (`Authorization`, `Content-Type: application/json`)
 
 ## Data
 
-The following schemas are referenced within the AnalyticsSettingsRest API module:
+The API module references the following data schemas and structures:
 
 - `AnalyticsSettingsRest.v1.0.PageChannel`
 - `AnalyticsSettingsRest.v1.0.Channel`
@@ -63,8 +49,9 @@ The following schemas are referenced within the AnalyticsSettingsRest API module
 - `AnalyticsSettingsRest.v1.0.RecommendationConfiguration`
 - `AnalyticsSettingsRest.v1.0.PageSite`
 
-## Endpoints
+## Endpoint Overviews
 
-For detailed method specifications, please refer to the respective method overviews:
+For detailed method-specific documentation, please refer to the following overviews:
+
 - [GET Overview](./endpoints/get/get-overview.mdx)
 - [POST Overview](./endpoints/post/post-overview.mdx)

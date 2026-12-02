@@ -2,55 +2,50 @@
 id: "post-api-agency-v1-agencies"
 title: "POST /api/agency/v1/agencies"
 sidebar_position: 6
-description: "Get Agency details by searching agencies using filters like agency type and active status."
+description: "Get Agency details"
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../agency-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
 ### POST `/api/agency/v1/agencies`
 
-Get Agency details
-
 Search agencies using filters like agency type and active status.
 
-| Property | Value |
-| :--- | :--- |
-| **Authentication** | Required (`true`) |
-| **Controller / Tag** | `Agency APIs` |
-| **Request Schema** | `AgencyInput` |
-| **Response Schema** | `DataList` |
+**Authentication:** Required
 
 #### Query Parameters
 
-| Parameter | Location | Type | Required | Description |
+| Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `page` | `query` | `integer(int32)` | Yes | Page number |
-| `limit` | `query` | `integer(int32)` | Yes | Items per page |
+| `page` | query | integer(int32) | Yes | Page number |
+| `limit` | query | integer(int32) | Yes | Items per page |
 
-#### Request Body
+#### Request Body (`AgencyInput`)
 
 ```json
 {
   "agencyType": "string",
-  "activeStatus": "boolean"
+  "active": true
 }
 ```
 
-#### Response Example
+#### Response (`DataList`)
 
 ```json
 {
-  "page": 1,
-  "limit": 10,
   "total": 1,
-  "data": [
+  "items": [
     {
-      "agencyId": "string",
-      "agencyName": "string",
+      "id": "string",
+      "name": "string",
       "agencyType": "string",
-      "activeStatus": true
+      "active": true
     }
   ]
 }

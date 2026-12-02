@@ -2,16 +2,10 @@
 id: "post-api-agency-v1-names"
 title: "POST /api/agency/v1/names"
 sidebar_position: 4
-description: "Fetch a list of all unique agency names present in the Agency data."
+description: "Get distinct agency names."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../agency-apis-overview.mdx)
-
-| Property | Value |
-| :--- | :--- |
-| Deployed as | GovCon API |
-| Endpoints | 1 |
-| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
@@ -19,18 +13,20 @@ Back to [Method Overview](./post-overview.mdx) | [API Overview](../../agency-api
 
 Fetches a list of all unique agency names present in the Agency data.
 
-**Authentication:** Required (`true`)
+| Property | Value |
+| :--- | :--- |
+| Authentication | Required (`true`) |
+| Group | Agency APIs |
+| Response Schema | `DataList` |
 
 #### Query Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `page` | query | `integer(int32)` | Yes | Page number |
-| `limit` | query | `integer(int32)` | Yes | Items per page |
+| `page` | `query` | `integer(int32)` | Yes | Page number |
+| `limit` | `query` | `integer(int32)` | Yes | Items per page |
 
-#### Response
-
-- **Schema:** `DataList`
+#### Response Example
 
 ```json
 {
@@ -41,11 +37,10 @@ Fetches a list of all unique agency names present in the Agency data.
   ],
   "page": 1,
   "limit": 10,
-  "totalElements": 3,
-  "totalPages": 1
+  "totalElements": 3
 }
 ```
 
 #### Error Codes
 
-- `500`: Internal server error
+- `500: Internal server error`

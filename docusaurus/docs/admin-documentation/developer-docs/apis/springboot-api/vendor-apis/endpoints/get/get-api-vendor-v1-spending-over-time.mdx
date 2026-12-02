@@ -2,38 +2,33 @@
 id: "get-api-vendor-v1-spending-over-time"
 title: "GET /api/vendor/v1/spending-over-time"
 sidebar_position: 3
-description: "Retrieve vendor spending over time by UEI and type."
+description: "Retrieve vendor spending over time by organization key and agency parameters."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../vendor-apis-overview.mdx)
 
-| Property | Value |
-| :--- | :--- |
-| Deployed as | GovCon API |
-| Endpoints | 1 |
-| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
-
 ## Endpoints
 
-### GET /api/vendor/v1/spending-over-time
+### GET `/api/vendor/v1/spending-over-time`
 
 Get agencies vendor by org key.
 
-:::note[Authentication]
-This endpoint requires authentication (`auth_required: true`).
-:::
+| Property | Value |
+| :--- | :--- |
+| **Authentication** | Required |
+| **Response Schema** | `Wrapper` |
 
 #### Parameters
 
-| Name | Location | Type | Required | Description |
+| Parameter | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `uei` | query | string | Yes | Unique Entity Identifier (UEI) of the vendor. |
-| `type` | query | string | Yes | The spending metric type to filter by. |
+| `uei` | query | `string` | Yes | Unique Entity Identifier for the vendor. |
+| `type` | query | `string` | Yes | The spending type parameter. |
 
 #### Request Example
 
 ```http
-GET /api/vendor/v1/spending-over-time?uei=ABC123XYZ456&type=obligation HTTP/1.1
+GET /api/vendor/v1/spending-over-time?uei=ABC123XYZ789&type=fiscal_year HTTP/1.1
 Host: nl-govcon-agency-api-qa-internal.nlproducts.net
 Authorization: Bearer <token>
 ```
@@ -42,25 +37,23 @@ Authorization: Bearer <token>
 
 ```json
 {
-  "status": "success",
+  "success": true,
+  "status": 200,
   "data": {
-    "uei": "ABC123XYZ456",
-    "type": "obligation",
-    "spending_history": [
+    "uei": "ABC123XYZ789",
+    "type": "fiscal_year",
+    "spending_records": [
       {
-        "fiscal_year": 2021,
+        "period": "2022",
         "amount": 1500000.00
       },
       {
-        "fiscal_year": 2022,
+        "period": "2023",
         "amount": 2300000.00
-      },
-      {
-        "fiscal_year": 2023,
-        "amount": 3100000.00
       }
     ]
-  }
+  },
+  "error": null
 }
 ```
 
@@ -68,7 +61,7 @@ Authorization: Bearer <token>
 
 | Status Code | Description |
 | :--- | :--- |
-| `400 Bad Request` | Missing or invalid query parameters (`uei` or `type`). |
-| `401 Unauthorized` | Missing or invalid authentication credentials. |
-| `404 Not Found` | No spending data found for the specified UEI and type. |
-| `500 Internal Server Error` | An unexpected error occurred on the server. |
+| `400` | Missing or invalid required query parameters (`uei`, `type`). |
+| `401` | Unauthorized (missing or invalid bearer token). |
+| `404` | Vendor not found for the specified organizational key. |
+| `500` | Internal server error processing the spending data. |

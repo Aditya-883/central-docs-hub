@@ -7,39 +7,55 @@ description: "Retrieve federal account balances by award identifier."
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
 
-## GET `/api/award/v1/federal-account-balances`
+| Property | Value |
+| :--- | :--- |
+| Deployed as | GovCon API |
+| Endpoints | 1 |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
-Get federal account balances
+## Endpoints
+
+### GET `/api/award/v1/federal-account-balances`
+
+Retrieve federal account balances based on award identifiers or filter criteria.
+
+| Parameter | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `type` | query | string | No | Type (e.g., `AWARD_ID`) |
+| `value` | query | string | Yes | Award ID or identifier value |
+| `page` | query | integer (int32) | No | Page number for pagination |
+| `limit` | query | integer (int32) | No | Number of records per page |
 
 :::note[Authentication]
 This endpoint requires authentication (`auth_required: true`).
 :::
 
-### Parameters
+#### Example Request
 
-| Name | Location | Type | Required | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `type` | query | string | No | Type (e.g., AWARD_ID) |
-| `value` | query | string | Yes | Award ID or identifier value |
-| `page` | query | integer(int32) | No | - |
-| `limit` | query | integer(int32) | No | - |
+```http
+GET /api/award/v1/federal-account-balances?type=AWARD_ID&value=CONT_AWD_12345&page=1&limit=10 HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Authorization: Bearer <token>
+```
 
-### Response
-
-**Response Schema:** `DataList`
+#### Example Response (`DataList`)
 
 ```json
 {
-  "page": 1,
-  "limit": 10,
-  "total": 1,
+  "status": "success",
   "data": [
     {
       "federalAccountId": "097-0100",
-      "federalAccountName": "Department of Defense",
-      "balance": 1500000.00,
-      "currency": "USD"
+      "accountName": "Operation and Maintenance, Defense-Wide",
+      "budgetAuthorityAmount": 1500000.00,
+      "obligatedAmount": 1250000.00,
+      "outlayedAmount": 1000000.00
     }
-  ]
+  ],
+  "pagination": {
+    "page": 1,
+    "limit": 10,
+    "totalRecords": 1
+  }
 }
 ```

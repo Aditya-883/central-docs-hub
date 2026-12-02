@@ -17,19 +17,18 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis
 
 ### GET `/api/master/v1/naics`
 
-Retrieves the list of NAICS (North American Industry Classification System) codes and descriptions. With `search_option` CONTAINS, STARTS_WITH, PREFIX, FUZZY, PHRASE or ALL the keyword is a typeahead search: a partly typed code (`5415`) lists the codes that start with it, shortest first; words match the description in any order, the last word as a prefix and with typos allowed, six-digit industries ranked first. `EXACT`, `ENDS_WITH` and the other options keep their literal SQL meaning. `page` (0-based) and `limit` page the results; without a limit up to 1000 rows are returned.
+Retrieves the list of NAICS (North American Industry Classification System) codes and descriptions. With search_option CONTAINS, STARTS_WITH, PREFIX, FUZZY, PHRASE or ALL the keyword is a typeahead search: a partly typed code (5415) lists the codes that start with it, shortest first; words match the description in any order, the last word as a prefix and with typos allowed, six-digit industries ranked first. EXACT, ENDS_WITH and the other options keep their literal SQL meaning. page (0-based) and limit page the results; without a limit up to 1000 rows are returned.
 
-#### Authentication
-- Required: `true`
+**Authentication:** Required (`true`)
 
 #### Parameters
 
-| Name | Location | Data Type | Required | Description |
+| Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keyword` | query | string | No | Search keyword for NAICS codes or descriptions |
-| `search_option` | query | string | No | Search matching strategy (`CONTAINS`, `STARTS_WITH`, `PREFIX`, `FUZZY`, `PHRASE`, `ALL`, `EXACT`, `ENDS_WITH`) |
-| `page` | query | integer(int32) | No | 0-based page index for pagination |
-| `limit` | query | integer(int32) | No | Maximum number of rows to return (up to 1000 without limit) |
+| `keyword` | query | string | No | Search keyword for code or description lookup. |
+| `search_option` | query | string | No | Search strategy option (`CONTAINS`, `STARTS_WITH`, `PREFIX`, `FUZZY`, `PHRASE`, `ALL`, `EXACT`, `ENDS_WITH`). |
+| `page` | query | integer(int32) | No | Page number (0-based) for pagination. |
+| `limit` | query | integer(int32) | No | Maximum number of rows to return (defaults up to 1000). |
 
 #### Response Example
 
@@ -56,4 +55,6 @@ Retrieves the list of NAICS (North American Industry Classification System) code
 
 #### Error Codes
 
-- `500`: Internal server error
+| Status Code | Description |
+| :--- | :--- |
+| `500` | Internal server error |

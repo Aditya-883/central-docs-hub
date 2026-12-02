@@ -23,35 +23,35 @@ Search contract vehicle records based on input filters like parent vendor name e
 
 #### Query Parameters
 
-| Name | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `page` | `integer (int32)` | Yes | Page number |
-| `limit` | `integer (int32)` | Yes | Number of records per page |
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `page` | query | integer(int32) | Yes | Page number |
+| `limit` | query | integer(int32) | Yes | Number of records per page |
 
-#### Request Body (`ContractVehicleInput`)
+#### Request Body Schema
+`ContractVehicleInput`
 
 ```json
 {
-  "parentVendorName": "Example Vendor Inc.",
-  "status": "ACTIVE"
+  "parentVendorName": "string"
 }
 ```
 
-#### Response (`DataList`)
+#### Response Schema
+`DataList`
 
 ```json
 {
-  "data": [
-    {
-      "contractId": "CV-10023",
-      "parentVendorName": "Example Vendor Inc.",
-      "vehicleName": "SEWP V",
-      "status": "ACTIVE"
-    }
-  ],
   "page": 1,
   "limit": 10,
-  "totalRecords": 1
+  "total": 1,
+  "items": [
+    {
+      "contractId": "string",
+      "parentVendorName": "string",
+      "vehicleName": "string"
+    }
+  ]
 }
 ```
 

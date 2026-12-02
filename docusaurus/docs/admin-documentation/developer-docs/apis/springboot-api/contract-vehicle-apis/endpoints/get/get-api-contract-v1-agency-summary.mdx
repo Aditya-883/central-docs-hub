@@ -2,55 +2,57 @@
 id: "get-api-contract-v1-agency-summary"
 title: "GET /api/contract/v1/agency-summary"
 sidebar_position: 8
-description: "Retrieve contract summary by funding agency top-tier org key."
+description: "Retrieve contract vehicle summary grouped by funding agency top-tier org key."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../contract-vehicle-apis-overview.mdx)
 
-| Property | Value |
-| :--- | :--- |
-| Deployed as | GovCon API |
-| Endpoints | 1 |
-| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
-
-## Endpoints
-
-### GET /api/contract/v1/agency-summary
+Get contract summary by funding agency top-tier org key.
 
 Group contract vehicle data by contract key and title, showing total obligations and record count.
 
-#### Authentication
-- Required: `true`
+| Property | Value |
+| :--- | :--- |
+| **Method** | `GET` |
+| **Path** | `/api/contract/v1/agency-summary` |
+| **Authentication** | Required (`true`) |
+| **Response Schema** | `DataList` |
 
-#### Query Parameters
+### Query Parameters
 
-| Name | Location | Type | Required | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `funding_org_key` | query | `integer(int32)` | Yes | Funding agency top-tier org key |
-| `page` | query | `integer(int32)` | Yes | Page number |
-| `limit` | query | `integer(int32)` | Yes | Number of records per page |
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `funding_org_key` | `integer(int32)` | Yes | Funding agency top-tier org key |
+| `page` | `integer(int32)` | Yes | Page number |
+| `limit` | `integer(int32)` | Yes | Number of records per page |
 
-#### Response
+### Request Example
 
-- Schema: `DataList`
+```http
+GET /api/contract/v1/agency-summary?funding_org_key=1001&page=1&limit=10 HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Authorization: Bearer <token>
+```
+
+### Response Example
 
 ```json
 {
-  "total_records": 15,
   "page": 1,
   "limit": 10,
+  "total_records": 45,
   "data": [
     {
-      "contract_key": 10452,
-      "contract_title": "Enterprise IT Support Services",
-      "total_obligations": 4525000.00,
+      "contract_key": "CONT-98765",
+      "contract_title": "Enterprise IT Modernization Support",
+      "total_obligations": 12500000.00,
       "record_count": 3
     }
   ]
 }
 ```
 
-#### Error Codes
+### Error Codes
 
 - `400`: Invalid input or parameters
 - `500`: Internal server error

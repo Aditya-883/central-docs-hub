@@ -9,34 +9,34 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticsse
 
 ## Endpoints
 
-### GET `/analytics-settings-rest/v1.0/commerce-channels`
+### GET /analytics-settings-rest/v1.0/commerce-channels
 
-Retrieve a paginated list of commerce channels for analytics settings.
+[CommerceChannel] AnalyticsSettingsRest.v1.0.getCommerceChannelsPage
 
-- **Summary**: `[CommerceChannel] AnalyticsSettingsRest.v1.0.getCommerceChannelsPage`
-- **Authentication**: Required (`true`)
-- **Controller/Tag**: `AnalyticsSettingsRest`
+| Property | Value |
+| :--- | :--- |
+| **Authentication** | Required (`true`) |
+| **Controller / Tag** | `AnalyticsSettingsRest` |
 
 #### Parameters
 
-| Name | Location | Data Type | Required | Description |
+| Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keywords` | `query` | `string` | No | Search keywords to filter commerce channels. |
-| `page` | `query` | `string` | No | Page number for pagination. |
-| `pageSize` | `query` | `string` | No | Number of items per page. |
-| `sort` | `query` | `string` | No | Sorting criteria for the results. |
+| `keywords` | query | string | No | Search keywords to filter commerce channels. |
+| `page` | query | string | No | Page number for pagination. |
+| `pageSize` | query | string | No | Number of items to return per page. |
+| `sort` | query | string | No | Sorting criteria for the results. |
 
 #### Response
 
-- **Schema**: `AnalyticsSettingsRest.v1.0.PageCommerceChannel`
+- **Schema:** `AnalyticsSettingsRest.v1.0.PageCommerceChannel`
 
 ```json
 {
   "items": [
     {
-      "id": 101,
-      "name": "Main Storefront Channel",
-      "channelType": "B2C"
+      "id": 12345,
+      "name": "Default Commerce Channel"
     }
   ],
   "page": 1,
@@ -44,3 +44,11 @@ Retrieve a paginated list of commerce channels for analytics settings.
   "totalCount": 1
 }
 ```
+
+#### Error Codes
+
+| Status Code | Description |
+| :--- | :--- |
+| `401 Unauthorized` | Authentication token is missing or invalid. |
+| `403 Forbidden` | The user lacks permissions to view commerce channels. |
+| `500 Internal Server Error` | An unexpected error occurred while processing the request. |

@@ -2,37 +2,37 @@
 id: "contact-request-plus-form"
 title: "Contact Request Plus Form"
 sidebar_position: 2
-description: "View and manage contact request form details and submission metadata."
+description: "Review and manage contact request submissions and tracking details."
 ---
 
 # Contact Request Plus Form
 
-Use the Contact Request Plus Form to review and process user inquiries submitted through platform contact channels. Navigate to this form via **Dashboard → Administration → Contact Request**.
+Use the Contact Request form to view, update, and manage inquiries submitted by users. Access this form via **Administration** to inspect contact details, message contents, and request statuses.
 
 ![Contact Request Plus Form](/img/admin/026-contact-request-plus-form-screenshot.png)
 
 ## General information
 
-The **GENERAL** section captures contact details submitted by the user.
+The **GENERAL** section captures contact details and submitted inquiries from users.
 
 | Field | Type | Required | Notes |
 | :--- | :--- | :--- | :--- |
 | **First Name** | Text | No | Submitter's first name. |
 | **Last Name** | Text | No | Submitter's last name. |
-| **Company Name** | Text | No | Submitter's organization name. |
-| **Email Address** | Text | No | Submitter's contact email address. |
-| **Phone Number** | Text | No | Submitter's telephone number. |
-| **Message** | Textarea | No | Inquirer's message or comments (up to 1000 characters). |
+| **Company Name** | Text | No | Organization associated with the request. |
+| **Email Address** | Text | No | Contact email address for the submitter. |
+| **Phone Number** | Text | No | Contact telephone number. |
+| **Message** | Textarea | No | Message body up to 1000 characters. |
 
 ## Actions and metadata
 
-The **ACTIONS** section and metadata controls allow administrators to update request statuses and track processing timestamps.
+The **ACTIONS** section and system metadata track the processing status and record history of the contact request.
 
-| Element | Type / Description |
-| :--- | :--- |
-| **Application Status** | Dropdown button to set or update the review state (e.g., **Pending**). |
-| **ID** | System-generated unique identifier for the request record. |
-| **Create Date** | Timestamp indicating when the request was originally submitted. |
-| **Modified Date** | Timestamp indicating when the request record was last updated. |
-| **Save** | Commits changes made to the contact request form. |
-| **Cancel** | Discards unsaved changes and returns to the previous view. |
+| Field / Button | Type / Action | Notes |
+| :--- | :--- | :--- |
+| **Application Status** | Dropdown / Button | Displays current request state (e.g., **Pending**). |
+| **ID** | Text | System-generated unique identifier. |
+| **Create Date** | Text | Timestamp when the request was generated. |
+| **Modified Date** | Text | Timestamp of the last update. |
+| **Save** | Button | Commits changes made to the contact request form. |
+| **Cancel** | Button | Discards unsaved modifications. |

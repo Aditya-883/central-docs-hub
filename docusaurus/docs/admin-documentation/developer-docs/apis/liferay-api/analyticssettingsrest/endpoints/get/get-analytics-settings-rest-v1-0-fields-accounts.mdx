@@ -7,48 +7,40 @@ description: "Retrieve a paginated list of account fields for analytics settings
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
 
-| Property | Value |
-| :--- | :--- |
-| Deployed as | Global REST API - OpenAPI |
-| Endpoints | 1 |
-| Base path | `https://platform.nlproducts.net/o` |
-
 ## Endpoints
 
 ### GET `/analytics-settings-rest/v1.0/fields/accounts`
 
 `[Field] AnalyticsSettingsRest.v1.0.getFieldsAccountsPage`
 
-Retrieve a paginated list of account fields for analytics settings.
-
 #### Authentication
 
-- Authentication is required (`true`).
+This endpoint requires authentication (`auth_required: true`).
 
 #### Parameters
 
-| Name | Location | Data Type | Required | Description |
+| Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keyword` | query | `string` | No | Search keyword to filter fields. |
+| `keyword` | query | `string` | No | Search keyword to filter account fields. |
 | `page` | query | `string` | No | Page number for pagination. |
 | `pageSize` | query | `string` | No | Number of items per page. |
 | `sort` | query | `string` | No | Sorting criteria for the results. |
 
 #### Response
 
-- **Schema:** `AnalyticsSettingsRest.v1.0.PageField`
+**Schema:** `AnalyticsSettingsRest.v1.0.PageField`
 
 ```json
 {
-  "page": 1,
-  "pageSize": 20,
-  "totalCount": 1,
   "items": [
     {
-      "id": "field_account_id_01",
-      "name": "Account Name",
+      "fieldId": "string",
+      "name": "string",
       "type": "string"
     }
-  ]
+  ],
+  "page": 1,
+  "pageSize": 20,
+  "totalCount": 1
 }
 ```

@@ -5,41 +5,51 @@ sidebar_position: 4
 description: "Documentation for Classifications."
 ---
 
-View and filter industry classification codes and obligations for selected government agencies by navigating to **Agencies** and selecting an agency's **Classifications** view.
-
 ![Classifications](/img/public/058-data-sidebar-classifications-screenshot.png)
+
+The Classifications page provides a detailed breakdown of North American Industry Classification System (NAICS) and Product and Service Code (PSC) data associated with a specific government agency's spending and contracts. You can reach this page by selecting an agency from your [Agencies](../explore/agencies.mdx) view and clicking **Classifications** in the left sidebar.
 
 ## Agency profile header
 
-The top section provides key metadata regarding the selected government organization, including its acronym, CGAC code, hierarchy level, address, top office, and official website link. Click **Go Back** to return to the previous view.
+The top section of the page displays core identification details and metadata for the selected agency.
+
+| Element | Description |
+| :--- | :--- |
+| **Agency Title** | The official name of the government organization (e.g., Department of Defense). |
+| **Acronym** | The standard abbreviation for the agency (e.g., DOD). |
+| **CGAC Code** | The Common Government-wide Accounting Classification code assigned to the agency. |
+| **Hierarchy Level** | Indicates the organizational level, such as Parent Department. |
+| **Address** | Physical location and headquarters address of the agency. |
+| **Top Office** | The primary overarching office associated with the agency record. |
+| **Website** | Direct link to the agency's official public website. |
+| **Go Back** | Returns you to the previous agency list or search results. |
 
 ## Left navigation menu
 
-Use the left-hand sidebar to switch between different data categories for the selected agency:
+The left sidebar allows you to switch between different data categories for the selected agency:
 
-| Menu Item | Purpose |
-| --- | --- |
-| **Agency Overview** | View high-level summaries, funding details, and descriptions. |
-| **Award Spending** | Examine detailed contract and award spending metrics. |
-| **Vendors** | Review supplier and vendor profiles associated with the agency. |
-| **Classifications** | Analyze NAICS and PSC industry breakdowns and obligations. |
-| **Solicitations** | Browse active and historical procurement solicitations. |
-| **Hierarchy** | Explore organizational structures and subordinate offices. |
-| **Add to Account** | Save or bookmark the current agency profile to your account. |
+- **Agency Overview**: Summarizes core funding, planned spending, and agency descriptions.
+- **Award Spending**: Details obligation totals and awards associated with the agency.
+- **Vendors**: Lists primary suppliers and contractors providing goods or services.
+- **Classifications**: Displays NAICS and PSC breakdowns (active view).
+- **Solicitations**: Reviews active or historical solicitation notices.
+- **Hierarchy**: Maps out subordinate offices and reporting structures.
+- **Add to Account**: Saves the current agency profile to your tracked account list.
 
-## North American Industry Classification System (NAICS)
+## Industry classifications data table
 
-The main panel lets you inspect industry classifications associated with the agency's contract awards. You can toggle between **NAICS** and **PSC** views using the tabs in the upper-right corner of the data table.
+The main panel lets you toggle between **NAICS** and **PSC** views to analyze how agency dollars are distributed across industries.
 
-1. Type a term into the **Search by NAICS Title** field.
-2. Select a matching operator from the dropdown (e.g., **Contains**).
-3. Click **Apply** to filter the table.
+1. Click either the **NAICS** or **PSC** tab in the upper-right corner of the data panel to select your classification system.
+2. Use the **Keyword** search button or type directly into the **Search by NAICS Title** field to narrow down specific industries.
+3. Select a filter operator from the dropdown (such as **Contains**) and click **Apply** to execute your search.
+4. Review the results table to analyze award counts and financial commitments.
 
-The data table displays the following columns:
+### NAICS table columns
 
-| Column Header | Description |
-| --- | --- |
-| **NAICS Code** | Industry classification code related to the contract work. |
-| **NAICS Title** | Descriptive title of the industry classification. |
-| **Number of Awards** | Total count of awards associated with the NAICS code. |
-| **Total Obligations** | Total obligated funding amount committed under this classification. |
+| Column | Description |
+| :--- | :--- |
+| **NAICS Code** | The numerical industry classification code. |
+| **NAICS Title** | The descriptive name of the industry sector (e.g., Soybean Farming). |
+| **Number of Awards** | The count of contract awards linked to the NAICS code. |
+| **Total Obligations** | The aggregate financial obligations committed under the classification. |

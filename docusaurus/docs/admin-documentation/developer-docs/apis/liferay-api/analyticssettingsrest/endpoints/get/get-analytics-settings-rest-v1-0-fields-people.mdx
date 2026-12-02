@@ -2,47 +2,48 @@
 id: "get-analytics-settings-rest-v1-0-fields-people"
 title: "GET /analytics-settings-rest/v1.0/fields/people"
 sidebar_position: 10
-description: "Retrieve a paginated list of people fields in the AnalyticsSettingsRest service."
+description: "Retrieve a paginated list of people fields in AnalyticsSettingsRest."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Base path | `https://platform.nlproducts.net/o` |
 
 ## Endpoints
 
 ### GET `/analytics-settings-rest/v1.0/fields/people`
 
-`[Field] AnalyticsSettingsRest.v1.0.getFieldsPeoplePage`
+Retrieve a paginated list of people fields using optional search and sorting parameters.
 
-Retrieves a paginated list of people fields based on optional filtering, pagination, and sorting parameters.
+#### Authentication
+- Requires authentication (`auth_required: true`).
 
-| Property | Value |
-| :--- | :--- |
-| **Authentication** | Required (`true`) |
-| **Controller** | `AnalyticsSettingsRest` |
-| **Response Schema** | `AnalyticsSettingsRest.v1.0.PageField` |
+#### Parameters
 
-#### Query Parameters
-
-| Parameter | Location | Type | Required | Description |
+| Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keyword` | `query` | `string` | No | Filter criteria for searching fields. |
-| `page` | `query` | `string` | No | Page number for pagination. |
-| `pageSize` | `query` | `string` | No | Number of items per page. |
-| `sort` | `query` | `string` | No | Sorting criteria for the result set. |
+| `keyword` | query | `string` | No | Search keyword to filter fields. |
+| `page` | query | `string` | No | Page number for pagination. |
+| `pageSize` | query | `string` | No | Number of items per page. |
+| `sort` | query | `string` | No | Sorting criteria for the results. |
 
-#### Response Example
+#### Response
+
+- **Schema:** `AnalyticsSettingsRest.v1.0.PageField`
 
 ```json
 {
-  "items": [
-    {
-      "id": "person-field-1",
-      "name": "Employee Name",
-      "type": "string"
-    }
-  ],
   "page": 1,
   "pageSize": 20,
-  "totalCount": 1
+  "totalCount": 1,
+  "items": [
+    {
+      "id": "field-people-01",
+      "name": "FullName",
+      "type": "string"
+    }
+  ]
 }
 ```

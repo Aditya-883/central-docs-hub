@@ -2,7 +2,7 @@
 id: "post-api-award-v1-subaward-state-summary"
 title: "POST /api/award/v1/subaward-state-summary"
 sidebar_position: 3
-description: "Retrieve state summary details for a specified subawardee UEI."
+description: "Get state summary for a subawardee UEI (subawards)"
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
@@ -15,43 +15,34 @@ Get state summary for a subawardee UEI (subawards)
 
 | Property | Value |
 | :--- | :--- |
-| **Method** | `POST` |
-| **Path** | `/api/award/v1/subaward-state-summary` |
-| **Base Path** | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
-| **Authentication** | Required (`true`) |
-| **Request Body Schema** | `State` |
-| **Response Schema** | `DataList` |
+| Authentication | Required (`true`) |
+| Request Body Schema | `State` |
+| Response Schema | `DataList` |
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `uei` | `query` | `string` | **Yes** | Subawardee UEI |
-| `page` | `query` | `integer(int32)` | No | Page number for pagination |
-| `limit` | `query` | `integer(int32)` | No | Number of results per page |
+| `uei` | query | string | **Yes** | Subawardee UEI |
+| `page` | query | integer(int32) | No | - |
+| `limit` | query | integer(int32) | No | - |
 
-#### Request Body Example
+#### Request Body (`State`)
 
 ```json
 {
-  "stateCode": "string"
+  "state_code": "string",
+  "state_name": "string"
 }
 ```
 
-#### Response Example
+#### Response (`DataList`)
 
 ```json
 {
-  "data": [
-    {
-      "stateCode": "string",
-      "stateName": "string",
-      "totalSubawards": 0,
-      "totalAmount": 0.00
-    }
-  ],
+  "total": 0,
   "page": 1,
   "limit": 10,
-  "totalRecords": 1
+  "items": []
 }
 ```

@@ -2,7 +2,7 @@
 id: "get-api-agency-v1-budgetory-resource-obligation"
 title: "GET /api/agency/v1/budgetory-resource-obligation"
 sidebar_position: 4
-description: "Retrieve Agency Budgetory Resource obligation amount."
+description: "Retrieve Agency Budgetor Resource obligation amount by organization key."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../agency-apis-overview.mdx)
@@ -11,40 +11,32 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../agency-apis
 
 Returns Get Agency Budgetory Resource obligation amount.
 
-| Property | Value |
-| :--- | :--- |
-| **Method** | `GET` |
-| **Path** | `/api/agency/v1/budgetory-resource-obligation` |
-| **Authentication** | Required |
-| **Controller** | `Agency APIs` |
+### Authentication
+`Bearer Token` (Required)
 
 ### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `org_key` | `query` | `integer(int64)` | Yes | Agency org_key |
+| `org_key` | query | integer (int64) | Yes | Agency org_key |
 
 ### Response
 
 | Status | Description | Schema |
 | :--- | :--- | :--- |
-| `200 OK` | Successful response containing the budgetary resource obligation amount. | `Wrapper` |
+| `200 OK` | Successful retrieval of the budgetary resource obligation amount. | `Wrapper` |
+| `404 Not Found` | No locations found for the given org_key. | `Error` |
+| `500 Internal Server Error` | Internal server error. | `Error` |
 
 ```json
 {
-  "success": true,
-  "status": 200,
-  "message": "Success",
+  "status": "SUCCESS",
+  "code": 200,
+  "message": "Budgetary resource obligation retrieved successfully",
   "data": {
     "org_key": 12345,
-    "obligation_amount": 1500000.00
+    "obligation_amount": 1500000.00,
+    "fiscal_year": 2026
   }
 }
 ```
-
-### Error Codes
-
-| Status Code | Description |
-| :--- | :--- |
-| `404` | No locations found for the given org_key |
-| `500` | Internal server error |

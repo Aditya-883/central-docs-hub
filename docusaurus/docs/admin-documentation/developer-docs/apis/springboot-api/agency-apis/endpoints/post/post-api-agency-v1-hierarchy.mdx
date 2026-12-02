@@ -2,7 +2,7 @@
 id: "post-api-agency-v1-hierarchy"
 title: "POST /api/agency/v1/hierarchy"
 sidebar_position: 5
-description: "Retrieve agency hierarchy details with ancestors and immediate children via POST."
+description: "Create or retrieve agency hierarchy with ancestors and immediate children via GovCon360 Agency APIs."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../agency-apis-overview.mdx)
@@ -11,51 +11,55 @@ Back to [Method Overview](./post-overview.mdx) | [API Overview](../../agency-api
 
 ### POST `/api/agency/v1/hierarchy`
 
-Get agency hierarchy with ancestors and immediate children.
-
 Returns agency details along with its ancestors and immediate children for the given agency code.
 
-#### Authentication
-- **Required**: Yes
+| Property | Value |
+| :--- | :--- |
+| **Method** | `POST` |
+| **Path** | `/api/agency/v1/hierarchy` |
+| **Base path** | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+| **Authentication** | Required |
+| **Response Type** | `DataList` |
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `org_key` | query | `integer(int64)` | Yes | Agency org_key |
+| `org_key` | query | integer(int64) | Yes | Agency org_key |
 
-#### Request Body
-*None* (Parameters are passed via query string).
-
-#### Response
-- **Schema**: `DataList`
+#### Request Example
 
 ```json
 {
-  "success": true,
-  "status": 200,
-  "message": "Agency hierarchy retrieved successfully",
-  "data": [
-    {
-      "org_key": 1001,
-      "agency_code": "AGY-01",
-      "agency_name": "Sample Federal Agency",
-      "ancestors": [
-        {
-          "org_key": 1000,
-          "agency_code": "GOV-ROOT",
-          "agency_name": "Department of Government"
-        }
-      ],
-      "children": [
-        {
-          "org_key": 1002,
-          "agency_code": "SUB-01",
-          "agency_name": "Sub-Agency Alpha"
-        }
-      ]
-    }
-  ]
+  "org_key": 10452
+}
+```
+
+#### Response Example
+
+```json
+{
+  "status": "success",
+  "code": 200,
+  "data": {
+    "org_key": 10452,
+    "agency_name": "Department of Defense",
+    "agency_code": "DOD",
+    "ancestors": [
+      {
+        "org_key": 10000,
+        "agency_name": "Federal Government",
+        "agency_code": "FED"
+      }
+    ],
+    "children": [
+      {
+        "org_key": 10453,
+        "agency_name": "Department of the Army",
+        "agency_code": "USA"
+      }
+    ]
+  }
 }
 ```
 

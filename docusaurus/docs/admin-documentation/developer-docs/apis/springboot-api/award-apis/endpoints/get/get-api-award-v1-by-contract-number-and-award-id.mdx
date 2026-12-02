@@ -19,10 +19,6 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-
 
 Fetch full award details for a specific contract number and award id.
 
-#### Authentication
-
-- **Required**: Yes
-
 #### Parameters
 
 | Name | Location | Type | Required | Description |
@@ -32,23 +28,25 @@ Fetch full award details for a specific contract number and award id.
 
 #### Response
 
-- **Schema**: `Wrapper`
+| Status | Type | Description |
+| :--- | :--- | :--- |
+| `200 OK` | `Wrapper` | Successful retrieval of award details. |
 
 ```json
 {
   "status": "success",
   "data": {
-    "awardId": "12345",
-    "contractNumber": "GS-00F-1234A",
-    "title": "IT Professional Services",
-    "agency": "Department of Defense",
-    "amount": 1500000.00,
-    "issueDate": "2023-01-15"
+    "contractNumber": "GS00F000AA",
+    "awardId": "12345678",
+    "vendorName": "ACME Corporation",
+    "totalValue": 1500000.00
   }
 }
 ```
 
 #### Error Codes
 
-- `400`: Missing or invalid PIID
-- `500`: Server error
+| Code | Description |
+| :--- | :--- |
+| `400` | Missing or invalid PIID |
+| `500` | Server error |

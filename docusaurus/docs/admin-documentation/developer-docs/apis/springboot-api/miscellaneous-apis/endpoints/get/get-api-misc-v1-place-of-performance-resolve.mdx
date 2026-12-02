@@ -2,7 +2,7 @@
 id: "get-api-misc-v1-place-of-performance-resolve"
 title: "GET /api/misc/v1/place-of-performance/resolve"
 sidebar_position: 4
-description: "Resolve a free-text place of performance into structured address parts."
+description: "Resolve a free-text place of performance into structured address components."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../miscellaneous-apis-overview.mdx)
@@ -21,14 +21,15 @@ Split a place of performance into structured address parts.
 
 Breaks a free-text place of performance into street address, city, state, zip and country. Nothing is looked up in the database; the model completes a partial address from its own knowledge of US postal geography, so a bare ZIP code will fill in its city and state. A street address is never invented - it stays blank unless the input actually contains one.
 
-State is returned both as the full name (e.g. 'Virginia') and as the two-letter USPS code (e.g. 'VA'), the latter matching what nl_solicitations.pop_state and nl_awards.pop_state_code store. Country is an ISO 3166-1 alpha-3 code (e.g. 'USA'). The result entry is always present; anything the address did not state comes back as an empty string. `status.message` is `NO_MATCH` when nothing could be extracted and `LLM_UNAVAILABLE` when the model is not configured.
+State is returned both as the full name (e.g. 'Virginia') and as the two-letter USPS code (e.g. 'VA'), the latter matching what `nl_solicitations.pop_state` and `nl_awards.pop_state_code` store. Country is an ISO 3166-1 alpha-3 code (e.g. 'USA'). The result entry is always present; anything the address did not state comes back as an empty string. `status.message` is `NO_MATCH` when nothing could be extracted and `LLM_UNAVAILABLE` when the model is not configured.
 
-#### Authentication
-`auth_required`: `true`
+:::note[Authentication]
+This endpoint requires authentication (`auth_required: true`).
+:::
 
-#### Parameters
+#### Query Parameters
 
-| Name | Location | Type | Required | Description |
+| Parameter | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `address` | query | string | Yes | Place of performance as written |
 
@@ -37,7 +38,7 @@ State is returned both as the full name (e.g. 'Virginia') and as the two-letter 
 ```json
 {
   "status": {
-    "success": true,
+    "code": 200,
     "message": "SUCCESS"
   },
   "data": {
@@ -45,7 +46,7 @@ State is returned both as the full name (e.g. 'Virginia') and as the two-letter 
     "city": "Arlington",
     "state": "Virginia",
     "state_code": "VA",
-    "zip_code": "22202",
+    "zip": "22202",
     "country": "USA"
   }
 }
@@ -53,6 +54,4 @@ State is returned both as the full name (e.g. 'Virginia') and as the two-letter 
 
 #### Error Codes
 
-| Code | Description |
-| :--- | :--- |
-| `500` | Internal server error |
+- `500: Internal server error`

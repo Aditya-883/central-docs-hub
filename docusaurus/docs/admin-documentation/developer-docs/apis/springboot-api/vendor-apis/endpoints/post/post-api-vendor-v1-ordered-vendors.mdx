@@ -2,16 +2,10 @@
 id: "post-api-vendor-v1-ordered-vendors"
 title: "POST /api/vendor/v1/ordered-vendors"
 sidebar_position: 6
-description: "Get vendors in the same order as input UEIs."
+description: "Create an ordered list of vendors based on input UEIs for GovCon360."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../vendor-apis-overview.mdx)
-
-| Property | Value |
-| :--- | :--- |
-| Deployed as | GovCon API |
-| Endpoints | 1 |
-| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
@@ -19,18 +13,22 @@ Back to [Method Overview](./post-overview.mdx) | [API Overview](../../vendor-api
 
 Get vendors in the same order as input UEIs. Ignores other filters and returns vendors ordered exactly as the UEIs are provided in the request body.
 
-#### Authentication
-- Authentication is required (`true`).
+| Property | Value |
+| :--- | :--- |
+| **Method** | `POST` |
+| **Path** | `/api/vendor/v1/ordered-vendors` |
+| **Authentication** | Required (`true`) |
+| **Request Schema** | `VendorInput` |
+| **Response Schema** | `DataList` |
 
-#### Parameters
+#### Query Parameters
 
-| Name | Location | Type | Required | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `page` | query | `integer(int32)` | Yes | Page number (0-based) |
-| `limit` | query | `integer(int32)` | Yes | Items per page |
+| Name | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `page` | `integer(int32)` | Yes | Page number (0-based) |
+| `limit` | `integer(int32)` | Yes | Items per page |
 
-#### Request Body Schema
-- Type: `VendorInput`
+#### Request Body (`VendorInput`)
 
 ```json
 {
@@ -41,27 +39,27 @@ Get vendors in the same order as input UEIs. Ignores other filters and returns v
 }
 ```
 
-#### Response Schema
-- Type: `DataList`
+#### Response Example (`DataList`)
 
 ```json
 {
   "content": [
     {
       "uei": "ABC123XYZ789",
-      "vendorName": "Example Vendor Inc."
+      "vendor_name": "Acme Federal Solutions LLC"
     },
     {
       "uei": "DEF456UVW012",
-      "vendorName": "Sample Corp."
+      "vendor_name": "Apex Defense Technologies"
     }
   ],
   "page": 0,
   "limit": 10,
-  "totalElements": 2
+  "total_elements": 2
 }
 ```
 
 #### Error Codes
+
 - `400`: Invalid input parameters
 - `500`: Internal server error

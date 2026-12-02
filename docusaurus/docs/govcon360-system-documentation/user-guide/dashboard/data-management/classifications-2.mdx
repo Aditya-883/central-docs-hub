@@ -7,24 +7,33 @@ description: "Documentation for Classifications (2)."
 
 ![Classifications (2)](/img/public/052-data-sidebar-classifications-screenshot.png)
 
-Review the industry classifications tied to a vendor profile. Access this view from a vendor record by clicking **Classifications** in the left sidebar under **Spending Insights**.
+Review the industry classification codes associated with a vendor profile by selecting **Classifications** from the left-hand data sidebar. This view details the North American Industry Classification System (NAICS) codes tied to the organization's federal contracting history.
 
-## Vendor classification records
+## Industry classifications navigation
 
-The **Classifications** view displays industry codes associated with the selected organization, categorized by **NAICS** and **PSC** tabs. 
+The top tab selection allows you to toggle between classification types:
+
+| Tab | Purpose |
+| --- | --- |
+| **NAICS** | Displays North American Industry Classification System codes and associated award metrics. |
+| **PSC** | Displays Product and Service Codes associated with the vendor. |
+
+## Searching and filtering NAICS codes
+
+You can narrow down the displayed classification codes using the search and filter controls located above the data table:
+
+1. Click **Keyword** or **Filter** to adjust search criteria.
+2. Select an operator from the dropdown menu (such as **Contains**).
+3. Enter your search terms in the **Search by NAICS Code, NAICS Title** field.
+4. Click **Apply** to update the results table.
+
+## Classification data table
+
+The data table lists all matching NAICS classifications tied to the vendor with the following columns:
 
 | Column | Description |
-| :--- | :--- |
-| **NAICS Code** | The numeric industry classification code associated with the vendor's work. |
-| **NAICS Title** | Descriptive title of the NAICS classification code. |
-| **Number of Awards** | Total count of awards tied to the specific classification. |
-| **Total Obligations** | Total obligated funding amount committed under the classification. |
-
-## Filtering classifications
-
-Use the search bar and filter controls above the table to narrow down specific industry codes:
-
-1. Select a matching rule from the dropdown menu (such as **Contains**).
-2. Enter the target code or keywords into the **Search by NAICS Code, NAICS Title** field.
-3. Click **Apply** to execute the search.
-4. Click **Filter** to access advanced criteria options if needed.
+| --- | --- |
+| **NAICS Code** | The numerical industry classification code. |
+| **NAICS Title** | The descriptive title of the NAICS code. |
+| **Number of Awards** | The total count of awards associated with this specific NAICS code. |
+| **Total Obligations** | The cumulative funding obligations tied to the NAICS code. |

@@ -2,7 +2,7 @@
 id: "contract-vehicle-apis-overview"
 title: "Contract Vehicle APIs Overview"
 sidebar_position: 1
-description: "High-level architectural and configuration overview for the Contract Vehicle APIs."
+description: "High-level overview and architecture for Contract Vehicle APIs."
 ---
 
 | Property | Value |
@@ -15,23 +15,25 @@ description: "High-level architectural and configuration overview for the Contra
 
 ```mermaid
 flowchart TD
-    Caller["API Client"] -->|"HTTPS Request"| Gateway["API Gateway / Auth"]
+    Caller["API Client"] -->|"HTTPS Request"| Gateway["API Gateway & Auth"]
     Gateway -->|"Validated Request"| Controller["Contract Vehicle Controller"]
-    Controller -->|"Business Logic"| Service["GovCon Service Layer"]
+    Controller -->|"Business Logic"| Service["Contract Service Layer"]
     Service -->|"Reads / Writes"| DB[("Database")]
     DB --> Service
     Service --> Controller
     Controller --> Gateway
-    Gateway -->|"Response"| Caller
+    Gateway -->|"JSON Response"| Caller
 ```
 
 ## Configuration
 
-- `Authentication`: Required for all requests via API key or bearer token headers.
-- `Base URL`: `https://nl-govcon-agency-api-qa-internal.nlproducts.net`
+- **Base URL**: `https://nl-govcon-agency-api-qa-internal.nlproducts.net`
+- **Authentication**: Required (`auth_required: true`)
+- **Headers**: Standard API authorization and content-type headers required for all requests.
 
 ## Data
 
+### Schemas Referenced
 - `DataList`
 - `IDVGroupInput`
 - `ContractVehicleInput`
@@ -39,5 +41,6 @@ flowchart TD
 
 ## Endpoint Method Overviews
 
+For detailed method-specific documentation, please refer to the following overviews:
 - [GET Overview](./endpoints/get/get-overview.mdx)
 - [POST Overview](./endpoints/post/post-overview.mdx)

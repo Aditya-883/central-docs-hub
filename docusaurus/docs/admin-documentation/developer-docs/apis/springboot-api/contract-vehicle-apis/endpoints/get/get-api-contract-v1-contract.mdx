@@ -15,31 +15,43 @@ Fetch contract vehicle details using the Procurement Instrument Identifier (PIID
 
 | Property | Value |
 | :--- | :--- |
-| **Authentication** | Required (`true`) |
+| **Authentication** | `Required` |
 | **Response Schema** | `DataList` |
 
-#### Query Parameters
+#### Parameters
 
-| Parameter | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `piid` | `string` | Yes | Procurement Instrument Identifier (PIID) |
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `piid` | `query` | `string` | **Yes** | Procurement Instrument Identifier (PIID) |
 
-#### Error Codes
+#### Request Example
 
-- `400`: Invalid PIID
-- `500`: Internal server error
+```http
+GET /api/contract/v1/contract?piid=GS00F000AA HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Accept: application/json
+```
 
-#### Response Example (`200 OK`)
+#### Response Example
 
 ```json
 {
-  "status": "success",
-  "data": {
-    "piid": "GS00F000AA",
-    "contractName": "Enterprise IT Support Services",
-    "agency": "Department of Defense",
-    "effectiveDate": "2023-01-01",
-    "expirationDate": "2028-12-31"
-  }
+  "success": true,
+  "status": 200,
+  "data": [
+    {
+      "piid": "GS00F000AA",
+      "agencyName": "General Services Administration",
+      "contractType": "FSS",
+      "ultimateCompletionDate": "2029-12-31"
+    }
+  ]
 }
 ```
+
+#### Error Codes
+
+| Code | Description |
+| :--- | :--- |
+| `400` | Invalid PIID |
+| `500` | Internal server error |

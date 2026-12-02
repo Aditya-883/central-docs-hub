@@ -2,7 +2,7 @@
 id: "get-api-award-v1-top-awards"
 title: "GET /api/award/v1/top/awards"
 sidebar_position: 3
-description: "Retrieve top awards for a specified recipient by UEI."
+description: "Retrieve top awards for a specified recipient UEI."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
@@ -11,28 +11,30 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../award-apis-
 
 ### GET `/api/award/v1/top/awards`
 
-Get top awards for a specified recipient using their Unique Entity Identifier (UEI).
+Get top awards for a specified recipient using their Unique Entity Identifier (`uei`).
 
 | Property | Value |
 | :--- | :--- |
-| **Authentication** | Required (`Bearer Token`) |
+| **Authentication** | Required (`Bearer` token) |
+| **Base Path** | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 | **Response Schema** | `Wrapper` |
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `uei` | query | `string` | Yes | Recipient Unique Entity Identifier (UEI) |
+| `uei` | query | `string` | Yes | Recipient UEI (Unique Entity Identifier) |
 
-#### Example Request
+#### Request Example
 
 ```http
-GET /api/award/v1/top/awards?uei=ABC123XYZ789 HTTP/1.1
+GET /api/award/v1/top/awards?uei=ABC123XYZ890 HTTP/1.1
 Host: nl-govcon-agency-api-qa-internal.nlproducts.net
-Authorization: Bearer <token>
+Authorization: Bearer <your_access_token>
+Accept: application/json
 ```
 
-#### Example Response
+#### Response Example
 
 ```json
 {
@@ -42,18 +44,27 @@ Authorization: Bearer <token>
   "data": [
     {
       "awardId": "AWARD-2023-001",
-      "title": "Enterprise Cloud Migration",
+      "awardTitle": "Enterprise Cloud Migration",
       "agency": "Department of Defense",
-      "amount": 1500000.00,
-      "awardDate": "2023-05-15"
+      "totalValue": 1250000.00,
+      "awardDate": "2023-06-15"
     },
     {
-      "awardId": "AWARD-2023-002",
-      "title": "Cybersecurity Assessment Support",
+      "awardId": "AWARD-2022-045",
+      "awardTitle": "Cybersecurity Operations Support",
       "agency": "Department of Homeland Security",
-      "amount": 750000.00,
-      "awardDate": "2023-08-20"
+      "totalValue": 850000.00,
+      "awardDate": "2022-11-10"
     }
   ]
 }
 ```
+
+#### Error Codes
+
+| Status Code | Description |
+| :--- | :--- |
+| `400 Bad Request` | Missing or invalid `uei` query parameter. |
+| `401 Unauthorized` | Missing, invalid, or expired authentication token. |
+| `404 Not Found` | No awards found for the specified UEI. |
+| `500 Internal Server Error` | An unexpected error occurred while processing the request. |

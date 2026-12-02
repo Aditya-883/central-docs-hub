@@ -2,25 +2,28 @@
 id: "post-api-contract-v1-contract-awardees"
 title: "POST /api/contract/v1/contract-awardees"
 sidebar_position: 5
-description: "Get the list of contract awardees under a given contract vehicle program."
+description: "Retrieve contract awardees by program acronym using the GovCon API."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../contract-vehicle-apis-overview.mdx)
+
+| Property | Value |
+| :--- | :--- |
+| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+| Endpoints | 1 |
 
 ## Endpoints
 
 ### POST `/api/contract/v1/contract-awardees`
 
-Get contract awardees by program acronym.
+Get the list of contract awardees under a given contract vehicle program.
 
-| Property | Value |
-| :--- | :--- |
-| Authentication | Required |
-| Response Schema | `DataList` |
+#### Authentication
+- **Type:** Bearer Token / API Key (`auth_required: true`)
 
 #### Query Parameters
 
-| Name | Type | Required | Description |
+| Parameter | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
 | `program_acronym` | `string` | Yes | Program acronym to fetch awardees for |
 | `page` | `integer(int32)` | Yes | Page number |
@@ -28,31 +31,29 @@ Get contract awardees by program acronym.
 
 #### Request Example
 
-```json
-{
-  "program_acronym": "OASIS",
-  "page": 1,
-  "limit": 10
-}
+```http
+POST /api/contract/v1/contract-awardees?program_acronym=POLARIS&page=1&limit=10 HTTP/1.1
+Host: nl-govcon-agency-api-qa-internal.nlproducts.net
+Authorization: Bearer <token>
+Content-Type: application/json
 ```
 
 #### Response Example
 
+`200 OK` (`DataList`)
+
 ```json
 {
-  "total": 2,
+  "total_records": 25,
   "page": 1,
   "limit": 10,
-  "items": [
+  "data": [
     {
-      "awardee_name": "Acme Solutions Inc.",
+      "awardee_id": "AWN-98234-XYZ",
+      "company_name": "GovCon Solutions LLC",
+      "program_acronym": "POLARIS",
       "uei": "ABC123XYZ789",
-      "cage_code": "12345"
-    },
-    {
-      "awardee_name": "Federal Tech Partners",
-      "uei": "DEF456UVW012",
-      "cage_code": "67890"
+      "cage_code": "5XYZ1"
     }
   ]
 }
@@ -60,7 +61,7 @@ Get contract awardees by program acronym.
 
 #### Error Codes
 
-| Code | Description |
+| Status Code | Description |
 | :--- | :--- |
 | `400` | Invalid request parameters |
 | `500` | Server error |

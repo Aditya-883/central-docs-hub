@@ -2,7 +2,7 @@
 id: "get-api-master-v1-cage-code"
 title: "GET /api/master/v1/cage-code"
 sidebar_position: 15
-description: "Retrieve cage code master list."
+description: "Retrieve cage code master list from the GovCon API."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis-overview.mdx)
@@ -19,26 +19,34 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../master-apis
 
 Retrieves the list of cage code. Supports optional keyword-based searching using the specified search option (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`). If no keyword is provided, all cage codes are returned.
 
-:::note[Authentication]
-This endpoint requires authentication (`auth_required: true`).
-:::
+#### Authentication
+
+- Required: `true`
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keyword` | query | string | No | Keyword to search for within cage codes. |
-| `search_option` | query | string | No | Search option: `EXACT`, `STARTS_WITH`, `ENDS_WITH`, or `CONTAINS`. |
+| `keyword` | query | string | No | Search keyword for filtering cage codes. |
+| `search_option` | query | string | No | Search strategy (`EXACT`, `STARTS_WITH`, `ENDS_WITH`, `CONTAINS`). |
 
-#### Response Example
+#### Response Schema
+
+- Schema: `Wrapper`
 
 ```json
 {
-  "status": "SUCCESS",
+  "success": true,
+  "status": 200,
+  "message": "Cagewood data retrieved successfully",
   "data": [
     {
       "cageCode": "12345",
-      "entityName": "Acme Corporation"
+      "companyName": "Example Corporation",
+      "address": "123 GovCon Way",
+      "city": "Washington",
+      "state": "DC",
+      "zipCode": "20001"
     }
   ]
 }
@@ -46,6 +54,4 @@ This endpoint requires authentication (`auth_required: true`).
 
 #### Error Codes
 
-| Code | Description |
-| :--- | :--- |
-| `500` | Internal server error |
+- `500`: Internal server error

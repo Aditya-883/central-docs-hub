@@ -2,28 +2,25 @@
 id: "get-analytics-settings-rest-v1-0-fields"
 title: "GET /analytics-settings-rest/v1.0/fields"
 sidebar_position: 12
-description: "Retrieve analytics settings fields via the AnalyticsSettingsRest API."
+description: "Retrieve field summaries using the AnalyticsSettingsRest API."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
 
-| Property | Value |
-| :--- | :--- |
-| Deployed as | Global REST API - OpenAPI |
-| Endpoints | 1 |
-| Base path | `https://platform.nlproducts.net/o` |
-
 ## Endpoints
 
-### GET /analytics-settings-rest/v1.0/fields
+### GET `/analytics-settings-rest/v1.0/fields`
 
 `[FieldSummary] AnalyticsSettingsRest.v1.0.getField`
 
-Retrieves analytics settings fields.
+Retrieves a summary of available analytics fields.
 
-:::note[Authentication]
-This endpoint requires authentication (`auth_required: true`).
-:::
+| Property | Value |
+| :--- | :--- |
+| Authentication | Required (`Bearer` token or configured OAuth2 scope) |
+| Method | `GET` |
+| Path | `/analytics-settings-rest/v1.0/fields` |
+| Response Schema | `AnalyticsSettingsRest.v1.0.FieldSummary` |
 
 #### Parameters
 
@@ -31,12 +28,19 @@ This endpoint requires authentication (`auth_required: true`).
 
 #### Response
 
-**Schema:** `AnalyticsSettingsRest.v1.0.FieldSummary`
-
 ```json
 {
   "fieldId": "string",
   "fieldName": "string",
-  "fieldType": "string"
+  "fieldType": "string",
+  "description": "string"
 }
 ```
+
+#### Error Codes
+
+| Status Code | Description |
+| :--- | :--- |
+| `401 Unauthorized` | Authentication credentials missing or invalid. |
+| `403 Forbidden` | The authenticated user lacks permission to access analytics settings fields. |
+| `404 Not Found` | The requested endpoint or resource could not be found. |

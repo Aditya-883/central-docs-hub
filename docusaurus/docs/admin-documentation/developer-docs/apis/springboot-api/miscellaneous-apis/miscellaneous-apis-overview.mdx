@@ -15,47 +15,47 @@ description: "Overview of the Miscellaneous APIs module for GovCon API."
 
 ```mermaid
 flowchart TD
-    subgraph Client["Client Application"]
-        Caller["API Caller"]
+    subgraph Client["Caller"]
+        RC["Client Application"]
     end
 
-    subgraph Gateway["GovCon API Gateway"]
-        Auth["Authentication & Authorization"]
+    subgraph Gateway["API Gateway"]
+        AUTH["Authentication & Header Validation"]
     end
 
-    subgraph Service["GovCon API (Miscellaneous Module)"]
-        Controller["API Controller"]
+    subgraph Backend["GovCon API Service"]
+        CTRL["Miscellaneous Controller"]
     end
 
-    subgraph DataStore["External Services & Database"]
-        DB[("Database / External Store")]
+    subgraph DataStore["Database / External Source"]
+        DB[(("Database / Cache")))
     end
 
-    Caller -->|HTTPS Request| Auth
-    Auth -->|Valid Token| Controller
-    Controller -->|Queries| DB
-    DB -->|Returns Data| Controller
-    Controller -->|Response| Caller
+    RC -->|"HTTPS Request"| AUTH
+    AUTH -->|"Authenticated Request"| CTRL
+    CTRL -->|"Queries"| DB
+    DB -->|"Returns Data"| CTRL
+    CTRL -->|"HTTP Response"| RC
 ```
 
 ## Configuration
 
-- **Base URL**: `https://nl-govcon-agency-api-qa-internal.nlproducts.net`
-- **Authentication**: Required (`auth_required: true`)
-- **Version**: `1.0`
+- `Base URL`: `https://nl-govcon-agency-api-qa-internal.nlproducts.net`
+- `Authentication Required`: Yes (Bearer Token / API Key)
+- `Headers`: `Authorization`, `Content-Type: application/json`
 
-## Data
+## Data & Schemas
 
-- **Schemas Referenced**:
-  - `SicInput`
-  - `DataList`
-  - `PscInput`
-  - `NaicsInput`
-  - `Wrapper`
+The following schemas are referenced across the miscellaneous endpoints:
+- `SicInput`
+- `DataList`
+- `PscInput`
+- `NaicsInput`
+- `Wrapper`
 
-## Method Overviews
+## Endpoint Overviews
 
-For detailed information on specific endpoint methods, please refer to the following documentation:
+For detailed request and response payloads, refer to the method-specific overviews:
 
 - [GET Overview](./endpoints/get/get-overview.mdx)
 - [POST Overview](./endpoints/post/post-overview.mdx)

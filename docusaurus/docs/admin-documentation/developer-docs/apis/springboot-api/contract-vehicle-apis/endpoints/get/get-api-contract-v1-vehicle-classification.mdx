@@ -2,15 +2,15 @@
 id: "get-api-contract-v1-vehicle-classification"
 title: "GET /api/contract/v1/vehicle/classification"
 sidebar_position: 4
-description: "Retrieve contract vehicle classification data by contract key."
+description: "Retrieve contract vehicle classification details via the GovCon API."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../contract-vehicle-apis-overview.mdx)
 
 | Property | Value |
 | :--- | :--- |
-| Deployed as | `Internal Gateway` |
-| Endpoints | `1` |
+| Deployed as | Internal QA |
+| Endpoints | 1 |
 | Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
@@ -21,11 +21,11 @@ Get contract vehicle classification.
 
 - **Authentication Required:** `true`
 
-#### Query Parameters
+#### Parameters
 
-| Name | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `idv_group` | `string` | **Yes** | Contract key |
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `idv_group` | query | string | true | contract key |
 
 #### Response
 
@@ -34,11 +34,20 @@ Get contract vehicle classification.
 ```json
 {
   "success": true,
-  "status": 200,
-  "message": "Success",
   "data": {
     "classification": "IDIQs",
-    "idv_group": "GS00Q16WD0001"
-  }
+    "idv_group": "GS00F000CA",
+    "description": "Federal Supply Schedule contract classification"
+  },
+  "error": null
 }
 ```
+
+#### Error Codes
+
+| Code | Description |
+| :--- | :--- |
+| `400 Bad Request` | Missing or invalid `idv_group` query parameter. |
+| `401 Unauthorized` | Missing or invalid authentication token. |
+| `404 Not Found` | Contract vehicle classification not found for the given key. |
+| `500 Internal Server Error` | An unexpected error occurred on the server. |

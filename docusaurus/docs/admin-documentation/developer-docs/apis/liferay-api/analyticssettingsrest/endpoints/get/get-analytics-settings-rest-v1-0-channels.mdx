@@ -9,8 +9,8 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticsse
 
 | Property | Value |
 | :--- | :--- |
-| Deployed as | Global REST API - OpenAPI |
-| Endpoints | 1 |
+| Deployed as | `Global REST API - OpenAPI` |
+| Endpoints | `1` |
 | Base path | `https://platform.nlproducts.net/o` |
 
 ## Endpoints
@@ -19,36 +19,30 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticsse
 
 `[Channel] AnalyticsSettingsRest.v1.0.getChannelsPage`
 
-Retrieve a paginated list of analytics channels filtered by optional keywords, page indices, page sizes, and sorting parameters.
-
-#### Authentication
-- **Required**: `true`
-
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `keywords` | `query` | `string` | No | Search keywords to filter channels. |
-| `page` | `query` | `string` | No | Page number for pagination. |
-| `pageSize` | `query` | `string` | No | Number of items per page. |
-| `sort` | `query` | `string` | No | Sorting criteria for the results. |
+| `keywords` | query | `string` | No | Filter channels by keyword. |
+| `page` | query | `string` | No | Page number for pagination. |
+| `pageSize` | query | `string` | No | Number of items per page. |
+| `sort` | query | `string` | No | Sorting criteria for the results. |
 
 #### Response
 
-- **Schema**: `AnalyticsSettingsRest.v1.0.PageChannel`
+**Schema:** `AnalyticsSettingsRest.v1.0.PageChannel`
 
 ```json
 {
+  "page": 1,
+  "pageSize": 20,
+  "totalCount": 1,
   "items": [
     {
       "id": "12345",
-      "name": "Main Website Channel",
-      "type": "web",
-      "dateCreated": "2024-01-01T00:00:00Z"
+      "name": "Default Channel",
+      "type": "analytics"
     }
-  ],
-  "page": 1,
-  "pageSize": 20,
-  "totalCount": 1
+  ]
 }
 ```

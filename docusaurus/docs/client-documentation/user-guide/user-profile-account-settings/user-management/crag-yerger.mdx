@@ -2,46 +2,41 @@
 id: "crag-yerger"
 title: "Crag Yerger"
 sidebar_position: 4
-description: "View and manage individual user account details, seat assignments, and administrative access."
+description: "View and manage individual user profile details, account status, seat assignments, and administrative access."
 ---
-
-View and manage an individual user's account details, seat assignment, and administrative permissions. You can reach this page from the **User Management** section of your [Administration](./404-error.mdx) settings.
 
 ![Crag Yerger](/img/client/008-users-tab-crag-yerger-screenshot.png)
 
-## User profile and account details
+Review and manage specific user accounts, permissions, and billing allocations from the user profile management page. Access this view by navigating to **User Management** and selecting a user record.
 
-The top profile header displays the user's name, email address, status badge (**Active**), and role (**GOVCON360 User**). Click **Go Back** to return to the user list or **Edit name** to update the user's display name.
+## Account details
 
-The **Account details** panel provides the following information:
+The main profile section summarizes user identification, role assignments, authentication methods, and activity timestamps.
 
 | Field | Description |
 | :--- | :--- |
-| **First name** | The user's given name. |
-| **Last name** | The user's family name. |
-| **Email** | The user's login email address (set at invite, non-editable). |
-| **Role** | The assigned security role within the portal. |
-| **Sign-in method** | The authentication protocol used (e.g., GOVCON360 SSO (OIDC)). |
-| **Two-factor authentication** | Current 2FA status for the account. |
-| **Added** | The date the user account was created. |
-| **Invited by** | The administrator who sent the initial invitation. |
-| **Last sign-in** | Timestamp of the user's most recent login session. |
+| **First name** / **Last name** | The user's given and family names. Click **Edit name** to modify. |
+| **Email** | The user's login email address (set at invite, not editable). |
+| **Role** | The assigned system role (e.g., **GOVCON360 User**). |
+| **Sign-in method** | Authentication protocol used (e.g., **GOVCON360 SSO (OIDC)**). |
+| **Two-factor authentication** | Status of multi-factor authentication for the user. |
+| **Added** | Date the user account was created. |
+| **Invited by** | The administrator who sent the initial user invitation. |
+| **Last sign-in** | Timestamp of the user's most recent platform session. |
 
 ## Seat and billing
 
-The **Seat and billing** card shows subscription details associated with the user's seat allocation:
+Displays organization subscription allocation and billing metrics associated with the user account.
 
-| Element | Description |
-| :--- | :--- |
-| **Plan** | The organization's subscription plan name. |
-| **Committed seats** | Total number of committed seats on the subscription contract. |
-| **Seats used** | Current ratio of active seats in use. |
-| **Contract term** | The active start and end dates for the billing agreement. |
-| **Billing** | Invoicing frequency (e.g., Quarterly invoice). |
+- **Committed Seat Usage:** Indicates whether the user currently occupies a committed seat.
+- **Plan:** Current subscription tier and organization name.
+- **Committed seats & Seats used:** Total purchased seats versus currently active seats.
+- **Contract term & Billing:** Active contract dates and invoicing frequency (e.g., **Quarterly invoice**).
 
-## Admin access and deactivation
+## Admin access and user lifecycle
 
-Administrators can manage user privileges and lifecycle states using the lower control panels:
+Administrators can modify account status and privilege levels using the management action buttons:
 
-- **Admin access**: Displays status information indicating whether the user possesses administrative privileges. Click **Grant admin access** if available to elevate user permissions.
-- **Deactivate user**: Clicking **Deactivate user** revokes system access immediately. Data is retained for future reactivation, and committed seats are released right away to halt associated billing.
+- **Edit name:** Update the user's display name.
+- **Deactivate user:** Revokes platform access immediately. Data is retained for potential reactivation, and the committed seat is freed right away to stop associated billing.
+- **Grant admin access:** Elevates user permissions to administrative status for managing organization users and billing.

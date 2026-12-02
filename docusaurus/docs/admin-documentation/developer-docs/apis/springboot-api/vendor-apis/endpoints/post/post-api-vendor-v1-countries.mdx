@@ -20,13 +20,31 @@ Fetch a list of unique countries where vendors are located.
 
 #### Query Parameters
 
-| Name | Location | Type | Required | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `page` | `query` | `integer(int32)` | Yes | Page number |
-| `limit` | `query` | `integer(int32)` | Yes | Items per page |
+| Name | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `page` | `integer(int32)` | Yes | Page number |
+| `limit` | `integer(int32)` | Yes | Items per page |
+
+#### Response Example
+
+```json
+{
+  "success": true,
+  "data": [
+    "United States",
+    "Canada",
+    "United Kingdom"
+  ],
+  "pagination": {
+    "page": 1,
+    "limit": 10,
+    "total": 3
+  }
+}
+```
 
 #### Error Codes
 
-| Status Code | Description |
+| Code | Description |
 | :--- | :--- |
 | `500` | Internal server error |

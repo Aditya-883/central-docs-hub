@@ -2,7 +2,7 @@
 id: "get-api-vendor-v1-last-fy-obligation"
 title: "GET /api/vendor/v1/last-fy-obligation"
 sidebar_position: 4
-description: "Retrieve the last fiscal year obligation details for a vendor."
+description: "Retrieve obligation data for the vendor's last fiscal year."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../vendor-apis-overview.mdx)
@@ -17,22 +17,22 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../vendor-apis
 
 ### GET `/api/vendor/v1/last-fy-obligation`
 
-Get vendor last fy obligation
+Get vendor last fy obligation.
 
-**Authentication:** Required (`Bearer` token)
+**Authentication:** Required (Bearer Token / API Key)
 
 #### Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `uei` | query | string | Yes | Unique Entity Identifier (UEI) of the vendor. |
+| `uei` | query | `string` | **Yes** | Unique Entity Identifier (UEI) for the vendor. |
 
 #### Request Example
 
 ```http
-GET /api/vendor/v1/last-fy-obligation?uei=ABC123XYZ890 HTTP/1.1
+GET /api/vendor/v1/last-fy-obligation?uei=ABC123XYZ789 HTTP/1.1
 Host: nl-govcon-agency-api-qa-internal.nlproducts.net
-Authorization: Bearer <token>
+Authorization: Bearer <your_token>
 ```
 
 #### Response Example
@@ -42,7 +42,7 @@ Authorization: Bearer <token>
   "status": "success",
   "code": 200,
   "data": {
-    "uei": "ABC123XYZ890",
+    "uei": "ABC123XYZ789",
     "fiscalYear": 2023,
     "totalObligation": 1250000.00,
     "currency": "USD"
@@ -55,6 +55,6 @@ Authorization: Bearer <token>
 | Status Code | Description |
 | :--- | :--- |
 | `400 Bad Request` | Missing or invalid `uei` query parameter. |
-| `401 Unauthorized` | Missing or invalid authentication token. |
-| `404 Not Found` | Vendor not found for the provided UEI. |
+| `401 Unauthorized` | Missing or invalid authentication credentials. |
+| `404 Not Found` | Vendor data for the specified UEI was not found. |
 | `500 Internal Server Error` | An unexpected error occurred on the server. |

@@ -2,16 +2,10 @@
 id: "post-api-award-v1-state-summary"
 title: "POST /api/award/v1/state-summary"
 sidebar_position: 4
-description: "Retrieve state summary metrics for a recipient UEI."
+description: "Retrieve state summary metrics for a specified recipient UEI."
 ---
 
 Back to [Method Overview](./post-overview.mdx) | [API Overview](../../award-apis-overview.mdx)
-
-| Property | Value |
-| :--- | :--- |
-| Deployed as | GovCon API |
-| Endpoints | 1 |
-| Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Endpoints
 
@@ -19,42 +13,48 @@ Back to [Method Overview](./post-overview.mdx) | [API Overview](../../award-apis
 
 Get state summary for a recipient UEI (awards)
 
-- **Authentication:** Required (`Bearer` token)
-- **Controller/Tag:** `Award APIs`
+| Property | Value |
+| :--- | :--- |
+| **Method** | `POST` |
+| **Path** | `/api/award/v1/state-summary` |
+| **Base path** | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
+| **Authentication** | Required (`true`) |
+| **Controller** | `Award APIs` |
 
-#### Parameters
+#### Query Parameters
 
 | Name | Location | Type | Required | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `uei` | query | `string` | Yes | Recipient UEI |
-| `page` | query | `integer(int32)` | No | - |
-| `limit` | query | `integer(int32)` | No | - |
+| `uei` | query | `string` | **Yes** | Recipient UEI |
+| `page` | query | `integer(int32)` | No | Page number for pagination |
+| `limit` | query | `integer(int32)` | No | Maximum number of results per page |
 
-#### Request Body
+#### Request Body Schema
 
-- **Schema:** `State`
+`State`
 
 ```json
 {
-  "state": "VA",
-  "fiscalYear": 2024
+  "stateCode": "string",
+  "fiscalYear": "string",
+  "totalAmount": 0.00
 }
 ```
 
-#### Response
+#### Response Schema
 
-- **Schema:** `DataList`
+`DataList`
 
 ```json
 {
-  "total": 1,
+  "totalCount": 0,
   "page": 1,
   "limit": 10,
   "data": [
     {
-      "state": "VA",
-      "totalAwards": 45,
-      "totalObligationAmount": 1250000.00
+      "stateCode": "string",
+      "totalAwards": 0,
+      "totalObligatedAmount": 0.00
     }
   ]
 }

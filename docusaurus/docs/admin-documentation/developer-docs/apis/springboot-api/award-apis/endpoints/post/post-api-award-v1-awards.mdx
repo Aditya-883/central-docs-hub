@@ -23,35 +23,34 @@ Search awards using filters like NAICS, PSC, agency, etc.
 
 #### Query Parameters
 
-| Parameter | Type | Required | Description |
-| :--- | :--- | :--- | :--- |
-| `page` | `integer(int32)` | Yes | Page number |
-| `limit` | `integer(int32)` | Yes | Items per page |
+| Name | Location | Type | Required | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `page` | `query` | `integer(int32)` | Yes | Page number |
+| `limit` | `query` | `integer(int32)` | Yes | Items per page |
 
 #### Request Body (`AwardInput`)
 
 ```json
 {
-  "naics_code": "541512",
-  "psc_code": "R425",
+  "naicsCode": "541512",
+  "pscCode": "R425",
   "agency": "Department of Defense"
 }
 ```
 
-#### Response Example (`DataList`)
+#### Response (`DataList`)
 
 ```json
 {
   "total": 1,
   "page": 1,
   "limit": 10,
-  "items": [
+  "data": [
     {
-      "award_id": "AWARD-12345",
+      "awardId": "AWARD-12345",
       "agency": "Department of Defense",
-      "naics_code": "541512",
-      "psc_code": "R425",
-      "amount": 1500000.00
+      "naicsCode": "541512",
+      "pscCode": "R425"
     }
   ]
 }

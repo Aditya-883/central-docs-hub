@@ -2,51 +2,40 @@
 id: "award-apis-overview"
 title: "Award APIs Overview"
 sidebar_position: 1
-description: "High-level overview of the GovCon360 Award APIs module architecture, configuration, and data structures."
+description: "High-level architectural and configuration overview for the GovCon Award APIs."
 ---
 
 | Property | Value |
 | :--- | :--- |
-| Deployed as | `GovCon API` |
-| Endpoints | `25` |
+| Deployed as | GovCon API |
+| Endpoints | 25 |
 | Base path | `https://nl-govcon-agency-api-qa-internal.nlproducts.net` |
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    subgraph Client["API Caller"]
-        C["Client Application"]
+    Caller["API Client / Consumer"] -->|"HTTPS Request"| Gateway["GovCon API Gateway (Auth & Routing)"]
+    subgraph "GovCon API Service"
+        Gateway --> Controller["Award Controller"]
+        Controller --> Service["Award Service Layer"]
     end
-
-    subgraph Gateway["GovCon Gateway"]
-        G["API Gateway & Auth"]
-    end
-
-    subgraph Service["GovCon API Service"]
-        S["Award Controller (Python / Spring)"]
-    end
-
-    subgraph Storage["Data Tier"]
-        DB[("GovCon Database")]
-    end
-
-    C -->|"HTTP Request (Bearer Token)"| G
-    G -->|"Authenticates & Routes"| S
-    S -->|"Queries"| DB
-    DB -->|"Returns Data"| S
-    S -->|"HTTP Response"| C
+    Service --> Database[(("Database / Data Store"))]
+    Database --> Service
+    Service --> Controller
+    Controller --> Gateway
+    Gateway -->|"JSON Response"| Caller
 ```
 
 ## Configuration
 
-- **Authentication**: Requires a valid Bearer token for all requests (`auth_required: true`).
+- **Authentication**: Required (`auth_required: true`). Requests must include valid authorization headers.
 - **Base URL**: `https://nl-govcon-agency-api-qa-internal.nlproducts.net`
-- **Headers**: Standard `Authorization: Bearer <token>` and `Content-Type: application/json` required.
+- **Version**: `1.0`
 
 ## Data
 
-The Award APIs module references the following schemas and data structures:
+The Award API module references the following schemas:
 
 - `SubAwardInput`
 - `DataList`
@@ -58,9 +47,9 @@ The Award APIs module references the following schemas and data structures:
 - `AgencyCode`
 - `Wrapper`
 
-## Endpoint Method Overviews
+## Method Overviews
 
-For detailed information on individual endpoints, consult the method-specific overviews:
+For detailed information on specific methods and endpoints, refer to the following method overviews:
 
 - [GET Overview](./endpoints/get/get-overview.mdx)
 - [POST Overview](./endpoints/post/post-overview.mdx)

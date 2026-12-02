@@ -2,7 +2,7 @@
 id: "get-analytics-settings-rest-v1-0-contacts-user-groups"
 title: "GET /analytics-settings-rest/v1.0/contacts/user-groups"
 sidebar_position: 7
-description: "Retrieve a paginated list of contact user groups via the AnalyticsSettingsRest API."
+description: "Retrieve a paginated list of contact user groups via GET /analytics-settings-rest/v1.0/contacts/user-groups."
 ---
 
 Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticssettingsrest-overview.mdx)
@@ -11,24 +11,24 @@ Back to [Method Overview](./get-overview.mdx) | [API Overview](../../analyticsse
 
 ### GET `/analytics-settings-rest/v1.0/contacts/user-groups`
 
-Retrieves a paginated list of contact user groups based on optional search keywords, sorting parameters, and pagination criteria.
+Retrieve a paginated list of contact user groups based on optional search keywords, pagination, and sorting parameters.
 
-:::note[Authentication]
-This endpoint requires authentication (`auth_required: true`).
-:::
+| Property | Value |
+| :--- | :--- |
+| **Authentication** | Required (`OAuth2` / Bearer token) |
+| **Base Path** | `https://platform.nlproducts.net/o` |
+| **Response Schema** | `AnalyticsSettingsRest.v1.0.PageContactUserGroup` |
 
-#### Parameters
+#### Query Parameters
 
-| Name | Location | Type | Required | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `keywords` | query | `string` | No | Search keywords to filter user groups. |
-| `page` | query | `string` | No | Page number for pagination. |
-| `pageSize` | query | `string` | No | Number of items per page. |
-| `sort` | query | `string` | No | Sorting criteria for the results. |
+| Name | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `keywords` | `string` | No | Search keywords to filter user groups. |
+| `page` | `string` | No | Page number for pagination. |
+| `pageSize` | `string` | No | Number of items per page. |
+| `sort` | `string` | No | Sorting criteria for the results. |
 
-#### Response
-
-- **Schema:** `AnalyticsSettingsRest.v1.0.PageContactUserGroup`
+#### Response Example
 
 ```json
 {
@@ -38,9 +38,17 @@ This endpoint requires authentication (`auth_required: true`).
   "items": [
     {
       "id": "ug-1001",
-      "name": "Enterprise Analysts",
-      "description": "User group for enterprise analytics consumers."
+      "name": "Global Analytics Users",
+      "description": "User group with read access to global analytics dashboards."
     }
   ]
 }
 ```
+
+#### Error Codes
+
+| Status Code | Description |
+| :--- | :--- |
+| `401 Unauthorized` | Missing or invalid authentication token. |
+| `403 Forbidden` | Insufficient permissions to access contact user groups. |
+| `500 Internal Server Error` | An unexpected error occurred while processing the request. |
