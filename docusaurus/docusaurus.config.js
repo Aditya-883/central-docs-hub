@@ -33,17 +33,18 @@ if (!PORTAL) {
 const IN_ACTIONS = process.env.GITHUB_ACTIONS === 'true';
 
 /**
- * baseUrl resolution (GitHub Pages subpath hosting: /<repo>/user|client|admin/):
- * - Override anytime with DOCS_BASE_URL (e.g. "/user/" or "/").
- * - In GitHub Actions without DOCS_BASE_URL: "/<repo-name>/<portal>/".
- * - Locally without env vars: "/".
+ * GitHub Pages hosting:
+ *   https://harshh122.github.io/central-docs-hub/user | client | admin
+ * Same result in CI and locally. Overrides:
+ *   DOCS_SITE_URL  (custom domain)   DOCS_BASE_URL  (e.g. "/" for a local root preview)
  */
-const githubRepoName = process.env.GITHUB_REPOSITORY
+const GH_OWNER = process.env.GITHUB_REPOSITORY_OWNER || 'harshh122';
+const GH_REPO = process.env.GITHUB_REPOSITORY
   ? process.env.GITHUB_REPOSITORY.split('/')[1]
-  : null;
-const baseUrl =
-  process.env.DOCS_BASE_URL ||
-  (githubRepoName ? `/${githubRepoName}/${PORTAL}/` : '/');
+  : 'central-docs-hub';
+
+const baseUrl = process.env.DOCS_BASE_URL || `/${GH_REPO}/${PORTAL}/`;
+const siteUrl = process.env.DOCS_SITE_URL || `https://${GH_OWNER}.github.io`;
 
 /** Safe optional-package check (prevents crashes if a package isn't installed). */
 function canResolve(id) {
@@ -213,7 +214,6 @@ const PORTAL_CONFIGS = {
   user: {
     title: 'GovCon360 Docs',
     tagline: 'GovCon360 Public Portal User Guides',
-    url: 'https://docs.govcon360.com',
     docsPath: PUBLIC_DOCS_PATH,
     navbarTitle: 'GovCon360 Docs',
     navbarItems: discoverNavbarItems(PUBLIC_DOCS_PATH, 7),
@@ -228,7 +228,6 @@ const PORTAL_CONFIGS = {
   client: {
     title: 'GovCon360 Client Portal Docs',
     tagline: 'Client Portal User Guides and Workflows',
-    url: 'https://client-docs.govcon360.com',
     docsPath: CLIENT_DOCS_PATH,
     navbarTitle: 'GovCon360 Client Docs',
     navbarItems: discoverNavbarItems(CLIENT_DOCS_PATH, 6),
@@ -243,7 +242,6 @@ const PORTAL_CONFIGS = {
   admin: {
     title: 'GovCon360 Admin & Developer Docs',
     tagline: 'Internal Admin Guide, APIs, and System Architecture',
-    url: 'https://admin-docs.govcon360.com',
     docsPath: ADMIN_DOCS_PATH,
     navbarTitle: 'GovCon360 Admin Docs',
     navbarItems: nonNull([
@@ -271,18 +269,6 @@ const PORTAL_CONFIGS = {
 const active = PORTAL_CONFIGS[PORTAL];
 
 /**
- * Site URL:
- * - DOCS_SITE_URL wins (use it for a custom domain).
- * - In GitHub Actions: https://<repo-owner>.github.io
- * - Otherwise: the portal's own production URL.
- */
-const siteUrl =
-  process.env.DOCS_SITE_URL ||
-  (IN_ACTIONS && process.env.GITHUB_REPOSITORY_OWNER
-    ? `https://${process.env.GITHUB_REPOSITORY_OWNER}.github.io`
-    : active.url);
-
-/**
  * If the docs folder doesn't exist, point Docusaurus at a tiny placeholder
  * so startup never crashes. Set DOCS_STRICT=true to fail instead (recommended
  * for CI once the demo is stable). Add `.fallback-docs/` to .gitignore.
@@ -292,7 +278,9 @@ function resolveDocsPathSafely(docsPath) {
   if (fs.existsSync(abs) && fs.statSync(abs).isDirectory()) return docsPath;
 
   if (process.env.DOCS_STRICT === 'true') {
-    throw new Error(`[docs] Docs folder "${docsPath}" not found for portal "${PORTAL}" (DOCS_STRICT=true).`);
+    throw new Error(
+      `[docs] Docs folder "${docsPath}" not found for portal "${PORTAL}" (DOCS_STRICT=true).`
+    );
   }
 
   const fallbackRel = path.join('.fallback-docs', PORTAL);
@@ -326,8 +314,8 @@ const config = {
   url: siteUrl,
   baseUrl,
 
-  organizationName: 'nirvanalogic',
-  projectName: `govcon360-docs-${PORTAL}`,
+  organizationName: GH_OWNER,
+  projectName: GH_REPO,
 
   onBrokenLinks: 'warn',
   onBrokenAnchors: 'warn',
