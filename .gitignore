@@ -17,7 +17,5 @@ compile_mdx.log
 
 docusaurus/docs 
 docusaurus/static
-frontend
-backend
 .sync-manifest.json
 docusaurus/build-all
