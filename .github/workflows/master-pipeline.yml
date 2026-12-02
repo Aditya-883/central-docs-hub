@@ -1,4 +1,5 @@
 name: Master Docs Pipeline (All-in-One)
+
 on:
   # schedule:
   #   - cron: '30 18 * * *' # Roz 12:00 AM IST (1 hafte manual testing ke baad uncomment karein)
@@ -26,11 +27,14 @@ on:
         description: 'Mock mode (Gemini API call nahi hogi, commit/deploy skip hoga)'
         type: boolean
         default: false
+
 concurrency:
   group: master-docs-pipeline
   cancel-in-progress: false
+
 permissions:
   contents: read
+
 jobs:
   # ====================================================================
   # STAGE 1: SINGLE VPN JOB
@@ -85,6 +89,7 @@ jobs:
           repository: Shruti1235/USER_GUIDE
           token: ${{ secrets.FRONTEND_REPO_PAT }}
           path: frontend-repo
+
       - name: Cache Frontend node_modules
         if: steps.tasks.outputs.run_fe == 'true'
         id: cache-fe-deps
@@ -92,12 +97,14 @@ jobs:
         with:
           path: frontend-repo/node_modules
           key: ${{ runner.os }}-p1-node-modules-${{ hashFiles('frontend-repo/package-lock.json') }}
+
       - name: Install Frontend Dependencies (Cache Miss Only)
         if: steps.tasks.outputs.run_fe == 'true' && steps.cache-fe-deps.outputs.cache-hit != 'true'
         working-directory: ./frontend-repo
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
         run: npm ci --prefer-offline --no-audit --no-fund
+
       - name: Pull Playwright Docker Image (Before VPN)
         if: steps.tasks.outputs.run_fe == 'true'
         run: docker pull mcr.microsoft.com/playwright:v1.65.1-noble
@@ -110,6 +117,7 @@ jobs:
           repository: harshh122/backend-docs-parser
           token: ${{ secrets.BACKEND_REPO_PAT }}
           path: backend-repo
+
       - name: Setup Java 21 for Backend Analyzers
         if: steps.tasks.outputs.run_be == 'true'
         uses: actions/setup-java@v4
@@ -121,18 +129,22 @@ jobs:
             backend-repo/liferay-api-analyzer/pom.xml
             backend-repo/api-documentation-generator/pom.xml
             backend-repo/source-code-analyzer/pom.xml
+
       - name: Build liferay-api-analyzer
         if: steps.tasks.outputs.run_lr == 'true'
         working-directory: ./backend-repo/liferay-api-analyzer
         run: mvn -B package -DskipTests -Daether.connector.http.retryHandler.count=5
+
       - name: Build api-documentation-generator (Spring Boot)
         if: steps.tasks.outputs.run_sb == 'true'
         working-directory: ./backend-repo/api-documentation-generator
         run: mvn -B package -DskipTests -Daether.connector.http.retryHandler.count=5
+
       - name: Build source-code-analyzer (Technical)
         if: steps.tasks.outputs.run_tc == 'true'
         working-directory: ./backend-repo/source-code-analyzer
         run: mvn -B package -DskipTests -Daether.connector.http.retryHandler.count=5
+
       - name: Try Azure Clone (Before VPN)
         if: steps.tasks.outputs.run_tc == 'true' && vars.AZURE_NEEDS_VPN != 'true'
         continue-on-error: true
@@ -205,9 +217,6 @@ jobs:
           done
 
       # ================= PUBLIC PORTAL: diagnose + route + pin (runs AFTER VPN) =================
-      # Root cause being handled: www.* DNS returns private 10.20.x.x IPs (rotating),
-      # and the VPN pushes no route to them. This step finds out whether the VPN
-      # server can carry that traffic, and if so routes + pins one working IP.
       - name: Public Portal Network Diagnosis & Route Fix
         id: public_net
         if: steps.tasks.outputs.run_fe == 'true'
@@ -559,6 +568,7 @@ jobs:
           retention-days: 1
           overwrite: true
           if-no-files-found: ignore
+
       - name: Upload Liferay Artifact
         if: ${{ !cancelled() && steps.tasks.outputs.run_lr == 'true' }}
         uses: actions/upload-artifact@v4
@@ -568,6 +578,7 @@ jobs:
           retention-days: 1
           overwrite: true
           if-no-files-found: ignore
+
       - name: Upload Spring Boot Artifact
         if: ${{ !cancelled() && steps.tasks.outputs.run_sb == 'true' }}
         uses: actions/upload-artifact@v4
@@ -577,6 +588,7 @@ jobs:
           retention-days: 1
           overwrite: true
           if-no-files-found: ignore
+
       - name: Upload Technical Artifact
         if: ${{ !cancelled() && steps.tasks.outputs.run_tc == 'true' }}
         uses: actions/upload-artifact@v4
@@ -607,19 +619,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+
       - name: Warn on partial extraction
         if: contains(needs.*.result, 'failure')
         run: echo "::warning::Kuch extraction jobs fail hue. Sirf successful jobs ka data sync hoga (partial update)."
+
       - name: Download All Frontend & Backend Artifacts
         uses: actions/download-artifact@v4
         with:
           path: incoming
+
       - name: Normalize JSON & Single Atomic Commit
         id: dedup
         run: |
           mkdir -p frontend backend/api/springboot backend/api/liferay backend/client-api backend/technical
           FE_JSON_CHANGED=0
           JQ_NORM='if type == "object" then del(.generatedAt, .timestamp, .runId, .crawledAt) else . end'
+
           # 1. Frontend JSONs & Screenshots
           for dir in incoming/frontend-*; do
             [ -d "$dir" ] || continue
@@ -636,6 +652,7 @@ jobs:
                 FE_JSON_CHANGED=1
               fi
             done < <(find "$dir" -type f -name "*.json")
+
             while IFS= read -r file; do
               rel="${file#$dir/}"
               dest="frontend/$rel"
@@ -645,6 +662,7 @@ jobs:
               fi
             done < <(find "$dir" -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.webp" \))
           done
+
           # 2. Backend JSONs
           sync_be() {
             local src="$1" dest="$2"
@@ -662,6 +680,7 @@ jobs:
           sync_be "incoming/backend-liferay-${{ github.run_id }}/liferay-client.json" "backend/client-api/liferay-client.json"
           sync_be "incoming/backend-technical-${{ github.run_id }}/technical.json" "backend/technical/technical.json"
           rm -f /tmp/norm.json
+
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add frontend backend
@@ -696,30 +715,34 @@ jobs:
        inputs.start_from == 'generate' ||
        inputs.force_ai == true)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 360
     outputs:
       mdx_changed: ${{ steps.check_mdx.outputs.changed }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.sync-json-data.outputs.sha || github.sha }}
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: 'pip'
           cache-dependency-path: 'requirements.txt'
+
       - name: Install Tesseract & Python Deps
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends tesseract-ocr
           pip install -r requirements.txt
+
       - name: Offline Self-Test
         if: inputs.mock_ai != true
         run: |
-          python3 scripts/compile_mdx.py \
+          python3 -u scripts/compile_mdx.py \
             --project-dir . --mock --limit 1 \
             --docs-root /tmp/test-docs --static-root /tmp/test-static \
             --manifest /tmp/test-manifest.json
+
       - name: Compile JSON to MDX (Parallel AI Calls)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -730,8 +753,9 @@ jobs:
           EXTRA_FLAGS=""
           if [ "$FORCE_AI" = "true" ]; then EXTRA_FLAGS="$EXTRA_FLAGS --force"; fi
           if [ "$MOCK_AI" = "true" ]; then EXTRA_FLAGS="$EXTRA_FLAGS --mock"; fi
+
           set +e
-          python3 scripts/compile_mdx.py \
+          python3 -u scripts/compile_mdx.py \
             --project-dir . \
             --docs-root ./docusaurus/docs \
             --static-root ./docusaurus/static \
@@ -740,12 +764,14 @@ jobs:
             $EXTRA_FLAGS
           EXIT_CODE=$?
           set -e
+
           if [ "$EXIT_CODE" -eq 1 ]; then
             echo "::warning::Partial MDX compilation (exit code 1). Kuch files skip hui hain, logs check karein."
           elif [ "$EXIT_CODE" -gt 1 ]; then
             echo "::error::Fatal compiler error ($EXIT_CODE)."
             exit "$EXIT_CODE"
           fi
+
       - name: Check If MDX Changed
         id: check_mdx
         run: |
@@ -761,6 +787,7 @@ jobs:
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
           fi
+
       - name: Upload Generated MDX Artifact
         if: steps.check_mdx.outputs.changed == 'true'
         uses: actions/upload-artifact@v4
@@ -795,17 +822,20 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.sync-json-data.outputs.sha || github.sha }}
+
       - name: Overlay Generated MDX Artifact
         if: needs.p3-generate-mdx.outputs.mdx_changed == 'true'
         uses: actions/download-artifact@v4
         with:
           name: generated-mdx-${{ github.run_id }}
           path: .
+
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: 'npm'
           cache-dependency-path: docusaurus/package-lock.json
+
       - name: Build & Validate ${{ matrix.portal }} Portal
         working-directory: ./docusaurus
         env:
@@ -813,6 +843,7 @@ jobs:
         run: |
           npm ci --prefer-offline
           npx docusaurus build --out-dir build-${{ matrix.portal }}
+
       - uses: actions/upload-artifact@v4
         with:
           name: build-${{ matrix.portal }}-${{ github.run_id }}
@@ -820,6 +851,7 @@ jobs:
           retention-days: 1
           overwrite: true
           include-hidden-files: true
+
   p4-commit-mdx:
     needs: [p3-generate-mdx, p4-build-portals]
     if: >-
@@ -835,11 +867,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+
       - name: Download Validated MDX Artifact
         uses: actions/download-artifact@v4
         with:
           name: generated-mdx-${{ github.run_id }}
           path: .
+
       - name: Commit & Push Validated MDX
         run: |
           git config user.name "github-actions[bot]"
@@ -850,6 +884,7 @@ jobs:
             git pull --rebase origin main
             git push
           fi
+
   p4-package-pages:
     needs: [p4-build-portals]
     if: >-
@@ -868,6 +903,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./build-all
+
   p4-deploy:
     needs: [p4-package-pages, p4-commit-mdx]
     if: >-
