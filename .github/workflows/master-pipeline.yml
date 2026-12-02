@@ -436,6 +436,8 @@ jobs:
           fi
 
           # ---------- Technical / Azure (host, :8080) ----------
+          # Analyzer now writes 4 split JSON files to ./output (split-json enabled);
+          # the HTTP response body is discarded.
           if [ "$RUN_TC" = "true" ]; then
             (
               (
@@ -448,6 +450,9 @@ jobs:
                     || { echo "Azure clone failed even inside VPN"; exit 1; }
                 fi
                 JAR_FILE=$(find target -maxdepth 1 -name "*.jar" ! -name "*original*" | head -n 1)
+                # Remove stale split files so only fresh output is uploaded
+                mkdir -p output
+                rm -rf output/*.json
                 java -jar "$JAR_FILE" > /tmp/app-technical.log 2>&1 &
                 pid=$!
                 for i in $(seq 1 30); do
@@ -457,9 +462,20 @@ jobs:
                 done
                 curl -sS -f --max-time 180 -X POST "http://localhost:8080/api/analyzer/scan" \
                   -H "Content-Type: application/json" -d '{"repositoryPath": "/tmp/azure-source-code/"}' \
-                  -o technical.json || { cat /tmp/app-technical.log; kill -TERM "$pid" || true; exit 1; }
+                  > /dev/null || { cat /tmp/app-technical.log; kill -TERM "$pid" || true; exit 1; }
+                # Safety net: wait up to 30s in case files are flushed just after the response
+                for i in $(seq 1 30); do
+                  if compgen -G "output/*.json" > /dev/null; then break; fi
+                  sleep 1
+                done
                 kill -TERM "$pid" || true
                 wait "$pid" 2>/dev/null || true
+                if ! compgen -G "output/*.json" > /dev/null; then
+                  echo "::error::No split JSON files generated in output/"
+                  cat /tmp/app-technical.log
+                  exit 1
+                fi
+                ls -la output/*.json
                 echo "=== Technical DONE ==="
               ) 2>&1 | sed -u 's/^/[TECHNICAL] /'
               exit "${PIPESTATUS[0]}"
@@ -594,10 +610,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: backend-technical-${{ github.run_id }}
-          path: backend-repo/source-code-analyzer/technical.json
+          # *.json glob => only the 4 split files; .split-json-manifest is excluded
+          path: backend-repo/source-code-analyzer/output/*.json
           retention-days: 1
           overwrite: true
-          if-no-files-found: ignore
+          if-no-files-found: warn
 
   # ====================================================================
   # STAGE 2: FAN-IN (Validate JSON, Strip Volatile Fields & Atomic Commit)
@@ -678,7 +695,18 @@ jobs:
           sync_be "incoming/backend-springboot-${{ github.run_id }}/springboot.json" "backend/api/springboot/springboot.json"
           sync_be "incoming/backend-liferay-${{ github.run_id }}/liferay-admin.json" "backend/api/liferay/liferay.json"
           sync_be "incoming/backend-liferay-${{ github.run_id }}/liferay-client.json" "backend/client-api/liferay-client.json"
-          sync_be "incoming/backend-technical-${{ github.run_id }}/technical.json" "backend/technical/technical.json"
+
+          # Technical: 4 split JSON files -> backend/technical/
+          TECH_DIR="incoming/backend-technical-${{ github.run_id }}"
+          if compgen -G "${TECH_DIR}/*.json" > /dev/null; then
+            # Remove legacy single file so no duplicate/stale data remains
+            rm -f backend/technical/technical.json
+            for f in "${TECH_DIR}"/*.json; do
+              sync_be "$f" "backend/technical/$(basename "$f")"
+            done
+          else
+            echo "::notice::No technical artifact in this run; existing backend/technical/ left untouched."
+          fi
           rm -f /tmp/norm.json
 
           git config user.name "github-actions[bot]"
