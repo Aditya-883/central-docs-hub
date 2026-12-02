@@ -9,24 +9,25 @@ const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /**
- * Isolated single-portal build selector.
- * Matches DevOps Pipeline 4 (DOCS_PORTAL=user | client | admin) and local PORTAL=...
+ * Isolated single-portal build selector (or 'all' for local combined preview).
+ * CI uses DOCS_PORTAL=user | client | admin; local dev can use PORTAL=...
  */
 const RAW_PORTAL = (process.env.DOCS_PORTAL || process.env.PORTAL || 'user').toLowerCase();
 
-/** @type {Record<string, 'user' | 'client' | 'admin'>} */
+/** @type {Record<string, 'user' | 'client' | 'admin' | 'all'>} */
 const PORTAL_ALIASES = {
   user: 'user',
   public: 'user',
   govcon360: 'user',
   client: 'client',
   admin: 'admin',
+  all: 'all',
 };
 const PORTAL = PORTAL_ALIASES[RAW_PORTAL];
 
 if (!PORTAL) {
   throw new Error(
-    `Invalid DOCS_PORTAL/PORTAL="${RAW_PORTAL}". Expected one of: user, client, admin`
+    `Invalid DOCS_PORTAL/PORTAL="${RAW_PORTAL}". Expected one of: user, client, admin, all`
   );
 }
 
@@ -34,19 +35,20 @@ const IN_ACTIONS = process.env.GITHUB_ACTIONS === 'true';
 
 /**
  * GitHub Pages hosting:
- *   https://harshh122.github.io/central-docs-hub/user | client | admin
- * Same result in CI and locally. Overrides:
- *   DOCS_SITE_URL  (custom domain)   DOCS_BASE_URL  (e.g. "/" for a local root preview)
+ *   https://<owner>.github.io/<repo>/<portal>/
+ * Overrides: DOCS_SITE_URL, DOCS_BASE_URL (e.g. "/" for local root preview).
  */
 const GH_OWNER = process.env.GITHUB_REPOSITORY_OWNER || 'harshh122';
 const GH_REPO = process.env.GITHUB_REPOSITORY
   ? process.env.GITHUB_REPOSITORY.split('/')[1]
   : 'central-docs-hub';
 
-const baseUrl = process.env.DOCS_BASE_URL || `/${GH_REPO}/${PORTAL}/`;
+const baseUrl =
+  process.env.DOCS_BASE_URL ||
+  (IN_ACTIONS ? `/${GH_REPO}/${PORTAL}/` : '/');
 const siteUrl = process.env.DOCS_SITE_URL || `https://${GH_OWNER}.github.io`;
 
-/** Safe optional-package check (prevents crashes if a package isn't installed). */
+/** Safe optional-package check */
 function canResolve(id) {
   try {
     require.resolve(id);
@@ -85,7 +87,7 @@ function hasDocs(docsPath, relDir) {
 }
 
 /**
- * "market-intel" -> "marketIntelSidebar"
+ * "market-intel" -> "marketIntelSidebar" (MUST match sidebars.js)
  * @param {string} dirName
  * @returns {string}
  */
@@ -101,7 +103,7 @@ function toSidebarId(dirName) {
 }
 
 /**
- * Guarantee unique sidebar IDs (must match the logic in sidebars.js).
+ * Guarantee unique sidebar IDs (MUST match sidebars.js).
  * @template {{sidebarId: string}} T
  * @param {T[]} list
  * @returns {T[]}
@@ -121,9 +123,10 @@ function assignUniqueIds(list) {
  * Auto-discover top-level navbar items from a portal's docs folder.
  * @param {string} docsPath
  * @param {number} [maxDirect]
+ * @param {string[]} [excludeDirs]
  * @returns {any[]}
  */
-function discoverNavbarItems(docsPath, maxDirect = 6) {
+function discoverNavbarItems(docsPath, maxDirect = 6, excludeDirs = []) {
   const absRoot = path.resolve(__dirname, docsPath);
   if (!fs.existsSync(absRoot)) return [];
 
@@ -131,6 +134,7 @@ function discoverNavbarItems(docsPath, maxDirect = 6) {
   let discovered = [];
   for (const entry of fs.readdirSync(absRoot, {withFileTypes: true})) {
     if (!entry.isDirectory() || entry.name.startsWith('.') || entry.name === 'node_modules') continue;
+    if (excludeDirs.includes(entry.name)) continue;
     if (!hasDocs(docsPath, entry.name)) continue;
 
     let label = entry.name
@@ -200,10 +204,6 @@ function nonNull(items) {
   return /** @type {T[]} */ (items.filter((item) => item !== null));
 }
 
-/**
- * Optional DOCS_PATH override (absolute or relative) for local previews.
- * Do NOT set this in CI - it would point all three portals at the same folder.
- */
 const ENV_DOCS_PATH = process.env.DOCS_PATH;
 
 const PUBLIC_DOCS_PATH = ENV_DOCS_PATH || 'docs/govcon360-system-documentation/user-guide';
@@ -244,11 +244,15 @@ const PORTAL_CONFIGS = {
     tagline: 'Internal Admin Guide, APIs, and System Architecture',
     docsPath: ADMIN_DOCS_PATH,
     navbarTitle: 'GovCon360 Admin Docs',
-    navbarItems: nonNull([
-      docSidebarItem(ADMIN_DOCS_PATH, 'admin-user-guide', 'adminGuideSidebar', 'Admin Guide'),
-      docSidebarItem(ADMIN_DOCS_PATH, 'developer-docs/apis', 'apisSidebar', 'APIs'),
-      docSidebarItem(ADMIN_DOCS_PATH, 'developer-docs/technical', 'technicalSidebar', 'Technical'),
-    ]),
+    navbarItems: [
+      ...nonNull([
+        docSidebarItem(ADMIN_DOCS_PATH, 'admin-user-guide', 'adminGuideSidebar', 'Admin Guide'),
+        docSidebarItem(ADMIN_DOCS_PATH, 'developer-docs/apis', 'apisSidebar', 'APIs'),
+        docSidebarItem(ADMIN_DOCS_PATH, 'developer-docs/technical', 'technicalSidebar', 'Technical'),
+      ]),
+      // Auto-discover any extra folders inside admin-documentation so nothing is silently hidden
+      ...discoverNavbarItems(ADMIN_DOCS_PATH, 5, ['admin-user-guide', 'developer-docs']),
+    ],
     footerLinks: [
       {
         title: 'Admin Documentation',
@@ -264,15 +268,31 @@ const PORTAL_CONFIGS = {
       },
     ],
   },
+
+  all: {
+    title: 'GovCon360 Documentation',
+    tagline: 'User, client, admin, and developer documentation',
+    docsPath: ENV_DOCS_PATH || 'docs',
+    navbarTitle: 'GovCon360 Documentation',
+    navbarItems: [
+      {
+        type: 'docSidebar',
+        sidebarId: 'allDocsSidebar',
+        position: 'left',
+        label: 'All Documentation',
+      },
+    ],
+    footerLinks: [
+      {
+        title: 'Documentation',
+        items: [{label: 'All Documentation', to: '/'}],
+      },
+    ],
+  },
 };
 
 const active = PORTAL_CONFIGS[PORTAL];
 
-/**
- * If the docs folder doesn't exist, point Docusaurus at a tiny placeholder
- * so startup never crashes. Set DOCS_STRICT=true to fail instead (recommended
- * for CI once the demo is stable). Add `.fallback-docs/` to .gitignore.
- */
 function resolveDocsPathSafely(docsPath) {
   const abs = path.resolve(__dirname, docsPath);
   if (fs.existsSync(abs) && fs.statSync(abs).isDirectory()) return docsPath;
@@ -290,7 +310,7 @@ function resolveDocsPathSafely(docsPath) {
   if (!fs.existsSync(indexFile)) {
     fs.writeFileSync(
       indexFile,
-      `---\nslug: /\ntitle: Docs not found\n---\n\nNo documents were found at \`${docsPath}\`.\n\nAdd .md/.mdx files there (or set \`DOCS_PATH\`) and restart.\n`
+      `---\nslug: /\ntitle: Docs not found\n---\n\nNo documents were found at \`${docsPath}\`.\n`
     );
   }
   const msg = `Docs folder "${docsPath}" not found for portal "${PORTAL}" - using placeholder docs.`;
@@ -300,6 +320,8 @@ function resolveDocsPathSafely(docsPath) {
 
 const hasCustomCss = fs.existsSync(path.resolve(__dirname, 'src/css/custom.css'));
 const hasLogo = fs.existsSync(path.resolve(__dirname, 'static/img/logo.svg'));
+const hideLinksModule = path.resolve(__dirname, 'src/clientModules/hideLinkUrls.js');
+const hasHideLinks = fs.existsSync(hideLinksModule);
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -320,7 +342,6 @@ const config = {
   onBrokenLinks: 'warn',
   onBrokenAnchors: 'warn',
 
-  // Render ```mermaid code blocks as diagrams (only if the theme is installed)
   markdown: {
     mermaid: HAS_MERMAID,
     hooks: {
@@ -328,6 +349,7 @@ const config = {
     },
   },
   themes: HAS_MERMAID ? ['@docusaurus/theme-mermaid'] : [],
+  ...(hasHideLinks ? {clientModules: [hideLinksModule]} : {}),
 
   i18n: {
     defaultLocale: 'en',
@@ -356,11 +378,20 @@ const config = {
     ({
       image: 'img/docusaurus-social-card.jpg',
       colorMode: {
+        defaultMode: 'dark',
         respectPrefersColorScheme: true,
       },
       navbar: {
         title: active.navbarTitle,
-        ...(hasLogo ? {logo: {alt: `${active.navbarTitle} Logo`, src: 'img/logo.svg'}} : {}),
+        ...(hasLogo
+          ? {
+              logo: {
+                alt: `${active.navbarTitle} Logo`,
+                src: 'img/logo.svg',
+                href: PORTAL === 'admin' ? '/admin-user-guide/' : '/',
+              },
+            }
+          : {}),
         items: active.navbarItems,
       },
       footer: {
