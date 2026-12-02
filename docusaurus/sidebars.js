@@ -44,6 +44,7 @@ if (!PORTAL || !DOCS_ROOT_BY_PORTAL[PORTAL]) {
 const docsRoot = DOCS_ROOT_BY_PORTAL[PORTAL];
 
 /**
+ * Check whether a folder exists and contains at least one .md or .mdx file.
  * @param {string} relDir
  * @returns {boolean}
  */
@@ -67,6 +68,7 @@ function hasDocs(relDir) {
 }
 
 /**
+ * "market-intel" -> "marketIntelSidebar"
  * @param {string} dirName
  * @returns {string}
  */
@@ -99,6 +101,7 @@ function assignUniqueIds(list) {
 }
 
 /**
+ * Auto-discover top-level section folders under docsRoot, sorted by `_category_.json` position.
  * @returns {Array<{sidebarId: string, dirName: string, position: number}>}
  */
 function discoverPortalSections() {
