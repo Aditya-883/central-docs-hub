@@ -33,7 +33,7 @@ permissions:
   contents: read
 jobs:
   # ====================================================================
-  # STAGE 1A: SINGLE VPN JOB -> FRONTEND (DOCKER) + LIFERAY (HOST) PARALLEL
+  # STAGE 1A: SINGLE VPN JOB -> FRONTEND (DOCKER) + LIFERAY + SPRINGBOOT (HOST)
   # ====================================================================
   vpn-frontend-and-liferay:
     if: >-
@@ -46,17 +46,24 @@ jobs:
         id: tasks
         env:
           START: ${{ inputs.start_from }}
+          SWAGGER_URL: ${{ vars.PUBLIC_SWAGGER_URL }}
         run: |
-          if [ -z "$START" ] || [ "$START" = "all" ]; then
-            echo "run_fe=true" >> "$GITHUB_OUTPUT"
-            echo "run_lr=true" >> "$GITHUB_OUTPUT"
-          elif [ "$START" = "frontend-only" ]; then
-            echo "run_fe=true" >> "$GITHUB_OUTPUT"
-            echo "run_lr=false" >> "$GITHUB_OUTPUT"
-          elif [ "$START" = "backend-only" ]; then
-            echo "run_fe=false" >> "$GITHUB_OUTPUT"
-            echo "run_lr=true" >> "$GITHUB_OUTPUT"
-          fi
+          RUN_FE=false; RUN_LR=false; RUN_SB=false
+          case "${START:-all}" in
+            all)           RUN_FE=true; RUN_LR=true; RUN_SB=true ;;
+            frontend-only) RUN_FE=true ;;
+            backend-only)  RUN_LR=true; RUN_SB=true ;;
+          esac
+          # Spring Boot tabhi chalega jab Swagger URL set ho
+          if [ -z "$SWAGGER_URL" ]; then RUN_SB=false; fi
+          RUN_BE=false
+          if [ "$RUN_LR" = "true" ] || [ "$RUN_SB" = "true" ]; then RUN_BE=true; fi
+          {
+            echo "run_fe=$RUN_FE"
+            echo "run_lr=$RUN_LR"
+            echo "run_sb=$RUN_SB"
+            echo "run_be=$RUN_BE"
+          } >> "$GITHUB_OUTPUT"
       # --- Prepare Frontend (Before VPN) ---
       - name: Checkout Frontend Crawler Repo
         if: steps.tasks.outputs.run_fe == 'true'
@@ -81,25 +88,31 @@ jobs:
       - name: Pull Playwright Docker Image (Before VPN)
         if: steps.tasks.outputs.run_fe == 'true'
         run: docker pull mcr.microsoft.com/playwright:v1.65.1-noble
-      # --- Prepare Liferay Analyzer (Before VPN) ---
+      # --- Prepare Backend Analyzers: Liferay + Spring Boot (Before VPN) ---
       - name: Checkout Backend Parser Repo
-        if: steps.tasks.outputs.run_lr == 'true'
+        if: steps.tasks.outputs.run_be == 'true'
         uses: actions/checkout@v4
         with:
           repository: harshh122/backend-docs-parser
           token: ${{ secrets.BACKEND_REPO_PAT }}
           path: backend-repo
-      - name: Setup Java 21 for Liferay Analyzer
-        if: steps.tasks.outputs.run_lr == 'true'
+      - name: Setup Java 21 for Backend Analyzers
+        if: steps.tasks.outputs.run_be == 'true'
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
           cache: 'maven'
-          cache-dependency-path: backend-repo/liferay-api-analyzer/pom.xml
+          cache-dependency-path: |
+            backend-repo/liferay-api-analyzer/pom.xml
+            backend-repo/api-documentation-generator/pom.xml
       - name: Build liferay-api-analyzer
         if: steps.tasks.outputs.run_lr == 'true'
         working-directory: ./backend-repo/liferay-api-analyzer
+        run: mvn -B package -DskipTests -Daether.connector.http.retryHandler.count=5
+      - name: Build api-documentation-generator (Spring Boot)
+        if: steps.tasks.outputs.run_sb == 'true'
+        working-directory: ./backend-repo/api-documentation-generator
         run: mvn -B package -DskipTests -Daether.connector.http.retryHandler.count=5
       # --- Connect Single Host OpenVPN ---
       - name: Connect to OpenVPN (Host)
@@ -134,6 +147,24 @@ jobs:
             exit 1
           fi
           echo "VPN connected (tun0 is up)"
+      # --- Route check: kaun sa host VPN (tun0) se ja rha hai, kaun internet (eth0) se ---
+      - name: VPN Route Check (Debug)
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+          ADMIN_URL: ${{ vars.ADMIN_URL }}
+          CLIENT_URL: ${{ vars.CLIENT_URL }}
+          SWAGGER_URL: ${{ vars.PUBLIC_SWAGGER_URL }}
+        run: |
+          for NAME in PUBLIC_URL ADMIN_URL CLIENT_URL SWAGGER_URL; do
+            URL="${!NAME}"
+            [ -n "$URL" ] || continue
+            HOST=$(printf "%s" "$URL" | sed -E 's#^[a-z]+://##; s#[/:?].*$##')
+            IP=$(getent hosts "$HOST" | awk '{print $1; exit}')
+            if [ -z "$IP" ]; then echo "$NAME ($HOST): DNS FAILED"; continue; fi
+            echo "$NAME ($HOST -> $IP): $(ip route get "$IP" | head -n 1)"
+          done
       # --- Docker preflight (diagnostic only, never blocks the run) ---
       - name: Docker Preflight (Debug)
         if: steps.tasks.outputs.run_fe == 'true'
@@ -159,12 +190,13 @@ jobs:
           timeout 60 docker run --rm --network host -e CLIENT_URL "$IMG" \
             curl -sS -o /dev/null -m 20 -w "HTTP %{http_code}\n" "$CLIENT_URL" \
             || echo "FAILED: network"
-      # --- Run Frontend (Docker --network host) & Liferay (Host) in Parallel ---
-      - name: Run Frontend Crawlers & Liferay Analyzer in Parallel
+      # --- Run Frontend (Docker) + Liferay (Host) + Spring Boot (Host) in Parallel ---
+      - name: Run Frontend Crawlers, Liferay & Spring Boot in Parallel
         timeout-minutes: 32
         env:
           RUN_FE: ${{ steps.tasks.outputs.run_fe }}
           RUN_LR: ${{ steps.tasks.outputs.run_lr }}
+          RUN_SB: ${{ steps.tasks.outputs.run_sb }}
           PUBLIC_URL: ${{ vars.PUBLIC_URL }}
           ADMIN_URL: ${{ vars.ADMIN_URL }}
           CLIENT_URL: ${{ vars.CLIENT_URL }}
@@ -178,8 +210,12 @@ jobs:
           LIFERAY_CLIENT_BASE_URL: ${{ vars.CLIENT_URL }}
           LIFERAY_CLIENT_PORTAL_ID: ${{ secrets.LIFERAY_CLIENT_OAUTH_ID }}
           LIFERAY_CLIENT_PORTAL_SECRET: ${{ secrets.LIFERAY_CLIENT_OAUTH_SECRET }}
+          PUBLIC_SWAGGER_URL: ${{ vars.PUBLIC_SWAGGER_URL }}
+          PUBLIC_PROJECT_NAME: ${{ vars.PUBLIC_PROJECT_NAME }}
+          PUBLIC_SWAGGER_TOKEN: ${{ secrets.PUBLIC_SWAGGER_TOKEN }}
         run: |
           LR_PID=""
+          SB_PID=""
           HB_PID=""
           # Host heartbeat: proves the step is alive and shows container state
           (
@@ -190,6 +226,7 @@ jobs:
           ) &
           HB_PID=$!
           trap '[ -n "$HB_PID" ] && kill "$HB_PID" 2>/dev/null || true' EXIT
+          # ---------- Liferay (host, port 8082) ----------
           if [ "$RUN_LR" = "true" ]; then
             (
               (
@@ -223,6 +260,42 @@ jobs:
             ) &
             LR_PID=$!
           fi
+          # ---------- Spring Boot (host, port 8083 -> Liferay se conflict nahi) ----------
+          if [ "$RUN_SB" = "true" ]; then
+            (
+              (
+                cd backend-repo/api-documentation-generator
+                SB_PORT=8083
+                JAR_FILE=$(find target -maxdepth 1 -name "*.jar" ! -name "*original*" | head -n 1)
+                echo "=== Spring Boot generator starting on :$SB_PORT ==="
+                java -jar "$JAR_FILE" --server.port=$SB_PORT > /tmp/app-springboot.log 2>&1 &
+                pid=$!
+                for i in $(seq 1 30); do
+                  if curl -s -o /dev/null "http://localhost:$SB_PORT"; then break; fi
+                  if ! kill -0 "$pid" 2>/dev/null; then cat /tmp/app-springboot.log; exit 1; fi
+                  sleep 1
+                done
+                if [ -n "$PUBLIC_SWAGGER_TOKEN" ]; then
+                  PAYLOAD=$(jq -n --arg url "$PUBLIC_SWAGGER_URL" --arg name "${PUBLIC_PROJECT_NAME:-SpringBoot API}" --arg tok "$PUBLIC_SWAGGER_TOKEN" \
+                    '{sourceUrl: $url, projectName: $name, authentication: {type: "BEARER", token: $tok}}')
+                else
+                  PAYLOAD=$(jq -n --arg url "$PUBLIC_SWAGGER_URL" --arg name "${PUBLIC_PROJECT_NAME:-SpringBoot API}" \
+                    '{sourceUrl: $url, projectName: $name}')
+                fi
+                curl -sS -f --max-time 180 -X POST "http://localhost:$SB_PORT/api/v1/documentation/generate/url" \
+                  -H "Content-Type: application/json" -d "$PAYLOAD" \
+                  || { cat /tmp/app-springboot.log; kill -TERM "$pid" || true; exit 1; }
+                echo ""
+                kill -TERM "$pid" || true
+                wait "$pid" 2>/dev/null || true
+                cp "$(ls -t generated/*.json | head -n 1)" springboot.json
+                echo "=== Spring Boot DONE ==="
+              ) 2>&1 | sed -u 's/^/[SPRINGBOOT] /'
+              exit "${PIPESTATUS[0]}"
+            ) &
+            SB_PID=$!
+          fi
+          # ---------- Frontend (docker, --network host) ----------
           FE_EXIT=0
           if [ "$RUN_FE" = "true" ]; then
             echo "[HOST] starting frontend container at $(date -u +%T)"
@@ -272,8 +345,13 @@ jobs:
             wait "$LR_PID" || LR_EXIT=$?
             echo "[HOST] liferay finished with code $LR_EXIT"
           fi
-          if [ "$FE_EXIT" -ne 0 ] || [ "$LR_EXIT" -ne 0 ]; then
-            echo "::error::Failed -> frontend exit=$FE_EXIT, liferay exit=$LR_EXIT"
+          SB_EXIT=0
+          if [ -n "$SB_PID" ]; then
+            wait "$SB_PID" || SB_EXIT=$?
+            echo "[HOST] springboot finished with code $SB_EXIT"
+          fi
+          if [ "$FE_EXIT" -ne 0 ] || [ "$LR_EXIT" -ne 0 ] || [ "$SB_EXIT" -ne 0 ]; then
+            echo "::error::Failed -> frontend exit=$FE_EXIT, liferay exit=$LR_EXIT, springboot exit=$SB_EXIT"
             exit 1
           fi
       - name: Disconnect OpenVPN & Fix Permissions
@@ -303,60 +381,19 @@ jobs:
           retention-days: 1
           overwrite: true
           if-no-files-found: ignore
-  # ====================================================================
-  # STAGE 1B: PIPELINE 2 - NON-VPN BACKEND ANALYZERS (Parallel)
-  # ====================================================================
-  p2-springboot:
-    if: >-
-      github.event_name != 'push' &&
-      (inputs.start_from == 'all' || inputs.start_from == 'backend-only' || inputs.start_from == '') &&
-      vars.PUBLIC_SWAGGER_URL != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          repository: harshh122/backend-docs-parser
-          token: ${{ secrets.BACKEND_REPO_PAT }}
-      - uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '21'
-          cache: 'maven'
-          cache-dependency-path: api-documentation-generator/pom.xml
-      - name: Build & Run api-documentation-generator
-        working-directory: ./api-documentation-generator
-        env:
-          PUBLIC_SWAGGER_URL: ${{ vars.PUBLIC_SWAGGER_URL }}
-          PUBLIC_PROJECT_NAME: ${{ vars.PUBLIC_PROJECT_NAME }}
-          PUBLIC_SWAGGER_TOKEN: ${{ secrets.PUBLIC_SWAGGER_TOKEN }}
-        run: |
-          mvn -B package -DskipTests -Daether.connector.http.retryHandler.count=5
-          JAR_FILE=$(find target -maxdepth 1 -name "*.jar" ! -name "*original*" | head -n 1)
-          java -jar "$JAR_FILE" > /tmp/app.log 2>&1 &
-          APP_PID=$!
-          for i in $(seq 1 30); do
-            if curl -s -o /dev/null http://localhost:8082; then break; fi
-            if ! kill -0 "$APP_PID" 2>/dev/null; then cat /tmp/app.log; exit 1; fi
-            sleep 1
-          done
-          if [ -n "$PUBLIC_SWAGGER_TOKEN" ]; then
-            PAYLOAD=$(jq -n --arg url "$PUBLIC_SWAGGER_URL" --arg name "${PUBLIC_PROJECT_NAME:-SpringBoot API}" --arg tok "$PUBLIC_SWAGGER_TOKEN" \
-              '{sourceUrl: $url, projectName: $name, authentication: {type: "BEARER", token: $tok}}')
-          else
-            PAYLOAD=$(jq -n --arg url "$PUBLIC_SWAGGER_URL" --arg name "${PUBLIC_PROJECT_NAME:-SpringBoot API}" \
-              '{sourceUrl: $url, projectName: $name}')
-          fi
-          curl -sS -f --max-time 180 -X POST "http://localhost:8082/api/v1/documentation/generate/url" \
-            -H "Content-Type: application/json" -d "$PAYLOAD" || { cat /tmp/app.log; kill -TERM "$APP_PID" || true; exit 1; }
-          kill -TERM "$APP_PID" || true
-          cp "$(ls -t generated/*.json | head -n 1)" springboot.json
-      - uses: actions/upload-artifact@v4
+      - name: Upload Spring Boot Artifact
+        if: ${{ !cancelled() && steps.tasks.outputs.run_sb == 'true' }}
+        uses: actions/upload-artifact@v4
         with:
           name: backend-springboot-${{ github.run_id }}
-          path: api-documentation-generator/springboot.json
+          path: backend-repo/api-documentation-generator/springboot.json
           retention-days: 1
           overwrite: true
+          if-no-files-found: ignore
+  # ====================================================================
+  # STAGE 1B: PIPELINE 2 - TECHNICAL (Azure) - NON-VPN
+  # (Spring Boot ab upar VPN job me chalta hai)
+  # ====================================================================
   p2-technical:
     if: >-
       github.event_name != 'push' &&
@@ -412,7 +449,7 @@ jobs:
   # STAGE 2: FAN-IN (Validate JSON, Strip Volatile Fields & Atomic Commit)
   # ====================================================================
   sync-json-data:
-    needs: [vpn-frontend-and-liferay, p2-springboot, p2-technical]
+    needs: [vpn-frontend-and-liferay, p2-technical]
     if: >-
       !cancelled() &&
       github.event_name != 'push' &&
@@ -709,7 +746,7 @@ jobs:
   # FAILURE ALERT (Slack Webhook)
   # ====================================================================
   notify-failure:
-    needs: [vpn-frontend-and-liferay, p2-springboot, p2-technical, sync-json-data, p3-generate-mdx, p4-build-portals, p4-commit-mdx, p4-package-pages, p4-deploy]
+    needs: [vpn-frontend-and-liferay, p2-technical, sync-json-data, p3-generate-mdx, p4-build-portals, p4-commit-mdx, p4-package-pages, p4-deploy]
     if: failure()
     runs-on: ubuntu-latest
     timeout-minutes: 2
