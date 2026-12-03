@@ -1,409 +1,11 @@
 {
-  "configurationFiles": [
-    {
-      "environment": "COMMON",
-      "filePath": ".blade.properties",
-      "fileType": "PROPERTIES",
-      "keyDetails": [
-        {
-          "name": "profile.name",
-          "parentKey": "profile"
-        }
-      ],
-      "keys": [
-        "profile.name"
-      ],
-      "status": "PARSED"
-    },
-    {
-      "diagnostics": [
-        "No configuration keys were recognized in this file."
-      ],
-      "environment": "COMMON",
-      "filePath": "Dockerfile.ext",
-      "fileType": "DOCKER",
-      "status": "NO_KEYS"
-    },
-    {
-      "environment": "COMMON",
-      "filePath": "configs/common/keycloak-themes/govcon360-login-theme/email/messages/messages_en.properties",
-      "fileType": "PROPERTIES",
-      "keyDetails": [
-        {
-          "name": "eventUpdateCredentialSubject",
-          "sensitive": true
-        },
-        {
-          "name": "eventUpdatePasswordSubject",
-          "sensitive": true
-        },
-        {
-          "name": "executeActionsSubject"
-        },
-        {
-          "name": "passwordResetSubject",
-          "sensitive": true
-        }
-      ],
-      "keys": [
-        "eventUpdateCredentialSubject",
-        "eventUpdatePasswordSubject",
-        "executeActionsSubject",
-        "passwordResetSubject"
-      ],
-      "status": "PARSED"
-    },
-    {
-      "environment": "COMMON",
-      "filePath": "configs/common/keycloak-themes/govcon360-login-theme/email/theme.properties",
-      "fileType": "PROPERTIES",
-      "keyDetails": [
-        {
-          "name": "parent"
-        }
-      ],
-      "keys": [
-        "parent"
-      ],
-      "status": "PARSED"
-    },
-    {
-      "environment": "COMMON",
-      "filePath": "configs/common/keycloak-themes/govcon360-login-theme/login/messages/messages_en.properties",
-      "fileType": "PROPERTIES",
-      "keyDetails": [
-        {
-          "name": "emailAddress"
-        },
-        {
-          "name": "enterEmail"
-        },
-        {
-          "name": "loginAccountTitle"
-        },
-        {
-          "name": "password",
-          "sensitive": true
-        }
-      ],
-      "keys": [
-        "emailAddress",
-        "enterEmail",
-        "loginAccountTitle",
-        "password"
-      ],
-      "status": "PARSED"
-    },
-    {
-      "environment": "COMMON",
-      "filePath": "configs/common/keycloak-themes/govcon360-login-theme/login/theme.properties",
-      "fileType": "PROPERTIES",
-      "keyDetails": [
-        {
-          "name": "bcFlexGrow1"
-        },
-        {
-          "name": "bsBackToLinkClass"
-        },
-        {
-          "name": "bsButtonClass"
-        },
-        {
-          "name": "bsButtonPrimaryClass"
-        },
-        {
-          "name": "bsButtonSecondaryClass"
-        },
-        {
-          "name": "bsCheckboxClass"
-        },
-        {
-          "name": "bsCheckboxInputClass"
-        },
-        {
-          "name": "bsCheckboxLabelClass"
-        },
-        {
-          "name": "bsErrorClass"
-        },
-        {
-          "name": "bsFormClass"
-        },
-        {
-          "name": "bsFormPasswordVisibilityButtonClass",
-          "sensitive": true
-        },
-        {
-          "name": "bsInputClass"
-        },
-        {
-          "name": "bsInputGroup"
-        },
-        {
-          "name": "customSubmitButtonClass"
-        },
-        {
-          "name": "import"
-        },
-        {
-          "name": "parent"
-        },
-        {
-          "name": "styles"
-        }
-      ],
-      "keys": [
-        "bcFlexGrow1",
-        "bsBackToLinkClass",
-        "bsButtonClass",
-        "bsButtonPrimaryClass",
-        "bsButtonSecondaryClass",
-        "bsCheckboxClass",
-        "bsCheckboxInputClass",
-        "bsCheckboxLabelClass",
-        "bsErrorClass",
-        "bsFormClass",
-        "bsFormPasswordVisibilityButtonClass",
-        "bsInputClass",
-        "bsInputGroup",
-        "customSubmitButtonClass",
-        "import",
-        "parent",
-        "styles"
-      ],
-      "references": [
-        {
-          "resolved": false,
-          "sourceKey": "import",
-          "target": "common/keycloak"
-        }
-      ],
-      "status": "PARSED"
-    },
-    {
-      "environment": "COMMON",
-      "filePath": "configs/common/osgi/configs/com.liferay.portal.component.blacklist.internal.configuration.ComponentBlacklistConfiguration.config",
-      "fileType": "OSGI_CONFIG",
-      "keyDetails": [
-        {
-          "description": "Disables the original CETConfigurationFactory component (GA132 bug LPD-50051). The custom replacement nl.govcon.overrides.CETConfigurationFactory (in module nl-overrides) is deployed instead. It behaves identically but omits the deleteClientExtensionEntryRels calls in deactivate() and modified() that incorrectly wipe CX-to-page links on every redeployment.",
-          "name": "blacklistComponentNames"
-        }
-      ],
-      "keys": [
-        "blacklistComponentNames"
-      ],
-      "status": "PARSED"
-    },
-    {
-      "environment": "COMMON",
-      "filePath": "configs/common/portal-setup-wizard.properties",
-      "fileType": "PROPERTIES",
-      "keyDetails": [
-        {
-          "name": "setup.wizard.enabled",
-          "parentKey": "setup.wizard"
-        }
-      ],
-      "keys": [
-        "setup.wizard.enabled"
-      ],
-      "status": "PARSED"
-    },
-    {
-      "environment": "DEVELOPMENT",
-      "filePath": "configs/dev/portal-ext.properties",
-      "fileType": "PROPERTIES",
-      "keyDetails": [
-        {
-          "name": "include-and-override"
-        }
-      ],
-      "keys": [
-        "include-and-override"
-      ],
-      "references": [
-        {
-          "resolved": false,
-          "sourceKey": "include-and-override",
-          "target": "portal-developer.properties"
-        }
-      ],
-      "status": "PARSED"
-    },
-    {
-      "diagnostics": [
-        "Configuration file is empty."
-      ],
-      "environment": "COMMON",
-      "filePath": "configs/docker/portal-ext.properties",
-      "fileType": "PROPERTIES",
-      "status": "EMPTY"
-    },
-    {
-      "diagnostics": [
-        "No configuration keys were recognized in this file."
-      ],
-      "environment": "DEVELOPMENT",
-      "filePath": "configs/local/portal-ext.properties",
-      "fileType": "PROPERTIES",
-      "status": "NO_KEYS"
-    },
-    {
-      "environment": "PRODUCTION",
-      "filePath": "configs/prod/osgi/configs/com.liferay.portal.search.elasticsearch.configuration.ElasticsearchConfiguration.config",
-      "fileType": "OSGI_CONFIG",
-      "keyDetails": [
-        {
-          "name": "networkHostAddresses"
-        },
-        {
-          "name": "productionModeEnabled"
-        }
-      ],
-      "keys": [
-        "networkHostAddresses",
-        "productionModeEnabled"
-      ],
-      "status": "PARSED"
-    },
-    {
-      "diagnostics": [
-        "No configuration keys were recognized in this file."
-      ],
-      "environment": "PRODUCTION",
-      "filePath": "configs/prod/portal-ext.properties",
-      "fileType": "PROPERTIES",
-      "status": "NO_KEYS"
-    },
-    {
-      "environment": "UAT",
-      "filePath": "configs/uat/osgi/configs/com.liferay.portal.search.elasticsearch.configuration.ElasticsearchConfiguration.config",
-      "fileType": "OSGI_CONFIG",
-      "keyDetails": [
-        {
-          "name": "logExceptionsOnly"
-        },
-        {
-          "name": "networkHostAddresses"
-        },
-        {
-          "name": "productionModeEnabled"
-        }
-      ],
-      "keys": [
-        "logExceptionsOnly",
-        "networkHostAddresses",
-        "productionModeEnabled"
-      ],
-      "status": "PARSED"
-    },
-    {
-      "diagnostics": [
-        "No configuration keys were recognized in this file."
-      ],
-      "environment": "UAT",
-      "filePath": "configs/uat/portal-ext.properties",
-      "fileType": "PROPERTIES",
-      "status": "NO_KEYS"
-    },
-    {
-      "environment": "COMMON",
-      "filePath": "gradle.properties",
-      "fileType": "PROPERTIES",
-      "keyDetails": [
-        {
-          "name": "liferay.workspace.bundle.dist.include.metadata",
-          "parentKey": "liferay.workspace.bundle.dist.include"
-        },
-        {
-          "name": "liferay.workspace.modules.dir",
-          "parentKey": "liferay.workspace.modules"
-        },
-        {
-          "name": "liferay.workspace.product",
-          "parentKey": "liferay.workspace"
-        },
-        {
-          "name": "liferay.workspace.wars.dir",
-          "parentKey": "liferay.workspace.wars"
-        },
-        {
-          "name": "microsoft.translator.subscription.key",
-          "parentKey": "microsoft.translator.subscription"
-        },
-        {
-          "name": "org.gradle.jvmargs",
-          "parentKey": "org.gradle"
-        }
-      ],
-      "keys": [
-        "liferay.workspace.bundle.dist.include.metadata",
-        "liferay.workspace.modules.dir",
-        "liferay.workspace.product",
-        "liferay.workspace.wars.dir",
-        "microsoft.translator.subscription.key",
-        "org.gradle.jvmargs"
-      ],
-      "status": "PARSED"
-    },
-    {
-      "environment": "COMMON",
-      "filePath": "gradle/wrapper/gradle-wrapper.properties",
-      "fileType": "PROPERTIES",
-      "keyDetails": [
-        {
-          "name": "distributionBase"
-        },
-        {
-          "name": "distributionPath"
-        },
-        {
-          "name": "distributionUrl"
-        },
-        {
-          "name": "validateDistributionUrl"
-        },
-        {
-          "name": "zipStoreBase"
-        },
-        {
-          "name": "zipStorePath"
-        }
-      ],
-      "keys": [
-        "distributionBase",
-        "distributionPath",
-        "distributionUrl",
-        "validateDistributionUrl",
-        "zipStoreBase",
-        "zipStorePath"
-      ],
-      "status": "PARSED"
-    },
-    {
-      "environment": "COMMON",
-      "filePath": "source-formatter.properties",
-      "fileType": "PROPERTIES",
-      "keyDetails": [
-        {
-          "name": "source.formatter.excludes",
-          "parentKey": "source.formatter"
-        }
-      ],
-      "keys": [
-        "source.formatter.excludes"
-      ],
-      "status": "PARSED"
-    }
-  ],
   "detailedAnalysisReferences": [
     {
       "analysisSummary": {
-        "configurationFiles": 179,
         "frontendFiles": 61,
         "frontendModules": 6,
-        "javaClasses": 1288
+        "osgiModules": 81,
+        "totalModules": 106
       },
       "description": "Detailed analysis of modules",
       "fileCountsByType": {
@@ -437,7 +39,6 @@
     {
       "analysisSummary": {
         "clientExtensions": 43,
-        "configurationFiles": 3,
         "frontendModules": 27
       },
       "description": "Detailed analysis of client-extensions",
@@ -468,14 +69,15 @@
     },
     {
       "analysisSummary": {
-        "frontendFiles": 166
+        "fragmentCollections": 13,
+        "frontendFiles": 97
       },
       "description": "Detailed analysis of fragments",
       "fileCountsByType": {
-        "CSS": 164,
-        "HTML": 166,
-        "JAVASCRIPT": 166,
-        "JSON": 331
+        "CSS": 166,
+        "HTML": 168,
+        "JAVASCRIPT": 168,
+        "JSON": 335
       },
       "groupName": "fragments",
       "outputFile": "fragments-analysis.json",
@@ -488,15 +90,15 @@
   "fileDiscovery": {
     "fileCountsByType": {
       "BND": 81,
-      "CSS": 195,
+      "CSS": 197,
       "DOCKER": 6,
       "DOCUMENTATION": 2,
       "GIT": 46,
       "GRADLE": 113,
-      "HTML": 201,
+      "HTML": 203,
       "JAVA": 1288,
-      "JAVASCRIPT": 537,
-      "JSON": 1056,
+      "JAVASCRIPT": 539,
+      "JSON": 1060,
       "JSP": 27,
       "MARKDOWN": 49,
       "OTHER": 354,
@@ -715,6 +317,7 @@
       "fragments/govcon-market-intelligence/vehicles/index.css",
       "fragments/govcon-market-intelligence/vendor-details/index.css",
       "fragments/govcon-market-intelligence/vendor-state/index.css",
+      "fragments/govcon-market-intelligence/vendor/index.css",
       "fragments/govcon-market-intelligence/who-it's-for/index.css",
       "fragments/govcon-navigation-client/fragments/govcon-header/index.css",
       "fragments/govcon-navigation-client/fragments/portal-footer/index.css",
@@ -751,6 +354,7 @@
       "fragments/govcon-public-fragments/stepwise-section/index.css",
       "fragments/govcon-public-site-overrides/aboutUsPagesTop/index.css",
       "fragments/govcon-public-site-overrides/solutoins-for/index.css",
+      "fragments/govcon-public-site-overrides/vendor/index.css",
       "fragments/govcon/DatatableList/index.css",
       "fragments/govcon/awards-details/index.css",
       "fragments/govcon/contract-vehicle-details/index.css",
@@ -783,7 +387,7 @@
       "modules/govcon360/nl-govcon-api-admin/src/main/resources/META-INF/resources/css/main.scss",
       "modules/govcon360/nl-govcon-datalake/src/main/resources/META-INF/resources/css/main.scss"
     ],
-    "totalFiles": 4583
+    "totalFiles": 4593
   },
   "frontendAnalysis": [
     {
@@ -15894,29 +15498,10 @@
       "Flow steps are in source order. op: call, state (setter call; state names the state variable), assign, if (then/else), switch (cases), loop (body), try (body/catch/finally; param is the catch binding), throw, return, await, fn (nested function declared here). A call step with await:true is awaited; into is the binding that receives the result. At most 120 steps are kept per function; omittedSteps counts the rest.",
       "reads: state variables and props the function consumes. writes: state variables it updates through setters/dispatch. calls: distinct callee expressions. Parameter names are never inferred; destructured parameters have no name, only kind and properties. importedName is absent when it equals localName.",
       "API calls: endpoint keeps the source expression when it cannot be resolved; dynamic is true when unresolved parts remain (shown as ${expression}). errorHandling is absent when no catch was found statically.",
+      "Fragments: fragmentHierarchy lists the fragments tree. A folder that contains fragment.json is a fragment (fragment:true); other folders only group (a collection, or a nested fragments folder). Identify a fragment by its path, because names repeat across collections. For a fragment, displayName and type come from fragment.json and files lists the files in its folder. hasLogic:true means its index.js has analyzable logic and frontendAnalysis has an entry for <fragment path>/index.js. Without hasLogic the fragment is markup and styles only, no frontendAnalysis entry exists for it, and its documentation must not mention functions, props, hooks, API calls or exports at all. fragmentGroup, fragmentGroupPath, fragmentName and fragmentPath on a frontendAnalysis entry are derived from its filePath.",
       "moduleAnalysis: paths are relative to modulePath. Function references are path#functionId. Relationship types: IMPORTS, REQUIRES, DYNAMIC_IMPORTS, RE_EXPORTS (file to file); CALLS, RENDERS (function to function, only when statically resolvable); module is set when the target is in another module. entryPoints list declared (package.json) and mounted (react-root, custom-element) entries; none are guessed from file names."
     ],
     "version": "2"
-  },
-  "gradleAnalysis": {
-    "workspaceGradleFiles": [
-      {
-        "buildFilePath": "build.gradle",
-        "group": "build",
-        "moduleName": "azure-source-code",
-        "plugins": [
-          "org.sonarqube"
-        ],
-        "repositories": [
-          "mavenCentral()",
-          "maven: https://repository-cdn.liferay.com/nexus/content/groups/public"
-        ]
-      }
-    ]
-  },
-  "javaAnalysis": {
-    "totalClasses": 0,
-    "totalJavaFiles": 0
   },
   "moduleAnalysis": [
     {
@@ -16421,6 +16006,24 @@
         },
         {
           "client": "fetch",
+          "endpoint": "${window.location.origin}/o/nl-govcon-grid-rest-service/v1.0/fetchRecommendedFilters?p_auth=${Liferay.authToken}",
+          "function": "fragments/govcon-market-intelligence/vendor/index.js#vendorFetchRecommendedFilters",
+          "method": "POST"
+        },
+        {
+          "client": "fetch",
+          "endpoint": "${window.location.origin}/o/headless-commerce-admin-account/v1.0/accounts?p_auth=${Liferay.authToken}",
+          "function": "fragments/govcon-market-intelligence/vendor/index.js#vendorAddPartner",
+          "method": "POST"
+        },
+        {
+          "client": "fetch",
+          "endpoint": "${window.location.origin}/o/headless-commerce-admin-account/v1.0/accounts/${accountId}?p_auth=${Liferay.authToken}",
+          "function": "fragments/govcon-market-intelligence/vendor/index.js#vendorRemovePartner.<callback@905:80>",
+          "method": "DELETE"
+        },
+        {
+          "client": "fetch",
           "endpoint": "withAuthToken(BASE_URL + '/' + item.eventId + '/read')",
           "function": "fragments/govcon-navigation-client/fragments/govcon-header/index.js#<anonymous@32:2>.markRead",
           "method": "PUT"
@@ -16442,6 +16045,24 @@
           "endpoint": "/o/nl-user-provisioning-rest/v1.0/users/me/password",
           "function": "fragments/govcon-navigation-client/fragments/reset-password/index.js#<anonymous@1:2>.changePassword",
           "method": "PUT"
+        },
+        {
+          "client": "fetch",
+          "endpoint": "${window.location.origin}/o/nl-govcon-grid-rest-service/v1.0/fetchRecommendedFilters?p_auth=${Liferay.authToken}",
+          "function": "fragments/govcon-public-site-overrides/vendor/index.js#vendorFetchRecommendedFilters",
+          "method": "POST"
+        },
+        {
+          "client": "fetch",
+          "endpoint": "${window.location.origin}/o/headless-commerce-admin-account/v1.0/accounts?p_auth=${Liferay.authToken}",
+          "function": "fragments/govcon-public-site-overrides/vendor/index.js#vendorAddPartner",
+          "method": "POST"
+        },
+        {
+          "client": "fetch",
+          "endpoint": "${window.location.origin}/o/headless-commerce-admin-account/v1.0/accounts/${accountId}?p_auth=${Liferay.authToken}",
+          "function": "fragments/govcon-public-site-overrides/vendor/index.js#vendorRemovePartner.<callback@970:80>",
+          "method": "DELETE"
         },
         {
           "client": "fetch",
@@ -16736,6 +16357,7 @@
         "fragments/govcon-market-intelligence/vehicles/index.js",
         "fragments/govcon-market-intelligence/vendor-details/index.js",
         "fragments/govcon-market-intelligence/vendor-state/index.js",
+        "fragments/govcon-market-intelligence/vendor/index.js",
         "fragments/govcon-market-intelligence/who-it's-for/index.js",
         "fragments/govcon-navigation-client/fragments/govcon-header/index.js",
         "fragments/govcon-navigation-client/fragments/portal-footer/index.js",
@@ -16772,6 +16394,7 @@
         "fragments/govcon-public-fragments/stepwise-section/index.js",
         "fragments/govcon-public-site-overrides/aboutUsPagesTop/index.js",
         "fragments/govcon-public-site-overrides/solutoins-for/index.js",
+        "fragments/govcon-public-site-overrides/vendor/index.js",
         "fragments/govcon/DatatableList/index.js",
         "fragments/govcon/awards-details/index.js",
         "fragments/govcon/contract-vehicle-details/index.js",
@@ -16894,6 +16517,9 @@
         "fragments/govcon-market-intelligence/vendor-state/index.js": [
           "api"
         ],
+        "fragments/govcon-market-intelligence/vendor/index.js": [
+          "api"
+        ],
         "fragments/govcon-navigation-client/fragments/govcon-header/index.js": [
           "api"
         ],
@@ -16901,6 +16527,9 @@
           "api"
         ],
         "fragments/govcon-navigation-client/fragments/reset-password/index.js": [
+          "api"
+        ],
+        "fragments/govcon-public-site-overrides/vendor/index.js": [
           "api"
         ],
         "fragments/govcon/DatatableList/index.js": [
@@ -16922,7 +16551,7 @@
       "entryPoints": [
         {
           "evidence": "declared in package.json",
-          "file": "index.js"
+          "file": "packages/eslint/index.js"
         }
       ],
       "externalDependencies": [
@@ -16938,7 +16567,7 @@
         "globals"
       ],
       "files": [
-        "index.js"
+        "packages/eslint/index.js"
       ],
       "modulePath": "packages/eslint",
       "rootEvidence": "package.json"
@@ -16948,73 +16577,73 @@
         {
           "client": "fetch",
           "endpoint": "/api/jsonws/group/get-groups?companyId=${companyId}&parentGroupId=0&site=false&p_auth=${pAuth}",
-          "function": "src/LiferayService.js#fetchAssetLibraries",
+          "function": "packages/sdk/src/LiferayService.js#fetchAssetLibraries",
           "method": "GET"
         },
         {
           "client": "api",
           "endpoint": "/o/headless-admin-user/v1.0/roles/${id}",
-          "function": "src/ObjectService.js#get@47:8",
+          "function": "packages/sdk/src/ObjectService.js#get@47:8",
           "method": "GET"
         },
         {
           "client": "api",
           "endpoint": "/o/headless-admin-user/v1.0/roles/${id}",
-          "function": "src/ObjectService.js#update",
+          "function": "packages/sdk/src/ObjectService.js#update",
           "method": "PUT"
         },
         {
           "client": "api",
           "endpoint": "/o/object-admin/v1.0/object-definitions/by-external-reference-code/${erc}",
-          "function": "src/ObjectService.js#definitionByERC",
+          "function": "packages/sdk/src/ObjectService.js#definitionByERC",
           "method": "GET"
         },
         {
           "client": "api",
           "endpoint": "/o/object-admin/v1.0/object-definitions",
-          "function": "src/ObjectService.js#createDefinition",
+          "function": "packages/sdk/src/ObjectService.js#createDefinition",
           "method": "POST"
         },
         {
           "client": "api",
           "endpoint": "/o/object-admin/v1.0/object-definitions/${id}/object-relationships",
-          "function": "src/ObjectService.js#createRelationship",
+          "function": "packages/sdk/src/ObjectService.js#createRelationship",
           "method": "POST"
         },
         {
           "client": "api",
           "endpoint": "/o/object-admin/v1.0/object-folders/by-external-reference-code/${erc}",
-          "function": "src/ObjectService.js#getByERC",
+          "function": "packages/sdk/src/ObjectService.js#getByERC",
           "method": "GET"
         },
         {
           "client": "api",
           "endpoint": "/o/object-admin/v1.0/object-folders",
-          "function": "src/ObjectService.js#create",
+          "function": "packages/sdk/src/ObjectService.js#create",
           "method": "POST"
         },
         {
           "client": "api",
           "endpoint": "/o/headless-admin-list-type/v1.0/list-type-definitions/by-external-reference-code/${erc}",
-          "function": "src/ObjectService.js#getByERC@67:13",
+          "function": "packages/sdk/src/ObjectService.js#getByERC@67:13",
           "method": "GET"
         },
         {
           "client": "api",
           "endpoint": "/o/headless-admin-list-type/v1.0/list-type-definitions",
-          "function": "src/ObjectService.js#create@69:11",
+          "function": "packages/sdk/src/ObjectService.js#create@69:11",
           "method": "POST"
         },
         {
           "client": "api",
           "endpoint": "/o/search-experiences-rest/v1.0/sxp-blueprints",
-          "function": "src/ObjectService.js#create@73:36",
+          "function": "packages/sdk/src/ObjectService.js#create@73:36",
           "method": "POST"
         },
         {
           "client": "api",
           "endpoint": "/o/search-experiences-rest/v1.0/sxp-elements",
-          "function": "src/ObjectService.js#create@74:34",
+          "function": "packages/sdk/src/ObjectService.js#create@74:34",
           "method": "POST"
         }
       ],
@@ -17023,114 +16652,114 @@
         "vite"
       ],
       "files": [
-        "src/LiferayService.js",
-        "src/ObjectService.js",
-        "src/index.js",
-        "vite.config.js"
+        "packages/sdk/src/LiferayService.js",
+        "packages/sdk/src/ObjectService.js",
+        "packages/sdk/src/index.js",
+        "packages/sdk/vite.config.js"
       ],
       "modulePath": "packages/sdk",
       "relationships": [
         {
-          "from": "src/LiferayService.js",
+          "from": "packages/sdk/src/LiferayService.js",
           "module": "packages/ui",
           "names": [
             "LiferayUtil"
           ],
-          "to": "src/sweetalert2.js",
+          "to": "packages/ui/src/sweetalert2.js",
           "type": "IMPORTS"
         },
         {
-          "from": "src/ObjectService.js",
+          "from": "packages/sdk/src/ObjectService.js",
           "names": [
             "liferayFetch",
             "getObjectByERC",
             "upsertObject"
           ],
-          "to": "src/LiferayService.js",
+          "to": "packages/sdk/src/LiferayService.js",
           "type": "IMPORTS"
         },
         {
-          "from": "src/ObjectService.js#get",
-          "to": "src/LiferayService.js#liferayFetch",
+          "from": "packages/sdk/src/ObjectService.js#get",
+          "to": "packages/sdk/src/LiferayService.js#liferayFetch",
           "type": "CALLS"
         },
         {
-          "from": "src/ObjectService.js#post",
-          "to": "src/LiferayService.js#liferayFetch",
+          "from": "packages/sdk/src/ObjectService.js#post",
+          "to": "packages/sdk/src/LiferayService.js#liferayFetch",
           "type": "CALLS"
         },
         {
-          "from": "src/ObjectService.js#put",
-          "to": "src/LiferayService.js#liferayFetch",
+          "from": "packages/sdk/src/ObjectService.js#put",
+          "to": "packages/sdk/src/LiferayService.js#liferayFetch",
           "type": "CALLS"
         },
         {
-          "from": "src/ObjectService.js#del",
-          "to": "src/LiferayService.js#liferayFetch",
+          "from": "packages/sdk/src/ObjectService.js#del",
+          "to": "packages/sdk/src/LiferayService.js#liferayFetch",
           "type": "CALLS"
         },
         {
-          "from": "src/ObjectService.js#importObjectDefinitions.<callback@108:25>.<callback@112:35>",
-          "to": "src/LiferayService.js#getObjectByERC",
+          "from": "packages/sdk/src/ObjectService.js#importObjectDefinitions.<callback@108:25>.<callback@112:35>",
+          "to": "packages/sdk/src/LiferayService.js#getObjectByERC",
           "type": "CALLS"
         },
         {
-          "from": "src/ObjectService.js#importObjectDefinitions.<callback@108:25>.<callback@112:35>.<callback@118:13>",
-          "to": "src/LiferayService.js#upsertObject",
+          "from": "packages/sdk/src/ObjectService.js#importObjectDefinitions.<callback@108:25>.<callback@112:35>.<callback@118:13>",
+          "to": "packages/sdk/src/LiferayService.js#upsertObject",
           "type": "CALLS"
         },
         {
-          "from": "src/ObjectService.js#importNestedObjectEntries.<callback@143:25>.<callback@149:40>",
-          "to": "src/LiferayService.js#getObjectByERC",
+          "from": "packages/sdk/src/ObjectService.js#importNestedObjectEntries.<callback@143:25>.<callback@149:40>",
+          "to": "packages/sdk/src/LiferayService.js#getObjectByERC",
           "type": "CALLS"
         },
         {
-          "from": "src/ObjectService.js#importNestedObjectEntries.<callback@143:25>.<callback@149:40>.<callback@152:42>.<callback@155:34>",
-          "to": "src/LiferayService.js#getObjectByERC",
+          "from": "packages/sdk/src/ObjectService.js#importNestedObjectEntries.<callback@143:25>.<callback@149:40>.<callback@152:42>.<callback@155:34>",
+          "to": "packages/sdk/src/LiferayService.js#getObjectByERC",
           "type": "CALLS"
         },
         {
-          "from": "src/ObjectService.js#importNestedObjectEntries.<callback@143:25>.<callback@149:40>.<callback@152:42>.<callback@155:34>.<callback@162:15>",
-          "to": "src/LiferayService.js#upsertObject",
+          "from": "packages/sdk/src/ObjectService.js#importNestedObjectEntries.<callback@143:25>.<callback@149:40>.<callback@152:42>.<callback@155:34>.<callback@162:15>",
+          "to": "packages/sdk/src/LiferayService.js#upsertObject",
           "type": "CALLS"
         },
         {
-          "from": "src/ObjectService.js#verifyAllResources.<callback@268:29>.<callback@287:35>",
-          "to": "src/LiferayService.js#getObjectByERC",
+          "from": "packages/sdk/src/ObjectService.js#verifyAllResources.<callback@268:29>.<callback@287:35>",
+          "to": "packages/sdk/src/LiferayService.js#getObjectByERC",
           "type": "CALLS"
         },
         {
-          "from": "src/ObjectService.js#verifyAllResources.<callback@268:29>.<callback@295:41>.<callback@299:39>",
-          "to": "src/LiferayService.js#getObjectByERC",
+          "from": "packages/sdk/src/ObjectService.js#verifyAllResources.<callback@268:29>.<callback@295:41>.<callback@299:39>",
+          "to": "packages/sdk/src/LiferayService.js#getObjectByERC",
           "type": "CALLS"
         },
         {
-          "from": "src/ObjectService.js#verifyAllResources.<callback@268:29>.<callback@295:41>.<callback@299:39>.<callback@307:39>",
-          "to": "src/LiferayService.js#getObjectByERC",
+          "from": "packages/sdk/src/ObjectService.js#verifyAllResources.<callback@268:29>.<callback@295:41>.<callback@299:39>.<callback@307:39>",
+          "to": "packages/sdk/src/LiferayService.js#getObjectByERC",
           "type": "CALLS"
         },
         {
-          "from": "src/index.js",
+          "from": "packages/sdk/src/index.js",
           "names": [
             "*"
           ],
-          "to": "src/LiferayService.js",
+          "to": "packages/sdk/src/LiferayService.js",
           "type": "RE_EXPORTS"
         },
         {
-          "from": "src/index.js",
+          "from": "packages/sdk/src/index.js",
           "names": [
             "*"
           ],
-          "to": "src/ObjectService.js",
+          "to": "packages/sdk/src/ObjectService.js",
           "type": "RE_EXPORTS"
         }
       ],
       "roles": {
-        "src/LiferayService.js": [
+        "packages/sdk/src/LiferayService.js": [
           "api"
         ],
-        "src/ObjectService.js": [
+        "packages/sdk/src/ObjectService.js": [
           "api"
         ]
       },
@@ -17141,19 +16770,19 @@
         {
           "client": "fetch",
           "endpoint": "url.toString()",
-          "function": "src/form/services.js#fetchLiferay",
+          "function": "packages/ui/src/form/services.js#fetchLiferay",
           "method": "config.method ?? 'GET'"
         },
         {
           "client": "fetch",
           "endpoint": "${window.apiBaseUrl}${config.url}",
-          "function": "src/form/services.js#fetchGovCon",
+          "function": "packages/ui/src/form/services.js#fetchGovCon",
           "method": "method"
         },
         {
           "client": "fetch",
           "endpoint": "/o/c/forms/by-external-reference-code/${erc}",
-          "function": "src/form/services.js#fetchForm",
+          "function": "packages/ui/src/form/services.js#fetchForm",
           "method": "GET"
         }
       ],
@@ -17176,207 +16805,207 @@
         "vite"
       ],
       "files": [
-        "src/DataTable.jsx",
-        "src/Loader.jsx",
-        "src/form/FormBuilder.jsx",
-        "src/form/FormViewer.jsx",
-        "src/form/components/MuiAccordion.jsx",
-        "src/form/components/MuiAutocomplete.jsx",
-        "src/form/components/MuiAvatar.jsx",
-        "src/form/components/MuiFileInput.jsx",
-        "src/form/components/MuiHierarchyCheckboxSelect.tsx",
-        "src/form/components/MuiIconButton.jsx",
-        "src/form/components/index.js",
-        "src/form/components/internal/baseInputProps.js",
-        "src/form/components/internal/categories.js",
-        "src/form/components/internal/defineFormControl.js",
-        "src/form/components/internal/inputSectionProps.js",
-        "src/form/components/internal/onBlurEventHandler.js",
-        "src/form/components/internal/sharedProps.js",
-        "src/form/hooks.js",
-        "src/form/index.js",
-        "src/form/services.js",
-        "src/hooks/index.js",
-        "src/hooks/useCopyToClipboard.js",
-        "src/hooks/useResource.js",
-        "src/index.js",
-        "src/sweetalert2.js",
-        "vite.config.js"
+        "packages/ui/src/DataTable.jsx",
+        "packages/ui/src/Loader.jsx",
+        "packages/ui/src/form/FormBuilder.jsx",
+        "packages/ui/src/form/FormViewer.jsx",
+        "packages/ui/src/form/components/MuiAccordion.jsx",
+        "packages/ui/src/form/components/MuiAutocomplete.jsx",
+        "packages/ui/src/form/components/MuiAvatar.jsx",
+        "packages/ui/src/form/components/MuiFileInput.jsx",
+        "packages/ui/src/form/components/MuiHierarchyCheckboxSelect.tsx",
+        "packages/ui/src/form/components/MuiIconButton.jsx",
+        "packages/ui/src/form/components/index.js",
+        "packages/ui/src/form/components/internal/baseInputProps.js",
+        "packages/ui/src/form/components/internal/categories.js",
+        "packages/ui/src/form/components/internal/defineFormControl.js",
+        "packages/ui/src/form/components/internal/inputSectionProps.js",
+        "packages/ui/src/form/components/internal/onBlurEventHandler.js",
+        "packages/ui/src/form/components/internal/sharedProps.js",
+        "packages/ui/src/form/hooks.js",
+        "packages/ui/src/form/index.js",
+        "packages/ui/src/form/services.js",
+        "packages/ui/src/hooks/index.js",
+        "packages/ui/src/hooks/useCopyToClipboard.js",
+        "packages/ui/src/hooks/useResource.js",
+        "packages/ui/src/index.js",
+        "packages/ui/src/sweetalert2.js",
+        "packages/ui/vite.config.js"
       ],
       "modulePath": "packages/ui",
       "relationships": [
         {
-          "from": "src/DataTable.jsx",
+          "from": "packages/ui/src/DataTable.jsx",
           "names": [
             "useResource"
           ],
-          "to": "src/hooks/useResource.js",
+          "to": "packages/ui/src/hooks/useResource.js",
           "type": "IMPORTS"
         },
         {
-          "from": "src/DataTable.jsx",
+          "from": "packages/ui/src/DataTable.jsx",
           "names": [
             "Loader"
           ],
-          "to": "src/Loader.jsx",
+          "to": "packages/ui/src/Loader.jsx",
           "type": "IMPORTS"
         },
         {
-          "from": "src/DataTable.jsx#DataTable",
-          "to": "src/hooks/useResource.js#useResource",
+          "from": "packages/ui/src/DataTable.jsx#DataTable",
+          "to": "packages/ui/src/hooks/useResource.js#useResource",
           "type": "CALLS"
         },
         {
-          "from": "src/DataTable.jsx#DataTable",
-          "to": "src/Loader.jsx#Loader",
+          "from": "packages/ui/src/DataTable.jsx#DataTable",
+          "to": "packages/ui/src/Loader.jsx#Loader",
           "type": "RENDERS"
         },
         {
-          "from": "src/form/FormBuilder.jsx",
+          "from": "packages/ui/src/form/FormBuilder.jsx",
           "names": [
             "components"
           ],
-          "to": "src/form/components/index.js",
+          "to": "packages/ui/src/form/components/index.js",
           "type": "IMPORTS"
         },
         {
-          "from": "src/form/FormViewer.jsx",
+          "from": "packages/ui/src/form/FormViewer.jsx",
           "names": [
             "useFormDefinition",
             "useFormSources"
           ],
-          "to": "src/form/hooks.js",
+          "to": "packages/ui/src/form/hooks.js",
           "type": "IMPORTS"
         },
         {
-          "from": "src/form/FormViewer.jsx",
+          "from": "packages/ui/src/form/FormViewer.jsx",
           "names": [
             "view"
           ],
-          "to": "src/form/components/index.js",
+          "to": "packages/ui/src/form/components/index.js",
           "type": "IMPORTS"
         },
         {
-          "from": "src/form/FormViewer.jsx",
+          "from": "packages/ui/src/form/FormViewer.jsx",
           "names": [
             "fetchForm"
           ],
-          "to": "src/form/services.js",
+          "to": "packages/ui/src/form/services.js",
           "type": "IMPORTS"
         },
         {
-          "from": "src/form/FormViewer.jsx#ReactFormViewer",
-          "to": "src/form/hooks.js#useFormSources",
+          "from": "packages/ui/src/form/FormViewer.jsx#ReactFormViewer",
+          "to": "packages/ui/src/form/hooks.js#useFormSources",
           "type": "CALLS"
         },
         {
-          "from": "src/form/FormViewer.jsx#ReactFormViewer.getForm.queryFn",
-          "to": "src/form/services.js#fetchForm",
+          "from": "packages/ui/src/form/FormViewer.jsx#ReactFormViewer.getForm.queryFn",
+          "to": "packages/ui/src/form/services.js#fetchForm",
           "type": "CALLS"
         },
         {
-          "from": "src/form/components/MuiAccordion.jsx",
+          "from": "packages/ui/src/form/components/MuiAccordion.jsx",
           "names": [
             "surfacesCategory"
           ],
-          "to": "src/form/components/internal/categories.js",
+          "to": "packages/ui/src/form/components/internal/categories.js",
           "type": "IMPORTS"
         },
         {
-          "from": "src/form/components/MuiAutocomplete.jsx",
+          "from": "packages/ui/src/form/components/MuiAutocomplete.jsx",
           "names": [
             "customFetch"
           ],
-          "to": "src/form/services.js",
+          "to": "packages/ui/src/form/services.js",
           "type": "IMPORTS"
         },
         {
-          "from": "src/form/components/MuiAutocomplete.jsx",
+          "from": "packages/ui/src/form/components/MuiAutocomplete.jsx",
           "names": [
             "inputsCategory"
           ],
-          "to": "src/form/components/internal/categories.js",
+          "to": "packages/ui/src/form/components/internal/categories.js",
           "type": "IMPORTS"
         },
         {
-          "from": "src/form/components/MuiAutocomplete.jsx",
+          "from": "packages/ui/src/form/components/MuiAutocomplete.jsx",
           "names": [
             "formControlProperties"
           ],
-          "to": "src/form/components/internal/defineFormControl.js",
+          "to": "packages/ui/src/form/components/internal/defineFormControl.js",
           "type": "IMPORTS"
         },
         {
-          "from": "src/form/components/MuiAutocomplete.jsx#MuiAutocomplete.<callback@14:13>.<callback@26:32>",
-          "to": "src/form/services.js#customFetch",
+          "from": "packages/ui/src/form/components/MuiAutocomplete.jsx#MuiAutocomplete.<callback@14:13>.<callback@26:32>",
+          "to": "packages/ui/src/form/services.js#customFetch",
           "type": "CALLS"
         },
         {
-          "from": "src/form/components/MuiAvatar.jsx",
+          "from": "packages/ui/src/form/components/MuiAvatar.jsx",
           "names": [
             "dataDisplayCategory"
           ],
-          "to": "src/form/components/internal/categories.js",
+          "to": "packages/ui/src/form/components/internal/categories.js",
           "type": "IMPORTS"
         },
         {
-          "from": "src/form/components/MuiFileInput.jsx",
+          "from": "packages/ui/src/form/components/MuiFileInput.jsx",
           "names": [
             "inputsCategory"
           ],
-          "to": "src/form/components/internal/categories.js",
+          "to": "packages/ui/src/form/components/internal/categories.js",
           "type": "IMPORTS"
         },
         {
-          "from": "src/form/components/MuiIconButton.jsx",
+          "from": "packages/ui/src/form/components/MuiIconButton.jsx",
           "names": [
             "inputsCategory"
           ],
-          "to": "src/form/components/internal/categories.js",
+          "to": "packages/ui/src/form/components/internal/categories.js",
           "type": "IMPORTS"
         },
         {
-          "from": "src/form/components/index.js",
+          "from": "packages/ui/src/form/components/index.js",
           "names": [
             "muiAccordion"
           ],
-          "to": "src/form/components/MuiAccordion.jsx",
+          "to": "packages/ui/src/form/components/MuiAccordion.jsx",
           "type": "IMPORTS"
         },
         {
-          "from": "src/form/components/index.js",
+          "from": "packages/ui/src/form/components/index.js",
           "names": [
             "muiAvatar"
           ],
-          "to": "src/form/components/MuiAvatar.jsx",
+          "to": "packages/ui/src/form/components/MuiAvatar.jsx",
           "type": "IMPORTS"
         },
         {
-          "from": "src/form/components/index.js",
+          "from": "packages/ui/src/form/components/index.js",
           "names": [
             "muiIconButton"
           ],
-          "to": "src/form/components/MuiIconButton.jsx",
+          "to": "packages/ui/src/form/components/MuiIconButton.jsx",
           "type": "IMPORTS"
         },
         {
-          "from": "src/form/components/index.js",
+          "from": "packages/ui/src/form/components/index.js",
           "names": [
             "muiAutocomplete"
           ],
-          "to": "src/form/components/MuiAutocomplete.jsx",
+          "to": "packages/ui/src/form/components/MuiAutocomplete.jsx",
           "type": "IMPORTS"
         },
         {
-          "from": "src/form/components/index.js",
+          "from": "packages/ui/src/form/components/index.js",
           "names": [
             "muiFileInput"
           ],
-          "to": "src/form/components/MuiFileInput.jsx",
+          "to": "packages/ui/src/form/components/MuiFileInput.jsx",
           "type": "IMPORTS"
         },
         {
-          "from": "src/form/components/index.js",
+          "from": "packages/ui/src/form/components/index.js",
           "names": [
             "muiGovconDateTimePicker",
             "muiGovconPasswordField",
@@ -17384,148 +17013,148 @@
             "muiGovconIconTitle",
             "muiGovconIconButton"
           ],
-          "to": "src/form/components/MuiHierarchyCheckboxSelect.tsx",
+          "to": "packages/ui/src/form/components/MuiHierarchyCheckboxSelect.tsx",
           "type": "IMPORTS"
         },
         {
-          "from": "src/form/components/internal/baseInputProps.js",
+          "from": "packages/ui/src/form/components/internal/baseInputProps.js",
           "names": [
             "label",
             "size"
           ],
-          "to": "src/form/components/internal/sharedProps.js",
+          "to": "packages/ui/src/form/components/internal/sharedProps.js",
           "type": "IMPORTS"
         },
         {
-          "from": "src/form/hooks.js",
+          "from": "packages/ui/src/form/hooks.js",
           "names": [
             "fetchForm",
             "customFetch"
           ],
-          "to": "src/form/services.js",
+          "to": "packages/ui/src/form/services.js",
           "type": "IMPORTS"
         },
         {
-          "from": "src/form/hooks.js#useFormSources.<callback@9:26>.queryFn",
-          "to": "src/form/services.js#customFetch",
+          "from": "packages/ui/src/form/hooks.js#useFormSources.<callback@9:26>.queryFn",
+          "to": "packages/ui/src/form/services.js#customFetch",
           "type": "CALLS"
         },
         {
-          "from": "src/form/hooks.js#useFormDefinition.queryFn",
-          "to": "src/form/services.js#fetchForm",
+          "from": "packages/ui/src/form/hooks.js#useFormDefinition.queryFn",
+          "to": "packages/ui/src/form/services.js#fetchForm",
           "type": "CALLS"
         },
         {
-          "from": "src/form/index.js",
+          "from": "packages/ui/src/form/index.js",
           "names": [
             "*"
           ],
-          "to": "src/form/FormViewer.jsx",
+          "to": "packages/ui/src/form/FormViewer.jsx",
           "type": "RE_EXPORTS"
         },
         {
-          "from": "src/hooks/index.js",
+          "from": "packages/ui/src/hooks/index.js",
           "names": [
             "*"
           ],
-          "to": "src/hooks/useCopyToClipboard.js",
+          "to": "packages/ui/src/hooks/useCopyToClipboard.js",
           "type": "RE_EXPORTS"
         },
         {
-          "from": "src/hooks/index.js",
+          "from": "packages/ui/src/hooks/index.js",
           "names": [
             "*"
           ],
-          "to": "src/hooks/useResource.js",
+          "to": "packages/ui/src/hooks/useResource.js",
           "type": "RE_EXPORTS"
         },
         {
-          "from": "src/hooks/useCopyToClipboard.js",
+          "from": "packages/ui/src/hooks/useCopyToClipboard.js",
           "names": [
             "LiferayUtil"
           ],
-          "to": "src/sweetalert2.js",
+          "to": "packages/ui/src/sweetalert2.js",
           "type": "IMPORTS"
         },
         {
-          "from": "src/index.js",
+          "from": "packages/ui/src/index.js",
           "names": [
             "*"
           ],
-          "to": "src/hooks/index.js",
+          "to": "packages/ui/src/hooks/index.js",
           "type": "RE_EXPORTS"
         },
         {
-          "from": "src/index.js",
+          "from": "packages/ui/src/index.js",
           "names": [
             "*"
           ],
-          "to": "src/DataTable.jsx",
+          "to": "packages/ui/src/DataTable.jsx",
           "type": "RE_EXPORTS"
         },
         {
-          "from": "src/index.js",
+          "from": "packages/ui/src/index.js",
           "names": [
             "*"
           ],
-          "to": "src/Loader.jsx",
+          "to": "packages/ui/src/Loader.jsx",
           "type": "RE_EXPORTS"
         },
         {
-          "from": "src/index.js",
+          "from": "packages/ui/src/index.js",
           "names": [
             "*"
           ],
-          "to": "src/sweetalert2.js",
+          "to": "packages/ui/src/sweetalert2.js",
           "type": "RE_EXPORTS"
         },
         {
-          "from": "src/index.js",
+          "from": "packages/ui/src/index.js",
           "names": [
             "*"
           ],
-          "to": "src/form/index.js",
+          "to": "packages/ui/src/form/index.js",
           "type": "RE_EXPORTS"
         }
       ],
       "roles": {
-        "src/DataTable.jsx": [
+        "packages/ui/src/DataTable.jsx": [
           "component"
         ],
-        "src/Loader.jsx": [
+        "packages/ui/src/Loader.jsx": [
           "component"
         ],
-        "src/form/FormBuilder.jsx": [
+        "packages/ui/src/form/FormBuilder.jsx": [
           "component"
         ],
-        "src/form/FormViewer.jsx": [
+        "packages/ui/src/form/FormViewer.jsx": [
           "component"
         ],
-        "src/form/components/MuiAccordion.jsx": [
+        "packages/ui/src/form/components/MuiAccordion.jsx": [
           "component"
         ],
-        "src/form/components/MuiAutocomplete.jsx": [
+        "packages/ui/src/form/components/MuiAutocomplete.jsx": [
           "component"
         ],
-        "src/form/components/MuiAvatar.jsx": [
+        "packages/ui/src/form/components/MuiAvatar.jsx": [
           "component"
         ],
-        "src/form/components/MuiHierarchyCheckboxSelect.tsx": [
+        "packages/ui/src/form/components/MuiHierarchyCheckboxSelect.tsx": [
           "component"
         ],
-        "src/form/components/MuiIconButton.jsx": [
+        "packages/ui/src/form/components/MuiIconButton.jsx": [
           "component"
         ],
-        "src/form/hooks.js": [
+        "packages/ui/src/form/hooks.js": [
           "hook"
         ],
-        "src/form/services.js": [
+        "packages/ui/src/form/services.js": [
           "api"
         ],
-        "src/hooks/useCopyToClipboard.js": [
+        "packages/ui/src/hooks/useCopyToClipboard.js": [
           "hook"
         ],
-        "src/hooks/useResource.js": [
+        "packages/ui/src/hooks/useResource.js": [
           "hook"
         ]
       },
@@ -17538,10 +17167,20 @@
   "repositoryInfo": {
     "clientExtensionsDirectory": "client-extensions",
     "configsDirectory": "configs",
+    "fragmentsDirectory": "fragments",
     "liferayWorkspace": true,
     "modulesDirectory": "modules",
     "repositoryName": "azure-source-code",
     "repositoryPath": "./"
+  },
+  "repositorySummary": {
+    "clientExtensions": 43,
+    "fragmentCollections": 13,
+    "frontendFiles": 158,
+    "frontendModules": 33,
+    "osgiModules": 81,
+    "totalFiles": 4593,
+    "totalModules": 106
   },
   "schemaVersion": "1.0"
 }
