@@ -1,0 +1,64 @@
+---
+id: "naics-code-popup"
+title: "Naics Code Popup"
+sidebar_position: 41
+description: "Documentation for Naics Code Popup."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `naics-code-popup` fragment is part of the `govcon-market-intelligence` collection, residing at `fragments/govcon-market-intelligence/naics-code-popup`. It provides an interactive hierarchical view of NAICS (North American Industry Classification System) codes within market intelligence modals.
+
+```mermaid
+flowchart TD
+    subgraph Fragment["Naics Code Popup Fragment"]
+        UI["HTML / CSS (index.html, index.css)"] --> JS["JavaScript Controller (index.js)"]
+        JS --> API["API Client (fetch + window.getAccessToken)"]
+    end
+    API --> Backend["Backend Services (/api/misc/v1/naics/hierarchy)"]
+```
+
+### File Roles & Configuration
+
+| File Path | Role & Description |
+| :--- | :--- |
+| `fragments/govcon-market-intelligence/naics-code-popup/index.js` | Main controller handling API data retrieval, error handling, tree building, and modal interactions. |
+| `fragments/govcon-market-intelligence/naics-code-popup/index.html` | Markup template containing container structures like `#naicsPopUpHierarchy` and `#naicsPopUpSummary`. |
+| `fragments/govcon-market-intelligence/naics-code-popup/index.css` | Styling rules for tree nodes (`.tree-node`, `.tree-label`, `.active-naics`). |
+| `fragments/govcon-market-intelligence/naics-code-popup/configuration.json` | Fragment configuration schema and properties. |
+| `fragments/govcon-market-intelligence/naics-code-popup/fragment.json` | Fragment metadata descriptor. |
+
+---
+
+## Component Architecture
+
+| Component / Container | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `#naicsPopUpHierarchy` | `containerId`, `naicsCode` | DOM element state, active node toggles | Tree nodes, error cards | Renders the hierarchical NAICS tree view and manages expand/collapse states. |
+| `#naicsPopUpSummary` | `containerId`, error state attributes | DOM element state | Error cards, summary cards | Displays summary info or fallback error cards when data fetching fails. |
+
+---
+
+## Functionality & Execution Workflows
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `index.js` | `getNaicsHierarchy` | `naicsCode` | `Promise<Object>` | `window.getAccessToken`, `fetch`, `response.json`, `console.error`, `showNaicsPopupErrorCard` | Fetches NAICS hierarchy data from the misc API using an authenticated bearer token. |
+| `index.js` | `onTryAgain` | None | Function execution | `window.classificationNaicsinfoModalFn` | Retries loading the NAICS information modal data. |
+| `index.js` | `classificationNaicsinfoModalFn` | `element` | `Promise<void>` | `hideAllModals`, `document.getElementById`, `getNaicsHierarchy`, `showNaicsPopupErrorCard`, `buildNaicsHierarchyTree` | Initializes the modal view, fetches data for the selected element dataset code, and builds the tree. |
+| `index.js` | `buildNaicsHierarchyTree` | `responseData` | `void` | `document.querySelector`, `[...ancestors].sort`, `buildChildren`, `buildNodeHtml`, `document.querySelectorAll`, `container.querySelector`, `firstLabel.click` | Sorts ancestors and constructs the HTML tree structure inside the target container. |
+| `index.js` | `buildNodeHtml` | `code`, `description`, `level`, `innerHtml`, `isLeaf`, `isCurrent` | `string` (HTML) | None | Generates the HTML string representation for a single tree node. |
+| `index.js` | `buildChildren` | `nodes` | `string` (HTML) | `nodes.map`, `join` | Maps child nodes into HTML strings. |
+| `index.js` | `showNaicsPopupErrorCard` | `{containerId, title, message, icon, showRetryBtn, buttonText, onTryAgain}` | `void` | `document.getElementById`, `container.querySelector`, `retryBtn.addEventListener` | Renders an error state card inside a container and binds the retry action handler. |
+
+---
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `getNaicsHierarchy` | GET | `${apiBaseUrl}/api/misc/v1/naics/hierarchy?page=0&limit=10&naicsCode=${naicsCode}` | Request includes Bearer token header obtained via `window.getAccessToken()`. Wrapped in a `try/catch` block that invokes `showNaicsPopupErrorCard` upon failure. |

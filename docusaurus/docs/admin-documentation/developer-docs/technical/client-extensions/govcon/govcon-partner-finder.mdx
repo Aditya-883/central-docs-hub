@@ -1,0 +1,188 @@
+---
+id: "govcon-partner-finder"
+title: "govcon-partner-finder"
+sidebar_position: 19
+description: "Documentation for govcon-partner-finder."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview & System Interactions
+
+The `govcon-partner-finder` client extension is a modular React-based Liferay front-end application built to provide government contracting (GovCon) vendor discovery, shortlisting, vendor comparison, deal registration management, and partner invitations. It integrates directly with Liferay headless REST services, OData backends, and SBA entity data sources.
+
+```mermaid
+flowchart TD
+    subgraph Portal["Liferay Platform"]
+        CP["Custom Elements (partner-finder, my-partners, deal-registrations)"]
+    end
+
+    subgraph App["govcon-partner-finder Client Extension"]
+        UI["React Application (App.jsx)"]
+        CL["Shared Clause Library DataTable"]
+        SVCS["Services (vendorService, shortlistService, partnerComparisonService, inviteEmailService)"]
+    end
+
+    subgraph Backends["Liferay Headless & External APIs"]
+        HAA["Headless Admin Address (/o/headless-admin-address)"]
+        NOTIF["Notification REST (/o/nl-govcon-notification-rest)"]
+        SBA["SBA Entity & Vendor Detail APIs"]
+    end
+
+    CP --> UI
+    UI --> CL
+    UI --> SVCS
+    SVCS --> HAA
+    SVCS --> NOTIF
+    SVCS --> SBA
+```
+
+### Module Configurations
+
+| Key | Name | Type | Friendly URL Mapping | HTML Element Name | Use ESM |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `partner-finder` | Partner Finder | `customElement` | `partner-finder` | `partner-finder` | `true` |
+| `my-partners` | My Partners | `customElement` | `my-partners` | `my-partners` | `true` |
+| `deal-registrations` | Deal Registrations | `customElement` | `deal-registrations` | `deal-registrations` | `true` |
+
+### Asset Assembly Rules
+
+| Source Path (`from`) | Target Destination (`into`) |
+| :--- | :--- |
+| `build/static` | `static` |
+| `src/assets` | `static/assets` |
+
+---
+
+## Module Architecture & Deployment
+
+The extension package contains 24 files with roles distributed across 10 React components, 7 API integration modules, and 2 custom hooks. It consumes external dependencies including `@tanstack/react-query`, `lodash`, `prop-types`, `react`, `react-dom`, and `web-vitals`.
+
+### External Dependencies Reference
+
+| Package | Role / Usage |
+| :--- | :--- |
+| `@package/eslint-plugin` | Lint rules and static analysis |
+| `@tanstack/react-query` | Server state management, caching, and mutations |
+| `lodash` | Utility functions (`sortBy`, etc.) |
+| `path` | Path resolution in build tools |
+| `prop-types` | Runtime type checking for React props |
+| `react` | UI component library |
+| `react-dom` | DOM rendering bindings for React |
+| `web-vitals` | Performance metrics tracking |
+
+---
+
+## Component Architecture
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `App` | None | None | `PartnerFinder`, `QueryClientProvider` | Root application entry container |
+| `PartnerFinder` | None | `searchType`, `searchTypeOpen`, `searchFilter`, `searchFilterOpen`, `keywords`, `appliedKeywords`, `exportOpen`, `exportFormat`, `exportStart`, `exportEnd` | `ComparePartners`, `DataTable`, `EditSavedComparison`, `PartnerDetails`, `SavedComparisons`, `ShortlistButton`, `Shortlisted` | Core vendor search and management interface |
+| `ComparePartners` | `partners`, `savedComparisons`, `onBack`, `onSaveComparison`, `onLoadSavedComparisons`, `onManageSavedComparisons`, `onInvitePartner`, `onViewProfile` | `sbaEntities`, `sbaLoading`, `sbaError`, `openSections`, `exportOpen`, `exportFormat`, `exportStart`, `exportEnd`, `showSaveModal`, `savingComparison` | `ComparisonCellText` | Side-by-side comparison of selected vendor partners |
+| `ComparisonCellText` | `value` | `isTruncated`, `isHovered`, `tooltipPosition` | None | Handles long text truncation and tooltip rendering in comparison tables |
+| `DealRegistrations` | None | `searchType`, `searchTypeOpen`, `searchFilter`, `searchFilterOpen`, `keywords`, `appliedKeywords`, `exporting`, `exportOpen`, `exportFormat`, `exportStart` | `DataTable`, `QueryClientProvider` | Displays and exports deal registrations for the current user |
+| `EditSavedComparison` | `comparison`, `partners`, `owner`, `currentUserId`, `onBack`, `onSave`, `onAddPeople`, `onInvitePartner`, `onViewProfile` | `name`, `openSections`, `people`, `showAddPeopleModal`, `newPersonEmail`, `addPeopleError` | None | Form interface to edit saved comparisons and access permissions |
+| `InvitePartnerModal` | `companyName`, `defaultEmails`, `onClose`, `onSend`, `open`, `vendor` | `emails`, `emailInput`, `emailError`, `subject`, `message`, `pending`, `opportunity` | None | Modal dialog for composing and sending partner invitations |
+| `MyPartners` | None | None | `MyPartnersContent`, `QueryClientProvider` | Tabbed wrapper for managing partnered relationships and invitations |
+| `Invitations` | None | `keyword`, `filterOpen`, `statuses`, `roles`, `page`, `rowsPerPage` | `FilterGroup`, `InvitationsTable`, `Pagination` | Filterable, paginated table of sent partner invitations |
+| `PartnerDetails` | `onGoBack`, `partner` | `activeGeoTab`, `spendingInsightsOpen`, `inviteOpen` | `ActionButtons`, `AssignmentCard`, `DetailItem`, `ExternalLink`, `InvitePartnerModal`, `SummaryItem` | Detailed view of an individual vendor profile |
+| `SavedComparisons` | `comparisons`, `onBack`, `onEdit`, `onAddPeople`, `onDelete` | `sortDescending`, `currentPage`, `pageSize`, `jumpPage` | None | Paginated list of user-saved partner comparisons |
+| `ShortlistButton` | `className`, `showLabel`, `vendor` | None | None | Toggle button for adding/removing vendors from the shortlist |
+| `Shortlisted` | `partners`, `selectedPartnerIds`, `onToggleCompare`, `onToggleBookmark`, `onCompare`, `onBack`, `onViewProfile` | `expandedDescriptions` | None | Dedicated view showing all shortlisted vendor partners |
+
+---
+
+## Functionality & Execution Workflows
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `craco.config.js` | `configure` | `webpackConfig` | Modified Webpack configuration | `webpackConfig.resolve.modules.push`, `path.resolve`, `webpackConfig.resolve.plugins.filter` | Configures Webpack aliases and module resolution for shared clause library integration. |
+| `src/App.jsx` | `buildPartnerComparisonPayload` | `{comparisonName, selectedPartnerIds}` | Comparison payload object | `window.Liferay?.ThemeDisplay?.getUserId`, `comparisonName.trim`, `JSON.stringify` | Constructs the payload object for saving a partner comparison. |
+| `src/App.jsx` | `mapSavedComparison` | `item, previousComparison = null` | Mapped comparison object | `JSON.parse`, `Array.isArray`, `console.error` | Enriches saved comparison records with partner ID lists. |
+| `src/App.jsx` | `mapShortlistedPartner` | `entry, detail = {}` | Mapped partner object | Array filtering and joining helpers | Merges shortlist entry metadata with vendor detail attributes. |
+| `src/App.jsx` | `mapVendorToComparisonPartner` | `vendor` | Mapped vendor object | Formatting helpers, string slicing | Normalizes raw vendor objects into comparison-ready structures. |
+| `src/App.jsx` | `formatItems` | `items, getLabel` | Formatted string | `Array.isArray`, `items.map`, `labels.join` | Formats array items into comma-separated display strings. |
+| `src/ComparePartners.jsx` | `getVendorUei` | `partner` | String UEI | `String(partner?.vendorUei ?? ...)` | Extracts a vendor's Unique Entity Identifier across multiple naming conventions. |
+| `src/ComparePartners.jsx` | `extractSbaEntities` | `response` | Array of entities | `Array.isArray` | Extracts entity arrays from SBA API response payloads. |
+| `src/ComparePartners.jsx` | `hasDisplayValue` | `value` | Boolean | String normalization, inclusion checks | Checks whether a field contains a valid displayable value. |
+| `src/ComparePartners.jsx` | `firstAvailable` | `values` | Display value | `values.find` | Finds the first non-empty value from an array of candidates. |
+| `src/ComparePartners.jsx` | `formatComparisonList` | `value` | Formatted string | Array mapping, unique deduplication | Formats comparison lists with deduplication. |
+| `src/DealRegistrations.jsx` | `dateCreated` | `item` | Formatted date string | `formatCreated` | Formats the creation timestamp of a deal registration. |
+| `src/DealRegistrations.jsx` | `showToast` | `message, type = 'success'` | Toast notification | `window.Liferay?.Util?.openToast` | Triggers a Liferay portal toast notification. |
+| `src/DealRegistrations.jsx` | `downloadFile` | `content, fileName, type` | File download trigger | `URL.createObjectURL`, `document.createElement`, `link.click` | Triggers a browser file download from raw content blobs. |
+| `src/InvitePartnerModal.jsx` | `commitEmailInput` | None | Boolean validation result | String splitting, filtering, validation | Validates and commits email input candidates into the recipient list. |
+| `src/InvitePartnerModal.jsx` | `handleSend` | None | Promise | `commitEmailInput`, `createPartnerInvitation`, `onSend` | Submits partner invitations and triggers success toasts. |
+| `src/MyPartners.jsx` | `formatDueDate` | `value` | Formatted date string | Regular expression execution, month mapping | Parses and formats ISO date strings into localized due dates. |
+| `src/MyPartners.jsx` | `exportInvitations` | `rows` | CSV download | Column mapping, `URL.createObjectURL`, link click | Exports invitation rows into a downloadable CSV file. |
+| `src/PartnerDetails.jsx` | `preventDefault` | `handler` | Wrapped event handler | `event.preventDefault`, `handler` | Prevents default form/link behaviors and invokes the handler. |
+| `src/SavedComparisons.jsx` | `formatDate` | `value` | Formatted date string | `Number.isNaN`, `Intl.DateTimeFormat` | Formats comparison modification timestamps. |
+| `src/SavedComparisons.jsx` | `goToPage` | None | State update | Number parsing, bounds clamping | Navigates the saved comparisons pagination view to a target page. |
+| `src/apiLoader.js` | `beginApiLoader` | None | None | `setVisible` | Displays the global API request loading overlay. |
+| `src/apiLoader.js` | `endApiLoader` | None | None | `Math.max`, `setVisible` | Decrements active request count and hides loading overlay when zero. |
+| `src/apiLoader.js` | `withApiLoader` | `request` | Promise | `beginApiLoader`, `request`, `endApiLoader` | Wraps asynchronous API calls with loading overlay lifecycle management. |
+| `src/dealRegistrationsData.js` | `getStatusKey` | `item` | String key | Property accessors | Extracts the status key from a deal registration record. |
+| `src/dealRegistrationsData.js` | `getStatusLabel` | `item` | String label | `getStatusKey` | Resolves human-readable status labels for deal registrations. |
+| `src/dealRegistrationsData.js` | `formatCreated` | `value` | Formatted date-time string | Date formatting APIs | Formats raw date values into localized timestamps. |
+| `src/dealRegistrationsData.js` | `getOwnerFilter` | `userId = getCurrentUserId()` | OData filter string | `escapeODataString` | Builds an OData filter expression for record ownership. |
+| `src/dealRegistrationsData.js` | `buildDealRegistrationsResource` | `userId = getCurrentUserId()` | Resource configuration object | `getOwnerFilter` | Returns data table resource configuration for deal registrations. |
+| `src/dealRegistrationsData.js` | `fetchDealRegistrationsForExport` | `{end, search, userId}` | Array of export items | URL query setting, `fetch`, `response.json` | Fetches deal registration records for CSV export. |
+| `src/dealRegistrationsData.js` | `toDealRegistrationsCsv` | `items` | CSV string | `DEAL_REGISTRATIONS_COLUMNS.map`, joining | Serializes deal registration items into CSV format. |
+| `src/index.js` | `waitForAccessToken` | `timeout, interval` | Promise | Polling interval | Waits for environment API access tokens to become available. |
+| `src/index.js` | `connectedCallback` | None | None | `waitForAccessToken`, `createRoot`, `render` | Custom element lifecycle callback mounting the React app. |
+| `src/index.js` | `disconnectedCallback` | None | None | `this.root?.unmount` | Custom element lifecycle callback unmounting the React app. |
+| `src/inviteEmailService.js` | `renderTemplate` | `template, params, options` | Rendered template string | String replacement | Replaces template variables with dynamic parameter values. |
+| `src/inviteEmailService.js` | `sendEmail` | `{bcc, body, cc, subject, to}` | Promise | `fetch`, `response.text`, `parseJson` | Sends system emails via the portal notification REST API. |
+| `src/inviteEmailService.js` | `fetchNotificationTemplate` | `erc` | Template object | `fetch`, `encodeURIComponent` | Fetches notification templates by external reference code. |
+| `src/inviteEmailService.js` | `sendPartnerInviteEmail` | `{companyName, emails, ...}` | Promise | `sendEmail`, `fetchNotificationTemplate`, `renderTemplate` | Sends templated partner invitation emails. |
+| `src/inviteService.js` | `getCurrentUserName` | None | String username | Liferay theme display getters | Retrieves the current user's name from Liferay globals. |
+| `src/inviteService.js` | `buildInviteMessage` | `{recipientName, senderName}` | Formatted message string | Template literal | Builds standard invitation message text. |
+| `src/partnerComparisonService.js` | `request` | `url, options` | Promise | `withApiLoader` | Internal HTTP request wrapper with loader integration. |
+| `src/partnerComparisonService.js` | `getPartnerComparisons` | `page, pageSize` | Promise | `request` | Retrieves paginated saved partner comparisons. |
+| `src/partnerComparisonService.js` | `getPartnerComparison` | `id` | Promise | `request`, `encodeURIComponent` | Retrieves a single partner comparison by ID. |
+| `src/partnerComparisonService.js` | `createPartnerComparison` | `payload` | Promise | `request`, `JSON.stringify` | Creates a new saved partner comparison record. |
+| `src/partnerComparisonService.js` | `updatePartnerComparison` | `id, payload` | Promise | `request`, `encodeURIComponent` | Updates an existing partner comparison record. |
+| `src/partnerComparisonService.js` | `deletePartnerComparison` | `id` | Promise | `request`, `encodeURIComponent` | Deletes a saved partner comparison record. |
+| `src/partnerComparisonService.js` | `getPartnerSbaEntities` | `ueis` | Promise | `withApiLoader`, batch fetching | Fetches SBA entity details in batches for comparison partners. |
+| `src/partnerInvitationService.js` | `partnerInvitationsQueryKey` | `userId` | Query key array | Array creation | Generates React Query cache keys for partner invitations. |
+| `src/partnerInvitationService.js` | `request` | `url, options` | Promise | `fetch`, error handling | Executes HTTP requests for partner invitations. |
+| `src/partnerInvitationService.js` | `createPartnerInvitation` | Invitation payload | Promise | `request`, `toInvitationRow` | Creates a new partner invitation record. |
+| `src/partnerInvitationService.js` | `fetchPartnerInvitations` | `userId` | Promise | `request`, mapping | Fetches all partner invitations owned by a user. |
+| `src/partnersData.js` | `isVendorParent` | `vendor` | Boolean | Property evaluation | Determines whether a vendor record represents a parent company. |
+| `src/reportWebVitals.js` | `reportWebVitals` | `onPerfEntry` | None | Dynamic import of `web-vitals` | Measures and reports core web vitals performance metrics. |
+| `src/shortlistService.js` | `getCurrentUserId` | None | String user ID | Liferay theme display getters | Retrieves the current user's ID from portal globals. |
+| `src/shortlistService.js` | `getShortlistErc` | `userId, uei` | External reference code string | Template literal | Generates a deterministic external reference code for shortlist items. |
+| `src/shortlistService.js` | `shortlistQueryKey` | `userId` | Query key array | Array creation | Generates React Query cache keys for shortlisted partners. |
+| `src/shortlistService.js` | `showShortlistToast` | `message, type` | None | `window.Liferay.Util.openToast` | Displays shortlist operation toast notifications. |
+| `src/shortlistService.js` | `fetchShortlist` | `userId` | Promise | `request` | Fetches all shortlisted partners for a user. |
+| `src/shortlistService.js` | `addToShortlist` | `vendor, userId` | Promise | `request`, `getShortlistErc` | Adds a vendor to the user's shortlist via external reference code. |
+| `src/shortlistService.js` | `removeFromShortlist` | `uei, userId` | Promise | `request`, `getShortlistErc` | Removes a vendor from the shortlist. |
+| `src/shortlistService.js` | `useShortlist` | None | Hook return object | React Query hooks (`useQuery`, `useMutation`) | Custom hook providing shortlist state, entries, and toggle mutations. |
+| `src/vendorService.js` | `fetchVendorApi` | `path, uei` | Promise | `withApiLoader` | Internal request helper for vendor detail and SBA APIs. |
+| `src/vendorService.js` | `fetchSbaEntity` | `uei` | Promise | `fetchVendorApi` | Fetches SBA entity data for a given vendor UEI. |
+| `src/vendorService.js` | `fetchVendorDetail` | `uei` | Promise | `fetchVendorApi` | Fetches extended vendor profile details by UEI. |
+| `src/vendorService.js` | `useSbaEntity` | `uei` | Query hook | `useQuery` | React Query hook for fetching SBA entity data. |
+| `src/vendorService.js` | `useVendorDetail` | `uei` | Query hook | `useQuery` | React Query hook for fetching vendor details. |
+| `src/vendorService.js` | `hasValue` | `value` | Boolean | String trimming and null checks | Validates that a value is non-null and non-empty. |
+| `src/vendorService.js` | `orNA` | `value` | Value or fallback | `hasValue` | Returns the value or a standardized "Not Available" fallback. |
+| `src/vendorService.js` | `formatYear` | `value` | Formatted year string | Date parsing | Formats date values into four-digit years. |
+| `src/vendorService.js` | `formatCityLine` | `vendor` | Formatted city/state/zip string | Array filtering and joining | Formats a vendor's geographic location line. |
+| `src/vendorService.js` | `formatPrimaryNaics` | `vendor` | Formatted NAICS string | `hasValue` | Formats primary NAICS code and description. |
+
+---
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `PartnerFinder.fetchCountries` | `GET` | `/o/headless-admin-address/v1.0/countries?pageSize=500` | Fetches country lists with `try/catch` error handling. |
+| `dealRegistrationsData.js#fetchDealRegistrationsForExport` | `GET` | `url` | Fetches deal registrations for export using credentials and CSRF headers. |
+| `inviteEmailService.js#sendEmail` | `POST` | `/o/nl-govcon-notification-rest/v1.0/sites/${siteId}/emails` | Sends email payloads via portal notification REST; throws descriptive errors on failure. |
+| `inviteEmailService.js#fetchNotificationTemplate` | `GET` | `/o/notification/v1.0/notification-templates/by-external-reference-code/${encodeURIComponent(erc)}` | Fetches notification templates by external reference code. |
+| `partnerComparisonService.js#request` | `GET` | `url` | Executes comparison data requests wrapped with `withApiLoader`. |
+| `partnerComparisonService.js#getPartnerSbaEntities` | `POST` | `url` | Fetches SBA entities in batch payloads with error logging. |
+| `partnerInvitationService.js#request` | `method` | `url` | Executes invitation requests with JSON serialization and error extraction. |
+| `shortlistService.js#request` | `method` | `url` | Executes shortlist mutations wrapped with `withApiLoader`. |
+| `vendorService.js#fetchVendorApi` | `GET` | `url` | Executes vendor API requests wrapped with `withApiLoader`. |

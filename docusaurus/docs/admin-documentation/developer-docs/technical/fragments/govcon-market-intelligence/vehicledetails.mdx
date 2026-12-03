@@ -1,0 +1,69 @@
+---
+id: "vehicledetails"
+title: "VehicleDetails"
+sidebar_position: 67
+description: "Documentation for VehicleDetails."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Overview & Architecture
+
+The `VehicleDetails` fragment resides within the `govcon-market-intelligence` collection (`fragments/govcon-market-intelligence/vehicledetails`). It provides dynamic data visualization (Chart.js integrations), asynchronous data loading via jQuery AJAX endpoints, and UI binding for contract vehicle classifications, NAICS codes, PSC codes, and set-asides.
+
+```mermaid
+flowchart TD
+    subgraph Fragment["VehicleDetails Fragment (govcon-market-intelligence)"]
+        UI["index.html / index.js"] --> Chart["Chart.js Renderers & Hooks"]
+        UI --> API["loadVehicleClassification(token)"]
+        API --> Bind["bindVehicleClassification(data)"]
+        Bind --> Dom["DOM Updates (#naicsList, #pscList, #setAsideList)"]
+    end
+    
+    subgraph Backend["Backend Services"]
+        Endpoint["/api/contract/v1/vehicle/classification"]
+    end
+
+    API -->|GET request| Endpoint
+```
+
+## Module Architecture & Deployment
+
+The `VehicleDetails` fragment package is assembled from five core files located in `fragments/govcon-market-intelligence/vehicledetails`.
+
+| File Path | Role / Responsibility |
+| :--- | :--- |
+| `fragments/govcon-market-intelligence/vehicledetails/configuration.json` | Configuration parameters and settings for the fragment instance. |
+| `fragments/govcon-market-intelligence/vehicledetails/fragment.json` | Fragment metadata descriptor defining entry points and metadata properties. |
+| `fragments/govcon-market-intelligence/vehicledetails/index.css` | Scoped styling and layout rules for the vehicle detail view and chart areas. |
+| `fragments/govcon-market-intelligence/vehicledetails/index.html` | Markup structure containing containers for award tables, charts, and error states. |
+| `fragments/govcon-market-intelligence/vehicledetails/index.js` | Core JavaScript logic containing Chart.js configuration, lifecycle hooks, and AJAX bindings. |
+
+## Component Architecture
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `VehicleDetails` (`index.js` / `index.html`) | None (DOM-driven) | Chart instances (`agencyChartInstance`), DOM element selectors | Award Tables, Agency Charts, List Containers (`#naicsList`, `#pscList`, `#setAsideList`) | Manages chart rendering, asynchronous data retrieval, and DOM hydration for vehicle classifications. |
+
+## Functionality & Execution Workflows
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `index.js` | `initializeAwardTables` | None | Void / Initialized tables | None | Initializes award data tables within the fragment view. |
+| `index.js` | `beforeDatasetsDraw` | `chart` | Void / Canvas context updates | `chart.getDatasetMeta`, `ctx.save`, `meta.data.forEach`, `ctx.restore` | Pre-draw hook for chart canvas customization. |
+| `index.js` | `afterDatasetsDraw` | `chart` | Void / Canvas context updates | `chart.getDatasetMeta`, `x.getPixelForValue`, `ctx.save`, `meta.data.forEach`, `ctx.restore` | Post-draw hook for rendering range highlights and dataset labels. |
+| `index.js` | `renderAgencyChart` | None | Void / Chart instance | `console.warn`, `Math.max`, `agencyData.map`, `agencyChartInstance.destroy`, `document.getElementById` | Renders or destroys agency distribution charts based on available data. |
+| `index.js` | `afterFit` | `scale` | Void | None | Chart scale adjustment lifecycle hook. |
+| `index.js` | `title` | `context` | String (`agencyData[index].fullLabel`) | None | Tooltip title callback for chart data points. |
+| `index.js` | `label` | `ctx` | Formatted Currency String (`$X.XB`) | `ctx.parsed.x.toFixed` | Tooltip label formatter for financial amounts in billions. |
+| `index.js` | `loadVehicleClassification` | `token` | Promise (Async) | `token.trim`, `$.ajax`, `bindVehicleClassification`, `console.error` | Asynchronously fetches vehicle classification details via AJAX. |
+| `index.js` | `showVehicleNotFound` | None | Void / DOM visibility toggles | `$(".detail_page_area").hide`, `$`, `$("#mainAPIError").show` | Hides main content area and displays the error state when a vehicle is missing. |
+| `index.js` | `bindVehicleClassification` | `data` | Void / DOM updates | `naics.slice`, `psc.slice`, `setAside.slice`, `$("#...List").html` | Maps NAICS, PSC, and set-aside data arrays into HTML list elements. |
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `loadVehicleClassification` | GET | `${apiBaseUrl}/api/contract/v1/vehicle/classification?idv_group=${vehicleId}` | Sends token-trimmed query parameters; passes JSON response to `bindVehicleClassification(response)` on success, or logs to `console.error` on failure. |

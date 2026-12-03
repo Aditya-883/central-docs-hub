@@ -1,0 +1,53 @@
+---
+id: "govcon360-favicon"
+title: "govcon360-favicon"
+sidebar_position: 28
+description: "Internal architecture and deployment reference for the govcon360-favicon client extension."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Overview & Architecture
+
+The `govcon360-favicon` client extension is located at `client-extensions/govcon/govcon360-favicon`. It functions as a theme asset extension within the Govcon platform architecture, responsible for packaging and deploying platform-level favicon assets into the Liferay/portal runtime static directory.
+
+```mermaid
+flowchart TD
+    subgraph ClientExtension["govcon360-favicon Client Extension"]
+        Assets["Assets Folder\n(Source Favicons)"]
+        Assemble["Assemble Rule\n(assets -> static)"]
+        Config["Configuration\n(govcon360-favicon)"]
+    end
+
+    subgraph Portal["Liferay Portal Runtime"]
+        Static["Static Web Server Layer"]
+        Theme["Theme Integration"]
+    end
+
+    Assets --> Assemble
+    Assemble --> Static
+    Config --> Theme
+    Static --> Theme
+```
+
+## Module Architecture & Deployment
+
+The table below details the deployment configuration, packaging rules, and integration attributes for `govcon360-favicon`.
+
+| Attribute | Detail |
+| --- | --- |
+| Extension Path | `client-extensions/govcon/govcon360-favicon` |
+| Extension Name | `govcon360-favicon` |
+| Domain | `govcon` |
+| Category | `client-extensions-detail` |
+| Build Assemble Rule | Source directory `assets` mapped into `static` |
+
+## Configurations
+
+The client extension relies on the following deployment and runtime configurations.
+
+| Configuration Key | Configuration Name | Type |
+| --- | --- | --- |
+| `govcon360-favicon` | Govcon360 Favicon | `themeFavicon` |

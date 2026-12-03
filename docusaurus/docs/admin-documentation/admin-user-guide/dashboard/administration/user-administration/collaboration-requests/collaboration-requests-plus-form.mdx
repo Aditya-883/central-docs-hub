@@ -1,0 +1,38 @@
+---
+id: "collaboration-requests-plus-form"
+title: "Collaboration Requests Plus Form"
+sidebar_position: 2
+description: "Documentation for Collaboration Requests Plus Form."
+---
+
+![Collaboration Requests Plus Form](/img/admin/024-collaboration-requests-plus-form-screenshot.png)
+
+Review, complete, or update detailed collaboration inquiries submitted by prospective partners and clients. 
+
+## General information
+
+The general section captures contact details and message contents provided during the collaboration request.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| **First Name** | Text | No | Submitter's first name. |
+| **Last Name** | Text | No | Submitter's last name. |
+| **Company Name** | Text | No | Submitter's organization name. |
+| **Email Address** | Text | No | Submitter's email contact. |
+| **Phone Number** | Text | No | Submitter's telephone number. |
+| **Message** | Textarea | No | Details or inquiry notes (supports up to 1000 characters). |
+
+## Actions and metadata
+
+Manage the processing status of the request and review tracking timestamps.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| **Application Status** | Select | Yes | Tracks the review workflow status (e.g., **Pending**). |
+| **ID** | Text | No | System-generated unique identifier. |
+| **Create Date** | Text | No | Timestamp when the request was originally created (`__/__/____`). |
+| **Modified Date** | Text | No | Timestamp when the request was last updated (`__/__/____`). |
+
+:::tip[Related Requests]
+You can review related inquiries such as [Affiliate Requests](../affiliate-requests/affiliate-requests-overview.mdx), [Demo Requests](../demo-requests/demo-requests-overview.mdx), and [Contact Request](../contact-request/contact-request-overview.mdx) from the administrative menu.
+:::

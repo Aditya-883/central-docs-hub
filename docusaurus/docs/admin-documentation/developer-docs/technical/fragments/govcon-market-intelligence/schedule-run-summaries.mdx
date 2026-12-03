@@ -1,0 +1,82 @@
+---
+id: "schedule-run-summaries"
+title: "Schedule Run Summaries"
+sidebar_position: 56
+description: "Documentation for Schedule Run Summaries."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview & Deployment
+
+The `schedule-run-summaries` fragment is part of the `govcon-market-intelligence` collection (`fragments/govcon-market-intelligence/schedule-run-summaries`). It renders execution metrics, logs, and schedule status entries inside a configured DataTables interface. The fragment integrates with Liferay Object services and remote endpoints using authenticated AJAX requests governed by `Liferay.authToken`.
+
+```mermaid
+flowchart TD
+    subgraph Browser["Browser Client"]
+        FR["schedule-run-summaries (index.js)"]
+        DT["jQuery DataTables Engine"]
+    end
+
+    subgraph Portal["Liferay Platform & Services"]
+        SF["schedulerunsummaries Object API"]
+        RS["nl-govcon-grid-rest-service v1.0"]
+    end
+
+    FR -->|"applyFiltersFromURL / URL Params"| DT
+    FR -->|"$.ajax (GET /o/c/schedulerunsummaries)"| SF
+    FR -->|"$.ajax (GET /o/nl-govcon-grid-rest-service/v1.0/fetchObjectEntries)"| RS
+    DT -->|"Renders rows & custom columns"| FR
+```
+
+### Folder File Inventory & Roles
+
+| File | Role & Responsibility |
+| :--- | :--- |
+| `index.js` | Core JavaScript entry point containing date formatters, URL filter initializers, and DataTables ajax source configuration. |
+| `index.html` | Markup template containing the root container and target table element `#scheduleRunSummariesTable-table-list`. |
+| `index.css` | Styling definitions for table layout, column truncation, and component presentation. |
+| `fragment.json` | Fragment metadata descriptor defining namespace, collection binding, and resource references. |
+| `configuration.json` | UI configuration parameters and settings schema for administrative customization. |
+
+---
+
+## Component Architecture & Structure
+
+The fragment operates as a standalone front-end component initialized via `index.js` and rendered inside the portal layout framework.
+
+| Component / Entry | Props / Configuration | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `ScheduleRunSummaries` | `mainPortalUrl`, `Liferay.authToken` | URL query parameters (`customerName`, `uei`, `scheduleDate`) | `#scheduleRunSummariesTable-table-list` | Orchestrates remote data fetching, filters initialization, and DataTables lifecycle binding. |
+
+---
+
+## Functionality & Execution Workflows
+
+The following table details the internal functions implemented in `fragments/govcon-market-intelligence/schedule-run-summaries/index.js`.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `index.js` | `formatDateTime` | `dateTimeString` | `String` (Formatted date or `'N/A'`) | `moment`, `date.isValid`, `date.format`, `console.error` | Parses and formats ISO date strings into `MM/DD/YYYY HH:mm:ss`, handling invalid dates safely. |
+| `index.js` | `applyFiltersFromURL` | None | `Void` | `urlParams.get`, `setTimeout` | Reads URL search parameters (`customerName`, `uei`, `scheduleDate`) and applies filters after a 1500ms delay. |
+| `index.js` | `showScheduleRunSummariesTableList` | None | `Void` | `$('#scheduleRunSummariesTable-table-list').DataTable`, `$` | Initializes the jQuery DataTables instance with horizontal/vertical scrolling (`scrollY: "500px"`, `scrollX: true`). |
+| `index.js` | `ajax` | `data`, `callback`, `settings` | `Void` | `$.ajax`, `customerNameFromUrl.charAt`, `JSON.stringify` | Executes asynchronous data retrieval requests targeting the Liferay Object API and custom REST endpoints. |
+| `index.js` | `success` (1) | `res` | `Void` | `callback` | Success handler mapping response items (`res.items`) to the DataTables callback structure. |
+| `index.js` | `success` (2) | `res` | `Void` | `callback` | Secondary success handler mapping alternate REST grid responses to DataTables. |
+| `index.js` | `render` (Customer/UEI) | `data`, `type`, `meta` | `String` (HTML markup) | None | DataTables column renderer generating a custom badge spanning customer name and UEI. |
+| `index.js` | `render` (Product Name) | `data`, `type`, `meta` | `String` (HTML markup) | None | DataTables column renderer formatting product names as anchor elements. |
+| `index.js` | `render` (Log Location) | `data`, `type`, `meta` | `String` (HTML markup) | None | DataTables column renderer generating clickable log location links. |
+| `index.js` | `render` (Job Status) | `data`, `type`, `meta` | `String` (HTML markup) | None | DataTables column renderer displaying current job execution status. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The fragment communicates directly with Liferay headless object endpoints and custom grid services using session tokens.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `ajax` (Primary Source) | `GET` | `${mainPortalUrl}/o/c/schedulerunsummaries` | Appends `p_auth=${Liferay.authToken}`. Expects JSON object containing `.items` array. Errors logged via console. |
+| `ajax` (Grid Service) | `GET` | `${mainPortalUrl}/o/nl-govcon-grid-rest-service/v1.0/fetchObjectEntries` | Appends `p_auth=${Liferay.authToken}`. Retrieves filtered entry sets for rendering within the DataTables component. |

@@ -1,0 +1,68 @@
+---
+id: "line-chart"
+title: "line chart"
+sidebar_position: 3
+description: "Documentation for line chart."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `line-chart` fragment is a specialized visualization component housed within the `govcon-chart-fragment` collection (`fragments/govcon-chart-fragment/line-chart`). It leverages D3.js to render responsive agency obligation trends based on dynamic API payloads.
+
+```mermaid
+flowchart TD
+    subgraph Fragment["govcon-chart-fragment / line-chart"]
+        A["index.html"] --> B["index.js"]
+        C["index.css"] --> B
+        D["configuration.json"] --> B
+        E["fragment.json"] --> B
+    end
+    B --> F["D3.js Rendering Engine"]
+    F --> G["SVG Viewport"]
+```
+
+### Fragment File Inventory
+
+| File Path | Role & Responsibilities |
+| :--- | :--- |
+| `fragments/govcon-chart-fragment/line-chart/index.js` | Core logic containing period formatting, data transformers, and D3 rendering pipelines. |
+| `fragments/govcon-chart-fragment/line-chart/index.html` | Markup container hosting the chart mount point (`#d3-chart`). |
+| `fragments/govcon-chart-fragment/line-chart/index.css` | Styling rules for SVG elements, axes, lines, and tooltip containers. |
+| `fragments/govcon-chart-fragment/line-chart/configuration.json` | Fragment configuration properties and default schema bindings. |
+| `fragments/govcon-chart-fragment/line-chart/fragment.json` | Liferay/Platform fragment metadata descriptor defining entry points and resource mappings. |
+
+---
+
+## Component Architecture
+
+The fragment operates as a standalone web component script wrapping D3 selection models.
+
+| Component / File | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `index.js` (`line-chart`) | `chartId`, `rawData` | Local DOM selections, computed scales | SVG, `g` (group elements), path generators | Mounts the D3 SVG viewport, scales obligation periods, and draws smooth category lines and areas. |
+
+---
+
+## Functionality & Execution Workflows
+
+The `index.js` script implements data normalization utilities alongside core D3 visualization generators.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fragments/govcon-chart-fragment/line-chart/index.js` | `periodToMonth` | `p` | `string` | `MONTHS[p - 1]`, fallback string `P${p}` | Maps numeric period indices to calendar month labels. |
+| `fragments/govcon-chart-fragment/line-chart/index.js` | `toB` | `v` | `any` | Returns input value `v` | Identity wrapper for number formatting or billion-scale scaling. |
+| `fragments/govcon-chart-fragment/line-chart/index.js` | `totalObligationChart` | `chartId = '#d3-chart'`, `rawData = apiResponse` | `void` (DOM mutations) | `d3.select`, `periodToMonth`, `svg.append`, `g.append` | Main orchestrator that parses raw obligation data, computes scales, and builds the SVG line chart. |
+| `fragments/govcon-chart-fragment/line-chart/index.js` | `lineGen` | `key` | `d3.line` generator | `d3.line()`, `d3.curveCatmullRom.alpha` | Constructs smoothed coordinate paths for trend lines using Catmull-Rom curves. |
+| `fragments/govcon-chart-fragment/line-chart/index.js` | `areaGen` | `key` | `d3.area` generator | `d3.area()`, `d3.curveCatmullRom.alpha` | Constructs filled area paths beneath metric trend lines. |
+
+---
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `totalObligationChart` (`index.js`) | External / Prop-driven | Dynamic API payload (`rawData`) | Consumes agency obligation data payloads (`agency_obligation_by_period`), sorting records chronologically and mapping periods to month identifiers without blocking runtime threads. |

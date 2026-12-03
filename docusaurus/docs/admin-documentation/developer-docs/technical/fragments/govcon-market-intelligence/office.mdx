@@ -1,0 +1,78 @@
+---
+id: "office"
+title: "Office"
+sidebar_position: 44
+description: "Documentation for Office."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `office` fragment is part of the `govcon-market-intelligence` collection, categorized under `fragmentType: component`. It is packaged as an independent frontend UI element designed to interact with Liferay headless commerce and internal DOM elements through client-side scripting.
+
+```mermaid
+flowchart TD
+    subgraph Fragment["Office Fragment (govcon-market-intelligence/office)"]
+        HTML["index.html"] --> JS["index.js"]
+        CSS["index.css"] --> JS
+        Config["configuration.json & fragment.json"] --> HTML
+    end
+
+    subgraph Liferay["Liferay Platform"]
+        Auth["Liferay.authToken"] --> API
+        API["Headless Commerce Admin Account API\n(/o/headless-commerce-admin-account/v1.0)"]
+    end
+
+    JS -->|fetch with p_auth| API
+    JS -->|jQuery DOM Operations| HTML
+```
+
+### File Roles & Configuration
+
+| File Path | Role & Description |
+| :--- | :--- |
+| `fragments/govcon-market-intelligence/office/index.js` | Main controller script handling DOM interactions, event flows, utility functions, and REST operations. |
+| `fragments/govcon-market-intelligence/office/index.html` | Component markup template defining the UI structure and template bindings. |
+| `fragments/govcon-market-intelligence/office/index.css` | Stylesheet containing scoped CSS rules for the office component UI. |
+| `fragments/govcon-market-intelligence/office/fragment.json` | Fragment metadata descriptor defining type, configuration paths, and initialization parameters. |
+| `fragments/govcon-market-intelligence/office/configuration.json` | Configuration schema file defining editable property definitions for the fragment. |
+
+---
+
+## Component Architecture
+
+The `office` component renders a structured view consisting of search criteria selectors, data tables (`listViewTable`), and loader overlays.
+
+| Component / File | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `index.js` (Office Component) | None (DOM-bound) | Local DOM state via jQuery selectors and DataTables (`listViewTable`) | Loader area (`.loader_area`), Search toggle buttons (`.office-btn-toggel`) | Manages search criteria selection, account creation, account deletion, and data table reloads. |
+
+---
+
+## Functionality & Execution Workflows
+
+The `office` fragment script implements several core utility, event handling, and data manipulation functions:
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fragments/govcon-market-intelligence/office/index.js` | `escapeAttr` | `str` | `String` | `String(str).replace(...)` | Escapes special HTML characters in strings to prevent injection when rendering dynamic attributes. |
+| `fragments/govcon-market-intelligence/office/index.js` | `selectSearchCriteria` | `criteria` | `void` | `$(".office-btn-toggel").text(criteria)` | Updates the search criteria toggle button text with the selected criteria. |
+| `fragments/govcon-market-intelligence/office/index.js` | `deleteAccount` | `accountId` | `Promise<void>` (async) | `window.confirmBeforeRemoval`, `fetch` | Prompts the user for deletion confirmation and dispatches a DELETE request for the given account ID. |
+| `fragments/govcon-market-intelligence/office/index.js` | `addAsAccount` | `element` | `Promise<void>` | `parseInt`, `fetch`, `JSON.stringify` | Reads element data and submits a POST request to add a new account via the headless commerce API. |
+| `fragments/govcon-market-intelligence/office/index.js` | `filterResults` | None | `void` | `$(".loader_area").css`, `listViewTable.ajax.reload` | Displays the loader overlay and reloads the DataTables view with filtered results. |
+| `fragments/govcon-market-intelligence/office/index.js` | `resetResults` | None | `void` | `$(".loader_area").css`, `listViewTable.ajax.reload` | Displays the loader overlay and resets the DataTables view to default parameters. |
+| `fragments/govcon-market-intelligence/office/index.js` | `getRequestKeyName` | `field` | `String` | Object mapping lookup `{ type: "type", active: "active" }[field]` | Maps internal field names to corresponding request key names. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The component communicates directly with Liferay Headless Commerce Admin Account APIs using standard `fetch` calls authenticated via `Liferay.authToken`.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `deleteAccount.<callback@89:5>` | `DELETE` | `${window.location.origin}/o/headless-commerce-admin-account/v1.0/accounts/${accountId}?p_auth=${Liferay.authToken}` | Request: Empty body<br />Response: JSON deletion confirmation<br />Error Handling: `try/catch` block |
+| `addAsAccount` | `POST` | `${window.location.origin}/o/headless-commerce-admin-account/v1.0/accounts?p_auth=${Liferay.authToken}` | Request: `JSON.stringify(requestData)`<br />Response: Created account object<br />Error Handling: `.catch()` handler |

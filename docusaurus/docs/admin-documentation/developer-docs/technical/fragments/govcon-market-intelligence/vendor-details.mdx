@@ -1,0 +1,81 @@
+---
+id: "vendor-details"
+title: "Vendor Details"
+sidebar_position: 70
+description: "Documentation for Vendor Details."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `vendor-details` fragment belongs to the `govcon-market-intelligence` collection. It serves as a dynamic frontend component within the platform, responsible for rendering comprehensive vendor profiles, managing partner status, handling spending charts, and coordinating account relationship workflows.
+
+```mermaid
+flowchart TD
+    subgraph Portal["Portal (Web Platform)"]
+        UI["Vendor Details Fragment (index.js)"]
+    end
+
+    subgraph CommerceAPI["Liferay Commerce & Accounts"]
+        AccAPI["/o/headless-commerce-admin-account/v1.0/accounts"]
+    end
+
+    subgraph RelAPI["Account Relationship API"]
+        RelExist["/o/nl-account-relationship/v1.0/account-relationships/existence"]
+    end
+
+    subgraph MarketAPI["Market Intelligence Backend"]
+        SpendAPI["/api/vendor/v1/spending-over-time"]
+    end
+
+    UI -->|"POST / DELETE (Partner Management)"| AccAPI
+    UI -->|"POST (Account Existence Check)"| RelExist
+    UI -->|"GET (Spending Metrics)"| SpendAPI
+```
+
+### File Roles & Folder Structure
+- `fragments/govcon-market-intelligence/vendor-details/index.js`: Main execution script containing core view switching, partner toggling, error handling, and API integration.
+- `fragments/govcon-market-intelligence/vendor-details/index.html`: DOM layout template defining UI containers, tabs, and component placeholders.
+- `fragments/govcon-market-intelligence/vendor-details/index.css`: Style definitions governing component layout and responsive presentation.
+- `fragments/govcon-market-intelligence/vendor-details/fragment.json`: Fragment metadata and configuration descriptor.
+- `fragments/govcon-market-intelligence/vendor-details/configuration.json`: Fragment configuration schemas and properties.
+
+---
+
+## Component Architecture
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+|---|---|---|---|---|
+| `vendor-details` | None (DOM-driven) | Tab selection state, active partner status, account existence flags | Profile view, Portfolio view, Spending Insights view, Error Card elements | Render detailed vendor profile information, tab navigation, partner management actions, and visualization of spending data over time. |
+
+---
+
+## Functionality & Execution Workflows
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+|---|---|---|---|---|---|
+| `index.js` | `formatCertificationDate` | `value` | `String` (Formatted Date or Empty) | `String(value).trim`, `String`, `Number.isNaN`, `date.getTime`, `date.toLocaleDateString` | Normalizes and formats certification date strings into localized US short date representations. |
+| `index.js` | `addAsPartner` | `element` | `Promise<void>` | `parseInt`, `fetch`, `JSON.stringify` | Submits a POST request to the Liferay headless commerce accounts API to register the vendor as a partner. |
+| `index.js` | `deleteAccount` | `accountId` | `Promise<void>` | `window.confirmBeforeRemoval` | Triggers a confirmation prompt before initiating partner account removal. |
+| `index.js` | `checkAndToggleAddAsPartner` | `name` | `Promise<void>` | `encodeURIComponent`, `fetch`, `toastr.error`, `response.json`, `document.getElementById`, `toggleAccountBtn` | Verifies current partner status via API call and toggles interface elements and account buttons accordingly. |
+| `index.js` | `toggleAccountBtn` | `type = "add"`, `accountId = ""` | `Void` | `document.getElementById`, `element.removeAttribute`, `element.setAttribute` | Updates the DOM element's attributes (`data-id`) and visual state for partner actions. |
+| `index.js` | `onclick` | None | `Void` | `addAsPartner` | Event listener binding click action to `addAsPartner`. |
+| `index.js` | `onclick` | None | `Void` | `deleteAccount` | Event listener binding click action to `deleteAccount`. |
+| `index.js` | `viewTab` | `tab`, `element` | `Void` | `$("div[class^='detail-']").hide`, `$`, `$(".detail-" + tab).show`, `$(".detail-" + tab).removeClass`, `$(".profile, .portfolio, .spending-insights").removeClass`, `document.querySelectorAll` | Manages visibility of detail sub-panes and toggles active classes across navigation items and tabs. |
+| `index.js` | `showVendorDetailsErrorPage` | None | `Void` | `document.getElementById` | Displays the top-level error state container for the vendor details view. |
+| `index.js` | `showErrorCard` | `{containerId, title, message, icon, showRetryBtn, buttonText, onTryAgain}` | `Void` | `document.getElementById`, `container.querySelector`, `retryBtn.addEventListener` | Renders a modular error card inside a target container with an optional retry event handler. |
+
+---
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+|---|---|---|---|
+| `addAsPartner` | `POST` | `${window.location.origin}/o/headless-commerce-admin-account/v1.0/accounts?p_auth=${Liferay.authToken}` | Sends `JSON.stringify(requestData)` payload; uses `fetch` with `.catch()` error handling. |
+| `deleteAccount.<callback@141:7>` | `DELETE` | `url` | Uses `fetch` with `try/catch` error handling. |
+| `checkAndToggleAddAsPartner` | `GET` | `url` | Uses `fetch` with `try/catch` error handling. |
+| `<callback@222:19>.loadSpendingChart.<callback@2013:34>` | `GET` | `${apiBaseUrl}/api/vendor/v1/spending-over-time?uei=${uei}&type=${type}` | Uses `fetch` with `.catch()` error handling. |
+| `<anonymous@2549:2>.checkAccountExistence` | `POST` | `portalURL + "/o/nl-account-relationship/v1.0/account-relationships/existence?p_auth=" + encodeURIComponent(authToken)` | Sends `JSON.stringify({ accountType: "vendor", accountTypeReferences: [vendorUei] })`; uses `fetch` with `.catch()` error handling. |

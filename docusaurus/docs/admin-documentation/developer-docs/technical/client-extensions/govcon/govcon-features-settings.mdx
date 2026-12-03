@@ -1,0 +1,164 @@
+---
+id: "govcon-features-settings"
+title: "govcon-features-settings"
+sidebar_position: 13
+description: "Documentation for govcon-features-settings."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `govcon-features-settings` client extension (`client-extensions/govcon/govcon-features-settings`) is a custom element frontend module built with React, Vite, and TypeScript. It integrates with Liferay Digital Experience Platform (DXP) via custom element registration (`govcon-features-settings`), exposing administrative settings, integrations dashboards, and configuration wizards for GovCon feature sets such as Lead Prospector (EBuy, Symphony, Email Parser) and Company Default Filters.
+
+### Architecture Overview
+
+```mermaid
+flowchart TD
+  subgraph ClientExtension["govcon-features-settings Client Extension"]
+    Index["src/index.tsx (Entry Point)"] --> App["src/App.tsx"]
+    App --> CustomForm["src/CustomForm.tsx"]
+    App --> FeaturesSettings["src/elements/features-settings/FeaturesSettings.tsx"]
+    
+    subgraph FeaturesSettingsViews["Feature Settings Views"]
+      FeaturesSettings --> Dashboard["FeaturesDashboard.tsx"]
+      FeaturesSettings --> Settings["LeadProspectorSettings.tsx"]
+      FeaturesSettings --> Integrations["LeadProspectorIntegrationDetails.tsx"]
+      FeaturesSettings --> EBuy["LeadProspectorEBuyInformation.tsx"]
+      FeaturesSettings --> Symphony["LeadProspectorSymphonyInformation.tsx"]
+      FeaturesSettings --> EmailParser["LeadProspectorEmailParserInformation.tsx"]
+    end
+
+    subgraph CompanyDefaults["Company Default Filters"]
+      FeaturesSettings --> CompanyFilters["CompanyDefaultFilters.tsx"]
+      CompanyFilters --> SelectFields["Select2Field / MasterSelect2 / CodeLookupSelect2 / AddressRegionSelect2"]
+    end
+
+    subgraph Services["Services & API Helpers"]
+      EBuy --> EBuyService["LeadProspectorEBuyConfigService.ts"]
+      Symphony --> SymphonyService["LeadProspectorSymphonyConfigService.ts"]
+      EmailParser --> EmailParserService["LeadProspectorEmailParserConfigService.ts"]
+      CompanyFilters --> CompanyApi["companyApi.ts"]
+      CompanyApi --> ApiHelper["ApiHelperService.ts"]
+    end
+  end
+
+  subgraph LiferayBackend["Liferay DXP & GovCon Rest APIs"]
+    ApiHelper --> LiferayEndpoints["/o/govcon-client-rest/v1.0/client/*"]
+    EBuyService --> GovConEndpoints["/api/contract/v1/* & /api/taskorder/v1/*"]
+  end
+
+  Index --> LiferayBackend
+```
+
+### Configuration & Build Specifications
+
+| Configuration Key | Name | Type | Friendly URL Mapping | HTML Element Name | ESM Usage |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `govcon-features-settings` | Features Settings | `customElement` | `govcon-features-settings` | `govcon-features-settings` | `true` |
+
+**Build & Assembly Rules:**
+- **Assemble Steps:** Copies files from `.vite` into `static`.
+- **Root Evidence Files:** `client-extension.yaml`, `package.json`.
+- **File Count:** 32 files (16 components, 5 API integrations, 1 custom hook).
+- **External Dependencies:** `@clayui/button`, `@clayui/icon`, `@eslint/js`, `@package/ui`, `@tanstack/react-query`, `@vitejs/plugin-react`, `eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`, `globals`, `path`, `react`, `react-dom`, `typescript-eslint`, `url`, `vite`.
+
+---
+
+## Component Architecture
+
+The frontend hierarchy is structured around feature routing states managed within `FeaturesSettings.tsx` and container components that render specialized configuration forms and data grids.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `App` | `{children}` | None | `children` | Root React wrapper component. |
+| `CustomForm` | `formERC` | None | `ReactFormViewer` | Renders Liferay dynamic forms by Entity Reference Code. |
+| `AddressRegionSelect2` | `id`, `value`, `selectedLabel`, `placeholder`, `countryId`, `onChange`, `disabled` | `useEffect`, `useRef` | `<select>` | Select2 wrapper for address regions based on selected country. |
+| `CodeLookupSelect2` | `id`, `kind`, `value`, `selectedLabel`, `placeholder`, `onChange` | `useEffect`, `useRef` | `<select>` | Select2 wrapper for NAICS/PSC code lookups. |
+| `CompanyDefaultFilters` | None | `leadTypes`, `federalOptions`, `nonFederalOptions`, `agencyOptions`, `masterLoading`, `masterError`, `federal`, `nonFederal`, `federalStartDate`, `federalEndDate`, `useEffect`, `useState` | `AddressRegionSelect2`, `CodeLookupSelect2`, `CodeTable`, `CustomCheckbox`, `MasterSelect2`, `Section`, `Select2Field` | Manages global company default filtering criteria across federal/non-federal sectors. |
+| `MasterSelect2` | `value`, `onChange`, `placeholder`, `resource`, `initialOptions`, `id`, `excludedIds` | `useEffect`, `useRef` | `<select>` | Generic Select2 element bound to master reference data endpoints. |
+| `Select2Field` | `id`, `value`, `options`, `placeholder`, `onChange`, `disabled` | `useEffect`, `useRef` | `<select>` | Standard Select2 dropdown input wrapper. |
+| `FeatureCard` | `feature`, `onManageFeature` | None | `ClayButton` | Displays individual feature summary cards on the dashboard. |
+| `FeaturesDashboard` | `onManageFeature` | None | `FeatureCard` | Renders the primary dashboard grid of available GovCon features. |
+| `FeaturesSettings` | None | `featureSettingsView`, `showConfigurationModal`, `configurationSource`, `useClientUEI`, `useEffect`, `useState` | `FeaturesDashboard`, `LeadProspectorConfiguration`, `LeadProspectorConfigurationModal`, `LeadProspectorConfigurationSetup`, `LeadProspectorEBuyInformation`, `LeadProspectorEmailParserInformation`, `LeadProspectorIntegrationDetails`, `LeadProspectorSettings`, `LeadProspectorSymphonyInformation` | Master view controller managing navigation between dashboard, settings, and integration forms. |
+| `LeadProspectorConfiguration` | `onGoBack`, `onGoToFeatures`, `onGoToLeadProspector`, `onCompleteForm` | None | `ClayButton` | Configuration entry point for Lead Prospector setup wizard. |
+| `LeadProspectorConfigurationModal` | `onClose`, `onContinue` | `selectedSource`, `useState` | `ClayButton` | Modal dialog for selecting configuration data sources. |
+| `LeadProspectorConfigurationSetup` | `onGoBack`, `onGoToFeatures`, `onGoToLeadProspector`, `onGoToConfiguration` | None | `ClayButton`, `ReactFormViewer` | Wizard step for setting up Lead Prospector form configurations. |
+| `LeadProspectorEBuyInformation` | `clientUEI`, `clientUEILoading`, `onGoBack`, `onGoToFeatures`, `onGoToLeadProspector`, `onGoToIntegration` | `config`, `vendorContracts`, `loading`, `saving`, `formVersion`, `refreshAfterSave`, `useEffect`, `useRef`, `useState` | `ClayButton`, `ReactFormViewer` | Manages EBuy integration credentials, vendor contracts mapping, and SIN hierarchies. |
+| `LeadProspectorEmailParserInformation` | `clientUEI`, `clientUEILoading`, `onGoBack`, `onGoToFeatures`, `onGoToLeadProspector`, `onGoToIntegration` | `loading`, `mode`, `vehicleRows`, `savedVehicleRows`, `contractVehicles`, `toast`, `saving`, `copiedRow`, `useEffect`, `useMemo`, `useRef`, `useState` | `ClayButton` | Manages contract vehicle email parser parsing rules, addresses, and copy utilities. |
+| `LeadProspectorIntegrationDetails` | `clientUEI`, `clientUEILoading`, `onGoBack`, `onGoToFeatures`, `onGoToLeadProspector`, `onGoToEBuy`, `onGoToSymphony`, `onGoToEmailParser` | `integrationProgress`, `selectedIntegrations`, `useEffect`, `useState` | `ClayButton` | Aggregates integration completion statuses across EBuy, Symphony, Chess, and Egos. |
+| `LeadProspectorSettings` | `onGoBack`, `onManageIntegrations`, `onManageDefaultFilters` | None | `ClayButton` | Lead Prospector settings menu hub. |
+| `LeadProspectorSymphonyInformation` | `clientUEI`, `clientUEILoading`, `onGoBack`, `onGoToFeatures`, `onGoToLeadProspector`, `onGoToIntegration` | `config`, `loading`, `saving`, `formVersion`, `savedMfaQrImage`, `selectedMfaQrPreview`, `showMfaImageModal`, `useEffect`, `useRef`, `useState` | `ClayButton`, `ReactFormViewer` | Manages Symphony integration settings, credentials, and MFA QR code images. |
+
+---
+
+## Functionality & Execution Workflows
+
+### Core Frontend & Service Functions
+
+| File | Function / Owner | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `src/App.tsx` | `App` | `{children}: { children: ReactNode }` | `ReactNode` | `return children` | Application root boundary container. |
+| `src/CustomForm.tsx` | `CustomForm` | `{formERC}` | `JSX.Element` | Renders `ReactFormViewer` | Renders Liferay Forms by ERC. |
+| `src/elements/company-default-filters/CompanyDefaultFilters.tsx` | `CompanyDefaultFilters` | None | `JSX.Element` | `useEffect`, state reads/writes | Controller component for company default filter preferences. |
+| `src/elements/company-default-filters/CompanyDefaultFilters.tsx` | `toggle` | `items: string[]`, `setItems`, `value: string` | `void` | `setItems`, `items.filter`, `items.includes` | Toggles item inclusion in string array state. |
+| `src/elements/company-default-filters/CompanyDefaultFilters.tsx` | `updateRow` | `rows: Row[]`, `setRows`, `id: number`, `value: string`, `label = ''` | `void` | `setRows`, `rows.map` | Updates code table row data. |
+| `src/elements/company-default-filters/CompanyDefaultFilters.tsx` | `addRow` | `rows: Row[]`, `setRows` | `void` | `setRows`, `Math.max`, `rows.map` | Appends a new empty row to code tables with incremented IDs. |
+| `src/elements/company-default-filters/CompanyDefaultFilters.tsx` | `addCode` | `type: 'naics' \| 'psc'` | `void` | `setState`, code validation checks | Adds NAICS or PSC codes to state lists. |
+| `src/elements/company-default-filters/companyApi.ts` | `getMasterApiHeaders` | None | `HeadersInit` | `$('#token').val`, `String` | Constructs authorization headers using DOM token element. |
+| `src/elements/company-default-filters/companyApi.ts` | `getGovconApiBaseUrl` | None | `string` | `window.apiBaseUrl` reading and validation | Resolves GovCon API base URL from global window configuration. |
+| `src/elements/company-default-filters/companyApi.ts` | `getCsrfToken` | None | `string` | `document.getElementById('token')` | Retrieves Liferay CSRF token from DOM elements. |
+| `src/elements/company-default-filters/companyApi.ts` | `buildClientApiUrl` | `resource: string`, `uei: string` | `string` | `getLiferayBaseUrl`, `encodeURIComponent` | Builds Liferay client API endpoint URLs. |
+| `src/elements/company-default-filters/companyApi.ts` | `getFreshClientData` | `resource: string`, `uei: string`, `signal: AbortSignal` | `Promise<any>` | `fetch`, `buildClientApiUrl`, `getCsrfToken` | Fetches fresh client data bypassing client-side caching. |
+| `src/elements/company-default-filters/companyApi.ts` | `getClientData` | `resource: string`, `uei: string`, `_signal: AbortSignal` | `Promise<any>` | `clientDataCache.get/set` | Retrieves cached or fetches client profile data. |
+| `src/elements/company-default-filters/companyApi.ts` | `invalidateClientData` | `resource: string`, `uei: string` | `void` | `clientDataCache.delete` | Clears specific entries from the client data cache. |
+| `src/elements/company-default-filters/companyApi.ts` | `unwrapResponse` | `payload: any` | `any` | Payload property inspection | Unwraps standardized API response wrappers. |
+| `src/elements/company-default-filters/companyApi.ts` | `parseStringArray` | `value: unknown` | `string[]` | `Array.isArray`, `JSON.parse`, `value.split` | Parses string arrays from JSON, strings, or delimiters. |
+| `src/elements/company-default-filters/companyApi.ts` | `valueOf` | `value: any` | `string` | Property access chain on objects | Extracts string values from multi-format options objects. |
+| `src/elements/company-default-filters/companyApi.ts` | `toItems` | `payload: any` | `any[]` | Array and wrapper inspection | Normalizes paged API response payloads into items arrays. |
+| `src/elements/company-default-filters/companyApi.ts` | `getAllPagedItems` | `baseUrl: string`, `signal: AbortSignal` | `Promise<any[]>` | `fetch`, `toItems`, pagination loops | Iteratively fetches all pages from a paged REST endpoint. |
+| `src/elements/features-settings/FeaturesSettings.tsx` | `FeaturesSettings` | None | `JSX.Element` | `useClientUEI`, `useEffect`, view switchers | Main feature settings state and view router. |
+| `src/elements/features-settings/LeadProspectorEBuyInformation.tsx` | `validateEbuyField` | `fieldName: string`, `rawValue: unknown` | `string` | Pattern matching, URL validation | Validates EBuy form field inputs. |
+| `src/elements/features-settings/LeadProspectorEBuyInformation.tsx` | `getSelectedSinIdsFromSavedValue` | `hierarchy: any[]`, `savedValue: string` | `string[]` | `JSON.parse`, recursive tree walk | Extracts selected SIN IDs from saved configuration values. |
+| `src/elements/features-settings/LeadProspectorEBuyInformation.tsx` | `mergeVendorContracts` | `savedContracts: any[]`, `vendorContractsList: any[]` | `any[]` | Array mapping, Map aggregation | Merges saved contract selections with live vendor contracts. |
+| `src/elements/features-settings/LeadProspectorEmailParserInformation.tsx` | `generateAutoEmail` | `row: VehicleRow` | `void` | String sanitization, `updateRow`, `showToast` | Auto-generates parser email addresses based on contract and UEI. |
+| `src/elements/features-settings/LeadProspectorEmailParserInformation.tsx` | `copyEmail` | `row: VehicleRow` | `Promise<void>` | `navigator.clipboard.writeText`, `showToast` | Copies parser email address to clipboard. |
+| `src/elements/features-settings/LeadProspectorIntegrationDetails.tsx` | `hasMeaningfulValue` | `value: any` | `boolean` | Type checks, string/array length validation | Checks if configuration values contain meaningful user input. |
+| `src/elements/features-settings/LeadProspectorIntegrationDetails.tsx` | `calculatePercentage` | `checks: boolean[]` | `number` | `Math.round` | Calculates completion percentage from boolean checks. |
+| `src/elements/features-settings/LeadProspectorSymphonyInformation.tsx` | `isValidSymphonyUrl` | `value: string` | `boolean` | Regex validation, hostname parsing | Validates Symphony integration URL structure. |
+| `src/elements/features-settings/LeadProspectorSymphonyInformation.tsx` | `convertFileToBase64` | `file: File` | `Promise<string>` | `FileReader` API | Converts uploaded MFA QR code files to base64 strings. |
+| `src/services/ApiHelperService.ts` | `getLiferayAuthToken` | None | `string` | `window.Liferay?.authToken` | Retrieves Liferay auth token from global window context. |
+| `src/services/ApiHelperService.ts` | `liferayGet` / `liferayPost` / `liferayPut` / `liferayDelete` | `url: string`, `data?: any` | `Promise<Response>` | `fetch` with credentials and headers | Generic HTTP wrappers for Liferay REST interactions. |
+| `src/services/ApiHelperService.ts` | `parseResponse` | `response: Response` | `Promise<any>` | `response.text`, `JSON.parse` | Parses and validates JSON API responses. |
+| `src/services/LeadProspectorEBuyConfigService.ts` | `getEbuyInformation` / `saveEbuyInformation` | `uei: string`, `data?: any` | `Promise<any>` | `liferayGet`, `liferayPost`, mapping | EBuy configuration retrieval and persistence service. |
+| `src/services/LeadProspectorEBuyConfigService.ts` | `mapToApiFormat` / `mapFromApiFormat` | `data: any` | `any` | Base64 encoding/decoding, contract mappers | Transforms EBuy configuration payloads between UI and API formats. |
+| `src/services/LeadProspectorEmailParserConfigService.ts` | `getEmailParserConfig` / `saveEmailParserConfig` / `deleteEmailParserContract` | `uei: string`, `id?: string`, `data?: any` | `Promise<any>` | `liferayGet`, `liferayPost`, `fetch` | Email parser configuration and contract management service. |
+| `src/services/LeadProspectorSymphonyConfigService.ts` | `getSymphonyInformation` / `saveSymphonyInformation` | `clientUEI: string`, `formData?: any` | `Promise<any>` | `Liferay.Util.fetch` | Symphony configuration persistence service. |
+
+---
+
+## API Integration, Routing & State Flow
+
+### REST Endpoints & API Interactions
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `getFreshClientData` / `getClientData` | `GET` | `buildClientApiUrl(resource, uei)` | Fetches client profile resources via Liferay REST endpoints. |
+| `getAllPagedItems` | `GET` | `${baseUrl}${separator}page=${page}&pageSize=${pageSize}` | Iterates through paged collection endpoints. |
+| `getAddressRegions` | `GET` | `${getLiferayBaseUrl()}/o/headless-admin-address/v1.0/countries/${encodeURIComponent(String(countryId))}/regions?page=1&pageSize=200` | Fetches region lists for specified countries. |
+| `getAddressRegionsPage` | `GET` | `${getLiferayBaseUrl()}/o/headless-admin-address/v1.0/countries?fields=id,a2,name&search=United%20States&page=1&pageSize=20` | Searches United States country records with try/catch error handling. |
+| `getCurrentUserAccount` | `GET` | `${getLiferayBaseUrl()}/o/headless-admin-user/v1.0/my-user-account` | Retrieves current authenticated user account details. |
+| `fetchNaicsHierarchy` / `fetchPscHierarchy` | `GET` | `NAICS_HIERARCHY_API_BASE` / `PSC_HIERARCHY_API_BASE` | Retrieves classification code hierarchies. |
+| `getCertificationMasterOptions` | `GET` | `${baseUrl}/api/master/v1/${path}` | Fetches master certification lookup options. |
+| `getClientProfileSettings` | `GET` | `${getLiferayBaseUrl()}/o/govcon-client-rest/v1.0/client/profile-setting/${encodeURIComponent(normalizedUei)}` | Loads client profile settings for given UEI. |
+| `getClientCompanyPortfolio` | `GET` | `${getLiferayBaseUrl()}/o/govcon-client-rest/v1.0/client/company-portfolio/${encodeURIComponent(normalizedUei)}` | Loads company portfolio data. |
+| `getSicOptions` | `POST` | `${baseUrl}?page=${page}&limit=20` | Searches SIC options with JSON body sorting and filtering. |
+| `putClientCompanyBanner` | `PUT` | Dynamic URL | Updates company banner image payload. |
+| `mutateClientProfile` | `method` | Dynamic URL | Mutates client profile records. |
+| `postClientProfileCapabilitiesAttachment` | `POST` | Dynamic URL | Uploads capabilities attachment multipart form data. |
+| `deleteClientProfileCapabilitiesAttachment` | `DELETE` | Dynamic URL | Deletes capabilities attachments. |
+| `liferayGet` / `liferayPost` / `liferayPut` / `liferayDelete` | `GET` / `POST` / `PUT` / `DELETE` | Dynamic URL | Generic Liferay authenticated REST calls using `Liferay.authToken`. |
+| `getVendorContracts` | `GET` | `${getGovconApiBaseUrl()}/api/contract/v1/vendor/${encodeURIComponent(uei.trim())}/contracts` | Retrieves vendor contracts using GovCon API bearer tokens. |
+| `getSinHierarchy` | `GET` | `${getGovconApiBaseUrl()}/api/taskorder/v1/sins/hierarchy/${encodeURIComponent(contractNumber.trim())}` | Retrieves SIN hierarchy for contract numbers. |

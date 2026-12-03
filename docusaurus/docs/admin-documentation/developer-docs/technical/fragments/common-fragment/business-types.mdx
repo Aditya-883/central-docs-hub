@@ -1,0 +1,66 @@
+---
+id: "business-types"
+title: "Business Types"
+sidebar_position: 3
+description: "Documentation for Business Types."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Overview & Architecture
+
+The `business-types` fragment within the `common-fragment` collection is a client-side component designed to retrieve and render business type picklist data from backend REST endpoints. It leverages vanilla JavaScript running inside a fragment context, styling through CSS, and declarative layout configuration via JSON metadata files.
+
+```mermaid
+flowchart TD
+    subgraph Fragment["Business Types Fragment (common-fragment)"]
+        UI["index.html"] --> JS["index.js"]
+        CSS["index.css"] --> UI
+        CFG["configuration.json"] --> FragMeta["fragment.json"]
+        JS --> API["getBusinessTypes()"]
+    end
+
+    subgraph Backend["Liferay Platform & Services"]
+        API --> REST["/o/nl-govcon-grid-rest-service/v1.0/get-picklist-data"]
+        REST --> DB[("Picklist Database")]
+    end
+```
+
+## Module Architecture & Deployment
+
+The fragment package resides at `fragments/common-fragment/business-types` and consists of five core files handling layout, styling, scripting, and component metadata.
+
+| File Path | Role & Responsibilities |
+| :--- | :--- |
+| `fragments/common-fragment/business-types/index.html` | Defines the markup structure and DOM containers for rendering business types. |
+| `fragments/common-fragment/business-types/index.js` | Contains client-side logic, picklist data fetching, and code-to-name string mapping. |
+| `fragments/common-fragment/business-types/index.css` | Supplies custom styles and layout rules for the fragment view. |
+| `fragments/common-fragment/business-types/fragment.json` | Liferay fragment metadata definition and property bindings. |
+| `fragments/common-fragment/business-types/configuration.json` | Configuration options and schema bindings for content editors. |
+
+## Component Architecture
+
+The business types fragment is structured around a single execution component handling data binding and DOM interactions.
+
+| Component / File | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `fragments/common-fragment/business-types/index.js` | None (Fragment Context) | Local DOM state, callback execution | None (Vanilla DOM elements) | Fetches picklist data via `fetch` and formats multi-code strings into human-readable labels. |
+
+## Functionality & Execution Workflows
+
+The fragment script implements utility and data-fetching functions to process business type identifiers.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fragments/common-fragment/business-types/index.js` | `getBusinessTypes` | `onSuccessCallback` | Asynchronous fetch result / Callback invocation | `fetch`, `themeDisplay.getPortalURL` | Queries the REST service for Business Types picklist data utilizing `Liferay.authToken`. |
+| `fragments/common-fragment/business-types/index.js` | `getBusinessTypeName` | `codeString` | String (Comma-separated mapped names) | `String`, `.split()`, `.map()`, `.join()` | Parses comma-delimited code strings and maps them to corresponding business type display names. |
+
+## API Integration, Routing & State Flow
+
+The fragment communicates directly with the Liferay portal REST layer using standard web APIs.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `getBusinessTypes` | GET | `themeDisplay.getPortalURL() + "/o/nl-govcon-grid-rest-service/v1.0/get-picklist-data?picklist=Business%20Types&p_auth=" + Liferay.authToken` | Client: `fetch`<br/>Error Handling: `.catch()` block for network or parsing failures. |

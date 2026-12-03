@@ -1,0 +1,50 @@
+---
+id: "govcon-user-invite-object-batch"
+title: "govcon-user-invite-object-batch"
+sidebar_position: 26
+description: "Detailed architecture and configuration reference for the govcon-user-invite-object-batch client extension."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+# govcon-user-invite-object-batch
+
+## Architectural Overview & Execution Pipeline
+
+The `govcon-user-invite-object-batch` extension handles batch invitation processing for the GovCon platform. It provisions object batch configurations and establishes secure headless server OAuth application scopes to interact with Liferay headless services (`Liferay.Headless.Admin.Object.everything`, `Liferay.Headless.Batch.Engine.everything`, and `Liferay.Headless.Site.everything`).
+
+```mermaid
+flowchart TD
+    subgraph ClientExtension["govcon-user-invite-object-batch"]
+        BatchCfg["GovCon User Invite Batch (batch)"]
+        OAuthCfg["GovCon User Invite Batch OAuth Application (oAuthApplicationHeadlessServer)"]
+        Assemble["Assemble Pipeling: batch/00-user-invite-request & batch/01-user-invite"]
+    end
+
+    subgraph Target["Platform Integration Services"]
+        BatchEngine["Liferay Headless Batch Engine"]
+        ObjectAdmin["Liferay Headless Admin Object"]
+        SiteAdmin["Liferay Headless Site"]
+    end
+
+    BatchCfg --> BatchEngine
+    OAuthCfg --> ObjectAdmin
+    OAuthCfg --> SiteAdmin
+    Assemble --> BatchCfg
+```
+
+## Extension Path & Assemble Manifest
+
+| Extension Name | Extension Path | Source Route (`from`) | Target Route (`into`) |
+| :--- | :--- | :--- | :--- |
+| `govcon-user-invite-object-batch` | `client-extensions/govcon/govcon-user-invite-object-batch` | `batch/00-user-invite-request` | `batch/00-user-invite-request` |
+| `govcon-user-invite-object-batch` | `client-extensions/govcon/govcon-user-invite-object-batch` | `batch/01-user-invite` | `batch/01-user-invite` |
+
+## Configurations & Scopes Reference
+
+| Configuration Key | Configuration Name | Type | Scopes / Permissions |
+| :--- | :--- | :--- | :--- |
+| `govcon-user-invite-batch` | GovCon User Invite Batch | `batch` | N/A (Batch processing definition) |
+| `govcon-user-invite-batch-oauth-application` | GovCon User Invite Batch OAuth Application | `oAuthApplicationHeadlessServer` | `Liferay.Headless.Admin.Object.everything`,<br/>`Liferay.Headless.Batch.Engine.everything`,<br/>`Liferay.Headless.Site.everything` |

@@ -1,0 +1,67 @@
+---
+id: "govcon-business-development-batch"
+title: "govcon-business-development-batch"
+sidebar_position: 4
+description: "Documentation for govcon-business-development-batch."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview & Execution Pipeline
+
+The `govcon-business-development-batch` client extension handles automated batch processing and headless OAuth authentication for the GovCon business development domain. It defines sequenced batch operations ranging from account relationships and recompetes to SAM.gov data, procurement notices, workspaces, audits, contacts, lead prospecting, and partner finding.
+
+```mermaid
+flowchart TD
+    subgraph Extension["govcon-business-development-batch Client Extension"]
+        Config["OAuth Headless Server Configuration"]
+        BatchEngine["Batch Execution Engine"]
+        
+        subgraph Assemble["Assembled Batch Tasks"]
+            B00["00-account-relationships"]
+            B01["01-recompetes"]
+            B02["02-sam-gov"]
+            B03["03-procurement-notices"]
+            B04["04-workspace"]
+            B05["05-audit"]
+            B06["06-contacts"]
+            B07["07-find-and-nurture"]
+            B08["08-lead-prospector-configuration"]
+            B09["09-partner-finder"]
+        end
+
+        Config --> BatchEngine
+        BatchEngine --> Assemble
+    end
+    
+    API["Liferay Headless APIs"] --> Config
+    Assemble --> DataStore[("Batch Data Store")]
+```
+
+## Module Architecture & Deployment
+
+This extension operates within the `client-extensions/govcon/govcon-business-development-batch` path. It utilizes a headless server OAuth application configuration to authenticate batch requests against Liferay Headless Admin Object, Batch Engine, Site, and Notification REST endpoints.
+
+| Configuration Key | Configuration Name | Type | Scopes / Details |
+| :--- | :--- | :--- | :--- |
+| `govcon-business-development-batch` | GovCon Business Development Batch | `batch` | Standard batch processing configuration. |
+| `govcon-business-development-batch-oauth-application` | GovCon Business Development Batch OAuth Application | `oAuthApplicationHeadlessServer` | Scopes: `Liferay.Headless.Admin.Object.everything`, `Liferay.Headless.Batch.Engine.everything`, `Liferay.Headless.Site.everything`, `Liferay.Notification.REST.everything`. |
+
+## Assemble Pipeline & File Mappings
+
+The assembly configuration defines how source directories map into the deployed batch package structure. Each step represents an isolated data ingestion or configuration migration phase.
+
+| Source Path (`from`) | Destination Target (`into`) | Execution Domain |
+| :--- | :--- | :--- |
+| `batch/00-account-relationships` | `batch/00-account-relationships` | Account relationship mappings and hierarchies. |
+| `batch/01-recompetes` | `batch/01-recompetes` | Recompete tracking and contract renewal data. |
+| `batch/02-sam-gov` | `batch/02-sam-gov` | SAM.gov federal procurement data ingestion. |
+| `batch/03-procurement-notices` | `batch/03-procurement-notices` | Government procurement notices and solicitations. |
+| `batch/04-workspace` | `batch/04-workspace` | User workspace and workspace preferences data. |
+| `batch/05-audit` | `batch/05-audit` | Audit logs and compliance reporting records. |
+| `batch/06-contacts` | `batch/06-contacts` | Contact records, stakeholders, and agency personnel. |
+| `batch/07-find-and-nurture` | `batch/07-find-and-nurture` | Lead finding and nurturing campaign sequences. |
+| `batch/08-lead-prospector-configuration` | `batch/08-lead-prospector-configuration` | Lead prospector settings and filters. |
+| `batch/09-partner-finder` | `batch/09-partner-finder` | Teaming partner and subcontractor matching data. |

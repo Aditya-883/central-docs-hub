@@ -1,0 +1,113 @@
+---
+id: "govcon-commerce"
+title: "govcon-commerce"
+sidebar_position: 3
+description: "Documentation for govcon-commerce."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `govcon-commerce` module is a React-based client extension residing under `client-extensions/commerce/govcon-commerce`. It provides three distinct custom elements (`commerce`, `payment-management`, and `customer-contract`) mapped via friendly URLs and compiled as ESM bundles. 
+
+```mermaid
+flowchart TD
+    subgraph Portal["Liferay Portal Platform"]
+        CE["Custom Elements (ESM)"] --> App["Root App & Routing"]
+    end
+
+    subgraph GovconCommerce["govcon-commerce Extension"]
+        App --> Invoices["Invoices & Payment Page"]
+        App --> Upload["Upload Invoice Page"]
+        App --> Contracts["Customer Contracts Page"]
+        App --> PM["Payment Management App"]
+    end
+
+    subgraph Services["Liferay & External APIs"]
+        Invoices --> LiferayFetch["liferayFetch()"]
+        Upload --> LiferayFetch
+        Contracts --> LiferayFetch
+        PM --> LiferayFetch
+        LiferayFetch --> DB[("Liferay Headless APIs")]
+    end
+```
+
+### Build & Assemble Configuration
+
+The build process uses CRACO (`craco.config.js`) to bundle assets into static directories for Liferay deployment according to the assemble directives:
+
+| Source Path (`from`) | Destination Path (`into`) | Description |
+| :--- | :--- | :--- |
+| `build/static` | `static` | Compiled React application bundles and chunks |
+| `src/assets` | `static/assets` | Static media, icons, and templates |
+
+### External Dependencies
+
+- `@govcon/billing-cron`
+- `@package/eslint-plugin`
+- `@package/ui`
+- `@tanstack/react-query`
+- `date-fns`
+- `prop-types`
+- `react`
+- `react-dom`
+- `web-vitals`
+
+---
+
+## Component Architecture
+
+The extension is structured around modular React components, custom hooks, and page-level views handling billing contracts, invoice uploads, and payment tracking.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `App` | None | `page`, `accountId`, `showRecipient` | `InvoicesAndPayment`, `RecipientModal`, `UploadInvoice` | Root router handling top-level navigation and state initialization between invoice listings and uploads. |
+| `ContractModal` | `accounts`, `accountsLoading`, `contract`, `onClose`, `onSaved`, `renewFrom` | `form`, `errors`, `message`, `saving`<br />*(Hooks: `useChannel`, `useSeatPrices`)* | `FieldError` | Dialog for creating, editing, and renewing customer billing contracts and seat configurations. |
+| `InvoiceViewModal` | `invoice`, `onClose` | None<br />*(Hooks: `useOrder`, `useInvoiceNotificationTemplate`, `useRef`)* | None (Iframe & Template Engine) | Renders and prints localized invoices using FreeMarker template evaluation (`ftlLite`). |
+| `MarkPaidModal` | `invoice`, `onClose`, `onPaid` | `comments`, `error`, `paymentDate`, `paymentMethod`, `proof`, `saving`<br />*(Hooks: `useState`)* | None (Modal Dialog) | Collects payment details, proofs, and metadata to mark outstanding invoices as paid. |
+| `RecipientModal` | `accounts`, `isLoading`, `onClose`, `onContinue` | `accountId`<br />*(Hooks: `useState`)* | None (Selection Dialog) | Prompts the user to select a target account/recipient before initiating invoice creation or contract provisioning. |
+| `ContractDetails` | `contractId`, `onBack` | None<br />*(Hooks: `useBillingContract`, `useAccounts`, `useAccountMaster`, `useCompanyCapacity`, `useAccountUsers`, `useBillingContacts`, `useSeatPrices`, `useSubscriptionConfiguration`)* | `DetailItem`, `StatCard` | Displays deep contractual analytics, seat activity, and associated organization metadata. |
+| `ContractList` | `onView` | `search`, `editing`, `renewing`<br />*(Hooks: `useQueryClient`, `useAccounts`, `useBillingContracts`, `useMemo`, `useSeatPricesByProduct`)* | `ContractModal`, `DataTable` | Renders the filterable table of customer billing contracts with inline actions for editing and renewal. |
+| `InvoicesAndPayment` | `onUpload` | `search`, `paymentMethod`, `paymentStatus`, `selectedInvoice`, `viewedInvoice`, `downloadError`<br />*(Hooks: `useMemo`, `useOrders`, `useQueryClient`)* | `DataTable`, `FilterSelect`, `InvoiceViewModal`, `MarkPaidModal`, `StatCard` | Manages invoice tracking, payment filtering, summary KPIs, and status updates. |
+| `UploadInvoice` | `accountId`, `onBack` | Managed via `useInvoice` hook | `BillingContactsCard`, `FormActions`, `InvoiceDetailsCard`, `InvoiceSummaryCard`, `RecipientCard`, `SeatsCard` | Orchestrates the multi-section invoice upload and validation workflow. |
+| `PaymentManagement` | None | `activeView`<br />*(Hooks: `useState`)* | `BillingDetails`, `InvoicePayments` | Tabbed wrapper for client-side payment management and billing contact configurations. |
+| `BillingDetails` | `canEdit` | `editedContacts`, `snapshot`, `isEditing`, `errors`, `saving`, `saveMessage`, `saveError`, `removedContactIds`<br />*(Hooks: `useClientUEI`, `useQuery`, `useQueryClient`)* | `BillingContactsCard`, `ContractSummaryCard` | Administers billing contact records and contract KPIs for authenticated client accounts. |
+| `InvoicePayments` | None | `viewedInvoice`<br />*(Hooks: `useClientUEI`, `useOrders`)* | `DataTable`, `InvoiceViewModal` | Lists client-facing order and payment histories using Liferay headless endpoints. |
+
+---
+
+## Functionality & Execution Workflows
+
+Core business logic, state mutations, and utility flows are encapsulated across utility modules and services.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `src/App.jsx` | `goToInvoices` | None | Void (State update) | `url.searchParams.delete`, `window.history.replaceState` | Clears URL parameters and transitions view state back to invoices. |
+| `src/components/ContractModal.jsx` | `validate` | `form` | `errors` object | `Number`, `Number.isInteger`, `getFreeTrialCopy` | Validates committed seat counts, free trial intervals, and pricing rules. |
+| `src/components/ContractModal.jsx` | `handleSubmit` | `event` | Promise&lt;void> | `event.preventDefault`, `validate`, `fetchActiveContracts`, `provisionContractProduct`, `saveBillingContract` | Asynchronously validates and submits contract payloads to Liferay backend services. |
+| `src/hooks.js` | `useAccounts` | None | TanStack Query Result | `liferayFetch`, `clientProfilesUrl` | Fetches and filters B2B client profiles from Liferay. |
+| `src/services.js` | `liferayFetch` | `url`, `options = {}` | Promise&lt;any> | `Liferay.Util.fetch`, `readBody`, `toError` | Wrapper around Liferay fetch utility handling response parsing and error translation. |
+| `src/services.js` | `provisionContractProduct` | `{account, billingFrequency, channelId, prices, productId}` | Promise&lt;any> | `fetchDefaultProduct`, `adminProductUrl`, `liferayFetch`, `jsonRequest` | Clones and provisions catalog products configured for billing subscriptions. |
+| `src/pages/upload-invoice/submit.js` | `createInvoice` | `{account, accountId, channelId, ...}` | Promise&lt;string> | `buildCartItems`, `findInvoiceForPeriod`, `findInvoiceByNumber`, `liferayFetch`, `uploadInvoiceFile` | Validates duplicate periods/numbers, uploads attached invoice files, and creates orders. |
+| `src/templates/ftlLite.js` | `renderFtl` | `template`, `data = {}` | String (HTML) | `String`, `parse`, `renderNodes` | Lightweight FreeMarker template engine for rendering invoice notification previews. |
+| `src/payment-management/services/BillingContactsService.ts` | `fetchBillingContacts` | `clientUEI: string` | Promise&lt;BillingContactEntry[]> | `getLiferay().Util.fetch`, `withQuery`, `response.json` | Retrieves billing contact records for a specified client UEI. |
+| `src/payment-management/services/liferay.ts` | `fetchClientUEI` | None | Promise&lt;string> | `getLiferay`, `ThemeDisplay.getScopeGroupId`, `Util.fetch` | Resolves the client UEI associated with the current Liferay scope group ID. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The application integrates with Liferay headless services through TanStack React Query hooks and direct fetch calls.
+
+| Owner / Function | HTTP Method | Endpoint / Service | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `useAccounts` | `GET` | `clientProfilesUrl` | Queries B2B client profiles; filters and maps response items. |
+| `useActiveContract` | `GET` | `billingContractsUrl` | Queries active billing contracts filtered by account entry ID and status. |
+| `useOrders` / `src/services.js` | `GET` | `ordersUrl` / `adminOrderUrl` | Fetches orders with nested account and item fields; returns item arrays or null on error. |
+| `saveBillingContract` | `POST` / `PUT` | `billingContractsUrl()` / `billingContractUrl(contractId)` | Serializes contract payload to JSON; creates or updates contracts based on ID presence. |
+| `markAsPaid` | `POST` / `PATCH` | `placedOrderUrl(orderId)` | Updates order custom fields for payment status and uploads proof attachments. |
+| `fetchBillingContacts` | `GET` | `${BILLING_CONTACTS_ENDPOINT}/{clientUEI}` | Fetches contact entries; throws detailed status errors if resolution fails. |
+| `fetchClientUEI` | `GET` | `${CLIENT_UEI_ENDPOINT}/{groupId}` | Resolves scope group ID from Liferay theme display and fetches corresponding client UEI. |

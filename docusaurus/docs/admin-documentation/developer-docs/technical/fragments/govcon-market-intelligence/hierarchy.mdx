@@ -1,0 +1,73 @@
+---
+id: "hierarchy"
+title: "Hierarchy"
+sidebar_position: 31
+description: "Documentation for Hierarchy."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview & Fragment Deployment
+
+The `hierarchy` fragment is part of the `govcon-market-intelligence` collection within the frontend architecture. It renders organization and agency trees, summary metadata panels, and asynchronous loading shimmers.
+
+```mermaid
+flowchart TD
+  subgraph Portal["Web Platform Portal"]
+    UI["Hierarchy Fragment (index.js / index.html)"]
+  end
+  
+  subgraph Backend["Backend Services"]
+    API["Agency & Hierarchy API Endpoints"]
+  end
+
+  UI -->|"GET /api/agency/v1/detail"| API
+  UI -->|"POST /api/agency/v1/hierarchy"| API
+```
+
+### Folder Files & Configuration
+
+| File Path / Name | Role & Responsibility |
+| :--- | :--- |
+| `configuration.json` | Fragment configuration schema and runtime settings. |
+| `fragment.json` | Fragment descriptor declaring assets and metadata. |
+| `index.css` | Styling rules for tree nodes, labels, and summary details. |
+| `index.html` | HTML template structure containing `#hirarchyDetails`, `#agencysummary`, and tab components. |
+| `index.js` | Core JavaScript logic for tree rendering, API integration, and DOM manipulation. |
+
+---
+
+## Component Architecture
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `hierarchy` (Fragment Root) | None (DOM Element) | Internal DOM state, aria-busy attributes, token retrieval | Tree nodes, summary panels, agency modals | Orchestrates organizational hierarchy tree rendering and agency summary interactions. |
+
+---
+
+## Functionality & Execution Workflows
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `index.js` | `agencyFieldElement` | `labelClass` | DOM Element | `document.querySelector` | Selects specific agency detail fields within the summary container. |
+| `index.js` | `clearAgencyFieldValue` | `fieldElement` | DOM Node / `null` | `fieldElement.querySelector`, `sibling.remove` | Clears existing agency field values and removes old elements. |
+| `index.js` | `setAgencySummaryBusy` | `isBusy` | `void` | `document.getElementById`, `summary.setAttribute` | Toggles the `aria-busy` attribute on the agency summary element. |
+| `index.js` | `showAgencyFieldShimmer` | `labelClass` | `void` | `agencyFieldElement`, `clearAgencyFieldValue`, `document.createElement`, `shimmer.setAttribute`, `span.parentNode.insertBefore` | Displays a loading shimmer effect for a specific agency field. |
+| `index.js` | `showAgencySummaryShimmer` | None | `void` | `AGENCY_SUMMARY_FIELDS.forEach`, `setAgencySummaryBusy` | Triggers shimmer loading states across all agency summary fields. |
+| `index.js` | `fillAgencySummaryFromApi` | `meta` | `void` | `updateAgencyField`, `setAgencySummaryBusy` | Populates agency summary fields using metadata returned from API responses. |
+| `index.js` | `clearAgencySummaryValues` | None | `void` | `AGENCY_SUMMARY_FIELDS.forEach`, `setAgencySummaryBusy` | Clears all agency summary fields and resets the busy state. |
+| `index.js` | `updateAgencyField` | `labelClass`, `value`, `isLink = false` | `void` | `agencyFieldElement`, `clearAgencyFieldValue`, `String`, `document.createTextNode`, `document.createElement`, `strValue.split` | Updates individual agency fields with formatted text or anchor links. |
+| `index.js` | `populateAgencyModal` | `icon`, `getFromAPI = ""` | `void` | `document.getElementById`, `showAgencySummaryShimmer`, `window.getAccessToken`, `updateAgencyField`, `setAgencySummaryBusy`, `document.querySelector` | Fetches agency details and populates the agency modal and summary tabs. |
+| `index.js` | `createTreeNode` | `nodeData`, `hasChildren = false` | DOM Element | `document.createElement`, `node.classList.add`, `label.setAttribute`, `label.addEventListener` | Generates interactive DOM nodes for the organizational hierarchy tree. |
+
+---
+
+## API Integration & Routing
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `populateAgencyModal.<callback@143:13>` | `GET` | `apiBaseUrl + "/api/agency/v1/detail?org_key=" + encodeURIComponent(agencyData.orgKey)` | Fetches agency detail metadata using `fetch`. |
+| `onOrgClick` | `POST` | `${apiBaseUrl}/api/agency/v1/hierarchy?page=0&limit=10&org_key=${orgKey}` | Fetches child hierarchy nodes. Error handling via `try/catch`. |
+| `createHierarchy.<callback@385:32>` | `POST` | `${apiBaseUrl}/api/agency/v1/hierarchy?page=0&limit=10&org_key=${orgKey}` | Fetches initial or subsequent hierarchy levels. Error handling via `catch`. |

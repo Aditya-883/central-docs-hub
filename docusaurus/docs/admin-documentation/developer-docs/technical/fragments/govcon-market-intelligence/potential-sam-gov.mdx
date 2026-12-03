@@ -1,0 +1,88 @@
+---
+id: "potential-sam-gov"
+title: "Potential SAM Gov"
+sidebar_position: 49
+description: "Engineering reference and execution workflow documentation for the Potential SAM Gov frontend fragment."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview & Fragment Pipeline
+
+The **Potential SAM Gov** fragment (`fragments/govcon-market-intelligence/potential-sam-gov`) provides market intelligence capabilities within the GovCon platform. It renders structured data via a DataTables-powered UI interface (`listViewTable`), manages asynchronous recommendations payloads, handles dynamic filter bindings, and provides date formatting utilities.
+
+```mermaid
+flowchart TD
+    subgraph Fragment["Potential SAM Gov Fragment"]
+        UI["index.html (DOM Structure)"]
+        CSS["index.css (Styling)"]
+        JS["index.js (Controller & Event Handlers)"]
+        CFG["configuration.json & fragment.json"]
+    end
+
+    subgraph External["External / Global Dependencies"]
+        DT["listViewTable (DataTables API)"]
+        API["Recommendations API Endpoint"]
+    end
+
+    UI -->|"Loaded by"| JS
+    CFG -->|"Defines metadata & config"| JS
+    JS -->|"success() / error()"| API
+    JS -->|"ajax.reload() / page.info()"| DT
+    JS -->|"updates DOM elements"| UI
+```
+
+---
+
+## Module Architecture & Deployment
+
+The fragment package is organized within the `govcon-market-intelligence` collection. It contains layout markups, stylesheets, configuration manifests, and core script controllers.
+
+| File Path | File Role | Description |
+| :--- | :--- | :--- |
+| `fragments/govcon-market-intelligence/potential-sam-gov/index.html` | DOM Layout | Markup template rendering table containers, filter panels, and metadata counters. |
+| `fragments/govcon-market-intelligence/potential-sam-gov/index.css` | Styling | Component-specific styling rules and layout constraints. |
+| `fragments/govcon-market-intelligence/potential-sam-gov/index.js` | Controller | Core event handlers, DataTables integration, filter management, and API callback handlers. |
+| `fragments/govcon-market-intelligence/potential-sam-gov/configuration.json` | Configuration | Fragment operational configurations and properties. |
+| `fragments/govcon-market-intelligence/potential-sam-gov/fragment.json` | Manifest | Liferay/Platform fragment metadata descriptor. |
+
+---
+
+## Component Architecture
+
+The fragment's client-side UI relies on DOM elements managed by jQuery and DataTables.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `potential-sam-gov` | None (Fragment metadata) | `currentFilters`, `listViewTable` state | Table view, Filter chips container, Pagination info display | Renders procurement intelligence rows, handles filter applications, and controls list reloads. |
+
+---
+
+## Functionality & Execution Workflows
+
+The controller script (`index.js`) exposes functions for handling API responses, pagination info, UI filters, and date utilities.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fragments/govcon-market-intelligence/potential-sam-gov/index.js` | `success` | `response` | void | `response.recommendations.map`, `listViewTable.ajax.reload` | Handles successful recommendations payload, maps solicitation IDs, and triggers table reload. |
+| `fragments/govcon-market-intelligence/potential-sam-gov/index.js` | `error` | `xhr`, `status`, `error` | void | `console.warn` | Captures recommendations API failures and logs fallback warnings. |
+| `fragments/govcon-market-intelligence/potential-sam-gov/index.js` | `filterResults` | None | void | `listViewTable.ajax.reload` | Triggers a DataTables reload to apply active filter parameters. |
+| `fragments/govcon-market-intelligence/potential-sam-gov/index.js` | `resetResults` | None | void | `listViewTable.ajax.reload` | Resets filter state and reloads the primary data view. |
+| `fragments/govcon-market-intelligence/potential-sam-gov/index.js` | `formatToyyymmdd` | `isoDate` | `string` (`'N/A'` or `YYYY-MM-DD`) | `date.toISOString()`, `date.toISOString().split` | Parses ISO date strings and formats them into standard calendar dates. |
+| `fragments/govcon-market-intelligence/potential-sam-gov/index.js` | `getRequestKeyName` | `field` | `string` | `filterJSON[field]` | Maps internal field keys to corresponding request parameter keys. |
+| `fragments/govcon-market-intelligence/potential-sam-gov/index.js` | `updateTableInfo` | None | void | `listViewTable.page.info`, `$('#table_info').html`, `$` | Queries current pagination status and updates the HTML entry counter display. |
+| `fragments/govcon-market-intelligence/potential-sam-gov/index.js` | `updateAppliedFiltersDisplay` | None | void | `$`, `Object.keys`, `Object.values`, `filterDisplay.html`, `filterDisplay.find` | Synchronizes the UI chip display for active filters and binds click handlers for filter removal. |
+| `fragments/govcon-market-intelligence/potential-sam-gov/index.js` | `getFilterDisplayName` | `key` | `string` | `displayNames[key] || key` | Resolves human-readable labels for active filter keys. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The fragment communicates with external backend endpoints via AJAX calls linked to DataTables operations and recommendation hooks.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `success()` / `error()` | `GET` (Inferred via AJAX) | Recommendations API Endpoint | Receives recommendation objects containing solicitation IDs (`response.recommendations`). Fallbacks to `error(xhr, status, error)` and logs warnings via `console.warn` if the recommendation fetch fails. |
+| `filterResults()` / `resetResults()` | `POST` / `GET` (DataTables AJAX) | Table Data Feed Endpoint | Reloads table state dynamically using current filter attributes (`listViewTable.ajax.reload`). |

@@ -1,0 +1,87 @@
+---
+id: "nirvanalogic-site-initializer"
+title: "nirvanalogic-site-initializer"
+sidebar_position: 4
+description: "Documentation for nirvanalogic-site-initializer."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `nirvanalogic-site-initializer` client extension is located at `client-extensions/nirvanalogic/nirvanalogic-site-initializer`. It is managed via `client-extension.yaml` and is responsible for bootstrapping site layouts, public site configurations, fragment definitions, and setting up an OAuth application headless server with specific headless scopes.
+
+```mermaid
+flowchart TD
+    subgraph ClientExtension["Nirvana Logic Site Initializer Client Extension"]
+        CE["client-extension.yaml"]
+        SI["site-initializer/"]
+        CFG["Configurations & Instance Settings"]
+        FRAG["Fragments & Forms"]
+        
+        CE --> SI
+        SI --> CFG
+        SI --> FRAG
+    end
+
+    subgraph HeadlessAPI["Liferay Headless Services"]
+        API["/o/headless-admin-address/v1.0/countries"]
+    end
+
+    FRAG -->|"GET countries"| API
+```
+
+### Module Specifications
+
+| Parameter | Value |
+| :--- | :--- |
+| **Extension Name** | `nirvanalogic-site-initializer` |
+| **Extension Path** | `client-extensions/nirvanalogic/nirvanalogic-site-initializer` |
+| **Root Evidence File** | `client-extension.yaml` |
+| **File Count** | 11 |
+| **API Role Count** | 1 |
+| **Assemble Rule** | From `site-initializer` into `site-initializer` |
+
+## Configurations & Instance Settings
+
+The extension registers multiple configurations, including a site initializer, a headless server OAuth application, and various instance settings for public site behaviors, accessibility, cookie management, analytics, and SEO.
+
+| Configuration Key | Name | Type | Scopes / Details |
+| :--- | :--- | :--- | :--- |
+| `nirvana-logic-site-initializer` | Nirvana Logic Site Initializer | `siteInitializer` | Bootstraps site templates and structure |
+| `nirvana-logic-site-initializer-oauth-application-headless-server` | Nirvana Logic OAuth Application Headless Server | `oAuthApplicationHeadlessServer` | `Liferay.Headless.Site.everything` |
+| `lr-accessibility-menu-nirvana-logic-public-site-configuration` | NL Accessibility Menu Public Site Configuration | `instanceSettings` | Public site configuration |
+| `lr-cookie-banner-nirvana-logic-public-site-configuration` | NL Cookie Banner Public Site Configuration | `instanceSettings` | Public site configuration |
+| `lr-cookie-consent-nirvana-logic-public-site-configuration` | NL Cookie Consent Public Site Configuration | `instanceSettings` | Public site configuration |
+| `lr-cookie-preference-handling-nirvana-logic-public-site-configuration` | NL Cookie Preference Handling Public Site Configuration | `instanceSettings` | Public site configuration |
+| `nl-analytics-nirvana-logic-public-site-configuration` | NL Analytics Site Configuration | `instanceSettings` | Public site configuration |
+| `lr-seo-nirvana-logic-public-site-configuration` | NL SEO Site Configuration | `instanceSettings` | Public site configuration |
+
+## Component Architecture
+
+The frontend components inside the site initializer include form-specific fragments handling phone number country code loading and validated text inputs.
+
+| Component / Fragment File | Props / Inputs | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `site-initializer/fragments/group/form-fragments/fragments/phone-number-with-country-code/index.js` | DOM elements | `fetch` API state | None (Vanilla JS fragment) | Loads country codes dynamically via headless address API for phone input formatting. |
+| `site-initializer/fragments/group/form-fragments/fragments/validated-text-input/index.js` | DOM input elements | DOM element validation state | None (Vanilla JS fragment) | Validates text inputs against requirements and regular expressions, managing CSS validity classes and error visibility. |
+
+## Functionality & Execution Workflows
+
+The following table documents the internal functions detected within the frontend files, detailing their execution parameters, calls, and flow logic.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `site-initializer/fragments/group/form-fragments/fragments/validated-text-input/index.js` | `validate` | None | boolean (`false` on validation failure) | Calls: `inputElement.value.trim`, `hideErrors`, `showError`, `regex.test`, `inputElement.classList.add`, `console.error`. Flow: Trim input value, hide existing errors, validate against required/regex constraints, and show appropriate error elements. | Validates input value against required and regex criteria, updating element state and error classes. |
+| `site-initializer/fragments/group/form-fragments/fragments/validated-text-input/index.js` | `showError` | `errorElement` | `void` | Calls: `inputElement.classList.add`, `errorElement.classList.remove`. Flow: `inputElement.classList.add('is-invalid')`, `errorElement.classList.remove('d-none')`. | Displays the specified error element and flags the input element as invalid. |
+| `site-initializer/fragments/group/form-fragments/fragments/validated-text-input/index.js` | `hideErrors` | None | `void` | Calls: `inputElement.classList.remove`, `errorRequired.classList.add`, `errorInvalid.classList.add`. Flow: `inputElement.classList.remove('is-valid', 'is-invalid')`, `errorRequired.classList.add('d-none')`, `errorInvalid.classList.add('d-none')`. | Clears validation classes and hides all error messages for the input element. |
+
+## API Integration, Routing & State Flow
+
+The client extension interfaces with Liferay headless services to retrieve reference data required during form interactions.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `client-extensions/nirvanalogic/nirvanalogic-site-initializer/site-initializer/fragments/group/form-fragments/fragments/phone-number-with-country-code/index.js#<anonymous@1:2>.loadCountries` | GET | `/o/headless-admin-address/v1.0/countries?pageSize=300&sort=name:asc` | Client: `fetch`. Error Handling: `try/catch`. Retrieves up to 300 countries sorted by name for phone number country code selection. |

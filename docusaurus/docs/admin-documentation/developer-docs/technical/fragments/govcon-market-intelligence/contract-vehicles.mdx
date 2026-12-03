@@ -1,0 +1,89 @@
+---
+id: "contract-vehicles"
+title: "Contract-vehicles"
+sidebar_position: 22
+description: "Documentation for Contract-vehicles."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `contract-vehicles` fragment is part of the `govcon-market-intelligence` collection within the frontend architecture. It functions as a specialized component designed to render contract vehicle market intelligence grids, handle deep-linked filter parameters, and interface with Liferay headless grid configuration services and external agency hierarchy APIs.
+
+```mermaid
+flowchart TD
+    subgraph UI["Contract Vehicles UI Component"]
+        HTML["index.html"]
+        JS["index.js"]
+        CSS["index.css"]
+    end
+
+    subgraph Configs["Fragment Descriptors"]
+        FragJSON["fragment.json"]
+        CfgJSON["configuration.json"]
+    end
+
+    subgraph Services["Backend & Headless Endpoints"]
+        GridRest["/o/nl-govcon-grid-rest-service/v1.0/*"]
+        AgencyAPI["/api/agency/v1/hierarchy"]
+    end
+
+    Configs --> UI
+    JS -->|POST fetchRecommendedFilters| GridRest
+    JS -->|POST fetchGridColumnsConfiguration| GridRest
+    JS -->|POST hierarchy query| AgencyAPI
+```
+
+### Folder Files & Resource Roles
+
+| File Name | Role & Responsibility |
+| :--- | :--- |
+| `index.html` | Markup structure defining the container elements, filter inputs, and loader regions for contract vehicle data grids. |
+| `index.js` | Core client-side execution logic, initializing filters, parsing URL segments, and managing REST interactions. |
+| `index.css` | Scoped styling definitions for the contract vehicles interface layout and loaders. |
+| `fragment.json` | Liferay fragment metadata descriptor defining module categorization and asset dependencies. |
+| `configuration.json` | Fragment configuration definitions exposing customizable properties to content administrators. |
+
+---
+
+## Component Architecture
+
+The component hierarchy relies on standard DOM manipulation combined with jQuery selectors and native Fetch/Ajax requests to bind interactive behaviors.
+
+| Component / Entry Point | Props / Inputs | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `contract-vehicles` (`index.js`) | `recipientName`, `uei`, URL parameters | Local DOM state via jQuery (`#cvFilterValue1`, `#includeChildAgencies`), loader visibility state | Dynamic table rows, grid columns, subsidiary tables | Initializes contract vehicle filters, parses routing keys, and synchronizes grid layouts with backend configurations. |
+
+---
+
+## Functionality & Execution Workflows
+
+The `index.js` script provides utility functions for path sanitization, DOM event handling, URL query decoding, and asynchronous data orchestration.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fragments/govcon-market-intelligence/contract-vehicles/index.js` | `encodePathSegment` | `value` | `string` | `encodeURIComponent(value)`, `replace` | Sanitizes string values for safe inclusion in URL paths by encoding special characters like parentheses. |
+| `fragments/govcon-market-intelligence/contract-vehicles/index.js` | `openAssociatedEntities` | `el` | `void` | `populateSubsidiariesTable`, `document.getElementById`, `tab.click` | Triggers subsidiary data population and switches the active UI view to the associated entities tab. |
+| `fragments/govcon-market-intelligence/contract-vehicles/index.js` | `initializeContractVehiclesSection` | `recipientName`, `uei` | `void` | URL parsing, `decodeURIComponent`, `jQuery.val`, event binding | Parses incoming URL parameters, populates filter inputs with decoded contract vehicle keys, and binds change/click handlers. |
+| `fragments/govcon-market-intelligence/contract-vehicles/index.js` | `success` (Grid Columns) | `response` | `void` | `loadCVGridColumns` | Handles successful data responses by triggering column layout loaders. |
+| `fragments/govcon-market-intelligence/contract-vehicles/index.js` | `error` | `xhr`, `status`, `error` | `void` | `console.error` | Logs communication errors encountered during asynchronous data fetching. |
+| `fragments/govcon-market-intelligence/contract-vehicles/index.js` | `complete` | None | `void` | jQuery CSS manipulation, `hideSkeletonOverlay` | Cleans up loading indicators and hides the skeleton overlay once requests resolve. |
+| `fragments/govcon-market-intelligence/contract-vehicles/index.js` | `loadCVGridColumns` | None | `void` | `$.ajax`, `JSON.stringify` | Dispatches an AJAX POST request to fetch grid column configurations from the Liferay backend. |
+| `fragments/govcon-market-intelligence/contract-vehicles/index.js` | `success` (Columns Response) | `response` | `void` | `prepareCVColumns`, `prepareInitialFilters`, `requestAnimationFrame` | Renders column definitions and schedules initial filter rendering via animation frames. |
+| `fragments/govcon-market-intelligence/contract-vehicles/index.js` | `error` (Headless API) | `xhr`, `status`, `error` | `void` | `console.error` | Logs errors specific to Liferay Headless API fetch failures. |
+| `fragments/govcon-market-intelligence/contract-vehicles/index.js` | `prepareInitialFilters` | None | `void` | `cvloadFilter`, URL parsing, `jQuery.val`, `cvAddFilter` | Evaluates current URL segments to extract filter criteria, sets default filter input values, and applies initial filter configurations. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The component communicates with Liferay REST modules and external agency hierarchies via asynchronous HTTP requests.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `index.js` (`fetch`) | `POST` | `${window.location.origin}/o/nl-govcon-grid-rest-service/v1.0/fetchRecommendedFilters?p_auth=${Liferay.authToken}` | **Request Body:** `JSON.stringify({ gridName: "ContractVehicle" })`<br />**Error Handling:** `.catch()` block handling promise rejections. |
+| `index.js` (`initializeContractVehiclesSection`) | `POST` | `${apiBaseUrl}/api/agency/v1/hierarchy?page=0&limit=10&org_key=${baseOrgKey}` | **Request Body:** `{}` (Empty payload)<br />**Error Handling:** `.catch()` block logging hierarchy fetch failures. |
+| `index.js` (`loadCVGridColumns`) | `POST` | `portalUrl + "/o/nl-govcon-grid-rest-service/v1.0/fetchGridColumnsConfiguration"` | **Request Body:** Serialized grid configuration payload.<br />**Error Handling:** jQuery AJAX `error` callback invoking `console.error`. |

@@ -1,0 +1,85 @@
+---
+id: "vehicles"
+title: "Vehicles"
+sidebar_position: 68
+description: "Documentation for Vehicles."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview
+
+The `vehicles` fragment belongs to the `govcon-market-intelligence` collection within the frontend architecture. It provides specialized UI logic, grid data binding, search criteria toggling, and asynchronous filter management through jQuery and Liferay REST services.
+
+```mermaid
+flowchart TD
+  subgraph Fragment["govcon-market-intelligence/vehicles"]
+    IndexJS["index.js (Controller)"]
+    IndexHTML["index.html (Markup)"]
+    IndexCSS["index.css (Styles)"]
+    Config["configuration.json & fragment.json"]
+  end
+
+  subgraph LiferayBackend["Liferay Platform & REST"]
+    Auth["Liferay.authToken"]
+    GridRest["/o/nl-govcon-grid-rest-service/v1.0/"]
+  end
+
+  subgraph ExternalAPI["External Contract API"]
+    VehicleApi["https://api.nlproducts.net/api/contract/v1/vehicles"]
+  end
+
+  IndexJS -->|POST fetchRecommendedFilters| GridRest
+  IndexJS -->|POST fetchSavedFilter & fetchSharedFilter| GridRest
+  IndexJS -->|POST paginated query| VehicleApi
+  IndexJS -.- Auth
+  Config --> Fragment
+```
+
+## Module Architecture & Deployment
+
+The `vehicles` fragment package is organized around standard Liferay fragment conventions, containing configuration metadata, UI templates, stylesheets, and core execution logic.
+
+| File Path | Role & Responsibility |
+| :--- | :--- |
+| `fragments/govcon-market-intelligence/vehicles/fragment.json` | Defines fragment metadata, grouping, and type definitions. |
+| `fragments/govcon-market-intelligence/vehicles/configuration.json` | Stores editable fragment property configurations. |
+| `fragments/govcon-market-intelligence/vehicles/index.html` | Provides the layout structure, filter elements, and data table containers. |
+| `fragments/govcon-market-intelligence/vehicles/index.css` | Implements scoped styling for the vehicles grid and toggles. |
+| `fragments/govcon-market-intelligence/vehicles/index.js` | Executes core client-side event binding, AJAX communications, and DataTable integrations. |
+
+## Component Architecture
+
+The fragment relies on DOM manipulation and select2 wrappers to present filter dropdowns and data grids.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `Vehicles Fragment Container` | None (Liferay Fragment context) | DOM state via jQuery selectors (`#savedFilterList`, `#sharedFilterList`, `#keyword`, `.vehicles-btn-toggel`) | Select2 Dropdowns, Loader Area, Pagination Info | Manages search criteria toggling, saved/shared filters retrieval, and asynchronous table rendering. |
+
+## Functionality & Execution Workflows
+
+The `index.js` script defines key utility and AJAX interaction functions responsible for state management and data fetching.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fragments/govcon-market-intelligence/vehicles/index.js` | `selectSearchCriteria` | `criteria` | `void` | `$(\".vehicles-btn-toggel\].text`, `$` | Updates the search criteria toggle button text with the selected option. |
+| `fragments/govcon-market-intelligence/vehicles/index.js` | `fetchSavedFilter` | None | `void` | `$(\"#savedFilterList\").empty`, `document.createElement`, `$.ajax` | Clears and populates the saved filter select list via backend REST endpoint. |
+| `fragments/govcon-market-intelligence/vehicles/index.js` | `success` (Saved Filter) | `response` | `void` | `response.items.forEach`, `$(\"#savedFilterList\").select2` | Iterates through saved filter items and initializes the Select2 UI component. |
+| `fragments/govcon-market-intelligence/vehicles/index.js` | `fetchSharedFilter` | None | `void` | `$(\"#sharedFilterList\").empty`, `$.ajax` | Clears and populates the shared filter select list via backend REST endpoint. |
+| `fragments/govcon-market-intelligence/vehicles/index.js` | `success` (Shared Filter) | `response` | `void` | `response.items.forEach`, `$(\"#sharedFilterList\").select2` | Iterates through shared filter items and initializes the Select2 UI component. |
+| `fragments/govcon-market-intelligence/vehicles/index.js` | `success` (Init) | `response` | `void` | `themeDisplay.isSignedIn`, `fetchSavedFilter`, `fetchSharedFilter`, `vehiclesAddFilter` | Initializes filter fetches and default vehicle filters upon successful session validation. |
+| `fragments/govcon-market-intelligence/vehicles/index.js` | `error` (Init) | `xhr`, `status`, `error` | `void` | `console.error` | Logs column configuration fetching errors. |
+| `fragments/govcon-market-intelligence/vehicles/index.js` | `ajax` | `data`, `callback`, `settings` | `void` | `$(\".loader_area\").css`, `$.ajax` | Handles pagination, keyword extraction, and REST polling against the vehicle contracts API. |
+| `fragments/govcon-market-intelligence/vehicles/index.js` | `success` (Grid Data) | `response` | `void` | `$(\"#table_info\").text`, `items.forEach`, `callback` | Renders pagination details and populates the grid data table rows. |
+| `fragments/govcon-market-intelligence/vehicles/index.js` | `error` (Grid Data) | `xhr`, `status`, `error` | `void` | `console.error`, `$(\".loader_area\").css`, `callback` | Handles data fetch failures, dismisses the loader, and supplies empty records to the callback. |
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `fragments/govcon-market-intelligence/vehicles/index.js` | `POST` | `${window.location.origin}/o/nl-govcon-grid-rest-service/v1.0/fetchRecommendedFilters?p_auth=${Liferay.authToken}` | Requests recommended grid filters using JSON payload `{ gridName: "Vehicles" }`. Handled via standard promise chain (`catch`). |
+| `fragments/govcon-market-intelligence/vehicles/index.js` | `POST` | `${portalUrl}/o/nl-govcon-grid-rest-service/v1.0/fetchSavedFilter` | Fetches saved filters for authenticated users with Liferay authentication token parameters. |
+| `fragments/govcon-market-intelligence/vehicles/index.js` | `POST` | `${portalUrl}/o/nl-govcon-grid-rest-service/v1.0/fetchSharedFilter` | Retrieves shared filters configured across accounts. |
+| `fragments/govcon-market-intelligence/vehicles/index.js` | `POST` | `https://api.nlproducts.net/api/contract/v1/vehicles?page=${page}&limit=${limit}` | Fetches paginated vehicle contract records based on active tabs, keywords, and search criteria. Errors are caught and logged via `console.error`. |

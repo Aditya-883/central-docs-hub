@@ -1,0 +1,80 @@
+---
+id: "datatable"
+title: "datatable"
+sidebar_position: 4
+description: "Documentation for datatable."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `datatable` fragment resides within the `govcon` collection under `fragments/govcon/datatable`. It supplies reusable table management logic, column filtering, top-scroll synchronization, and data formatting utility functions utilized across the govcon interface modules.
+
+```mermaid
+flowchart TD
+    subgraph GovConCollection["govcon Collection"]
+        DT["datatable Fragment (index.js)"]
+    end
+
+    subgraph DOM["DOM & UI Layer"]
+        SC["Scroll Synchronization"]
+        CF["Column Filter Rows"]
+        MD["Modals & Tabs"]
+    end
+
+    DT -->|initializes| SC
+    DT -->|renders| CF
+    DT -->|triggers navigation| MD
+```
+
+### Module Architecture Details
+
+| Attribute | Specification |
+| --- | --- |
+| **Collection** | `govcon` |
+| **Fragment Name** | `datatable` |
+| **Primary Entry Point** | `fragments/govcon/datatable/index.js` |
+| **Build & Assemble** | Fragment asset compilation via frontend build pipeline |
+
+---
+
+## Component Architecture
+
+The datatable fragment relies on DOM manipulation and jQuery bindings to manage table headers, scrollbars, and interactive filters.
+
+| Component / Utility Group | Props | State & Hooks | Child Components Rendered | Responsibility |
+| --- | --- | --- | --- | --- |
+| **Table Header & Column Builder** | `configuration`, `item` | DOM manipulation | HTML template strings | Renders column labels, tooltips, and dynamic headers. |
+| **Scroll Synchronization** | `container` | DOM measurement events (`onscroll`) | `.dt-scroll-body`, `.top-scroll` | Keeps top scrollbars aligned with wide data tables. |
+| **Column Filter Row** | `container`, `columns`, `cleanId`, `onColumnFilterChange` | jQuery DOM state | `<tr class="column-filter-row">` | Injects per-column filtering inputs into table headers. |
+
+---
+
+## Functionality & Execution Workflows
+
+The `index.js` file implements several core functions responsible for table rendering, formatting, and event coordination.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| --- | --- | --- | --- | --- | --- |
+| `fragments/govcon/datatable/index.js` | `openAssociatedEntities` | `el` | `void` | `populateSubsidiariesTable`, `document.getElementById`, `tab.click` | Opens associated entities view by populating subsidiary tables and activating the corresponding tab. |
+| `fragments/govcon/datatable/index.js` | `createAgencyDetailsIcon` | `orgKey`, `title` | HTML String | None | Returns an HTML string containing an info icon configured to trigger agency modal popups. |
+| `fragments/govcon/datatable/index.js` | `formatDateTimeUS` | `dateValue`, `showTime = true` | Formatted Date String | `Object.assign`, `Intl.DateTimeFormat.format` | Normalizes and formats date values into standard US locale strings with optional time display. |
+| `fragments/govcon/datatable/index.js` | `initializeTopScrollbar` | `container` | `void` | `container.querySelector`, `document.createElement`, `scrollBody.before` | Injects and synchronizes a top scrollbar container for horizontally scrolling data tables. |
+| `fragments/govcon/datatable/index.js` | `onscroll` | None | `void` | None | Handles scroll event synchronization across table viewports. |
+| `fragments/govcon/datatable/index.js` | `resolveNavigationTemplate` | `template`, `row` | String | `template.replace` | Evaluates and populates navigation URL templates with row-level data properties. |
+| `fragments/govcon/datatable/index.js` | `buildHeaderTitle` | `item` | HTML String | None | Constructs table header titles with embedded info icons and annotation styling. |
+| `fragments/govcon/datatable/index.js` | `buildColumns` | `configuration` | Array | `configuration.filter`, `configuration.sort` | Filters and sorts column configuration objects for table rendering. |
+| `fragments/govcon/datatable/index.js` | `createColumnFilterRow` | `container`, `columns`, `cleanId`, `onColumnFilterChange` | `void` | `$(container).find`, `$thead.remove`, `$thead.append` | Generates and attaches column-level filter input rows to the table header. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The datatable fragment operates entirely client-side as a UI component bundle, interacting with DOM structures and passing callback handlers for data filtering and navigation.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| --- | --- | --- | --- |
+| *Client-Side UI Fragment* | N/A (DOM / Event-driven) | N/A | Operates via DOM queries, jQuery event binding, and callback execution (`onColumnFilterChange`). No direct HTTP endpoints are declared in this fragment. |

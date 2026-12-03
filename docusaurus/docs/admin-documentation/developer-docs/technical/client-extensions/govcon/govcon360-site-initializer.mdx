@@ -1,0 +1,59 @@
+---
+id: "govcon360-site-initializer"
+title: "govcon360-site-initializer"
+sidebar_position: 31
+description: "Internal engineering reference for govcon360-site-initializer client extension configurations and asset assembly."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+# govcon360-site-initializer
+
+## Module Architecture & Deployment
+
+The `govcon360-site-initializer` client extension is located at `client-extensions/govcon/govcon360-site-initializer`. It acts as a primary bootstrapping module for the Govcon 360 public site implementation, provisioning site layouts, assets, and runtime configurations upon deployment.
+
+```mermaid
+flowchart TD
+    subgraph ClientExtension["Client Extension: govcon360-site-initializer"]
+        Initializer["Govcon 360 Public Site Initializer\n(siteInitializer)"]
+        OAuth["OAuth Application Headless Server\n(oAuthApplicationHeadlessServer)"]
+        Settings["Instance & Site Settings\n(instanceSettings)"]
+    end
+
+    subgraph Assembly["Build & Assembly"]
+        Source["site-initializer directory"] -->|assembles into| Target["site-initializer destination"]
+    end
+
+    Initializer --> Target
+    OAuth --> Target
+    Settings --> Target
+```
+
+### Component Architecture & Configurations
+
+The extension bundles a site initializer definition, an OAuth headless server client application, and a comprehensive suite of instance-level settings governing accessibility, cookies, security policies, and analytics.
+
+| Configuration Key | Name | Type | Scopes / Details |
+| :--- | :--- | :--- | :--- |
+| `govcon-360-public-site-initializer` | Govcon 360 Public Site Initializer | `siteInitializer` | Provisions initial page layouts, templates, and content structures. |
+| `govcon-360-public-site-initializer-oauth-application-headless-server` | Govcon 360 Public OAuth Application Headless Server | `oAuthApplicationHeadlessServer` | Scopes: `Liferay.Headless.Site.everything` |
+| `lr-accessibility-menu-govcon-public-site-configuration` | NL Accessibility Menu Public Site Configuration | `instanceSettings` | Accessibility widget configurations for public portals. |
+| `lr-cookie-banner-govcon-public-site-configuration` | NL Cookie Banner Public Site Configuration | `instanceSettings` | GDPR/Privacy cookie banner integration settings. |
+| `lr-cookie-consent-govcon-public-site-configuration` | NL Cookie Consent Public Site Configuration | `instanceSettings` | Cookie consent tracking and preference enforcement. |
+| `lr-cookie-preference-handling-govcon-public-site-configuration` | NL Cookie Preference Handling Public Site Configuration | `instanceSettings` | User consent management rules. |
+| `lr-csp-govcon-public-site-configuration` | NL Content Security Policy Public Site Configuration | `instanceSettings` | CSP directives and header rules. |
+| `lr-sitemap-configuration` | NL Sitemap Configuration | `instanceSettings` | Automated sitemap generation parameters. |
+| `lr-analytics-site-configuration` | NL Analytics Site Configuration | `instanceSettings` | Tracking and telemetry configuration. |
+| `lr-home-url-filter-configuration` | NL Home URL Filter Configuration | `instanceSettings` | URL normalization and routing filters. |
+| `lr-provisioning-post-login-configuration` | NL Provisioning Post Login Configuration | `instanceSettings` | Post-authentication provisioning rules. |
+
+## Build & Assembly Pipeline
+
+The build process for this client extension relies on an assembly descriptor mapping source directories directly to destination outputs within the platform distribution lifecycle.
+
+| Source (`from`) | Destination (`into`) | Build Role |
+| :--- | :--- | :--- |
+| `site-initializer` | `site-initializer` | Packages site templates, pages, and metadata for platform ingestion. |

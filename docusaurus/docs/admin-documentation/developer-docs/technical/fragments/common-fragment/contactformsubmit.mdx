@@ -1,0 +1,69 @@
+---
+id: "contactformsubmit"
+title: "ContactFormSubmit"
+sidebar_position: 8
+description: "Engineering documentation for the ContactFormSubmit common fragment component and its API integrations."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview & Flow
+
+The `ContactFormSubmit` fragment (`fragments/common-fragment/contactformsubmit`) is a client-side web component engineered to capture user inquiries, prepopulate authenticated user details via headless APIs, and submit payloads securely via asynchronous HTTP calls.
+
+```mermaid
+flowchart TD
+    subgraph Browser["Client Browser (Fragment Execution)"]
+        UI["ContactFormSubmit UI (index.js / index.html)"]
+        CSS["Styling (index.css)"]
+    end
+
+    subgraph LiferayHeadless["Liferay Headless Services"]
+        UserAPI["GET /o/headless-admin-user/v1.0/my-user-account"]
+        CustomAPI["POST apiUrl (Form Endpoint)"]
+    end
+
+    UI -->|"prepopulateLoggedInUser()"| UserAPI
+    UI -->|"Submit Payload"| CustomAPI
+    UI -.->|"Styles"| CSS
+```
+
+## Module Architecture & Deployment
+
+The table below outlines the core files comprising the `ContactFormSubmit` fragment asset bundle within the repository structure.
+
+| File Path | Role & Responsibility |
+| :--- | :--- |
+| `fragments/common-fragment/contactformsubmit/index.js` | Main controller script implementing initialization logic, user state pre-population, and form submission flows via fetch. |
+| `fragments/common-fragment/contactformsubmit/index.html` | Markup template rendering the contact form inputs, labels, and interaction containers. |
+| `fragments/common-fragment/contactformsubmit/index.css` | Scoped style rules for layout, responsive adjustments, and design system alignment. |
+| `fragments/common-fragment/contactformsubmit/fragment.json` | Liferay fragment metadata descriptor defining type, collection membership, and resource mappings. |
+| `fragments/common-fragment/contactformsubmit/configuration.json` | Fragment configuration schema enabling field mapping and customizable parameters. |
+
+## Component Architecture
+
+The structural composition and runtime properties of the fragment are detailed below.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `ContactFormSubmit` (`index.js`) | Fragment configuration values via Liferay configuration context (`apiUrl`, field mappings) | Local component state for form inputs, loading state, and error handling | Native HTML form elements (`form`, `input`, `textarea`, `button`) | Renders contact interface, handles automatic user pre-population, and executes secure asynchronous submissions. |
+
+## Functionality & Execution Workflows
+
+Important execution functions and handlers identified in the fragment source are outlined below.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fragments/common-fragment/contactformsubmit/index.js` | `prepopulateLoggedInUser` | None | `Promise<void>` / User account object | Calls `GET /o/headless-admin-user/v1.0/my-user-account` | Fetches authenticated user account details to prepopulate form fields in try/catch block. |
+| `fragments/common-fragment/contactformsubmit/index.js` | `<callback>` (Submission Handler) | Form submit event | `Promise<Response>` / Form submission result | Calls `POST apiUrl` with `JSON.stringify(payload)` | Handles form submission payload dispatch and error catching. |
+
+## API Integration, Routing & State Flow
+
+The fragment communicates directly with platform headless APIs and external endpoints using standard asynchronous fetch wrappers with exception handling.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `<anonymous@1:2>.prepopulateLoggedInUser` | GET | `${portalUrl}/o/headless-admin-user/v1.0/my-user-account` | Requests user account details; managed via `try/catch` error handling block. |
+| `<anonymous@1:2>.<callback@233:11>` | POST | `apiUrl` | Submits `JSON.stringify(payload)`; managed via `try/catch` error handling block. |

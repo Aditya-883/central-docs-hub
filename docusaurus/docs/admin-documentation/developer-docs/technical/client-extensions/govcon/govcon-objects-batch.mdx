@@ -1,0 +1,66 @@
+---
+id: "govcon-objects-batch"
+title: "govcon-objects-batch"
+sidebar_position: 18
+description: "Documentation for govcon-objects-batch."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview & Execution Flow
+
+The `govcon-objects-batch` client extension manages automated batch import and synchronization processes for government contracting (GovCon) objects, picklists, and grid configurations. It integrates headless APIs with secure OAuth server authentication to orchestrate data payloads.
+
+```mermaid
+flowchart TD
+    subgraph ClientExt["govcon-objects-batch Client Extension"]
+        BC["GovCon Requests Objects Batch"]
+        OA["GovCon Batch OAuth Application"]
+    end
+
+    subgraph Assembly["Assemble Pipelines"]
+        RReq["batch/govcon-requests"]
+        RUtil["batch/govcon-utilities"]
+        RPick["batch/picklists"]
+        RGrid["batch/govcon-grid"]
+    end
+
+    subgraph Liferay["Headless & Batch Engine"]
+        HE["Liferay Headless Batch Engine"]
+        ObjAPI["Headless Admin Object API"]
+    end
+
+    OA -->|Authenticates scopes| HE
+    BC -->|Executes sync| HE
+    HE -->|Processes definitions| RReq
+    HE -->|Processes utilities| RUtil
+    HE -->|Imports picklists| RPick
+    HE -->|Updates layouts| RGrid
+    HE -->|Persists objects| ObjAPI
+```
+
+## Module Architecture & Deployment
+
+The extension path for this component resides at `client-extensions/govcon/govcon-objects-batch`. It defines batch processing operations and maps directory structures for ingestion into the backend platform.
+
+### Assembly Configuration Mapping
+
+| Source Path (`from`) | Target Assembly (`into`) | Description |
+| :--- | :--- | :--- |
+| `batch/govcon-requests` | `batch/govcon-requests` | Bundles government contracting request definitions and object records for batch ingestion. |
+| `batch/govcon-utilities` | `batch/govcon-utilities` | Contains utility data structures and support payloads required during batch execution. |
+| `batch/picklists` | `batch/picklists` | Houses batch picklist definitions for standardized vocabulary values. |
+| `batch/govcon-grid` | `batch/govcon-grid` | Provides grid configuration layouts and column settings for object UI mapping. |
+
+## Configurations & Security Scopes
+
+The client extension declares headless batch execution configurations and secure OAuth headless server application parameters.
+
+### Configuration Definitions
+
+| Configuration Key | Name | Type | Scopes / Permissions |
+| :--- | :--- | :--- | :--- |
+| `govcon-requests-objects-batch` | GovCon Requests Objects Batch | `batch` | N/A (Standard Batch Engine Job) |
+| `govcon-batch-oauth-application` | GovCon Batch OAuth Application | `oAuthApplicationHeadlessServer` | `Liferay.Headless.Admin.Object.everything`, `Liferay.Headless.Batch.Engine.everything`, `Liferay.Headless.Site.everything` |

@@ -1,0 +1,49 @@
+---
+id: "nl-virtual-assistant-backend"
+title: "nl-virtual-assistant-backend"
+sidebar_position: 2
+description: "Detailed client-extension analysis for nl-virtual-assistant-backend."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+# nl-virtual-assistant-backend
+
+## Architectural Overview & Flow
+
+The `nl-virtual-assistant-backend` client extension is designed to provision secure OAuth user-agent scopes and integration permissions for the Natural Language Virtual Assistant platform. It acts as the credential and authorization gateway, declaring broad administrative, delivery, object, and search scopes required by the virtual assistant services to communicate securely with core APIs and backend object stores.
+
+```mermaid
+flowchart TD
+    subgraph ClientExt["Client Extension (nl-virtual-assistant-backend)"]
+        OAuthConfig["OAuth Application User Agent Config"]
+    end
+
+    subgraph Portal["Liferay Portal / Backend Core"]
+        AuthSvc["OAuth2 Authentication Engine"]
+        ObjectSvc["Object & Headless Services"]
+        SearchSvc["Search & Delivery APIs"]
+    end
+
+    OAuthConfig -->|"registers scopes"| AuthSvc
+    AuthSvc -->|"authorizes access"| ObjectSvc
+    AuthSvc -->|"authorizes access"| SearchSvc
+```
+
+## Module Architecture & Deployment
+
+The table below outlines the primary configuration details and metadata for the `nl-virtual-assistant-backend` client extension.
+
+| Extension Name | Extension Path | Domain | Category | Primary Configuration Type |
+| :--- | :--- | :--- | :--- | :--- |
+| `nl-virtual-assistant-backend` | `client-extensions/virtual-assistant/nl-virtual-assistant-backend` | `virtual-assistant` | `client-extensions-detail` | `oAuthApplicationUserAgent` |
+
+## OAuth Scope Declarations & Security Configuration
+
+The extension exposes a single OAuth User Agent configuration (`nl-virtual-assistant-oauth-application-user-agent`). The authorized scopes govern access levels across custom objects, headless commerce, delivery channels, users, and search experiences.
+
+| Configuration Key | Name | Type | Scopes Declared |
+| :--- | :--- | :--- | :--- |
+| `nl-virtual-assistant-oauth-application-user-agent` | Virtual Assistant OAuth Application User Agent | `oAuthApplicationUserAgent` | `c_avatar.everything`<br/>`c_model.everything`<br/>`c_question.everything`<br/>`c_setting.everything`<br/>`c_message.everything`<br/>`c_thread.everything`<br/>`c_scope.everything`<br/>`c_permission.everything`<br/>`c_accesslog.everything`<br/>`Liferay.Object.Admin.REST.everything`<br/>`Liferay.Headless.Admin.User.everything`<br/>`Liferay.Headless.Delivery.everything`<br/>`Liferay.Headless.Commerce.Admin.Catalog.everything`<br/>`Liferay.Headless.Commerce.Delivery.Catalog.everything`<br/>`Liferay.Search.Experiences.REST.everything`<br/>`Liferay.Portal.Search.REST.everything`<br/>`Liferay.Headless.Commerce.Delivery.Order.everything` |

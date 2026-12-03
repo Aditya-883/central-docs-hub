@@ -1,0 +1,66 @@
+---
+id: "convert-to-usd-format"
+title: "Convert to USD format"
+sidebar_position: 10
+description: "Engineering documentation and execution reference for the Convert to USD format fragment within the common-fragment collection."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `convert-to-usd-format` fragment is part of the `common-fragment` collection. It operates as a component-type fragment designed to process numeric values into a standardized USD currency string representation. 
+
+The entry point and configuration structure for this fragment are contained within the `fragments/common-fragment/convert-to-usd-format` directory. The deployment bundle incorporates static HTML scaffolding, style definitions, configuration descriptors, and execution logic.
+
+```mermaid
+flowchart TD
+    subgraph Fragment["convert-to-usd-format Fragment"]
+        Config["configuration.json"] --> FragJson["fragment.json"]
+        FragJson --> Html["index.html"]
+        Html --> Css["index.css"]
+        Html --> Js["index.js"]
+    end
+    
+    subgraph Execution["Runtime Flow"]
+        Js --> |"convertToUSDFormat(number)"| Func["Parse & Format Numeric Value"]
+    end
+```
+
+### File Roles & Descriptors
+
+| File Path | Role & Description |
+| :--- | :--- |
+| `fragments/common-fragment/convert-to-usd-format/configuration.json` | Configuration descriptor storing runtime properties and metadata for the fragment. |
+| `fragments/common-fragment/convert-to-usd-format/fragment.json` | Defines the fragment definition, resource mappings, and structural identity. |
+| `fragments/common-fragment/convert-to-usd-format/index.html` | Markup template rendering the container structure for the fragment. |
+| `fragments/common-fragment/convert-to-usd-format/index.css` | Stylesheet defining presentation rules and layout formatting. |
+| `fragments/common-fragment/convert-to-usd-format/index.js` | JavaScript execution module housing the core formatting logic. |
+
+---
+
+## Component Architecture
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `convert-to-usd-format` | None explicitly declared in descriptor | None explicitly declared in descriptor | None | Renders markup container and executes formatting functions via `index.js`. |
+
+---
+
+## Functionality & Execution Workflows
+
+The execution workflow handles numeric conversion and string manipulation to output a formatted value.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fragments/common-fragment/convert-to-usd-format/index.js` | `convertToUSDFormat` | `number` | Formatted USD string representation | `parseFloat`, `Math.abs`, `Math.round`, `toString`, `unshift`, `slice`, `join` | Parses the input number, strips decimals through rounding, processes chunks for thousands separation, and returns the formatted string. |
+
+---
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `convertToUSDFormat` | None (Client-side utility) | N/A | Operates entirely in-memory on local numeric parameters without external HTTP requests. |

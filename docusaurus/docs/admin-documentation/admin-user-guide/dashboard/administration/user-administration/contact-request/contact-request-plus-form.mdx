@@ -1,0 +1,38 @@
+---
+id: "contact-request-plus-form"
+title: "Contact Request Plus Form"
+sidebar_position: 2
+description: "Review and manage contact request submissions and support details."
+---
+
+![Contact Request Plus Form](/img/admin/026-contact-request-plus-form-screenshot.png)
+
+Review, edit, and update contact request submissions and tracking details.
+
+## General Information
+
+The **General** section captures the submitter's contact details and inquiry message.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| **First Name** | Text | No | Submitter's first name. |
+| **Last Name** | Text | No | Submitter's last name. |
+| **Company Name** | Text | No | Organization or company name. |
+| **Email Address** | Text | No | Contact email address. |
+| **Phone Number** | Text | No | Contact telephone number. |
+| **Message** | Textarea | No | Inquiry details (up to 1000 characters). |
+
+## Actions and Metadata
+
+The **Actions** and **Metadata** sections track the current review status and system timestamps for the request.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| **Application Status** | Select | Yes | Current review status (e.g., **Pending**). |
+| **ID** | Text | No | System-generated unique identifier. |
+| **Create Date** | Text | No | Date when the request was created. |
+| **Modified Date** | Text | No | Date when the request was last updated. |
+
+:::note[Form Actions]
+Use **Save** to commit changes or **Cancel** to discard edits and return to the previous view.
+:::

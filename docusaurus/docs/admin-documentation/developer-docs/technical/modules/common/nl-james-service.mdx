@@ -1,0 +1,55 @@
+---
+id: "nl-james-service"
+title: "nl-james-service"
+sidebar_position: 7
+description: "Documentation for nl-james-service."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Dependencies
+
+The `nl-james-service` module (`modules/common/nl-james-service`) is a backend service component responsible for integrating and provisioning user accounts within Apache James mail server instances. It exposes OSGi-annotated services for configuration management and user provisioning lifecycle execution.
+
+```mermaid
+flowchart TD
+    subgraph JamesService["nl-james-service Module"]
+        JS["JamesUserService (Component)"]
+        PJC["ProvisioningJamesConfiguration (Interface)"]
+        PROP["Language.properties"]
+        
+        JS -->|"reads configuration"| PJC
+        JS -->|"loads bundle messages"| PROP
+    end
+```
+
+### Summary Counts
+
+| Metric | Value |
+| :--- | :--- |
+| Custom Class Count | 2 |
+| Generated Class Count | 0 |
+
+---
+
+## Class & Method Reference
+
+| Class | Package / Annotations | Relationships (Extends / Implements / Injected Dependencies) | Method | Input Parameters | Return Type | Description & Dependencies |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `JamesUserService` | `com.portal.james.service`<br/>`@Component` | **Injected Dependencies:**<br/>`com.portal.james.configuration.ProvisioningJamesConfiguration` | `activate` | `Map<String,Object> properties` | `void` | Activates or modifies the component instance using OSGi properties. Annotated with `@Activate`, `@Modified`. |
+| `JamesUserService` | `com.portal.james.service`<br/>`@Component` | **Injected Dependencies:**<br/>`com.portal.james.configuration.ProvisioningJamesConfiguration` | `addJamesUser` | `String emailAddress` | `JSONObject` | Provisions a new user in the James server using the configured admin credentials, service URL, and default user password. |
+| `ProvisioningJamesConfiguration` | `com.portal.james.configuration`<br/>`@ExtendedObjectClassDefinition`, `Meta.OCD` | **Extends / Implements:**<br/>None | `getAdminUserName` | None | `String` | Retrieves the administrator username configuration property. Annotated with `Meta.AD`. |
+| `ProvisioningJamesConfiguration` | `com.portal.james.configuration`<br/>`@ExtendedObjectClassDefinition`, `Meta.OCD` | **Extends / Implements:**<br/>None | `getAdminUserPassword` | None | `String` | Retrieves the administrator password configuration property. Annotated with `Meta.AD`. |
+| `ProvisioningJamesConfiguration` | `com.portal.james.configuration`<br/>`@ExtendedObjectClassDefinition`, `Meta.OCD` | **Extends / Implements:**<br/>None | `getJamesUrl` | None | `URL` | Retrieves the base URL of the target James server instance. Annotated with `Meta.AD`. |
+| `ProvisioningJamesConfiguration` | `com.portal.james.configuration`<br/>`@ExtendedObjectClassDefinition`, `Meta.OCD` | **Extends / Implements:**<br/>None | `getNewUserPassword` | None | `String` | Retrieves the default password assigned to newly provisioned users. Annotated with `Meta.AD`. |
+| `ProvisioningJamesConfiguration` | `com.portal.james.configuration`<br/>`@ExtendedObjectClassDefinition`, `Meta.OCD` | **Extends / Implements:**<br/>None | `getUsersPath` | None | `String` | Retrieves the API path endpoint for user management operations. Annotated with `Meta.AD`. |
+
+---
+
+## Module Configurations & Embedded Frontend
+
+| File Path | File Type | Environment | Keys / Properties |
+| :--- | :--- | :--- | :--- |
+| `modules/common/nl-james-service/src/main/resources/content/Language.properties` | `PROPERTIES` | `COMMON` | `provisioning-james-configuration` |

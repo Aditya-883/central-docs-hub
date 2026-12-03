@@ -1,0 +1,137 @@
+---
+id: "govcon-dashboard"
+title: "govcon-dashboard"
+sidebar_position: 11
+description: "Documentation for govcon-dashboard."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `govcon-dashboard` client extension provides a custom element web component (`govcon-dashboard`) built with React and bundled as an ECMAScript Module (ESM). It integrates with Liferay portals via custom web components mounted through `src/index.js` and communicates with backend REST services using `Liferay.Util.fetch`.
+
+```mermaid
+flowchart TD
+  subgraph Portal["Portal (Web Platform)"]
+    CE["govcon-dashboard (Custom Element)"]
+  end
+
+  subgraph Extension["govcon-dashboard Client Extension"]
+    IDX["src/index.js"]
+    APP["src/App.jsx"]
+    SRV["src/service/clientService.js"]
+  end
+
+  subgraph Backend["Backend Services"]
+    REST1["/o/govcon-client-rest/v1.0/*"]
+    REST2["/o/nl-lead-finder/v1.0/dashboard/counts"]
+  end
+
+  CE --> IDX
+  IDX --> APP
+  APP --> SRV
+  SRV --> REST1
+  SRV --> REST2
+  
+  style Portal fill:#f9f,stroke:#333,stroke-width:2px
+  style Extension fill:#bbf,stroke:#333,stroke-width:2px
+  style Backend fill:#dfd,stroke:#333,stroke-width:2px
+```
+
+### Build & Assemble Configuration
+
+| Property | Value | Description |
+| :--- | :--- | :--- |
+| **Extension Path** | `client-extensions/govcon/govcon-dashboard` | Root folder for source code and build configs |
+| **Friendly URL Mapping** | `dashboard` | Routing mapping for the extension |
+| **HTML Element Name** | `govcon-dashboard` | Custom web component tag name |
+| **Use ESM** | `true` | Bundled as an ECMAScript Module |
+| **Assemble Rule 1** | `build/static` $\rightarrow$ `static` | Copies build artifacts to static distribution |
+| **Assemble Rule 2** | `src/assets` $\rightarrow$ `static/assets` | Copies asset files to static distribution |
+
+### External Dependencies
+
+- `@package/eslint-plugin`
+- `chart.js`
+- `chartjs-plugin-datalabels`
+- `react`
+- `react-chartjs-2`
+- `react-dom`
+- `web-vitals`
+
+---
+
+## Component Architecture
+
+The frontend application features a rich hierarchy of React functional components, custom hooks, and state containers defined in `src/App.jsx` and supporting files.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| **AgencyContactsSubtitle** | `agencyName`, `contactCount` | None | None | Renders subtitle information for agency contacts. |
+| **MarketIntelItem** | `item` | None | None | Renders individual market intelligence item details. |
+| **SectionLoadError** | `message`, `onRetry`, `title` | None | None | Displays error notifications with retry capabilities when sections fail to load. |
+| **CardSkeletonRow** | `Card`, `count` | None | `Card` | Renders placeholder loading rows for cards. |
+| **LeadCardSkeleton** | None | None | None | Skeleton loader for lead cards. |
+| **MarketIntelCardSkeleton** | None | None | None | Skeleton loader for market intelligence cards. |
+| **BarChartItem** | `index` | None | `Bar` | Renders bar chart visualisations using `react-chartjs-2`. |
+| **OwlCarousel** | `items`, `canManageProfile` | `active` (`useState`) | None | Carousel container for interactive profile items. |
+| **CardCarouselControls** | `canNavigate`, `currentPage`, `goNext`, `goPrev`, `pageCount`, `setPage` | None | None | Navigation pagination controls for card carousels. |
+| **CardCarouselTrack** | `carousel`, `renderItem` | None | None | Track container managing layout and animation metrics for carousel slides. |
+| **PieChartItem** | `index` | None | `Pie` | Renders pie chart visualisations using `react-chartjs-2`. |
+| **Dashboard** | None | `clientUEI`, `companyProgress`, `clientProfile`, `canManageProfile`, `primaryContact`, `canViewDashboardActivity`, `federalCertifications`, `leadProspector`, `marketIntel`, `sectionsStatus` (all `useState`) | `AgencyContactsSubtitle`, `BarChartItem`, `CardCarouselControls`, `CardCarouselTrack`, `CardSkeletonRow`, `MarketIntelItem`, `OwlCarousel`, `PieChartItem`, `SectionLoadError` | Root dashboard container managing data fetching, loading states, and sub-component orchestration. |
+
+---
+
+## Functionality & Execution Workflows
+
+### Utility & Transformation Functions
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `craco.config.js` | `configure` | `webpackConfig` | `webpackConfig` | `webpackConfig.module.rules.find`, `oneOfRules.forEach` | Configures Webpack rules via CRACO. |
+| `src/App.jsx` | `hasMeaningfulValue` | `value` | `boolean` | `value.trim`, `Number.isFinite`, `Array.isArray`, `value.some`, `Object.values` | Validates whether a given field or object contains meaningful data. |
+| `src/App.jsx` | `valueAtPath` | `data`, `path` | `any` | `path.split`, `reduce` | Retrieves nested property values using dot-notation paths. |
+| `src/App.jsx` | `completionPercent` | `data`, `fields` | `number` | `fields.filter`, `Math.round` | Calculates completion percentage based on populated fields. |
+| `src/App.jsx` | `profileCompletionPercent` | `data` | `number` | `hasMeaningfulValue`, `Array.isArray`, `some`, `Math.round` | Computes profile completion metrics across multiple categories. |
+| `src/App.jsx` | `portfolioCompletionPercent` | `data` | `number` | `Array.isArray`, `some`, `Boolean`, `Math.round`, `filter` | Computes portfolio completion score. |
+| `src/App.jsx` | `toLeadCard` | `card`, `index` | `object` | None | Transforms raw lead card data with display icons. |
+| `src/App.jsx` | `getMarketIntelItemName` | `item` | `string` | None | Extracts display name or contract title from market intel items. |
+| `src/App.jsx` | `toMarketIntelItem` | `item` | `object` | `MARKET_INTEL_ADDED_FLAGS.some`, `getMarketIntelItemName` | Transforms raw market intelligence items. |
+| `src/App.jsx` | `getSharedAgencyName` | `contacts` | `string \| undefined` | `contacts.map` | Determines shared agency name across contacts. |
+| `src/App.jsx` | `toMarketIntelCard` | `card` | `object` | `filter`, `slice`, `getSharedAgencyName`, `map` | Transforms market intelligence card data structure. |
+| `src/App.jsx` | `toDashboardSection` | `section`, `defaults`, `toCard` | `object` | `map` | Normalises dashboard sections with default fallbacks. |
+| `src/App.jsx` | `truncateText` | `text`, `maxLength` | `string` | `text.slice`, `trimEnd` | Truncates long strings with ellipsis when exceeding length limits. |
+| `src/index.js` | `getCompanyId` | None | `number` | None | Returns the hardcoded static company ID (`14964968881597`). |
+| `src/index.js` | `getPortalURL` | None | `string` | None | Returns the portal base URL (`https://localhost:8080`). |
+| `src/index.js` | `getSiteGroupId` | None | `number` | None | Returns the site group ID (`2217636`). |
+| `src/index.js` | `connectedCallback` | None | `void` (Async) | `createRoot`, `this.root.render`, `console.error` | Custom element lifecycle hook mounting the React root. |
+| `src/index.js` | `disconnectedCallback` | None | `void` | `this.root?.unmount` | Custom element lifecycle hook unmounting the React root. |
+| `src/reportWebVitals.js` | `reportWebVitals` | `onPerfEntry` | `void` | `import('web-vitals').then` | Measures and reports core web vitals. |
+
+### Client Service API Functions
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `src/service/clientService.js` | `fetchFederalCertifications` | `clientUEI` | `Promise<Array>` | `Liferay.Util.fetch`, `encodeURIComponent`, `response.json`, `Array.isArray` | Fetches federal SBA certifications for a given client UEI. |
+| `src/service/clientService.js` | `fetchDashboardSections` | None | `Promise<Array>` | `Liferay.Util.fetch`, `response.json`, `Array.isArray` | Fetches dashboard section counts and configuration metrics. |
+| `src/service/clientService.js` | `fetchClientUEI` | None | `Promise<string>` | `Liferay.ThemeDisplay.getScopeGroupId`, `Liferay.Util.fetch`, `encodeURIComponent`, `response.json` | Retrieves the client UEI associated with the current scope group ID. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The application interacts with Liferay backend REST APIs via `clientService.js`. Authentication and scope resolution rely on global Liferay context objects (`Liferay.ThemeDisplay` and `Liferay.Util.fetch`).
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `fetchFederalCertifications` | `GET` (implied by `Liferay.Util.fetch`) | `/o/govcon-client-rest/v1.0/client/company-profile/{clientUEI}` | Encodes `clientUEI`. Throws an error on non-ok status codes; parses JSON and returns `federalSBACertifications` array. |
+| `fetchDashboardSections` | `GET` | `/o/nl-lead-finder/v1.0/dashboard/counts` | Accepts application/json. Throws an error on non-ok status codes; parses JSON and returns `sections` array. |
+| `fetchClientUEI` | `GET` | `/o/govcon-client-rest/v1.0/getClientUEI/{groupId}` | Resolves `groupId` via `Liferay.ThemeDisplay.getScopeGroupId()`. Throws if unavailable or if response fails; returns `uei` string. |
+
+### Custom Hooks
+
+- **`useItemsPerView`**: Manages responsive item counts using `useState` and `useEffect`.
+- **`useCardCarousel`**: Manages carousel navigation and state using `useItemsPerView`, `useState`, `useRef`, and `useEffect`.

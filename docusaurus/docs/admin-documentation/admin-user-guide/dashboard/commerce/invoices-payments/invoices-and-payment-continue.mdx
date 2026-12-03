@@ -1,0 +1,53 @@
+---
+id: "invoices-and-payment-continue"
+title: "Invoices And Payment Continue"
+sidebar_position: 4
+description: "Review and generate customer invoices by configuring recipient details, billing periods, and seat allocations."
+---
+
+![Invoices And Payment Continue](/img/admin/014-invoices-and-payment-continue-screenshot.png)
+
+Review and configure invoice parameters, seat commitments, and billing schedules before publishing statements.
+
+## Recipient
+
+Configure the customer organization receiving the invoice and verify the active contract terms.
+
+| Field | Type | Required | Notes |
+| :--- | :--- | :--- | :--- |
+| **Name** | Select-one | No | Select the recipient company. |
+| **Contract terms** | Text | No | Displays active contract duration (e.g., `1 year`). |
+| **Committed seats** | Text | No | Number of committed seats on the contract. |
+| **Billing period** | Text | No | Frequency of billing cycles (e.g., `Quarterly`). |
+
+## Invoice Details
+
+Define the invoice numbering, issuing date, due date, and applicable billing window.
+
+| Field | Type | Required | Notes |
+| :--- | :--- | :--- | :--- |
+| **Invoice number** | Text | No | Unique invoice identifier (e.g., `INV-2026-1318`). |
+| **Invoice date** | Date | No | Date the invoice is issued. |
+| **Due date** | Date | No | Payment deadline date. |
+| **Billing period start** | Date | No | Start date of the billing cycle. |
+| **Billing period end** | Date | No | End date of the billing cycle. |
+
+## Billing Contacts and Seats
+
+View assigned contacts and seat allocations associated with the account. Use the link to access [User Profile](../../../user-profile-account-settings/user-management/user-profile.mdx) management if changes are needed.
+
+| Field | Type | Required | Notes |
+| :--- | :--- | :--- | :--- |
+| **Account Id** | Select-one | No | Internal account reference. |
+| **contractTerm** | Text | No | Technical contract term parameter. |
+| **committedSeats** | Text | No | Technical committed seats parameter. |
+| **Quarterly** | Text | No | Billing frequency designation. |
+| **Invoice Number** | Text | No | Alternate invoice number reference. |
+| **Invoice Date** | Date | No | Alternate invoice date reference. |
+| **Due Date** | Date | No | Alternate due date reference. |
+| **Period Start** | Date | No | Alternate period start reference. |
+| **Period End** | Date | No | Alternate period end reference. |
+
+## Invoice Summary
+
+Review calculated totals pre-filled from committed seats and prorated adjustments. Edit the billing period fields above to recalculate totals.

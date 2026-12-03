@@ -1,0 +1,83 @@
+---
+id: "contract-vehicle-details"
+title: "Contract Number Details"
+sidebar_position: 21
+description: "Documentation for Contract Number Details."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Overview & Architecture
+
+This reference covers the `contract-vehicle-details` fragment under the `govcon-market-intelligence` collection. This fragment delivers rich market intelligence views for contract vehicles, executing asynchronous operations, rendering dynamic timelines, managing subsidiary navigation, and communicating with backend APIs for vendor ordering, obligations, and recompete checks.
+
+```mermaid
+flowchart TD
+    subgraph Browser["Client Browser (Fragment Execution)"]
+        UI["contract-vehicle-details/index.js"]
+        DOM["DOM & jQuery selectors"]
+        UI --> DOM
+    end
+
+    subgraph BackendAPIs["Backend Services & Portals"]
+        API["${apiBaseUrl} / Vendor & Award APIs"]
+        Recompete["/o/nl-recompetes/v1.0/recompetes/existence"]
+    end
+
+    UI -- "fetchTotalAmount, loadTimeline, fetchChartData" --> API
+    UI -- "fetchOrderedCompetitors" --> API
+    UI -- "checkRecompeteExistence" --> Recompete
+```
+
+## Module Architecture & Deployment
+
+The fragment is structured around a standard frontend layout containing configuration metadata, descriptors, stylesheets, markup entry points, and runtime logic.
+
+| File Path / Name | Role / Responsibility | Build & Configuration Details |
+| :--- | :--- | :--- |
+| `fragments/govcon-market-intelligence/contract-vehicle-details/configuration.json` | Fragment configuration schema and runtime settings. | Defines configuration keys and parameter bindings. |
+| `fragments/govcon-market-intelligence/contract-vehicle-details/fragment.json` | Fragment metadata and asset manifest. | Declares bundle entry points and collection linkage. |
+| `fragments/govcon-market-intelligence/contract-vehicle-details/index.css` | Scoped styles for the contract vehicle detail layout. | Provides styling for tabular components, timelines, and navigation tabs. |
+| `fragments/govcon-market-intelligence/contract-vehicle-details/index.html` | Markup skeleton for the detail page area and tabs. | Houses container structures (`.detail_page_area`, `#timeline`, `#mainAPIError`). |
+| `fragments/govcon-market-intelligence/contract-vehicle-details/index.js` | Core execution logic, DOM management, and API integration. | Implements asynchronous data fetching, timeline rendering, and event handlers. |
+
+## Component Architecture
+
+The UI components and DOM manipulation routines within the fragment coordinate view visibility and tab transitions.
+
+| Component / Selector | Props / Target Elements | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `detail_page_area` | None | Hidden / Shown on error state | N/A | Main wrapper for contract vehicle details; hidden via `showContractNotFound` on failure. |
+| `sidebar_menu` | `.sidebar_menu a.active` | Active navigation state | Navigation anchors | Controls sidebar tab selection and active class toggling. |
+| `award-container` | `.award-container` | Closest container traversal | Navigation tabs (`.nav-link`) | Scopes tab activation and view switching relative to the parent award container. |
+| `timeline` | `#timeline`, `#flags` | Dynamic date positioning (`getPosition`) | Timeline marker elements (`div`) | Renders chronological milestones and obligation markers. |
+| `businessTypeString` | `#businessTypeString` | HTML content injection | N/A | Displays formatted business classification strings. |
+
+## Functionality & Execution Workflows
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `index.js` | `openAssociatedEntities` | `el` | `void` | `populateSubsidiariesTable`, `document.getElementById`, `tab.click` | Populates subsidiaries based on the selected element and triggers click event on the associated entities tab. |
+| `index.js` | `showContractNotFound` | None | `void` | `$(\".detail_page_area\").hide`, `$`, `$(\"#mainAPIError\").show` | Hides the detail page area and displays the main API error container. |
+| `index.js` | `viewTab` | `tab`, `element` | `void` | `$(element).closest`, `$`, `$(\"div[class^='detail-']\").hide`, `$(\".detail-\" + tab).show`, `$(\".detail-\" + tab).removeClass`, `container.find(\".nav-link.active\").removeClass`, `container.find`, `$(element).addClass`, `document .querySelectorAll(\".sidebar_menu a.active\") .forEach`, `document .querySelectorAll` | Manages tab switching, hides inactive detail views, and activates the selected navigation link. |
+| `index.js` | `fetchTotalAmount` | `totalObligation` | `Promise<void>` | `window.getAccessToken`, `fetch`, `response.json`, `contract.piid.trim`, `$(\".taskorders\").hide`, `$`, `$(\".detail-taskorders\").hide`, `document.getElementById`, `console.warn`, `console.error` | Asynchronously fetches total obligation and task order data using an OAuth token. |
+| `index.js` | `loadTimeline` | None | `Promise<void>` | `window.getAccessToken`, `fetch`, `response.json`, `renderTimeline`, `console.error` | Retrieves timeline milestones from the API and delegates rendering to `renderTimeline`. |
+| `index.js` | `renderBusinessTypeAsync` | `codes` | `void` | `Array.isArray`, `$(\"#businessTypeString\").html`, `$`, `Object.keys`, `window.getBusinessTypeName`, `window.getBusinessTypes` | Resolves and injects business type names into the DOM element. |
+| `index.js` | `renderTimeline` | `result` | `void` | `document.getElementById`, `start.getFullYear`, `Math.max`, `end.getFullYear`, `current.getFullYear`, `getPosition`, `document.createElement`, `timeline.appendChild`, `markers.forEach` | Constructs and appends timeline DOM elements and position markers. |
+| `index.js` | `getPosition` | `date` | `number` (percentage) | `return ((date - timelineStart) / total) * 100` | Calculates relative percentage position for dates along the timeline axis. |
+| `index.js` | `formatDate` | `date` | `string` | `date.toLocaleDateString` | Formats a Date object into a localized short string (`en-US`). |
+| `index.js` | `fetchOrderedCompetitors` | None | `Promise<void>` | `window.fetchCompetitors`, `competitors.map`, `window.getAccessToken`, `fetch`, `JSON.stringify`, `$(\".competitorspartpagenorecords\").show`, `$`, `response.json`, `document.getElementById`, `$(\".competitorspartpagenorecords\").hide` | Fetches competitor recommendations and posts UEI lists to retrieve ordered vendor details. |
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `fetchTotalAmount` | `GET` | `apiUrl` | Requests obligation details with Bearer token authentication; handles network errors via `try/catch`. |
+| `loadTimeline` | `GET` | `apiUrl` | Fetches milestone data; parses JSON results for `renderTimeline`; catches API errors. |
+| `fetchOrderedCompetitors` | `POST` | `${apiBaseUrl}/api/vendor/v1/ordered-vendors?page=0&limit=10` | Sends JSON payload with array of vendor UEIs (`ueis`); catches errors and toggles empty state visibility. |
+| `fetchAgencyDetails` | `GET` | `apiUrl` | Retrieves agency metadata with standard error logging. |
+| `fetchChartData` | `GET` | `${apiBaseUrl}/api/award/v1/yearly-obligation-by-parent?parent_award_pi_id=${window.org_key}&page=1&limit=10` | Fetches yearly obligation chart data for the parent award key. |
+| `fetchCompetitors` | `GET` | `${apiBaseUrl}/api/recommendation/v1/recommend?query_id=${window.vendor_uei}&query_mode=vendor&return_mode=vendor&page=1&limit=5` | Retrieves vendor recommendations based on the active vendor UEI. |
+| `<anonymous@907:2>.checkRecompeteExistence` | `POST` | `portalURL + "/o/nl-recompetes/v1.0/recompetes/existence?p_auth=" + encodeURIComponent(authToken)` | Checks recompete existence by posting generated unique award IDs with explicit catch error handling. |

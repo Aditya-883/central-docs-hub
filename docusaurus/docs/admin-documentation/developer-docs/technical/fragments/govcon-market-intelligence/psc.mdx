@@ -1,0 +1,73 @@
+---
+id: "psc"
+title: "PSC"
+sidebar_position: 51
+description: "Documentation for PSC."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview
+
+The `psc` fragment belongs to the `govcon-market-intelligence` collection and acts as a specialized data-rendering component. It integrates an external backend endpoint (`https://api.nlproducts.net/api/misc/v1/psc`) with client-side tabular utilities, loader indicators, and export features (PDF, Excel, Print).
+
+```mermaid
+flowchart TD
+    subgraph UI["PSC Fragment UI"]
+        HTML["index.html"] --> JS["index.js (Entry)"]
+        CSS["index.css"] --> HTML
+        CFG["configuration.json & fragment.json"] --> JS
+    end
+
+    subgraph Runtime["Browser Runtime Execution"]
+        JS -->|loadPSCData| API["External API (nlproducts.net)"]
+        API -->|JSON Payload| JS
+        JS -->|DataTable / DOM| Table["#pscTable Element"]
+        JS -->|Export / Print| Export["pdf.autoTable / XLSX / window.print"]
+    end
+
+    style UI fill:#f9f,stroke:#333,stroke-width:2px
+    style Runtime fill:#bbf,stroke:#333,stroke-width:2px
+```
+
+## Module Architecture & Deployment
+
+The table below outlines the file roles within the `fragments/govcon-market-intelligence/psc` directory based on the discovered configuration and asset files.
+
+| File Name | Role & Responsibility |
+| :--- | :--- |
+| `configuration.json` | Fragment-level runtime settings and configuration schema. |
+| `fragment.json` | Metadata descriptor defining fragment identification and dependencies. |
+| `index.css` | Stylesheet governing layout, loader spinners, and table wrappers. |
+| `index.html` | DOM markup skeleton containing `#pscTable` and control elements. |
+| `index.js` | Main execution script handling asynchronous data loading, DataTables callbacks, and export handlers. |
+
+## Component Architecture
+
+The frontend component relies on standard DOM interactions and jQuery selectors to bind hooks, manage loading states, and handle table rendering.
+
+| Component / Entry | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `psc` (index.js) | `columnConfiguration`, `columnGrids`, `token` | Loader display states (`.loader_area`), DataTable pagination state | Table rows (`#pscTable`), Headers (`$thead`), Export triggers | Fetches remote PSC records, structures tabular data views, and supports client-side export pipelines. |
+
+## Functionality & Execution Workflows
+
+The following table documents the core functions implemented within `index.js`, including their parameters, call sequences, and execution flows.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fragments/govcon-market-intelligence/psc/index.js` | `loadPSCData` | `columnConfiguration`, `columnGrids`, `token` | `Promise<void>` | `$(\".loader_area\").css`, `$`, `fetch`, `JSON.stringify`, `response.json`, `$(\"#pscTable\").html(...)`, `$thead.empty().append(...)` | Displays loader, executes POST request to remote PSC endpoint, parses JSON, and constructs dynamic table headers. |
+| `fragments/govcon-market-intelligence/psc/index.js` | `preDrawCallback` | `oSettings` | `boolean` (`true`) | `$(\".loader_area\").css`, `$` | Triggers loader display prior to redrawing the DataTable grid. |
+| `fragments/govcon-market-intelligence/psc/index.js` | `fnDrawCallback` | *None* | `void` | `$(\".loader_area\").css`, `$`, `this.api`, `api.page.info`, `$(\"#table_info\").text`, `$(\".companyNameLink\").off().on(...)` | Hides loader upon draw completion, updates pagination entry text, and binds click handlers to company links. |
+| `fragments/govcon-market-intelligence/psc/index.js` | `initComplete` | *None* | `void` | `$(\".loader_area\").css`, `$`, `setTimeout` | Finalizes initialization by hiding the loader and queueing deferred setup via `setTimeout`. |
+| `fragments/govcon-market-intelligence/psc/index.js` | `pscExportToPDF` | *None* | `void` | `Object.keys`, `pdf.autoTable`, `pscData.map`, `pdf.save` | Extracts dataset columns and rows, generating a downloadable PDF file via `pdf.autoTable`. |
+| `fragments/govcon-market-intelligence/psc/index.js` | `pscExportToExcel` | *None* | `void` | `alert`, `XLSX.utils.book_new`, `XLSX.utils.json_to_sheet`, `XLSX.writeFile` | Validates data availability, creates a new workbook using `xlsx`, and saves `psc_data.xlsx`. |
+| `fragments/govcon-market-intelligence/psc/index.js` | `pscPrintData` | *None* | `void` | `alert`, `window.open`, `Object.keys`, `pscData.map`, `win.document.write`, `win.print` | Opens a new print window populated with an HTML table of PSC records and initiates browser print. |
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `loadPSCData` | `POST` | `https://api.nlproducts.net/api/misc/v1/psc?page=0&limit=3000` | **Request Body:** `JSON.stringify({})`<br/>**Response:** JSON payload array/object containing PSC records.<br/>**Error Handling:** Enclosed in `try/catch` block. |

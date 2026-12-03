@@ -1,0 +1,53 @@
+---
+id: "fetch-auth-token"
+title: "Fetch Auth Token"
+sidebar_position: 30
+description: "Documentation for Fetch Auth Token."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `fetch-auth-token` fragment is a self-contained component housed within the `govcon-market-intelligence` collection. It handles token retrieval workflows via an asynchronous JavaScript entry point supported by dedicated metadata configuration files, styling, and markup templates.
+
+```mermaid
+flowchart TD
+    subgraph Fragment["govcon-market-intelligence / fetch-auth-token"]
+        FJ["fragment.json"] --> CFG["configuration.json"]
+        CFG --> IDX["index.js"]
+        IDX --> CSS["index.css"]
+        IDX --> HTML["index.html"]
+    end
+    IDX -->|Resolves Promise| TokenService["Token Acquisition Pipeline"]
+```
+
+### Folder Files & Resource Roles
+
+| File Name | Role & Responsibility |
+| :--- | :--- |
+| `configuration.json` | Fragment-level runtime properties, environment properties, and configuration definitions. |
+| `fragment.json` | Fragment metadata descriptor defining type, entry points, and integration parameters. |
+| `index.css` | Scoped styling sheet for the fragment UI elements. |
+| `index.html` | Markup template container for mounting the fragment interface. |
+| `index.js` | JavaScript entry point implementing the core logic, including asynchronous access token retrieval. |
+
+## Component Architecture
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `fetch-auth-token` | None explicitly declared | None | None | Instantiates token fetching workflows and manages asynchronous execution blocks. |
+
+## Functionality & Execution Workflows
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fragments/govcon-market-intelligence/fetch-auth-token/index.js` | `getAccessToken` | None | `Promise` | Returns `new Promise(...)` via anonymous executor callback | Asynchronously requests and resolves authentication tokens for API operations. |
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `getAccessToken` | Internal Async | N/A (Promise-based) | Executes asynchronous promise wrapper for token generation and retrieval flows. |

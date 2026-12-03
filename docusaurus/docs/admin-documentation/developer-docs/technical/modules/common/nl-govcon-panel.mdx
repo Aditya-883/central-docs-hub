@@ -1,0 +1,56 @@
+---
+id: "nl-govcon-panel"
+title: "nl-govcon-panel"
+sidebar_position: 6
+description: "Documentation for nl-govcon-panel."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Dependencies
+
+The `nl-govcon-panel` module resides under `modules/common/nl-govcon-panel` within the common domain. Its primary responsibility is to register and manage specialized UI panel categories across the application ecosystem. Each panel category acts as an independent Spring `@Component` extending `BasePanelCategory`, providing localized labeling and unique keys for administrative and user dashboards.
+
+```mermaid
+flowchart TD
+    subgraph PanelModule["nl-govcon-panel Module"]
+        Base["BasePanelCategory"]
+        Common["CommonUtilitiesPanelCategory"]
+        Govcon["GovconPanelCategory"]
+        Marketing["MarketingPanelCategory"]
+        Nirvana["NirvanaLogicPanelCategory"]
+        Provisioning["ProvisioningPanelCategory"]
+        Teaming["TeamingPartnershipsPanelCategory"]
+        Virtual["VirtualAssistantPanelCategory"]
+        
+        Common --> Base
+        Govcon --> Base
+        Marketing --> Base
+        Nirvana --> Base
+        Provisioning --> Base
+        Teaming --> Base
+        Virtual --> Base
+    end
+    
+    Portal["Portal Dashboard Container"] --> PanelModule
+```
+
+## Class & Method Reference
+
+The module defines 7 custom Java classes under the `nl.govcon.panel` package, each annotated as a Spring component and extending `BasePanelCategory`.
+
+| Class | Package / Annotations | Relationships (Extends / Implements / Injected Dependencies) | Method | Input Parameters | Return Type | Description & Dependencies |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `CommonUtilitiesPanelCategory` | `nl.govcon.panel`<br/>`@Component` | Extends: `BasePanelCategory`<br/>Injected: None | `getKey`<br/>`getLabel` | None<br/>`Locale locale` | `String`<br/>`String` | Defines the common utilities panel category key and localized label. |
+| `GovconPanelCategory` | `nl.govcon.panel`<br/>`@Component` | Extends: `BasePanelCategory`<br/>Injected: None | `getKey`<br/>`getLabel` | None<br/>`Locale locale` | `String`<br/>`String` | Defines the core Govcon panel category key and localized label. |
+| `MarketingPanelCategory` | `nl.govcon.panel`<br/>`@Component` | Extends: `BasePanelCategory`<br/>Injected: None | `getKey`<br/>`getLabel` | None<br/>`Locale locale` | `String`<br/>`String` | Defines the marketing panel category key and localized label. |
+| `NirvanaLogicPanelCategory` | `nl.govcon.panel`<br/>`@Component` | Extends: `BasePanelCategory`<br/>Injected: None | `getKey`<br/>`getLabel` | None<br/>`Locale locale` | `String`<br/>`String` | Defines the Nirvana Logic panel category key and localized label. |
+| `ProvisioningPanelCategory` | `nl.govcon.panel`<br/>`@Component` | Extends: `BasePanelCategory`<br/>Injected: None | `getKey`<br/>`getLabel` | None<br/>`Locale locale` | `String`<br/>`String` | Defines the provisioning panel category key and localized label. |
+| `TeamingPartnershipsPanelCategory` | `nl.govcon.panel`<br/>`@Component` | Extends: `BasePanelCategory`<br/>Injected: None | `getKey`<br/>`getLabel` | None<br/>`Locale locale` | `String`<br/>`String` | Defines the teaming partnerships panel category key and localized label. |
+| `VirtualAssistantPanelCategory` | `nl.govcon.panel`<br/>`@Component` | Extends: `BasePanelCategory`<br/>Injected: None | `getKey`<br/>`getLabel` | None<br/>`Locale locale` | `String`<br/>`String` | Defines the virtual assistant panel category key and localized label. |
+
+## Module Configurations & Embedded Frontend
+
+The module integrates via standard Spring component scanning mechanisms provided by the container framework. No standalone descriptor files or explicit property override maps are bundled within this package.

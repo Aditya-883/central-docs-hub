@@ -1,0 +1,71 @@
+---
+id: "sign-in-error-0"
+title: "Sign In Error"
+sidebar_position: 21
+description: "Engineering documentation and technical reference for the sign-in-error-0 fragment within govcon-public-fragments."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+# Sign In Error
+
+## Architectural Overview
+
+The `sign-in-error-0` fragment is an isolated UI component situated within the `govcon-public-fragments` collection under the `fragments/govcon-public-fragments/sign-in-error-0` directory. It is engineered to handle runtime sign-in error messages and parameter sanitization for public-facing portals.
+
+```mermaid
+flowchart TD
+    subgraph Client["Client Runtime"]
+        FE["Sign In Error UI (index.js)"]
+        CSS["Styles (index.css)"]
+    end
+
+    subgraph FragmentMeta["Fragment Assets"]
+        Config["configuration.json"]
+        Desc["fragment.json"]
+        HTML["index.html"]
+    end
+
+    FE -->|applies styles| CSS
+    Desc -->|registers metadata| FE
+    Config -->|supplies runtime options| FE
+    HTML -->|renders markup| FE
+```
+
+## Module Architecture & Deployment
+
+The table below outlines the core files comprising the `sign-in-error-0` fragment deployment package, detailing their specific roles and structural configuration.
+
+| File Path | File Role / Type | Description & Build Configuration | External Dependencies |
+| --- | --- | --- | --- |
+| `fragments/govcon-public-fragments/sign-in-error-0/configuration.json` | Configuration | Defines customizable schema fields and runtime configuration keys for the fragment. | None |
+| `fragments/govcon-public-fragments/sign-in-error-0/fragment.json` | Metadata Descriptor | Declares the fragment identity, resource mappings, and assembly properties. | None |
+| `fragments/govcon-public-fragments/sign-in-error-0/index.css` | Stylesheet | Encapsulates scoping styles and visual error presentation rules. | None |
+| `fragments/govcon-public-fragments/sign-in-error-0/index.html` | Markup Entry | Provides the raw DOM structure template for the error presentation view. | None |
+| `fragments/govcon-public-fragments/sign-in-error-0/index.js` | Source Script | Implements core logic, parameter handling, and data transformation utilities. | None |
+
+## Component Architecture
+
+The component hierarchy and runtime structure for this fragment are detailed below.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| --- | --- | --- | --- | --- |
+| `sign-in-error-0` (`index.js`) | None explicitly declared | None detected | None | Sanitizes parameters and safely extracts error strings or URL parameters up to specified bounds. |
+
+## Functionality & Execution Workflows
+
+The fragment contains specific internal functions designed to handle parameter parsing and sanitization. The table below outlines their signatures and internal flows.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| --- | --- | --- | --- | --- | --- |
+| `fragments/govcon-public-fragments/sign-in-error-0/index.js` | `read` | `name`, `maxLength` | Sanitized string (via `.slice(0, maxLength)`) | `params.get`, `(params.get(name) || '').trim`, `(params.get(name) || '').trim().slice` | Retrieves a parameter by name from URL/query parameters, trims whitespace, and constrains the output length to prevent overflow or injection. |
+
+## API Integration, Routing & State Flow
+
+The table below describes external data exchanges, routing dependencies, and state management mechanisms associated with this fragment.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| --- | --- | --- | --- |
+| `sign-in-error-0` (`index.js`) | N/A (Client-side URL parsing) | Local URL Search Parameters | Parses runtime query string parameters via URLSearchParams (`params.get`) without direct external HTTP calls. |

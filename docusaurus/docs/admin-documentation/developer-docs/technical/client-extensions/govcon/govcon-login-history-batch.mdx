@@ -1,0 +1,69 @@
+---
+id: "govcon-login-history-batch"
+title: "govcon-login-history-batch"
+sidebar_position: 16
+description: "Detailed technical reference for the govcon-login-history-batch client extension."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview & Flow
+
+The `govcon-login-history-batch` client extension manages batch processing operations and headless OAuth communication for login history records within the `govcon` domain. It integrates batch endpoints with dedicated OAuth headless server scopes to secure administrative operations.
+
+```mermaid
+flowchart TD
+    subgraph ClientExtension["govcon-login-history-batch"]
+        Batch["Batch Configuration\n(batch/login-history)"]
+        OAuth["OAuth Application Headless Server\n(govcon-login-history-batch-oauth-application)"]
+    end
+
+    subgraph Scopes["Headless Scopes"]
+        ListType["Liferay.Headless.Admin.List.Type.everything"]
+        AdminObject["Liferay.Headless.Admin.Object.everything"]
+        BatchEngine["Liferay.Headless.Batch.Engine.everything"]
+    end
+
+    Batch -->|Assembles From| AssembleDir["batch/login-history"]
+    OAuth -->|Grants Scopes| ListType
+    OAuth -->|Grants Scopes| AdminObject
+    OAuth -->|Grants Scopes| BatchEngine
+```
+
+## Module Architecture & Deployment
+
+This extension packages a batch execution target alongside a headless server OAuth application client configuration. 
+
+| Extension Path | Extension Name | Domain | Category |
+| :--- | :--- | :--- | :--- |
+| `client-extensions/govcon/govcon-login-history-batch` | `govcon-login-history-batch` | `govcon` | `client-extensions-detail` |
+
+## Component Architecture
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `govcon-login-history-batch` | None | None | None | Defines batch execution parameters and resource mappings for login history data ingestion/export. |
+| `govcon-login-history-batch-oauth-application` | None | None | None | Provisions headless server OAuth credentials with administrative list type, object, and batch engine permissions. |
+
+## Functionality & Execution Workflows
+
+| File / Source | Function / Target | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `batch/login-history` | Batch Execution Engine | File Source Path (`batch/login-history`) | Target Destination Path (`batch/login-history`) | Assembles batch payloads for processing login history records | Manages file assembly rules for batch processing |
+| OAuth Headless Server | Token Generation / Scopes | Client ID & Secret | Authenticated Headless Session | Grants `Liferay.Headless.Admin.List.Type.everything`, `Liferay.Headless.Admin.Object.everything`, and `Liferay.Headless.Batch.Engine.everything` | Secures headless API interactions for batch execution |
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `govcon-login-history-batch-oauth-application` | POST / Internal | `/o/oauth2/token` | Exchanges headless server credentials for an access token restricted to list types, object definitions, and batch engine operations. Errors return standard OAuth2 JSON fault codes. |
+| `govcon-login-history-batch` | POST / Internal | `/o/batch/...` | Submits batch payloads for execution using the provisioned OAuth context. Errors abort batch transactions and record ingestion failures in the batch engine logs. |
+
+## Module Configurations
+
+| Configuration Key | Name | Type | Scopes / Settings |
+| :--- | :--- | :--- | :--- |
+| `govcon-login-history-batch` | GovCon Login History Batch | `batch` | Assembles from `batch/login-history` into `batch/login-history`. |
+| `govcon-login-history-batch-oauth-application` | GovCon Login History Batch OAuth Application | `oAuthApplicationHeadlessServer` | Scopes: `Liferay.Headless.Admin.List.Type.everything`, `Liferay.Headless.Admin.Object.everything`, `Liferay.Headless.Batch.Engine.everything`. |

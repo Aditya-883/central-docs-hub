@@ -1,0 +1,50 @@
+---
+id: "associated-entries"
+title: "Associated entries"
+sidebar_position: 2
+description: "Engineering reference and component analysis for the associated-entries fragment."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `associated-entries` fragment under the `common-fragment` collection provides a modular UI component used across platform interfaces. It coordinates DOM manipulation, modal handling, and backend communication via fetch calls.
+
+The fragment is structured around standard frontend asset configurations and source files contained within `fragments/common-fragment/associated-entries`:
+
+| File Role | Path | Description |
+| :--- | :--- | :--- |
+| Configuration | `fragments/common-fragment/associated-entries/configuration.json` | Defines fragment configurable properties and options. |
+| Fragment Descriptor | `fragments/common-fragment/associated-entries/fragment.json` | Metadata and dependency mappings for the fragment runtime. |
+| Stylesheet | `fragments/common-fragment/associated-entries/index.css` | Scoped CSS rules for the fragment view. |
+| Markup Template | `fragments/common-fragment/associated-entries/index.html` | HTML layout template. |
+| Entry Point | `fragments/common-fragment/associated-entries/index.js` | Main JavaScript entry point containing UI logic and API calls. |
+
+```mermaid
+flowchart TD
+    FE["Associated Entries Fragment (index.js)"] -->|Loads Template & Styles| Assets["index.html & index.css"]
+    FE -->|Reads Config| CFG["configuration.json & fragment.json"]
+    FE -->|POST Request| API["Backend Service Endpoint"]
+    FE -->|DOM Manipulation| DOM["jQuery Modal Handlers"]
+```
+
+## Component Architecture
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `associated-entries` | None specified in descriptor | Internal DOM state via jQuery selectors | None | Manages modal dialogues, subsidiary data tables, and asynchronous payload submissions. |
+
+## Functionality & Execution Workflows
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fragments/common-fragment/associated-entries/index.js` | `hideAllModals` | None | Void | `$(\".modal\").each`, `$(\"body\").removeClass`, `$(\".modal-backdrop\").remove` | Cleans up active modal windows, removes backdrop elements, and resets body classes. |
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `<callback@1:12>.populateSubsidiariesTable.<callback@130:36>` | POST | `url` | Sends `JSON.stringify(requestBody1)` via `fetch` client; implements `.catch` error handling. |

@@ -1,0 +1,55 @@
+---
+id: "sic"
+title: "SIC"
+sidebar_position: 57
+description: "Documentation for SIC."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The SIC fragment is an isolated frontend component packaged within the `govcon-market-intelligence` collection. It provides UI logic and DOM manipulation for Standard Industrial Classification (SIC) criteria selection.
+
+### Folder Structure & Artifacts
+
+The fragment is composed of the following assets located in `fragments/govcon-market-intelligence/sic`:
+
+| File | Role / Responsibility |
+| :--- | :--- |
+| `configuration.json` | Fragment configuration and property definitions |
+| `fragment.json` | Fragment metadata and deployment descriptor |
+| `index.css` | Styling rules specific to the SIC selection component |
+| `index.html` | Markup template for the fragment |
+| `index.js` | JavaScript entry point implementing DOM manipulation and selection handlers |
+
+```mermaid
+flowchart TD
+    subgraph SIC["SIC Fragment (govcon-market-intelligence/sic)"]
+        HTML["index.html"] --> JS["index.js"]
+        CSS["index.css"] --> HTML
+        CFG["configuration.json"] --> META["fragment.json"]
+    end
+    
+    JS --> DOM["DOM Elements (.sic-btn-toggel)"]
+```
+
+## Component Architecture
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `SIC Component` (`index.js`) | None detected | DOM-based state | None | Manages user interaction and UI toggle text updates for SIC search criteria. |
+
+## Functionality & Execution Workflows
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fragments/govcon-market-intelligence/sic/index.js` | `selectSearchCriteria` | `criteria` | Unspecified (void/jQuery object) | `$(".sic-btn-toggel").text`, `$` <br/>Flow: `$(".sic-btn-toggel").text(criteria)` | Updates the toggle button text with the selected search criteria. |
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `selectSearchCriteria` | N/A (Client DOM) | N/A | Performs direct DOM updates via jQuery without external network calls or state stores. |

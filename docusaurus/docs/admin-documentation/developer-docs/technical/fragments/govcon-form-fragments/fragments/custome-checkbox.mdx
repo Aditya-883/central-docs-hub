@@ -1,0 +1,74 @@
+---
+id: "custome-checkbox"
+title: "Custom CheckBox"
+sidebar_position: 2
+description: "Documentation for Custom CheckBox."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview
+
+The `custome-checkbox` fragment is a form input component packaged within the `govcon-form-fragments` collection. It provides client-side validation logic for custom checkbox inputs, utilizing Bootstrap-style utility classes (`is-valid`, `is-invalid`, `d-none`) to handle visual states and error messaging.
+
+```mermaid
+flowchart TD
+    subgraph Fragment["custome-checkbox (Fragment)"]
+        UI["index.html & index.css"] --> Logic["index.js (validate, showError, hideErrors)"]
+        Config["configuration.json & fragment.json"] --> Logic
+    end
+    Logic --> DOM["DOM Elements (checkboxElement, errorRequired)"]
+    DOM --> Status["Validation State (is-valid / is-invalid)"]
+```
+
+### Analysis Summary
+
+| Metric | Count |
+| :--- | :--- |
+| Fragments | 1 |
+
+---
+
+## Module Architecture & Deployment
+
+The `custome-checkbox` fragment is self-contained within `fragments/govcon-form-fragments/fragments/custome-checkbox`. The directory structure comprises markup, styling, configuration descriptors, and execution logic.
+
+| File Path / Name | Role / Responsibility |
+| :--- | :--- |
+| `configuration.json` | Fragment configuration schema and field definitions |
+| `fragment.json` | Fragment metadata, type definition (`input`), and resource mappings |
+| `index.css` | Scoped styling for the custom checkbox layout and states |
+| `index.html` | Component markup template including input and error elements |
+| `index.js` | Client-side execution script providing validation and state routines |
+
+---
+
+## Component Architecture
+
+The component hierarchy relies on standard HTML elements controlled dynamically via the script layer.
+
+| Component / File | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `fragments/govcon-form-fragments/fragments/custome-checkbox/index.html` | None | DOM Element states (`is-valid`, `is-invalid`, `d-none`) | None (Standard input & error container) | Render checkbox structure and error messaging slots |
+
+---
+
+## Functionality & Execution Workflows
+
+The `index.js` script defines explicit validation functions that manipulate CSS classes on the checkbox element and associated error containers.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fragments/govcon-form-fragments/fragments/custome-checkbox/index.js` | `validate` | None | `boolean` (`true` / `false`) | `hideErrors()`, `showError(errorRequired)`, `checkboxElement.classList.add` | Evaluates checkbox state, hides prior errors, displays validation feedback, and returns validation status. |
+| `fragments/govcon-form-fragments/fragments/custome-checkbox/index.js` | `showError` | `errorElement` | `void` | `checkboxElement.classList.add`, `errorElement.classList.remove` | Applies invalid state classes to the checkbox element and reveals the specified error message element. |
+| `fragments/govcon-form-fragments/fragments/custome-checkbox/index.js` | `hideErrors` | None | `void` | `checkboxElement.classList.remove`, `errorRequired.classList.add` | Clears validation state classes (`is-valid`, `is-invalid`) and hides the required error message element. |
+
+---
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `custome-checkbox` (Client-Side Fragment) | N/A (Client-side validation only) | None | Operates entirely on local DOM states (`is-valid`, `is-invalid`, `d-none`) without external HTTP requests. |

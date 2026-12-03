@@ -1,0 +1,71 @@
+---
+id: "login-screen-wrapper"
+title: "Login Screen Wrapper"
+sidebar_position: 39
+description: "Documentation for Login Screen Wrapper."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `login-screen-wrapper` is a frontend fragment module classified under the `govcon-market-intelligence` collection. It packages a self-contained UI unit consisting of configuration, structure, styling, and client-side execution logic designed for embedding into host pages or portal surfaces.
+
+### Fragment File Roles & Asset Structure
+
+The fragment relies on the following file structure located at `fragments/govcon-market-intelligence/login-screen-wrapper`:
+
+| File | Role / Responsibility | Configuration & Dependencies |
+| :--- | :--- | :--- |
+| `fragments/govcon-market-intelligence/login-screen-wrapper/index.js` | Main client-side script entry point providing runtime execution logic and DOM manipulation functions. | Calls native DOM APIs (`document.querySelector`, `input.focus`). |
+| `fragments/govcon-market-intelligence/login-screen-wrapper/index.html` | Markup template defining the structural layout and form input fields (e.g., `#exampleInputEmail1`). | Rendered as the base DOM template for the wrapper. |
+| `fragments/govcon-market-intelligence/login-market-intelligence/index.css` / `index.css` | Stylesheet providing visual presentation rules, layout positioning, and theme styling for the login interface. | Scoped styling for fragment elements. |
+| `fragments/govcon-market-intelligence/login-screen-wrapper/configuration.json` | Fragment configuration schema defining editable properties, runtime settings, and metadata fields. | Consumed by the platform assembly engine. |
+| `fragments/govcon-market-intelligence/login-screen-wrapper/fragment.json` | Fragment descriptor registering the asset paths, types, and dependencies with the host environment. | Core registration metadata. |
+
+---
+
+## Component Architecture
+
+```mermaid
+flowchart TD
+    subgraph Host["Host Portal / Page"]
+        HostEngine["Fragment Registry"]
+    end
+    
+    subgraph Wrapper["Login Screen Wrapper (`fragments/govcon-market-intelligence/login-screen-wrapper`)"]
+        Config["configuration.json & fragment.json"]
+        Markup["index.html"]
+        Styles["index.css"]
+        Script["index.js (`focusEmailInput`)"]
+    end
+
+    HostEngine -->|loads descriptor| Config
+    Config -->|renders structure| Markup
+    Markup -->|styled by| Styles
+    Markup -->|interacted via| Script
+```
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `login-screen-wrapper` | Managed via `configuration.json` | None (Stateless DOM wrapper) | None | Provides an isolated login screen layout, styling, and focus-management utilities. |
+
+---
+
+## Functionality & Execution Workflows
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fragments/govcon-market-intelligence/login-screen-wrapper/index.js` | `focusEmailInput` | None | `boolean` (`true` if element focused, `false` otherwise) | 1. `input = document.querySelector('#exampleInputEmail1')`<br/>2. `input.focus()`<br/>3. `return true`<br/>4. `return false` | Locates the email input field by its identifier (`#exampleInputEmail1`) within the document and shifts keyboard focus to it. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The `login-screen-wrapper` fragment operates as a self-contained UI module. It does not declare direct backend API integrations or routing definitions within its extracted logic, relying instead on host-provided authentication endpoints and event handlers bound through `configuration.json`.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `login-screen-wrapper` | N/A | N/A | No direct backend API calls detected in script analysis; interactions are handled via host container bindings. |

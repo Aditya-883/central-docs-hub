@@ -1,0 +1,74 @@
+---
+id: "add-as-account-relationship"
+title: "Add As Account Relationship"
+sidebar_position: 4
+description: "Documentation for Add As Account Relationship."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `add-as-account-relationship` fragment is located within the `govcon-market-intelligence` collection (`fragments/govcon-market-intelligence/add-as-account-relationship`). It provides UI bindings, modal state control, and REST communication to manage account relationships within the platform interface.
+
+### Folder Structure & Artifacts
+
+| File Name | Role & Responsibility |
+| :--- | :--- |
+| `configuration.json` | Defines metadata, configuration options, and schema settings for the fragment. |
+| `fragment.json` | Component descriptor specifying entry points, styles, and script dependencies. |
+| `index.css` | Stylesheet containing scoped CSS rules for the fragment component. |
+| `index.html` | Markup structure defining the UI elements and container layout (including the `#addAccount` modal). |
+| `index.js` | JavaScript entry point implementing DOM manipulation, modal initialization, UI event synchronisation, and REST API calls. |
+
+```mermaid
+flowchart TD
+    subgraph Fragment["govcon-market-intelligence / add-as-account-relationship"]
+        HTML["index.html (#addAccount)"]
+        JS["index.js"]
+        CSS["index.css"]
+    end
+
+    subgraph BackendAPI["Backend Services"]
+        SearchEP["/o/nl-account-relationship/v1.0/account-relationships/search"]
+        CreateEP["/o/nl-account-relationship/v1.0/account-relationships"]
+    end
+
+    HTML -->|Interacted via| JS
+    CSS -->|Styles| HTML
+    JS -->|POST search query| SearchEP
+    JS -->|POST payload creation| CreateEP
+```
+
+---
+
+## Component Architecture
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `add-as-account-relationship` | `el.dataset.rel` | DOM-based state via `#addAccount input.form-check-input:checked`, Bootstrap Modal bindings (`window.addAccountModal`) | Form checkboxes, action triggers | Manages account relationship selections, validates user input, communicates with account relationship APIs, and updates UI state. |
+
+---
+
+## Functionality & Execution Workflows
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `index.js` | `syncSaveButton` | None | `void` | `document.querySelector` | Synchronises the enabled/disabled state of the save action button based on whether any relationship checkbox is selected. |
+| `index.js` | `initAddAccountModal` | None | `void` | `document.getElementById`, `modalElement.querySelectorAll`, `syncSaveButton` | Initializes the `#addAccount` modal instance and binds change event handlers to checkboxes. |
+| `index.js` | `refreshGridIcons` | `refs` | `void` | `$(document).trigger`, `$` | Triggers a global jQuery document event (`nl:refresh-action-icons`) to update interface grid icons. |
+| `index.js` | `markAnchorAsAdded` | `anchor` | `void` | `anchor.removeAttribute`, `anchor.classList.add` | Removes inline `onclick` handlers and adds the `account-added` CSS class to processed anchor elements. |
+| `index.js` | `closeModalAndReset` | None | `void` | `window.addAccountModal.hide` | Hides the active add account modal. |
+| `index.js` | `addAsAccount` | `el` | `void` | `el.classList.contains`, `el.querySelector`, `document.querySelectorAll`, `syncSaveButton`, `window.addAccountModal.show` | Parses dataset relationships (`el.dataset.rel`), marks checkboxes accordingly, synchronizes button states, and displays the modal. |
+| `index.js` | `saveAccountRelationship` | None (Async) | `Promise<void>` | `Array.from`, `document.querySelectorAll`, `toastr.warning`, `document.querySelector`, `fetch`, `JSON.stringify`, `console.error`, `searchResponse.text`, `searchResponse.json` | Validates user selections, performs an existence search via POST, and persists new account relationships. |
+
+---
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `saveAccountRelationship` | `POST` | `/o/nl-account-relationship/v1.0/account-relationships/search` | **Request:** `JSON.stringify({ accountTypeReference: [payload.accountTypeReference] })`<br/>**Error Handling:** `try/catch` block logging errors via `console.error` and displaying notifications. |
+| `saveAccountRelationship` | `POST` | `/o/nl-account-relationship/v1.0/account-relationships` | **Request:** `JSON.stringify(payload)`<br/>**Error Handling:** `try/catch` block handling network failures and parsing error text responses. |

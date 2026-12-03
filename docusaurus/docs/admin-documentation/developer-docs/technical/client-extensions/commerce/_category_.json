@@ -1,0 +1,9 @@
+{
+  "label": "Commerce",
+  "position": 2,
+  "link": {
+    "type": "generated-index",
+    "title": "Commerce",
+    "description": "Client Extensions: Commerce."
+  }
+}

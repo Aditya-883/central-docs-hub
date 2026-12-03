@@ -1,0 +1,81 @@
+---
+id: "common-functions"
+title: "Common Functions"
+sidebar_position: 5
+description: "Documentation for Common Functions."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `common-functions` fragment functions as a core UI utility bundle inside the `common-fragment` collection. It packages reusable jQuery and vanilla JavaScript functions to support DOM manipulation, dropdown updates, and asynchronous grid filtering integrations across portal pages.
+
+```mermaid
+flowchart TD
+    subgraph Fragment["Common Functions Fragment"]
+        CFJS["index.js\n(Utility Functions)"]
+        CFHTML["index.html\n(Markup Structure)"]
+        CFCSS["index.css\n(Styling Rules)"]
+        CFConfig["configuration.json\nfragment.json"]
+    end
+
+    subgraph Portal["Liferay Portal Environment"]
+        TD["themeDisplay API"]
+        GridRest["/o/nl-govcon-grid-rest-service/v1.0/"]
+    end
+
+    CFJS -->|Reads Portal URL| TD
+    CFJS -->|AJAX POST / Fetch Filters| GridRest
+    CFHTML --> CFJS
+    CFCSS --> CFHTML
+    CFConfig --> Fragment
+```
+
+### Folder Files & Configuration
+
+| File | Role / Responsibility |
+| :--- | :--- |
+| `configuration.json` | Defines fragment configurable properties and field definitions. |
+| `fragment.json` | Liferay fragment metadata descriptor defining type, name, and resource mappings. |
+| `index.css` | Stylesheet rules applied to the fragment components. |
+| `index.html` | HTML template markup rendering the fragment structure. |
+| `index.js` | Main execution entry point containing DOM utility functions and AJAX endpoints. |
+
+---
+
+## Component Architecture
+
+The `common-functions` fragment acts as a utility library rather than an interactive component hierarchy. It exposes DOM and state manipulation routines consumed by page-level scripts or other adjacent fragments.
+
+| Component / File | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `fragments/common-fragment/common-functions/index.js` | None (Utility library) | None (Stateless functions) | None | Provides shared DOM selectors, filter icon state management, template string interpolators, and REST endpoints for saved/shared filter retrieval. |
+
+---
+
+## Functionality & Execution Workflows
+
+The following table documents the functions defined within `fragments/common-fragment/common-functions/index.js`.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fragments/common-fragment/common-functions/index.js` | `selectSearchCriteria` | `btnclass`, `criteria` | Void / DOM Update | `$(\".\" + btnclass).text`, `$` <br/> **Flow:** `$(\".\" + btnclass).text(criteria)` | Updates search criteria button text dynamically based on the selected value. |
+| `fragments/common-fragment/common-functions/index.js` | `updateDeleteIconOpacity` | `filterContainer` | Void / DOM Update | `document.getElementById`, `container.querySelectorAll`, `rows[0].querySelector`, `rows[0].querySelector(\".web-x\").classList.add`, `rows[0].querySelector(\".web-x\").classList.remove` <br/> **Flow:** `container = document.getElementById(filterContainer)`, `rows = container.querySelectorAll(".filter-row")`, applies/removes `.opacity_none` class on the primary filter row delete icon. | Adjusts CSS opacity class on filter row delete icons depending on active filter row counts. |
+| `fragments/common-fragment/common-functions/index.js` | `fetchSavedFilter` | `selectId`, `gridName` | AJAX Promise / Void | `$(\"#\" + selectId).empty`, `$`, `$.ajax`, `themeDisplay.getPortalURL`, `JSON.stringify` <br/> **Flow:** `$(\"#\" + selectId).empty()`, triggers `$.ajax` POST request to `/o/nl-govcon-grid-rest-service/v1.0/fetchSavedFilter`. | Clears existing options in the saved filter dropdown and fetches saved filters from the grid REST service. |
+| `fragments/common-fragment/common-functions/index.js` | `success` (for `fetchSavedFilter`) | `response` | Void / DOM Update | `response.items.forEach`, `$(\"#\" + selectId).select2`, `$` <br/> **Flow:** Iterates through `response.items`, populates the select element, and initializes the Select2 plugin with default configurations. | Handles successful retrieval of saved filters, populating dropdown options and initializing Select2. |
+| `fragments/common-fragment/common-functions/index.js` | `fetchSharedFilter` | `selectId`, `gridName` | AJAX Promise / Void | `$(\"#\" + selectId).empty`, `$`, `document.createElement`, `$(\"#cvSharedFilterList\").append`, `$.ajax`, `themeDisplay.getPortalURL`, `JSON.stringify` <br/> **Flow:** `$(\"#\" + selectId).empty()`, creates blank option, appends to `#cvSharedFilterList`, triggers `$.ajax` POST to fetch shared filters. | Resets and fetches shared filter datasets via REST API for grid components. |
+| `fragments/common-fragment/common-functions/index.js` | `success` (for `fetchSharedFilter`) | `response` | Void / DOM Update | `response.items.forEach`, `$(\"#\" + selectId).select2`, `$` <br/> **Flow:** Iterates through shared filter items, populates options, and instantiates Select2. | Processes successful shared filter retrieval responses and updates UI select options. |
+| `fragments/common-fragment/common-functions/index.js` | `complete` | None | Void | None <br/> **Flow:** Execution completion handler. | AJAX request completion callback hook. |
+| `fragments/common-fragment/common-functions/index.js` | `populateTemplate` | `template`, `item` | String | `template.replace` <br/> **Flow:** `return template.replace(/\\{(\\w+)\\}/g, ...)` | Replaces token placeholders (e.g. `{propertyName}`) in template strings with corresponding properties from data items. |
+
+---
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `fetchSavedFilter` | `POST` | `/o/nl-govcon-grid-rest-service/v1.0/fetchSavedFilter` | **Request:** JSON payload containing grid metadata. <br/> **Response:** JSON collection containing `items` array of saved filters. <br/> **Error Handling:** Standard AJAX error/complete callbacks. |
+| `fetchSharedFilter` | `POST` | `/o/nl-govcon-grid-rest-service/v1.0/fetchSharedFilter` | **Request:** JSON payload containing grid metadata. <br/> **Response:** JSON collection containing `items` array of shared filters. <br/> **Error Handling:** Standard AJAX error/complete callbacks. |

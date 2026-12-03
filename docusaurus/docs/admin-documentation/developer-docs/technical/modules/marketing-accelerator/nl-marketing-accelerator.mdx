@@ -1,0 +1,119 @@
+---
+id: "nl-marketing-accelerator"
+title: "nl-marketing-accelerator"
+sidebar_position: 4
+description: "Backend architecture, service classes, and configuration reference for the nl-marketing-accelerator module."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Dependencies
+
+The `nl-marketing-accelerator` backend module (`modules/marketing-accelerator/nl-marketing-accelerator`) provides robust enterprise SEO, page analytics, metadata synchronization, custom OpenGraph tags, and advanced sitemap generation capabilities for Liferay-based platforms. Built using Liferay's OpenAPI and REST builder tooling, it exposes 13 distinct API contracts and incorporates 19 DTO models to handle site page configurations, URL optimization, and performance auditing.
+
+```mermaid
+flowchart TD
+    subgraph Portal["Liferay Platform & OSGi Container"]
+        BE["Backend REST Resources & Services"]
+        DB[("Liferay Database & Object Entries")]
+    end
+
+    subgraph Config["Configurations & Filters"]
+        XMLFilter["SitemapXmlFilter"]
+        DynConfig["DynamicSitemapEntityConfiguration"]
+        SitemapConfig["SitemapConfiguration"]
+    end
+
+    subgraph API["REST API Contracts"]
+        AnalyticsRes["AnalyticsResource"]
+        CustomMetaRes["CustomMetaResource"]
+        FriendlyURLRes["FriendlyURLResource"]
+        OpenGraphRes["OpenGraphResource"]
+        PageAnalyzerRes["PageAnalyzerResource"]
+        PageMetaRes["PageMetadataResource"]
+        SEORes["SEOResource"]
+        SitemapRes["SitemapResource"]
+        SitemapRespRes["SitemapResponseResource"]
+        WCMRes["WebContentManagementResource"]
+    end
+
+    subgraph Helpers["Helpers & Utilities"]
+        JobHelper["SitemapJobHelper"]
+        ImageHelper["SitemapImageHelper"]
+        StreamWriter["SitemapStreamWriter"]
+        Util["MetadataUtil"]
+    end
+
+    XMLFilter -->|intercepts XML requests| BE
+    DynConfig -->|drives entity configs| SitemapRespRes
+    SitemapConfig -->|supplies storage/limit rules| SitemapRespRes
+    
+    API -->|delegates to| BE
+    BE -->|reads/writes| DB
+    BE -->|uses helper pipelines| Helpers
+```
+
+---
+
+## Class & Method Reference
+
+The module contains 23 custom classes and interfaces defining REST resource implementations, configuration definitions, security extensions, and utility services.
+
+| Class | Package / Annotations | Relationships (Extends / Implements / Injected Dependencies) | Method | Input Parameters | Return Type | Description & Dependencies |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `AnalyticsResourceImpl` | `com.nl.marcom.page.metadata.internal.resource.v1_0`<br/>`@Component` | **Extends:** `BaseAnalyticsResourceImpl`<br/>**Internal Deps:** `AnalyticsResponse`, `BaseAnalyticsResourceImpl`, `AnalyticsResource` | `getAnalyticsData` | `String XAPIKey`, `String endPointUrl` | `AnalyticsResponse` | Fetches external analytics data using specified API keys and endpoint URLs. |
+| `CustomMetaResourceImpl` | `com.nl.marcom.page.metadata.internal.resource.v1_0`<br/>`@Component` | **Extends:** `BaseCustomMetaResourceImpl`<br/>**Injected:** `LayoutLocalService`, `LayoutSEOEntryLocalService`, `DDMStorageEngineManager`, `DDMStructureLocalService`, `DDMStructureVersionLocalService`, `DDMStorageLinkLocalService`, `CounterLocalService`, `UserLocalService`, `GroupLocalService`, `JSONFactory _jsonFactory`, `LayoutSEOEntryService _layoutSEOEntryService`, `CompanyLocalService _companyLocalService`, `DDMStructureService _ddmStructureService`, `Portal _portal`<br/>**Internal Deps:** `MetaTagUpsert`, `BaseCustomMetaResourceImpl`, `MetadataUtil`, `CustomMetaResource` | `_getDDMFormValues`<br/>`_getDDMStructurePrimaryKey`<br/>`error`<br/>`putCustomMetaTags` | `MetaTagUpsert[] customMetaTags`<br/>`long companyId`<br/>`JSONObject resp, Response.Status status, String message`<br/>`Long siteId, Long layoutId, MetaTagUpsert[] body` | `String`<br/>`long`<br/>`Response`<br/>`Response` | Manages custom DDM-backed metadata tags associated with site layouts. |
+| `FriendlyURLResourceImpl` | `com.nl.marcom.page.metadata.internal.resource.v1_0`<br/>`@Component` | **Extends:** `BaseFriendlyURLResourceImpl`<br/>**Injected:** `LayoutLocalService`, `LayoutSEOEntryLocalService`, `LayoutFriendlyURLLocalService`, `CounterLocalService`, `UserLocalService`<br/>**Internal Deps:** `FriendlyURLConfig`, `BaseFriendlyURLResourceImpl`, `MetadataUtil`, `FriendlyURLResource` | `putFriendlyURL`<br/>`validateFriendlyUrlSyntax` | `Long siteId, Long layoutId, FriendlyURLConfig body`<br/>`String url` | `Response`<br/>`String` | Updates and validates custom friendly URL configurations for pages. |
+| `OpenGraphResourceImpl` | `com.nl.marcom.page.metadata.internal.resource.v1_0`<br/>`@Component` | **Extends:** `BaseOpenGraphResourceImpl`<br/>**Injected:** `DLAppLocalService`, `LayoutLocalService`, `LayoutSEOEntryLocalService`, `CounterLocalService`, `UserLocalService`<br/>**Internal Deps:** `OpenGraphConfig`, `BaseOpenGraphResourceImpl`, `MetadataUtil`, `OpenGraphResource` | `putOpenGraph` | `Long siteId, Long layoutId, OpenGraphConfig body` | `Response` | Configures social OpenGraph metadata parameters for layouts. |
+| `PageAnalyzerResourceImpl` | `com.nl.marcom.page.metadata.internal.resource.v1_0`<br/>`@Component` | **Extends:** `BasePageAnalyzerResourceImpl`<br/>**Injected:** `FilterFactory<Predicate> _filterFactory`<br/>**Internal Deps:** `Pages`, `BasePageAnalyzerResourceImpl`, `PageAnalyzerResource` | `analyzePages`<br/>`buildFileName`<br/>`checkJobStatus`<br/>`fetchFileEntryByTitle`<br/>`getAdmin`<br/>`getCachedJsonFromDocuments`<br/>`getOrCreateFolder`<br/>`getRoleByName`<br/>`processJob`<br/>`runPageSpeed`<br/>`uploadJsonFile` | `Pages`<br/>`String url, long siteId, String strategy`<br/>`String jobId`<br/>`long groupId, long folderId, String title`<br/>`long companyId`<br/>`long groupId, long folderId, String fileName`<br/>`long groupId, long userId`<br/>`long companyId, String roleStrId`<br/>`String jobId, List<String> urls, String strategy, List<String> categories, User adminUser, ObjectEntry oe, String pageSpeedApiKey, boolean useCache, long siteId`<br/>`String url, String strategy, List<String> anacategories, long groupId, long folderId, long userId, String apiKey, boolean useCache, long siteId`<br/>`long groupId, long userId, String externalReferenceCode, String jsonString, String strategy, long siteId, String url, long folderId` | `Response`<br/>`String`<br/>`Object`<br/>`DLFileEntry`<br/>`User`<br/>`JSONObject`<br/>`long`<br/>`Role`<br/>`void`<br/>`JSONObject`<br/>`void` | Integrates with Google PageSpeed insights, manages caching in Document Library, and runs asynchronous analysis jobs. |
+| `PageMetadataResourceImpl` | `com.nl.marcom.page.metadata.internal.resource.v1_0`<br/>`@Component` | **Extends:** `BasePageMetadataResourceImpl`<br/>**Injected:** `LayoutLocalService`, `LayoutService _layoutService`, `LayoutSEOEntryLocalService`, `LayoutFriendlyURLLocalService`, `LayoutCopyHelper`, `DDMStorageEngineManager`, `LayoutSEOEntryService _layoutSEOEntryService`, `CompanyLocalService _companyLocalService`, `DDMStructureService _ddmStructureService`, `DDMStructureLocalService _ddmStructureLocalService`, `ClassNameLocalService _classNameLocalService`, `FriendlyURLEntryLocalService _friendlyURLEntryLocalService`, `Portal _portal`<br/>**Internal Deps:** `CopyPage`, `FriendlyURLConfig`, `MetaTag`, `MetaTagUpsert`, `OpenGraphConfig`, `PageMetadataResponse`, `PropogateChanges`, `SeoConfig`, `SitemapConfig`, `BasePageMetadataResourceImpl`, `PageAnalyzerResourceImpl`, `MetadataUtil`, `PageMetadataResource` | `_getDDMStructure`<br/>`_getDDMStructurePrimaryKey`<br/>`_updateDDMStorage`<br/>`_updatePageFriendlyURLEntry`<br/>`buildCustomMetaTags`<br/>`buildFriendlyURLConfig`<br/>`buildOpenGraphConfig`<br/>`buildSeoConfig`<br/>`buildSitemapConfig`<br/>`capitalizeFirst`<br/>`copyPage`<br/>`getPageMetadata` | `Group group`<br/>`long companyId`<br/>`long companyId, long ddmStorageId, long copyDDMStorageId, long structureId, ServiceContext serviceContext, DDMFormValues ddmFormValues`<br/>`Layout layout, String urlTitle`<br/>`Layout layout`<br/>`Layout layout`<br/>`Layout layout`<br/>`Layout layout`<br/>`Layout layout`<br/>`String s`<br/>`Long siteId, CopyPage copyPage`<br/>`Long siteId, Long layoutId` | `DDMStructure`<br/>`long`<br/>`long`<br/>`void`<br/>`MetaTag[]`<br/>`FriendlyURLConfig`<br/>`OpenGraphConfig`<br/>`SeoConfig`<br/>`SitemapConfig`<br/>`String`<br/>`Response`<br/>`PageMetadataResponse` | Comprehensive service aggregating page SEO, OpenGraph, custom metadata, and layout copy utilities. |
+| `SEOResourceImpl` | `com.nl.marcom.page.metadata.internal.resource.v1_0`<br/>`@Component` | **Extends:** `BaseSEOResourceImpl`<br/>**Injected:** `LayoutLocalService`, `LayoutSEOEntryLocalService`, `CounterLocalService`, `UserLocalService`<br/>**Internal Deps:** `SeoConfig`, `BaseSEOResourceImpl`, `MetadataUtil`, `SEOResource` | `putSeo` | `Long siteId, Long layoutId, SeoConfig body` | `Response` | Updates basic SEO configuration (titles, descriptions, robot rules) for layouts. |
+| `SitePageResponseResourceImpl` | `com.nl.marcom.page.metadata.internal.resource.v1_0`<br/>`@Component` | **Extends:** `BaseSitePageResponseResourceImpl`<br/>**Internal Deps:** `SitePageRequest`, `SitePageResponse`, `BaseSitePageResponseResourceImpl`, `SitePageResponseResource` | `generatSitePage` | `SitePageRequest sitePageRequest` | `SitePageResponse` | Generates site page definitions and responses dynamically. |
+| `SitemapByJobIdResourceImpl` | `com.nl.marcom.page.metadata.internal.resource.v1_0`<br/>`@Component` | **Extends:** `BaseSitemapByJobIdResourceImpl`<br/>**Internal Deps:** `SitemapDataResponse`, `SitemapJobHelper`, `BaseSitemapByJobIdResourceImpl`, `SitemapByJobIdResource` | `buildErrorResponse`<br/>`fetchSitemapJobEntry`<br/>`getSitemapByJobId`<br/>`parseFileEntryId`<br/>`readFileContent` | `String jobId, String message`<br/>`String jobId`<br/>`String jobId`<br/>`Serializable value`<br/>`DLFileEntry dlFileEntry` | `SitemapDataResponse`<br/>`ObjectEntry`<br/>`SitemapDataResponse`<br/>`long`<br/>`String` | Retrieves generated sitemap file contents and status by background job ID. |
+| `SitemapJobStatusResponseResourceImpl` | `com.nl.marcom.page.metadata.internal.resource.v1_0`<br/>`@Component` | **Extends:** `BaseSitemapJobStatusResponseResourceImpl`<br/>**Internal Deps:** `SitemapJobStatusResponse`, `SitemapJobHelper`, `BaseSitemapJobStatusResponseResourceImpl`, `SitemapJobStatusResponseResource` | `buildNotFoundResponse`<br/>`fetchSitemapJobEntry`<br/>`getSitemapJobStatusResponse`<br/>`mapEntryToResponse` | `String jobId`<br/>`String jobId`<br/>`String jobId`<br/>`ObjectEntry entry, SitemapJobStatusResponse response` | `SitemapJobStatusResponse`<br/>`ObjectEntry`<br/>`SitemapJobStatusResponse`<br/>`SitemapJobStatusResponse` | Tracks and returns asynchronous sitemap generation progress status. |
+| `SitemapResourceImpl` | `com.nl.marcom.page.metadata.internal.resource.v1_0`<br/>`@Component` | **Extends:** `BaseSitemapResourceImpl`<br/>**Injected:** `LayoutLocalService`, `LayoutSEOEntryLocalService`, `CounterLocalService`, `UserLocalService`<br/>**Internal Deps:** `SitemapConfig`, `BaseSitemapResourceImpl`, `MetadataUtil`, `SitemapResource` | `putSitemap` | `Long siteId, Long layoutId, SitemapConfig body` | `Response` | Manages per-page sitemap inclusion and priority rules. |
+| `SitemapResponseResourceImpl` | `com.nl.marcom.page.metadata.internal.resource.v1_0`<br/>`@Component` | **Extends:** `BaseSitemapResponseResourceImpl`<br/>**Injected:** `HttpServletRequest _httpServletRequest`, `FriendlyURLSeparatorConfigurationManager _friendlyURLSeparatorConfigurationManager`, `ConfigurationProvider _configurationProvider`, `ConfigurationAdmin _configurationAdmin`, `NLGovConAPIGatewayHelperUtil _nlGovConAPIGatewayHelperUtil`<br/>**Internal Deps:** `SitemapRequest`, `SitemapResponse`, `DynamicSitemapEntityConfiguration`, `SitemapConfiguration`, `ScopeIdInfo`, `SitemapConfig`, `SitemapImageHelper`, `SitemapJobHelper`, `BaseSitemapResponseResourceImpl`, `SitemapResponseResource`, `nl.govcon.api.helper.NLGovConAPIGatewayHelperUtil` | `generateSitemapAsync`<br/>`getCommerceProductSeparator`<br/>`getCompressPartFiles`<br/>`getSitemapUrlLimit`<br/>`getStringEntityConfigMap`<br/>`gzipBytes`<br/>`postSitemapGenerate`<br/>`serializeDocumentToBytes` | `long companyId, long userId, long siteId, SitemapRequest sitemapRequest, String jobId, String portalURL`<br/>`long companyId`<br/>`long siteId`<br/>`long siteId`<br/>`long siteId`<br/>`byte[] data`<br/>`SitemapRequest sitemapRequest`<br/>`Document doc` | `void`<br/>`String`<br/>`boolean`<br/>`int`<br/>`Map<String,EntityConfig>`<br/>`byte[]`<br/>`SitemapResponse`<br/>`byte[]` | Orchestrates asynchronous sitemap compilation, chunking, compression, and delivery. |
+| `WebContentManagementResourceImpl` | `com.nl.marcom.page.metadata.internal.resource.v1_0`<br/>`@Component` | **Extends:** `BaseWebContentManagementResourceImpl`<br/>**Injected:** `JournalArticleLocalService _journalArticleLocalService`, `FriendlyURLEntryLocalService _friendlyURLEntryLocalService`, `ClassNameLocalService _classNameLocalService`<br/>**Internal Deps:** `CopyWebContent`, `BaseWebContentManagementResourceImpl`, `WebContentManagementResource` | `_getUniqueUrlTitle`<br/>`_updateFriendlyURLEntry`<br/>`copyWebContent` | `long groupId, String articleId, String urlTitle`<br/>`JournalArticle article, String urlTitle`<br/>`Long siteId, CopyWebContent copyWebContent` | `String`<br/>`void`<br/>`Response` | Handles copying and friendly URL synchronization for web content articles. |
+| `DynamicSitemapEntityConfiguration` | `com.nl.marcom.page.metadata.internal.configuration`<br/>`@ExtendedObjectClassDefinition`, `Meta.OCD` | N/A | `apiEndpoint`<br/>`enabled`<br/>`entityType`<br/>`idField`<br/>`label`<br/>`limit`<br/>`pageSize`<br/>`path`<br/>`payload` | None | `String`<br/>`boolean`<br/>`String`<br/>`String`<br/>`String`<br/>`int`<br/>`int`<br/>`String`<br/>`String` | OSGi configuration interface defining dynamic sitemap entity mappings. |
+| `SitemapConfiguration` | `com.nl.marcom.page.metadata.internal.configuration`<br/>`@ExtendedObjectClassDefinition`, `Meta.OCD` | N/A | `compressPartFiles`<br/>`sitemapDocumentFolderId`<br/>`sitemapUrlLimit` | None | `boolean`<br/>`long`<br/>`int` | OSGi configuration interface for global sitemap rules and storage limits. |
+| `SitemapXmlFilter` | `com.nl.marcom.page.metadata.internal.resource.v1_0`<br/>`@Component` | **Extends:** `BaseFilter`<br/>**Injected:** `Portal _portal`, `VirtualHostLocalService _virtualHostLocalService`, `CompanyLocalService _companyLocalService`, `LayoutSetLocalService _layoutSetLocalService`, `GroupLocalService _groupLocalService`, `UserLocalService _userLocalService`, `DLAppService _dlAppService`, `ConfigurationProvider _configurationProvider`<br/>**Internal Deps:** `SitemapConfiguration` | `getLog`<br/>`handleXmlFolderRouting`<br/>`processFilter` | None<br/>`HttpServletRequest request, HttpServletResponse response, long siteGroupId, String requestURI`<br/>`HttpServletRequest request, HttpServletResponse response, FilterChain filterChain` | `Log`<br/>`void`<br/>`void` | Servlet filter intercepting XML sitemap requests and routing document responses. |
+| `LiberalPermissionChecker` | `com.nl.marcom.page.metadata.internal.security.permission`<br/>None | **Implements:** `PermissionChecker` | Constructors & 11 methods (`clone`, `getCompanyId`, `getGuestUserRoleIds`, `getOwnerResourceBlockIds`, `getOwnerRoleId`, `getPermissionChecksMap`, `getResourceBlockIds`, `getRoleIds`, `getUser`, `getUserBag`, `getUserId`, `hasOwnerPermission`) | Various | `PermissionChecker`, `long`, `long[]`, `List<Long>`, `Map<Object,Object>`, `boolean`, `User`, `UserBag` | Custom lenient permission checker for privileged batch and sitemap operations. |
+| `MetadataUtil` | `com.nl.marcom.page.metadata.internal.util` | N/A | `error`<br/>`ok`<br/>`resolveLayout`<br/>`siteLocales`<br/>`toLangIdMap`<br/>`toLocaleMap`<br/>`toLocaleMapStrict`<br/>`validateCanonical`<br/>`validateLocaleMaps`<br/>`validateLocales` | Various | `Response`, `Layout`, `Set<Locale>`, `Map<String,String>`, `List<String>`, `String` | Utility methods for layout resolution, locale mappings, and response formatting. |
+| `ScopeIdInfo` | `com.nl.marcom.page.metadata.internal.helper` | N/A | Constructor, `getArtifactId`, `getLanguageId`, `toString` | `String artifactId, String languageId` | `String` | Helper structure holding scope identifier and language metadata. |
+| `SitemapConfig` | `com.nl.marcom.page.metadata.internal.helper`<br/>Record | N/A | `defaults` | None | `SitemapConfig` | Record holding configuration parameters for sitemap generation runs. |
+| `SitemapImageHelper` | `com.nl.marcom.page.metadata.internal.helper` | N/A | `fetchBlogImages`<br/>`fetchCDNImages`<br/>`fetchKBArticleImages`<br/>`fetchPageImages`<br/>`fetchSubdomainImages`<br/>`fetchWebContentImages`<br/>`fixUrl`<br/>`getGroupKBArticles`<br/>`getKBArticles`<br/>`parseJsonImageToUrl` | Various | `List<String>`, `String` | Extracts and normalizes image references from blogs, KB articles, pages, and web content. |
+| `SitemapJobHelper` | `com.nl.marcom.page.metadata.internal.helper` | N/A | `_appendImageElements`<br/>`_fetchDisallowedPaths`<br/>`addEntitiesFromApi`<br/>`addMetaTagToSitemap`<br/>`addPageUrlToSitemap`<br/>`addSimpleUrlToSitemap`<br/>`addTextElement`<br/>`containsType`<br/>`countTotalAssetLibraryFiles`<br/>`createSitemapJobEntry`<br/>`executePostRequest`<br/>`fetchProductImages` | Various | `void`, `boolean`, `int`, `ObjectEntry`, `JsonNode`, `List<String>` | Helper orchestrating XML document building, entity crawling, and job persistence. |
+| `SitemapStreamWriter` | `com.nl.marcom.page.metadata.internal.helper` | N/A | Constructor (`String jobId, boolean includeImages`), `addImages`, `addSimpleElement`, `addUrl`, `closeQuietly`, `endDocument`, `getFile`, `startDocument` | Various | `void`, `File` | Streaming XML writer for efficient generation of large sitemap files. |
+
+---
+
+## Module Configurations & Embedded Services
+
+The module utilizes Gradle property files, OpenAPI specifications, REST builder configurations, and OSGi component property files for deployment and routing.
+
+### Build & REST Configuration Files
+
+| File Path | File Type | Environment | Key Settings |
+| :--- | :--- | :--- | :--- |
+| `modules/marketing-accelerator/nl-marketing-accelerator/nl-marketing-accelerator-impl/gradle.properties` | PROPERTIES | COMMON | `com.liferay.portal.tools.rest.builder.version` |
+| `modules/marketing-accelerator/nl-marketing-accelerator/nl-marketing-accelerator-impl/rest-config.yaml` | YAML | COMMON | `apiDir`, `apiPackagePath`, `application`, `application.baseURI`, `application.className`, `application.name`, `author` |
+| `modules/marketing-accelerator/nl-marketing-accelerator/nl-marketing-accelerator-impl/rest-openapi.yaml` | YAML | COMMON | `openapi`, `info`, `info.description`, `info.license`, `info.title`, `paths`, metadata resource endpoints |
+
+### OSGi JAX-RS Resource Properties
+
+| File Path | File Type | Environment | Key Settings |
+| :--- | :--- | :--- | :--- |
+| `modules/.../impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/analytics.properties` | PROPERTIES | COMMON | `api.version`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |
+| `modules/.../impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/custom-meta.properties` | PROPERTIES | COMMON | `api.version`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |
+| `modules/.../impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/friendly-url.properties` | PROPERTIES | COMMON | `api.version`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |
+| `modules/.../impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/open-graph.properties` | PROPERTIES | COMMON | `api.version`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |
+| `modules/.../impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/openapi.properties` | PROPERTIES | COMMON | `api.version`, `openapi.resource`, `openapi.resource.path`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |
+| `modules/.../impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/page-analyzer.properties` | PROPERTIES | COMMON | `api.version`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |
+| `modules/.../impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/page-metadata.properties` | PROPERTIES | COMMON | `api.version`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |
+| `modules/.../impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/seo.properties` | PROPERTIES | COMMON | `api.version`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |
+| `modules/.../impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/site-page-response.properties` | PROPERTIES | COMMON | `api.version`, `entity.class.name`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |
+| `modules/.../impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/sitemap-by-job-id.properties` | PROPERTIES | COMMON | `api.version`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |
+| `modules/.../impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/sitemap-job-status-response.properties` | PROPERTIES | COMMON | `api.version`, `entity.class.name`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |
+| `modules/.../impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/sitemap-response.properties` | PROPERTIES | COMMON | `api.version`, `entity.class.name`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |

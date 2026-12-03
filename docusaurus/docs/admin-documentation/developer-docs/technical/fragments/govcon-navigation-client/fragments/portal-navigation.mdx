@@ -1,0 +1,68 @@
+---
+id: "portal-navigation"
+title: "Portal Navigation"
+sidebar_position: 4
+description: "Internal engineering reference for the portal-navigation fragment under govcon-navigation-client."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `portal-navigation` fragment serves as a core navigation component within the `govcon-navigation-client` collection. It handles client-side UI rendering and asynchronous data fetching to construct the portal's navigation tree.
+
+```mermaid
+flowchart TD
+    subgraph Fragment ["portal-navigation fragment"]
+        HTML["index.html"] --> JS["index.js"]
+        CSS["index.css"] --> JS
+        CFG["configuration.json"] --> JS
+        DESC["fragment.json"] --> JS
+        JS --> API["fetch API Client"]
+    end
+    API --> BE["Backend Services (API & Workers)"]
+```
+
+### File Roles & Build Assets
+
+The table below lists the physical files within the `fragments/govcon-navigation-client/fragments/portal-navigation` directory along with their structural purpose in the fragment lifecycle.
+
+| File Path / Name | Role & Responsibility |
+| :--- | :--- |
+| `fragments/govcon-navigation-client/fragments/portal-navigation/index.js` | Main execution entry point containing client-side component logic, DOM mounting, and API integration. |
+| `fragments/govcon-navigation-client/fragments/portal-navigation/configuration.json` | Fragment-specific configuration definitions and editable properties. |
+| `fragments/govcon-navigation-client/fragments/portal-navigation/fragment.json` | Fragment metadata descriptor defining type, assets, and styling dependencies. |
+| `fragments/govcon-navigation-client/fragments/portal-navigation/index.css` | Stylesheet governing layout, responsive typography, and navigation styling. |
+| `fragments/govcon-navigation-client/fragments/portal-navigation/index.html` | Markup template container for mounting the fragment runtime. |
+
+---
+
+## Component Architecture
+
+The fragment executes as a single modular component unit. The hierarchy and internal boundaries are detailed below.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `portal-navigation` (`index.js`) | Dynamic fragment configurations | Internal state managed via local lifecycle methods | DOM structural elements | Fetches navigation data dynamically and renders navigational links and state indicators. |
+
+---
+
+## Functionality & Execution Workflows
+
+Important execution functions and event handlers tracked within the fragment runtime are outlined below.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fragments/govcon-navigation-client/fragments/portal-navigation/index.js` | `<anonymous@1:2>.getApiData` | None | `Promise<Object>` | `fetch` -> Endpoint | Performs an asynchronous HTTP request to retrieve navigation datasets for the portal. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The `portal-navigation` fragment communicates with external endpoints to hydrate navigation items dynamically.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `<anonymous@1:2>.getApiData` | `GET` | `url` | Executes a standard `fetch` call against the dynamic configuration URL. Returns parsed JSON payload; unhandled network failures bubble up to the client runtime boundary. |

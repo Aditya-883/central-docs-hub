@@ -1,0 +1,32 @@
+---
+id: "customer-contract-modal-add-customer-contract"
+title: "Customer Contract Modal Add Customer Contract"
+sidebar_position: 2
+description: "Documentation for Customer Contract Modal Add Customer Contract."
+---
+
+![Customer Contract Modal Add Customer Contract](/img/admin/010-customer-contract-modal-add-customer-contract-screenshot.png)
+
+The **Add Customer Contract** dialog lets administrators set up new agreements by defining recipient mapping, contract periods, seat allocations, billing frequencies, and tiered pricing models.
+
+## Contract details and pricing
+
+Use the form fields within the modal to configure the new contract terms.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| **Recipient Name** | Dropdown | Yes | Select the recipient organization from the list. |
+| **Start Date** | Date Picker | Yes | The date when the contract becomes effective (`mm/dd/yyyy`). |
+| **End Date** | Date Picker | Yes | The expiration date of the contract (`mm/dd/yyyy`). |
+| **Committed Seats** | Number | Yes | Enter the total number of committed seats. |
+| **Billing Frequency** | Dropdown | Yes | Select how often billing occurs (e.g., **Quarterly**). |
+| **Free trial (customer does not pay invoices)** | Checkbox | No | Enable if the contract starts with a complimentary trial period. |
+| **Committed Price / Seat / Quarter** | Currency | Yes | The base price per seat per billing period. |
+| **Extra Price / Seat / Quarter** | Currency | No | Additional cost applied per extra seat per billing period. |
+| **Prorated Price / Seat / Day** | Currency | No | Daily rate applied for prorated seat calculations. |
+
+## Actions
+
+1. Review your entered contract details.
+2. Click **Cancel** to discard the entries and close the dialog without saving.
+3. Click **Add Customer Contract** to save and create the new contract agreement.

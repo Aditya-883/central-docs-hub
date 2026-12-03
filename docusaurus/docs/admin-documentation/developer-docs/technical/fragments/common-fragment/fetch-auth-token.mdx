@@ -1,0 +1,66 @@
+---
+id: "fetch-auth-token"
+title: "Fetch Auth Token"
+sidebar_position: 14
+description: "Detailed architecture and component documentation for the fetch-auth-token fragment."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `fetch-auth-token` fragment is a modular component under the `common-fragment` collection. It provides authentication token retrieval capabilities for client-side consumption, encapsulating standard promise-based token generation flows.
+
+### Architectural Overview
+
+```mermaid
+flowchart TD
+    subgraph Fragment["Fetch Auth Token Fragment"]
+        Config["configuration.json & fragment.json"]
+        IndexJS["fragments/common-fragment/fetch-auth-token/index.js"]
+        IndexCSS["index.css"]
+        IndexHTML["index.html"]
+        
+        Config --> IndexJS
+        IndexJS --> IndexCSS
+        IndexJS --> IndexHTML
+    end
+
+    Client["Client Application"] -->|"Invokes getAccessToken()"| IndexJS
+```
+
+### Folder Files and Roles
+
+| File Name | Role & Responsibility |
+| :--- | :--- |
+| `fragments/common-fragment/fetch-auth-token/index.js` | Main execution entry point containing the core asynchronous token fetch logic. |
+| `configuration.json` | Fragment configuration schema and runtime settings. |
+| `fragment.json` | Liferay/Platform fragment metadata descriptor defining styles, scripts, and HTML structure. |
+| `index.css` | Component-specific styling rules. |
+| `index.html` | HTML template layout structure for the fragment preview and runtime rendering. |
+
+---
+
+## Component Architecture
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `fetch-auth-token` | None specified | None detected | None detected | Encapsulates token retrieval routines via asynchronous promise chains. |
+
+---
+
+## Functionality & Execution Workflows
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fragments/common-fragment/fetch-auth-token/index.js` | `getAccessToken` | None specified | `Promise` | `return new Promise(<fn getAccessToken.<anonymous@4:22>>)` | Wraps token retrieval logic inside an asynchronous Promise to supply execution contexts with valid access credentials. |
+
+---
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `getAccessToken` | Internal Logic | N/A (Promise-based wrapper) | Resolves or rejects an asynchronous token promise depending on credential availability and validation state. |

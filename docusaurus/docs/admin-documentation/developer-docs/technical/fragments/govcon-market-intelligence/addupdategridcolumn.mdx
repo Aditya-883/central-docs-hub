@@ -1,0 +1,79 @@
+---
+id: "addupdategridcolumn"
+title: "AddUpdateGridColumn"
+sidebar_position: 7
+description: "Documentation for AddUpdateGridColumn."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview & Fragment Deployment
+
+The `AddUpdateGridColumn` fragment is part of the `govcon-market-intelligence` collection, residing under `fragments/govcon-market-intelligence/addupdategridcolumn`. It serves as a UI component for adding or updating grid columns with interactive DOM manipulation via jQuery bindings.
+
+```mermaid
+flowchart TD
+    subgraph Fragment["govcon-market-intelligence / addupdategridcolumn"]
+        CFG["configuration.json & fragment.json"] --> IDX["index.js (Entry Point)"]
+        CSS["index.css"] --> HTML["index.html"]
+        HTML --> IDX
+        IDX --> JQ["jQuery DOM Bindings"]
+    end
+    
+    subgraph DOM["DOM Elements"]
+        JQ --> GRID["#grid"]
+        JQ --> LBL["#label"]
+        JQ --> NAME["#name"]
+        JQ --> VIS["#gridVisible"]
+        JQ --> SRT["#sortable"]
+        JQ --> FLT["#filterable"]
+        JQ --> MULTI["#multiSelect"]
+        JQ --> EXT["#external"]
+    end
+    
+    subgraph Runtime["Execution Flow"]
+        JQ --> SUC["success(response)"]
+        JQ --> ERR["error(xhr, status, error)"]
+    end
+```
+
+### Folder Structure & File Roles
+
+| File Path | Role & Description |
+| :--- | :--- |
+| `fragments/govcon-market-intelligence/addupdategridcolumn/configuration.json` | Fragment configuration definition and property schemas. |
+| `fragments/govcon-market-intelligence/addupdategridcolumn/fragment.json` | Fragment metadata descriptor for runtime assembly. |
+| `fragments/govcon-market-intelligence/addupdategridcolumn/index.css` | Stylesheet governing layout and component presentation. |
+| `fragments/govcon-market-intelligence/addupdategridcolumn/index.html` | Markup structure defining the input fields and grid column properties. |
+| `fragments/govcon-market-intelligence/addupdategridcolumn/index.js` | JavaScript entry point managing response handling and DOM updates. |
+
+---
+
+## Component Architecture
+
+The fragment relies on direct DOM interactions through standard selectors to map server responses to form controls and UI state properties.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `AddUpdateGridColumn` | None explicitly defined in schema | DOM-driven state via jQuery selectors (`#grid`, `#label`, `#name`, `#gridVisible`, `#sortable`, `#filterable`, `#multiSelect`, `#external`) | None | Binds response data to form fields and toggles boolean property checkboxes for grid column customization. |
+
+---
+
+## Functionality & Execution Workflows
+
+The JavaScript execution layer processes asynchronous response payloads or error events through the functions detailed below.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fragments/govcon-market-intelligence/addupdategridcolumn/index.js` | `success` | `response` | Void (DOM mutation) | `$("#grid").val(response.columnObject).trigger("change")`, `$("#label").val(response.columnLabel)`, `$("#name").val(response.columnName)`, `$("#gridVisible").prop("checked", true/false)`, `$("#sortable").prop("checked", true)` | Handles successful AJAX callbacks by assigning response properties to corresponding DOM element values and trigger states. |
+| `fragments/govcon-market-intelligence/addupdategridcolumn/index.js` | `error` | `xhr`, `status`, `error` | Void (Console log) | `console.error("Error:", error)` | Captures failure states during execution and logs detailed error metrics to the console. |
+
+---
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `success` / `error` handlers in `index.js` | Dynamic / Contextual | Dynamic (managed by parent container) | Consumes a JSON payload containing `columnObject`, `columnLabel`, and `columnName` fields. Errors are routed to `console.error`. |

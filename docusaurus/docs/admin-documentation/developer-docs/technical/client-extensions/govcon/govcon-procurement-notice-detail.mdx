@@ -1,0 +1,126 @@
+---
+id: "govcon-procurement-notice-detail"
+title: "govcon-procurement-notice-detail"
+sidebar_position: 20
+description: "Documentation for govcon-procurement-notice-detail."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview & Execution Flow
+
+The `govcon-procurement-notice-detail` module is a custom element client extension within the GovCon domain, built using React, Vite, and standard DOM orchestration scripts. It renders detailed procurement notice data, timelines, attachments, competitor statistics, and partner lists.
+
+```mermaid
+flowchart TD
+  subgraph ClientExtension["Client Extension (govcon-procurement-notice-detail)"]
+    CustomElement["Custom Element Entry (main.tsx)"] --> AppContainer["React App Component"]
+    AppContainer --> MainContent["MainContent Component"]
+    MainContent --> Overview["Overview & Timeline"]
+    MainContent --> Modifications["Modifications Table"]
+    MainContent --> Competitors["Competitors & Partners View"]
+    LegacyScripts["Legacy Scripts (index.js / static/index.js)"] --> DOMOps["DOM Manipulation & Event Handlers"]
+  end
+
+  subgraph LiferayBackend["Liferay Platform & Headless APIs"]
+    AppContainer -->|GET notice / competitors| NoticeAPI["Procurement Notice Endpoints"]
+    LegacyScripts -->|POST /accounts| CommerceAPI["/o/headless-commerce-admin-account/v1.0/accounts"]
+    LegacyScripts -->|GET spending-over-time| SpendingAPI["/api/vendor/v1/spending-over-time"]
+  end
+
+  CustomElement -->|Registers Custom Element| DOMOps
+```
+
+## Module Architecture & Deployment
+
+The extension is defined by `client-extension.yaml` and packaged via Vite (`vite.config.ts`). Static build outputs are assembled into Liferay's static file serving paths as specified by the module configuration.
+
+| Property | Value |
+| :--- | :--- |
+| **Extension Path** | `client-extensions/govcon/govcon-procurement-notice-detail` |
+| **Category** | `client-extensions-detail` |
+| **Root Evidence** | `client-extension.yaml`, `package.json` |
+| **File Count** | 6 files |
+| **Build Tooling** | Vite (`@vitejs/plugin-react`) |
+
+### Configurations
+
+| Key | Name | Type | Friendly URL Mapping | HTML Element Name |
+| :--- | :--- | :--- | :--- | :--- |
+| `govcon-etc-procurement-notice-detail` | GovCon Procurement Notice Detail | `customElement` | `procurement-notice-detail` | `govcon-procurement-notice-detail` |
+
+### External Dependencies
+
+- `@vitejs/plugin-react`
+- `node:fs`
+- `node:path`
+- `react`
+- `react-dom`
+- `vite`
+
+---
+
+## Component Architecture
+
+The React frontend (`src/main.tsx`) organizes user interactions through a hierarchy of functional components managing local state and rendering dynamic procurement data tables and timelines.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `State` | `error`, `onRetry` | None | None | Renders error states and retry buttons |
+| `PageLoadSkeleton` | None | None | None | Renders skeleton loaders during data fetch operations |
+| `SideBar` | `activeView`, `onNavigate` | `overviewExpanded` (`useState`) | None | Navigation panel for switching view context |
+| `Header` | `notice`, `onBack` | Derived values | None | Displays notice title, status, and metadata header |
+| `Timeline` | `notice` | Derived steps | None | Visualizes procurement milestone timeline steps |
+| `ReferenceValue` | `value`, `children` | Derived display | None | Formats and displays reference value fields |
+| `StandardDataTable` | `rows`, `columns`, `emptyMessage`, `tableName` | `page`, `pageSize`, `sort`, `jump`, `widths` (`useState`) | Pagination / Table elements | Generic sortable, paginated data grid |
+| `Overview` | `notice` | Derived metrics | `StandardDataTable`, `Timeline` | Displays summary overview, capabilities, and contacts |
+| `Modifications` | `notice` | Derived modifications | `StandardDataTable` | Lists procurement modification records |
+| `CompetitorsPartners` | `data`, `loading`, `error`, `onRetry` | `page`, `pageSize`, `sortColumn`, `sortDirection`, `columnWidths`, `jumpTo` (`useState`) | `Pagination` | Renders competitor and partner analysis tables |
+| `MainContent` | `notice`, `competitorData`, `competitorsLoading`, `competitorsError`, `loadCompetitors`, `onBack`, `activeView` | None | `CompetitorsPartners`, `Header`, `Modifications`, `Overview` | Switches active view panels based on user selection |
+| `App` | `element` | `notice`, `error`, `loading`, `competitorData`, `competitorsLoading`, `competitorsError`, `activeView` (`useState`) | `MainContent`, `PageLoadSkeleton`, `SideBar`, `State` | Root component coordinating data fetching and state orchestration |
+
+---
+
+## Functionality & Execution Workflows
+
+Important helper functions, event handlers, and data normalization utilities across the extension files.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `index.js` | `formatCertificationDate` | `value` | `string` | `String(value).trim`, `Date.toLocaleDateString` | Formats certification date strings into localized representations. |
+| `index.js` | `addAsPartner` | `element` | `Promise` | `parseInt`, `fetch`, `JSON.stringify` | Submits a partner account addition request to Liferay Commerce APIs. |
+| `index.js` | `deleteAccount` | `accountId` | `Promise` | `window.confirmBeforeRemoval` | Prompts user confirmation before deleting a partner account. |
+| `index.js` | `checkAndToggleAddAsPartner` | `name` | `Promise` | `encodeURIComponent`, `fetch`, `toastr.error`, `response.json` | Checks partner status and toggles UI elements accordingly. |
+| `index.js` | `toggleAccountBtn` | `type = "add"`, `accountId = ""` | `void` | `document.getElementById`, `element.removeAttribute`, `element.setAttribute` | Updates button attributes based on partner relationship state. |
+| `index.js` | `viewTab` | `tab`, `element` | `void` | `jQuery.hide`, `jQuery.show`, `jQuery.addClass` | Manages tab switching visibility across DOM sections. |
+| `index.js` | `showErrorCard` | `{containerId, title, message, icon, showRetryBtn, buttonText, onTryAgain}` | `void` | `document.getElementById`, `addEventListener` | Injects error cards with retry triggers into target containers. |
+| `src/main.tsx` | `resolveNoticeId` | `element: HTMLElement` | `string` | `window.location.pathname.split`, `element.getAttribute` | Resolves the current procurement notice ID from path, query params, or attributes. |
+| `src/main.tsx` | `formatDate` | `value: number\|string\|null` | `string` | `Intl.DateTimeFormat`, `Number.isNaN`, `d.getTime` | Formats ISO or numeric timestamps into standard date strings. |
+| `src/main.tsx` | `formatFileSize` | `bytes: number\|null` | `string` | `toFixed` | Converts raw file bytes into human-readable KB or MB strings. |
+| `src/main.tsx` | `splitList` | `value: string[]\|string\|null` | `string[]` | `value.split`, `Array.isArray`, `filter` | Splits comma-, semicolon-, or newline-delimited strings into arrays. |
+| `src/main.tsx` | `titleCase` | `v: string\|null` | `string` | `v.replace`, `toLowerCase` | Converts snake_case or uppercase keys into Title Case. |
+| `src/main.tsx` | `displayValue` | `value: any` | `string` | `JSON.stringify`, `String` | Extracts display strings from nested objects or primitives. |
+| `src/main.tsx` | `readArray` | `value: any` | `Array` | `Array.isArray`, `filter` | Safely extracts array structures from API payloads. |
+| `src/main.tsx` | `normalizeCompetitorPartnerResponse` | `body` | `{competitors, partners}` | `readArray`, `filter` | Normalizes incoming competitor and partner API responses. |
+| `src/main.tsx` | `isPartner` | `row: any` | `boolean` | `String`, `firstValue` | Determines if a record represents a partner relationship. |
+| `vite.config.ts` | `assetFileNames` | `assetInfo` | `string` | `assetInfo.name?.endsWith` | Configures Vite build asset naming rules. |
+
+---
+
+## API Integration, Routing & State Flow
+
+The extension communicates with Liferay headless services, commerce APIs, and backend vendor endpoints via standard `fetch` integrations.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `addAsPartner` (`index.js`) | `POST` | `${window.location.origin}/o/headless-commerce-admin-account/v1.0/accounts?p_auth=${Liferay.authToken}` | Sends JSON stringified request data; catches network errors. |
+| `deleteAccount` (`index.js`) | `DELETE` | `url` | Deletes account record; handles errors via try/catch blocks. |
+| `checkAndToggleAddAsPartner` (`index.js`) | `GET` | `url` | Fetches account status; parses JSON response; triggers toastr on error. |
+| `loadSpendingChart` (`index.js`) | `GET` | `${apiBaseUrl}/api/vendor/v1/spending-over-time?uei=${uei}&type=${type}` | Fetches spending telemetry data; catches fetch rejections. |
+| `<anonymous>.loadAttachmentUrls` (`src/app.js` & `static/index.js`) | `POST` | `endpoint` | Posts payload to load attachment URLs with try/catch error handling. |
+| `<anonymous>.loadNotice` (`src/app.js` & `static/index.js`) | `GET` | `endpoint` | Fetches notice details with try/catch error handling. |
+| `<anonymous>.loadCompetitors` (`src/app.js` & `static/index.js`) | `GET` | `endpoint` | Fetches competitor metrics with try/catch error handling. |
+| `App.load` (`src/main.tsx`) | `GET` | `endpoint` | Fetches initial notice payload in React app lifecycle; catches errors. |
+| `App.loadCompetitors` (`src/main.tsx`) | `GET` | `ep` | Fetches competitor/partner lists asynchronously; catches errors. |

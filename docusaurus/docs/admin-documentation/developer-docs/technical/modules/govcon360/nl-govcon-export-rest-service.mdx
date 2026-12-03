@@ -1,0 +1,112 @@
+---
+id: "nl-govcon-export-rest-service"
+title: "nl-govcon-export-rest-service"
+sidebar_position: 10
+description: "Engineering reference for nl-govcon-export-rest-service module architecture, classes, and REST configurations."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Dependencies
+
+The `nl-govcon-export-rest-service` module provides backend REST services and asynchronous task orchestration for data exports within the GovCon360 platform. It implements JAX-RS endpoints via Liferay's headless REST framework, integrates with enterprise batch APIs, and processes data using extensible formatting engines.
+
+```mermaid
+flowchart TD
+    subgraph REST["REST & API Layer"]
+        ERI["ExportResourceImpl"]
+        BAPI["BatchAPIService"]
+    end
+
+    subgraph Task["Background Processing"]
+        BET["GovconExportBackgroundTask"]
+    end
+
+    subgraph Formatting["Formatter Engine"]
+        EFF["ExportFactoryFormatter"]
+        DEF["DefaultEntityExportFormatter"]
+        LEF["Lead Prospector Formatters"]
+        VEF["VendorEntityExportFormatter"]
+    end
+
+    subgraph Config["Configuration & Caching"]
+        ECP["ExportConfigurationProvider"]
+        EC["ExportConfiguration"]
+        PLC["PickListCacheProvider"]
+    end
+
+    ERI -->|Injects| BAPI
+    ERI -->|Injects| ECP
+    BET -->|Injects| BAPI
+    BET -->|Injects| EFF
+    EFF -->|Binds| DEF
+    EFF -->|Binds| LEF
+    EFF -->|Binds| VEF
+    ECP -->|Supplies| EC
+    VEF -->|Injects| PLC
+```
+
+### Module Specifications & Configuration Files
+
+| Property / Artifact | Value / Path | Description |
+| :--- | :--- | :--- |
+| **Module Path** | `modules/govcon360/nl-govcon-export-rest-service` | Root directory for the export REST service implementation. |
+| **Domain** | `govcon360` | Functional domain grouping. |
+| **API Contracts** | `ExportResource` | Primary JAX-RS resource interface contract. |
+| **DTO Models** | `ExportFileInfo`, `ExportRequest`, `ExportTaskInfo` | Data transfer objects for request payloads and task status reporting. |
+| **REST Config** | `modules/govcon360/nl-govcon-export-rest-service/nl-govcon-export-rest-service-impl/rest-config.yaml` | Defines base URI (`apiDir`, `apiPackagePath`, `application.baseURI`). |
+| **OpenAPI Spec** | `modules/govcon360/nl-govcon-export-rest-service/nl-govcon-export-rest-service-impl/rest-openapi.yaml` | OpenAPI 3.0 descriptor defining `/govcon/export` POST endpoints. |
+| **REST OSGi Props** | `.../rest/v1_0/export.properties` | OSGi JAX-RS application select and resource properties. |
+| **OpenAPI OSGi Props** | `.../rest/v1_0/openapi.properties` | OSGi properties for OpenAPI resource registration. |
+
+---
+
+## Class & Method Reference
+
+The module contains custom service components, formatters, background task executors, and configuration providers.
+
+| Class | Package / Annotations | Relationships (Extends / Implements / Injected Dependencies) | Method | Input Parameters | Return Type | Description & Dependencies |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **ExportResourceImpl** | `nl.govcon.export.rest.service.internal.resource.v1_0`<br/>`@Component` | **Extends:** `BaseExportResourceImpl`<br/>**Injected:** `_batchApiService`, `_exportConfigProvider`, `_userLocalService`, `_groupLocalService`, `_roleLocalService`, `_objectEntryManagerRegistry` | `_getDTOConverterContext`<br/>`_getGovconAdminRole`<br/>`_getObjectEntriesPage`<br/>`_getRemoteUserId`<br/>`_getTaskStatusName`<br/>`_getTransactionObjectDefinition`<br/>`_isStoppable`<br/>`_toEntryId`<br/>`_toExportTaskInfo`<br/>`_validateExportRequest`<br/>`_validateExportTask`<br/>`_validateUserPermissions` | None<br/>None<br/>`long companyId, String filterString, String search, Sort[] sorts, Pagination pagination`<br/>None<br/>`int status`<br/>`long companyId`<br/>`int status`<br/>`Long entryId`<br/>`BackgroundTask backgroundTask`<br/>`ExportRequest request, long userId`<br/>`BackgroundTask backgroundTask, long taskId, long userId, long companyId`<br/>`User user, long requestedGroupId` | `DTOConverterContext`<br/>`String`<br/>`Page<ObjectEntry>`<br/>`long`<br/>`String`<br/>`ObjectDefinition`<br/>`boolean`<br/>`long`<br/>`ExportTaskInfo`<br/>`void`<br/>`void`<br/>`void` | Implements REST resource endpoints for initiating and managing data exports. Validates permissions and maps tasks.<br/>**Internal Deps:** `ExportFileInfo`, `ExportRequest`, `ExportTaskInfo`, `GovconExportBackgroundTask`, `BatchAPIService`, `ExportConfiguration`, `ExportConfigurationProvider`, `GovconExportConstant`, `BaseExportResourceImpl`, `GovconExportUtil`, `ExportResource` |
+| **BatchAPIService** | `nl.govcon.export.rest.service.internal.batchapi`<br/>`@Component` | **Injected:** `_companyLocalService`, `_accountMasterService`, `_accountEntryLocalService`, `_layoutSetLocalService`, `_exportConfigProvider` | `_buildFinalUrl`<br/>`_execute`<br/>`_executeGetRequest`<br/>`_executePostRequest`<br/>`_fetchOAuth2Application`<br/>`_getLiferayAccessToken`<br/>`_isLiferayEndpoint`<br/>`_normalizeHost`<br/>`_resolveAccountExternalReferenceCode`<br/>`_resolveAuthorizationHeader`<br/>`_resolveClientId`<br/>`_resolveClientSecret` | `String baseUrl, String urlEndPoint, boolean liferayEndpoint, int pageNumber, int batchSize, String accountExternalReferenceCode, JSONObject filter`<br/>`Http.Options options, String url, String method`<br/>`String url, String authHeader`<br/>`String url, JSONObject requestBody, String authHeader`<br/>`long companyId, ExportConfiguration configuration`<br/>`String liferayHost, long companyId`<br/>`String urlEndPoint`<br/>`String host`<br/>`long companyId, long groupId`<br/>`boolean liferayEndpoint, String baseUrl, long companyId`<br/>`ExportConfiguration configuration, long companyId`<br/>`ExportConfiguration configuration, long companyId` | `String`<br/>`JSONObject`<br/>`JSONObject`<br/>`JSONObject`<br/>`OAuth2Application`<br/>`String`<br/>`boolean`<br/>`String`<br/>`String`<br/>`String`<br/>`String`<br/>`String` | Handles HTTP communication, OAuth2 token acquisition, and batch API calls to backend microservices and Liferay endpoints.<br/>**Internal Deps:** `AccountMasterService`, `ClientProvisioningConstant`, `NLGovConAPIGatewayHelperUtil`, `DatalakeServiceUtil`, `ExportConfiguration`, `ExportConfigurationProvider`, `GovconExportConstant` |
+| **DefaultEntityExportFormatter** | `nl.govcon.export.rest.service.internal.formatter.impl`<br/>`@Component` | **Extends:** `BaseEntityExportFormatter` | `format`<br/>`prepareContext` | `ExportColumn col, JSONObject record`<br/>None | `String`<br/>`void` | Formats standard entity records for export.<br/>**Internal Deps:** `ExportColumn`, `BaseEntityExportFormatter` |
+| **ExportConfiguration** | `nl.govcon.export.rest.service.internal.configurations`<br/>`@ExtendedObjectClassDefinition`, `@Meta.OCD` | None | `defaultServiceEmail`<br/>`govconAdminRole`<br/>`isCsvExportEnable`<br/>`isExcelExportEnable`<br/>`isPdfExportEnable`<br/>`liferayOAuth2ApplicationName`<br/>`liferayOAuth2ClientId`<br/>`liferayOAuth2ClientSecret`<br/>`maxExportLimitForCsv`<br/>`maxExportLimitForExcel`<br/>`maxExportLimitForPDF` | None<br/>None<br/>None<br/>None<br/>None<br/>None<br/>None<br/>None<br/>None<br/>None<br/>None | `String`<br/>`String`<br/>`Boolean`<br/>`Boolean`<br/>`Boolean`<br/>`String`<br/>`String`<br/>`String`<br/>`int`<br/>`int`<br/>`int` | Defines system configuration definitions and feature toggles for exports (CSV, Excel, PDF limits and OAuth2 credentials). |
+| **ExportConfigurationProvider** | `nl.govcon.export.rest.service.internal.configurations.provider`<br/>`@Component` | None | `activate`<br/>`get` | `Map<String,Object> properties`<br/>None | `void`<br/>`ExportConfiguration` | Manages and caches OSGi configuration instances for `ExportConfiguration`.<br/>**Internal Deps:** `ExportConfiguration` |
+| **ExportFactoryFormatter** | `nl.govcon.export.rest.service.internal.formatter.impl`<br/>`@Component` | None | `bindEntityExportFormatter`<br/>`getFormatter`<br/>`unbindEntityExportFormatter` | `EntityExportFormatter formatter, Map<String,Object> properties`<br/>`String entityType`<br/>`EntityExportFormatter formatter, Map<String,Object> properties` | `void`<br/>`EntityExportFormatter`<br/>`void` | Factory service tracking and providing entity-specific formatters via OSGi service registry bindings.<br/>**Internal Deps:** `EntityExportFormatter`, `DefaultEntityExportFormatter` |
+| **FindAndNurtureListEntityExportFormatter** | `nl.govcon.export.rest.service.internal.formatter.impl.lead.prospector`<br/>`@Component` | **Extends:** `BaseEntityExportFormatter` | `format`<br/>`prepareContext` | `ExportColumn col, JSONObject record`<br/>None | `String`<br/>`void` | Formats Find and Nurture lead prospector list entries.<br/>**Internal Deps:** `ExportColumn`, `EntityExportFormatter`, `BaseEntityExportFormatter`, `ExportFormatterUtil` |
+| **GovconExportBackgroundTask** | `nl.govcon.export.rest.service.internal.background.task`<br/>`@Component` | **Extends:** `BaseBackgroundTaskExecutor`<br/>**Injected:** `_batchApiService`, `exportFactoryFormatter` | `clone`<br/>`execute`<br/>`getBackgroundTaskDisplay`<br/>`getRequestJson` | None<br/>`BackgroundTask backgroundTask`<br/>`BackgroundTask backgroundTask`<br/>`BackgroundTask backgroundTask, String key` | `BackgroundTaskExecutor`<br/>`BackgroundTaskResult`<br/>`BackgroundTaskDisplay`<br/>`JSONObject` | Background task executor handling asynchronous data export generation.<br/>**Internal Deps:** `BatchAPIService`, `GovconExportConstant`, `ExportColumn`, `EntityExportFormatter`, `ExportFactoryFormatter`, `GovconExportUtil` |
+| **PickListCacheProvider** | `nl.govcon.export.rest.service.internal.cache`<br/>`@Component` | **Injected:** `_multiVMPool`, `_listTypeDefinitionLocalService`, `_listTypeEntryLocalService` | `activate`<br/>`getBusinessMap` | None<br/>None | `void`<br/>`Map<String,String>` | Provides cached picklist and list type definitions across VMs.<br/>**Internal Deps:** `ExportValueFormatter` |
+| **ProcurementNoticeEntityExportFormatter** | `nl.govcon.export.rest.service.internal.formatter.impl.lead.prospector`<br/>`@Component` | **Extends:** `BaseEntityExportFormatter` | `format`<br/>`prepareContext` | `ExportColumn col, JSONObject record`<br/>None | `String`<br/>`void` | Formats procurement notice export data.<br/>**Internal Deps:** `ExportColumn`, `EntityExportFormatter`, `BaseEntityExportFormatter`, `ExportFormatterUtil` |
+| **RecompetesListEntityExportFormatter** | `nl.govcon.export.rest.service.internal.formatter.impl.lead.prospector`<br/>`@Component` | **Extends:** `BaseEntityExportFormatter` | `format`<br/>`prepareContext` | `ExportColumn col, JSONObject record`<br/>None | `String`<br/>`void` | Formats recompetes list export data.<br/>**Internal Deps:** `ExportColumn`, `EntityExportFormatter`, `BaseEntityExportFormatter`, `ExportFormatterUtil` |
+| **SamGovListEntityExportFormatter** | `nl.govcon.export.rest.service.internal.formatter.impl.lead.prospector`<br/>`@Component` | **Extends:** `BaseEntityExportFormatter` | `format`<br/>`prepareContext` | `ExportColumn col, JSONObject record`<br/>None | `String`<br/>`void` | Formats SAM.gov list export data.<br/>**Internal Deps:** `ExportColumn`, `EntityExportFormatter`, `BaseEntityExportFormatter`, `ExportFormatterUtil` |
+| **VendorEntityExportFormatter** | `nl.govcon.export.rest.service.internal.formatter.impl`<br/>`@Component` | **Extends:** `BaseEntityExportFormatter`<br/>**Injected:** `_cacheProvider` | `format`<br/>`prepareContext` | `ExportColumn col, JSONObject record`<br/>None | `String`<br/>`void` | Formats vendor entity records with picklist cache lookup.<br/>**Internal Deps:** `PickListCacheProvider`, `ExportColumn`, `EntityExportFormatter`, `BaseEntityExportFormatter`, `GovconExportUtil` |
+| **BaseEntityExportFormatter** | `nl.govcon.export.rest.service.internal.formatter.impl`<br/>`@Class` | **Implements:** `EntityExportFormatter` | `formatStandard` | `ExportColumn col, JSONObject record` | `String` | Base implementation for entity formatting.<br/>**Internal Deps:** `ExportColumn`, `EntityExportFormatter`, `GovconExportUtil` |
+| **EntityExportFormatter** | `nl.govcon.export.rest.service.internal.formatter.api`<br/>`@Interface` | None | `format`<br/>`prepareContext` | `ExportColumn column, JSONObject dataObject`<br/>None | `String`<br/>`void` | Interface contract for entity export formatters.<br/>**Internal Deps:** `ExportColumn` |
+| **ExportColumn** | `nl.govcon.export.rest.service.internal.dto`<br/>`@Record` | None | None | None | None | Data record representing export columns. |
+| **ExportFormatterUtil** | `nl.govcon.export.rest.service.internal.formatter.impl`<br/>`@Class` | None | `_applyTemplate`<br/>`_coerce`<br/>`_format`<br/>`_formatDate`<br/>`_formatDateTime`<br/>`_getValue`<br/>`_isSeparator`<br/>`_join`<br/>`_openingCloser`<br/>`_resolvePath`<br/>`_splitTemplate`<br/>`_stringify` | `String exportTemplate, JSONObject record, String separator`<br/>`Object value`<br/>`String value, String formatType`<br/>`String value`<br/>`String value, boolean showTime`<br/>`Object current, String fieldName`<br/>`String text`<br/>`List<String> values, String separator`<br/>`String dropped`<br/>`Object current, String[] segments, int index`<br/>`String exportTemplate, List<String> literals, List<String> placeholders`<br/>`Object value, String separator` | `String`<br/>`Object`<br/>`String`<br/>`String`<br/>`String`<br/>`Object`<br/>`boolean`<br/>`String`<br/>`String`<br/>`Object`<br/>`void`<br/>`String` | Utility methods for applying string templates, date/time formatting, and object path resolution during export formatting.<br/>**Internal Deps:** `GovconExportConstant`, `ExportColumn` |
+| **ExportValueFormatter** | `nl.govcon.export.rest.service.internal.util`<br/>`@Class` | None | `formatBusinessCode`<br/>`setCacheProvider` | `String value`<br/>`PickListCacheProvider provider` | `String`<br/>`void` | Formats business codes using picklist caches.<br/>**Internal Deps:** `PickListCacheProvider` |
+| **GovconExportConstant** | `nl.govcon.export.rest.service.internal.constant`<br/>`@Class` | None | None | None | None | Constant definitions for export tasks, endpoints, and statuses. |
+| **GovconExportUtil** | `nl.govcon.export.rest.service.internal.util`<br/>`@Class` | None | `_toJSONObject`<br/>`asFileEntryId`<br/>`asMap`<br/>`asString`<br/>`buildAccessFilterString`<br/>`buildAccountFilterString`<br/>`buildSorts`<br/>`buildStatusFilter`<br/>`calculateBatchSize`<br/>`combineFilters`<br/>`createFolder`<br/>`createInitialTransaction` | `String jsonString`<br/>`Object value`<br/>`Object value`<br/>`Object value`<br/>`long userId, long companyId, String govconAdminRole`<br/>`long userId, long companyId`<br/>`String sortField, String sortOrder`<br/>`String status`<br/>`int start, int end, String apiEndPoint`<br/>`String accessFilter, String statusFilter`<br/>`long companyId, long groupId, long userId, long repositoryId, long parentFolderId, String folderName, String description, String ercCode`<br/>`long userId, long exportCompanyId, long groupId, long bgTaskId, JSONObject requestJson, String fileType` | `JSONObject`<br/>`long`<br/>`Map<String,Object>`<br/>`String`<br/>`String`<br/>`String`<br/>`Sort[]`<br/>`String`<br/>`int`<br/>`String`<br/>`DLFolder`<br/>`long` | Utility class for JSON parsing, filter construction, folder creation, and transaction initialization.<br/>**Internal Deps:** `ExportFileInfo`, `ExportConfiguration`, `GovconExportConstant`, `ExportColumn`, `EntityExportFormatter`, `ExportFormatterUtil` |
+| **LiberalPermissionChecker** | `nl.govcon.export.rest.service.internal.security.permission`<br/>`@Class` | **Implements:** `PermissionChecker` | `clone`<br/>`getCompanyId`<br/>`getGuestUserRoleIds`<br/>`getOwnerResourceBlockIds`<br/>`getOwnerRoleId`<br/>`getPermissionChecksMap`<br/>`getResourceBlockIds`<br/>`getRoleIds`<br/>`getUser`<br/>`getUserBag`<br/>`getUserId`<br/>`hasOwnerPermission` | None<br/>None<br/>None<br/>`long companyId, long groupId, String name, String actionId`<br/>None<br/>None<br/>`long companyId, long groupId, long userId, String name, String actionId`<br/>`long userId, long groupId`<br/>None<br/>None<br/>None<br/>`long companyId, String name, long primKey, long ownerId, String actionId` | `PermissionChecker`<br/>`long`<br/>`long[]`<br/>`List<Long>`<br/>`long`<br/>`Map<Object,Object>`<br/>`List<Long>`<br/>`long[]`<br/>`User`<br/>`UserBag`<br/>`long`<br/>`boolean` | Custom permission checker enforcing liberal access validation rules during export operations. |
+
+---
+
+## Module Configurations & Embedded Frontend
+
+### Configuration Files
+
+| File Path | File Type | Environment | Configuration Keys |
+| :--- | :--- | :--- | :--- |
+| `modules/govcon360/nl-govcon-export-rest-service/nl-govcon-export-rest-service-impl/rest-config.yaml` | YAML | COMMON | `apiDir`, `apiPackagePath`, `application`, `application.baseURI`, `application.className`, `application.name`, `author` |
+| `modules/govcon360/nl-govcon-export-rest-service/nl-govcon-export-rest-service-impl/rest-openapi.yaml` | YAML | COMMON | `openapi`, `info`, `info.description`, `info.license`, `info.license.name`, `info.license.url`, `info.title`, `info.version`, `paths`, `paths./govcon/export`, `paths./govcon/export.post`, `paths./govcon/export.post.description`, `paths./govcon/export.post.operationId`, `paths./govcon/export.post.requestBody`, `paths./govcon/export.post.requestBody.content`, `paths./govcon/export.post.requestBody.content.application/json`, `paths./govcon/export.post.requestBody.content.application/json.schema`, `paths./govcon/export.post.requestBody.content.application/json.schema.$ref`, `paths./govcon/export.post.requestBody.content.application/xml`, `paths./govcon/export.post.requestBody.content.application/xml.schema`, `paths./govcon/export.post.requestBody.content.application/xml.schema.$ref`, `paths./govcon/export.post.requestBody.required`, `paths./govcon/export.post.responses`, `paths./govcon/export.post.responses.202`, `paths./govcon/export.post.responses.202.content` |
+| `modules/govcon360/nl-govcon-export-rest-service/nl-govcon-export-rest-service-impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/export.properties` | PROPERTIES | COMMON | `api.version`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |
+| `modules/govcon360/nl-govcon-export-rest-service/nl-govcon-export-rest-service-impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/openapi.properties` | PROPERTIES | COMMON | `api.version`, `openapi.resource`, `openapi.resource.path`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |
+
+### Summary Counts
+
+| Metric | Count |
+| :--- | :--- |
+| **Custom Class Count** | 21 |
+| **Generated Class Count** | 11 |

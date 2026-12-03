@@ -1,0 +1,67 @@
+---
+id: "nl-marketing-accelerator-backend"
+title: "nl-marketing-accelerator-backend"
+sidebar_position: 2
+description: "Detailed architecture and client extension reference for nl-marketing-accelerator-backend."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview
+
+The `nl-marketing-accelerator-backend` client extension provides server-side authentication bindings and OAuth scopes required to interface with Liferay headless services, commerce catalogs, and custom object definitions. 
+
+```mermaid
+flowchart TD
+    subgraph CE["Client Extension: nl-marketing-accelerator-backend"]
+        OAuth["OAuth Application User Agent"]
+    end
+
+    subgraph Liferay["Liferay Platform Services"]
+        Obj["Object Admin & Custom Objects"]
+        Headless["Headless Delivery & Admin APIs"]
+        Commerce["Commerce Catalog APIs"]
+    end
+
+    OAuth -->|Authenticates & Authorizes| Obj
+    OAuth -->|Authenticates & Authorizes| Headless
+    OAuth -->|Authenticates & Authorizes| Commerce
+```
+
+## Module Architecture & Deployment
+
+This extension functions as a configuration-only client extension rather than a deployed OSGi bundle or a frontend React application. It establishes secure service-to-service communication profiles via OAuth scopes.
+
+### Configuration & Security Scopes
+
+The client extension relies on an OAuth Application User Agent configuration (`nl-marketing-accelerator-oauth-application-user-agent`) that exposes granular permissions across object models, headless delivery engines, and catalog management endpoints.
+
+| Configuration Key | Name | Type | Scopes & Permissions |
+| :--- | :--- | :--- | :--- |
+| `nl-marketing-accelerator-oauth-application-user-agent` | Marketing Accelerator OAuth Application User Agent | `oAuthApplicationUserAgent` | • `Liferay.Object.Admin.REST.everything`<br/>• `c_custommetatag.everything`<br/>• `c_layoutconfig.everything`<br/>• `c_metadataconfig.everything`<br/>• `c_metatag.everything`<br/>• `c_sitemapconfig.everything`<br/>• `c_sitemapjob.everything`<br/>• `Liferay.Headless.Admin.User.everything`<br/>• `Liferay.Headless.Delivery.everything`<br/>• `Liferay.Headless.Commerce.Admin.Catalog.everything.read`<br/>• `Liferay.Headless.Commerce.Delivery.Catalog.everything.read` |
+
+## Component Architecture
+
+As a backend-facing client-extension configuration item, `nl-marketing-accelerator-backend` does not define frontend React components or runtime UI component trees.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| *No UI Components* | — | — | — | This extension contains no client-side user interface components. |
+
+## Functionality & Execution Workflows
+
+No custom Java classes, OSGi components, or executable frontend TypeScript/JavaScript functions are packaged within this client extension path (`client-extensions/marketing-accelerator/nl-marketing-accelerator-backend`).
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| *No Code Artifacts* | — | — | — | — | No functions, components, hooks, API calls, or exports were detected in this workspace item. |
+
+## API Integration, Routing & State Flow
+
+The extension integrates with external or platform APIs strictly via the OAuth scopes defined in its user-agent registration.
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| Headless Delivery & Commerce | REST / JSON | `/o/api/*` | Authenticated via `nl-marketing-accelerator-oauth-application-user-agent` token exchange against Liferay REST endpoints. |

@@ -1,0 +1,103 @@
+---
+id: "nl-virtual-assistant"
+title: "nl-virtual-assistant"
+sidebar_position: 2
+description: "Backend architecture and class reference for the nl-virtual-assistant Liferay REST module."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Dependencies
+
+The `nl-virtual-assistant` module (`modules/virtual-assistant/nl-virtual-assistant`) provides backend REST endpoints and security extensions for AI chat and virtual assistant capabilities in Liferay. It exposes JAX-RS endpoints via two primary resource contracts: `GlobalJSResource` and `PagesResource`.
+
+```mermaid
+flowchart TD
+    subgraph VirtualAssistant["nl-virtual-assistant Module"]
+        GJS["GlobalJSResourceImpl"]
+        PR["PagesResourceImpl"]
+        LPC["LiberalPermissionChecker"]
+        
+        GJS --> |"extends"| BaseGJS["BaseGlobalJSResourceImpl"]
+        PR --> |"extends"| BasePR["BasePagesResourceImpl"]
+        LPC --> |"implements"| PermCheck["PermissionChecker"]
+    end
+
+    subgraph LiferayKernel["Liferay Kernel & Services"]
+        LLS[("LayoutLocalService")]
+        CERL[("ClientExtensionEntryRelLocalService")]
+        GLS[("GroupLocalService")]
+    end
+
+    GJS -.-> LLS
+    GJS -.-> CERL
+    GJS -.-> GLS
+    PR -.-> LLS
+    PR -.-> CERL
+    PR -.-> GLS
+```
+
+### Analysis Summary
+
+| Metric | Count |
+| :--- | :--- |
+| Custom Class Count | 3 |
+| Generated Class Count | 15 |
+
+---
+
+## Class & Method Reference
+
+The module contains three core custom classes implementing REST endpoints and permission checks, interacting with Liferay kernel services (`LayoutLocalService`, `ClientExtensionEntryRelLocalService`, and `GroupLocalService`).
+
+| Class | Package / Annotations | Relationships (Extends / Implements / Injected Dependencies) | Method | Input Parameters | Return Type | Description & Dependencies |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **GlobalJSResourceImpl** | `com.nl.products.ai.chat.rest.internal.resource.v1_0`<br /><br />`@Component` | **Extends:** `BaseGlobalJSResourceImpl`<br /><br />**Injected Dependencies:**<br />• `LayoutLocalService _layoutLocalService`<br />• `ClientExtensionEntryRelLocalService _clientExtensionEntryRelLocalService`<br />• `GroupLocalService _groupLocalService` | `_badRequest` | `String fmt`, `Object args` | `WebApplicationException` | Internal helper returning a 400 Bad Request error response. |
+| | | | `_notFound` | `String fmt`, `Object args` | `WebApplicationException` | Internal helper returning a 404 Not Found error response. |
+| | | | `_requireSite` | `long groupId` | `void` | Validates site existence via `GroupLocalService`. |
+| | | | `_sc` | *None* | `ServiceContext` | Builds and returns an execution `ServiceContext`. |
+| | | | `_serverError` | `String fmt`, `Object args` | `WebApplicationException` | Internal helper returning a 500 Internal Server Error response. |
+| | | | `_upsertGlobalJSRel` | `long userId`, `long groupId`, `long classNameId`, `long classPK`, `String ceeERC`, `Object loadType`, `Object scriptLocation`, `ServiceContext sc` | `UpsertResult` | Upserts global JavaScript and client extension relation mapping. |
+| | | | `_validateGlobalJSRequest` | `GlobalJSRequest body` | `void` | Validates inbound `GlobalJSRequest` DTO payloads. |
+| | | | `putGlobalJSForPage` | `Long siteId`, `Long layoutId`, `GlobalJSRequest body` | `AttachResult` | JAX-RS PUT endpoint to attach or update global JS for a specific layout page. |
+| | | | `putGlobalJSForSite` | `Long siteId`, `GlobalJSRequest body` | `AttachResult` | JAX-RS PUT endpoint to attach or update global JS across an entire site. |
+| | | | `resolveLayout` | `long siteId`, `long layoutId` | `Layout` | Resolves and validates a Liferay layout entity by site and layout IDs. |
+| **PagesResourceImpl** | `com.nl.products.ai.chat.rest.internal.resource.v1_0`<br /><br />`@Component` | **Extends:** `BasePagesResourceImpl`<br /><br />**Injected Dependencies:**<br />• `LayoutLocalService _layoutLocalService`<br />• `ClientExtensionEntryRelLocalService _clientExtensionEntryRelLocalService`<br />• `GroupLocalService _groupLocalService` | `_applyPortletChangesWithRetry` | `long plid`, `java.util.function.Consumer<com.liferay.portal.kernel.model.LayoutTypePortlet> mutator` | `Layout` | Applies changes to portlet layouts with retry logic. |
+| | | | `_badRequest` | `String fmt`, `Object args` | `WebApplicationException` | Internal helper returning a 400 Bad Request error response. |
+| | | | `_ceePortletId` | `String clientExtensionERC` | `String` | Resolves portlet ID from a client extension external reference code. |
+| | | | `_conflict` | `String fmt`, `Object args` | `WebApplicationException` | Internal helper returning a 409 Conflict error response. |
+| | | | `_forbidden` | `String fmt`, `Object args` | `WebApplicationException` | Internal helper returning a 403 Forbidden error response. |
+| | | | `_notFound` | `String fmt`, `Object args` | `WebApplicationException` | Internal helper returning a 404 Not Found error response. |
+| | | | `_requireSite` | `long groupId` | `void` | Validates site existence via `GroupLocalService`. |
+| | | | `_sc` | *None* | `ServiceContext` | Builds and returns an execution `ServiceContext`. |
+| | | | `_serverError` | `String fmt`, `Object args` | `WebApplicationException` | Internal helper returning a 500 Internal Server Error response. |
+| | | | `postCreateWidgetPage` | `Long siteId`, `CreateWidgetPageRequest body` | `PageResult` | JAX-RS POST endpoint to provision a new widget page populated with virtual assistant elements. |
+| **LiberalPermissionChecker** | `com.nl.products.ai.chat.rest.internal.security.permission` | **Implements:** `PermissionChecker`<br /><br />**Constructors:**<br />• `User user` | `clone` | *None* | `PermissionChecker` | Clones the permission checker instance. |
+| | | | `getCompanyId` | *None* | `long` | Returns associated company ID. |
+| | | | `getGuestUserRoleIds` | *None* | `long[]` | Returns role IDs for guest users. |
+| | | | `getOwnerResourceBlockIds` | `long companyId`, `long groupId`, `String name`, `String actionId` | `List<Long>` *(Deprecated)* | Returns resource block IDs for item owners. |
+| | | | `getOwnerRoleId` | *None* | `long` | Returns the owner role ID. |
+| | | | `getPermissionChecksMap` | *None* | `Map<Object,Object>` | Returns internal permission check mappings. |
+| | | | `getResourceBlockIds` | `long companyId`, `long groupId`, `long userId`, `String name`, `String actionId` | `List<Long>` *(Deprecated)* | Returns resource block IDs. |
+| | | | `getRoleIds` | `long userId`, `long groupId` | `long[]` | Returns role IDs for user and group. |
+| | | | `getUser` | *None* | `User` | Returns the current Liferay `User` instance. |
+| | | | `getUserBag` | *None* | `UserBag` | Returns user context bag. |
+| | | | `getUserId` | *None* | `long` | Returns current user ID. |
+| | | | `hasOwnerPermission` | `long companyId`, `String name`, `long primKey`, `long ownerId`, `String actionId` | `boolean` | Checks whether user holds owner permissions on target resource. |
+
+---
+
+## Module Configurations & Embedded Frontend
+
+The module is configured via Gradle properties, REST application generator configurations, OpenAPI specifications, and OSGi component properties.
+
+| File Path | File Type | Environment | Keys Configured |
+| :--- | :--- | :--- | :--- |
+| `modules/virtual-assistant/nl-virtual-assistant/nl-virtual-assistant-impl/gradle.properties` | PROPERTIES | COMMON | `com.liferay.portal.tools.rest.builder.version` |
+| `modules/virtual-assistant/nl-virtual-assistant/nl-virtual-assistant-impl/rest-config.yaml` | YAML | COMMON | `apiDir`, `apiPackagePath`, `application`, `application.baseURI`, `application.className`, `application.name`, `author` |
+| `modules/virtual-assistant/nl-virtual-assistant/nl-virtual-assistant-impl/rest-openapi.yaml` | YAML | COMMON | `openapi`, `info`, `info.title`, `info.version`, `info.description`, `info.license`, `info.license.name`, `info.license.url`, `servers`, `servers[0].url`, `paths`, `paths./api/sites/{siteId}/global-js`, `paths./api/sites/{siteId}/global-js.put`, `paths./api/sites/{siteId}/global-js.put.operationId`, `paths./api/sites/{siteId}/global-js.put.tags`, `paths./api/sites/{siteId}/global-js.put.summary`, `paths./api/sites/{siteId}/global-js.put.parameters`, `paths./api/sites/{siteId}/global-js.put.parameters[0].in`, `paths./api/sites/{siteId}/global-js.put.parameters[0].name`, `paths./api/sites/{siteId}/global-js.put.parameters[0].required`, `paths./api/sites/{siteId}/global-js.put.parameters[0].schema`, `paths./api/sites/{siteId}/global-js.put.parameters[0].schema.type`, `paths./api/sites/{siteId}/global-js.put.parameters[0].schema.format`, `paths./api/sites/{siteId}/global-js.put.requestBody`, `paths./api/sites/{siteId}/global-js.put.requestBody.required` |
+| `modules/virtual-assistant/nl-virtual-assistant/nl-virtual-assistant-impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/global-js.properties` | PROPERTIES | COMMON | `api.version`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |
+| `modules/virtual-assistant/nl-virtual-assistant/nl-virtual-assistant-impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/openapi.properties` | PROPERTIES | COMMON | `api.version`, `openapi.resource`, `openapi.resource.path`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |
+| `modules/virtual-assistant/nl-virtual-assistant/nl-virtual-assistant-impl/src/main/resources/OSGI-INF/liferay/rest/v1_0/pages.properties` | PROPERTIES | COMMON | `api.version`, `osgi.jaxrs.application.select`, `osgi.jaxrs.resource` |

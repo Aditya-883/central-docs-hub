@@ -1,0 +1,117 @@
+---
+id: "govcon-ai-settings"
+title: "govcon-ai-settings"
+sidebar_position: 3
+description: "Documentation for govcon-ai-settings."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview & Flow
+
+The `govcon-ai-settings` client extension provides a custom element React interface for managing AI configurations within the GovCon platform context. It integrates with Liferay services, leverages `@tanstack/react-query` for state handling, and implements custom interceptors for API loading visualization.
+
+```mermaid
+flowchart TD
+  subgraph ClientExtension["Client Extension (govcon-ai-settings)"]
+    Index["src/index.tsx"] --> Page["src/elements/ai-settings/AISettingsPage.tsx"]
+    Page --> Hook["src/utils/useClientUEI.ts"]
+    Page --> Widget["src/elements/ai-settings/AISettings.tsx"]
+    Widget --> Svc["src/services/AISettingsService.ts"]
+    Index --> Loader["src/utils/apiLoader.ts"]
+  end
+
+  subgraph Backend["Liferay REST Services"]
+    Hook --> UEIAPI["/o/govcon-client-rest/v1.0/getClientUEI/${groupId}"]
+    Svc --> AISettingsAPI["AI Settings Endpoint"]
+  end
+
+  Loader -->|intercepts| Fetch["window.fetch"]
+```
+
+## Module Architecture & Deployment
+
+The module resides at `client-extensions/govcon/govcon-ai-settings` and builds into a deployable custom element using Vite and React.
+
+| Parameter | Value |
+| --- | --- |
+| Extension Path | `client-extensions/govcon/govcon-ai-settings` |
+| Extension Name | `govcon-ai-settings` |
+| HTML Element Name | `govcon-ai-settings` |
+| Friendly URL Mapping | `govcon-ai-settings` |
+| Use ESM | `true` |
+| Assemble Rule | From `.vite` into `static` |
+| File Count | 9 |
+
+### External Dependencies
+
+- `@eslint/js`
+- `@package/ui`
+- `@tanstack/react-query`
+- `@vitejs/plugin-react`
+- `eslint`
+- `eslint-plugin-react-hooks`
+- `eslint-plugin-react-refresh`
+- `globals`
+- `path`
+- `react`
+- `react-dom`
+- `typescript-eslint`
+- `url`
+- `vite`
+
+---
+
+## Component Architecture
+
+The frontend hierarchy centers around the root custom element bootstrap in `index.tsx`, which mounts `AISettingsPage` and manages global request state.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| --- | --- | --- | --- | --- |
+| `AISettings` | `clientUEI`, `clientUEILoading` | `config` (`useState`), `loading` (`useState`), `formVersion` (`useState`), `useEffect` | `ReactFormViewer` | Renders form structures and handles AI settings persistence. |
+| `AISettingsPage` | None | `useClientUEI` | `AISettings` | Orchestrates client UEI retrieval and passes context down to the settings component. |
+| `Index / CustomElement` | None | Runtime initialization, `connectedCallback`, `disconnectedCallback` | Root React DOM Tree | Custom element container mounting the React application. |
+
+---
+
+## Functionality & Execution Workflows
+
+The table below catalogs core frontend functions, handlers, and utilities across the module source files.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| --- | --- | --- | --- | --- | --- |
+| `src/elements/ai-settings/AISettings.tsx` | `AISettings` | `{clientUEI, clientUEILoading}: Props` | JSX Element | `useEffect` | Component entry point for AI settings rendering and lifecycle binding. |
+| `src/elements/ai-settings/AISettings.tsx` | `handleSaveAISettings` | `formData: any` | `Promise<void>` | `saveAISettings`, `Liferay?.Util?.openToast`, `console.error` | Persists AI configurations and triggers toast notifications. |
+| `src/elements/ai-settings/AISettingsPage.tsx` | `AISettingsPage` | None | JSX Element | `useClientUEI` | Page wrapper executing UEI retrieval hooks. |
+| `src/index.tsx` | `prepareRuntimeConfiguration` | None | `Promise<void>` | `Promise.resolve`, `waitForAccessToken` | Resolves runtime auth and configuration prerequisites. |
+| `src/index.tsx` | `connectedCallback` | None | `void` | `prepareRuntimeConfiguration`, `createRoot`, `this.root.render` | Custom element connection lifecycle hook. |
+| `src/index.tsx` | `disconnectedCallback` | None | `void` | `this.root?.unmount` | Custom element disconnection lifecycle hook. |
+| `src/index.tsx` | `waitForAccessToken` | `timeout = 10000`, `interval = 100` | `Promise<void>` | `new Promise` | Polls for access token availability. |
+| `src/services/AISettingsService.ts` | `mapFromAISettingsApi` | `payload: any` | Object | Payload normalization | Maps raw API payload to client interface model. |
+| `src/services/AISettingsService.ts` | `getAISettings` | `clientUEI: string` | `Promise<any>` | `Liferay.Util.fetch`, `encodeURIComponent`, `response.json` | Fetches AI settings for a given client UEI. |
+| `src/services/AISettingsService.ts` | `saveAISettings` | `clientUEI: string`, `formData: any` | `Promise<any>` | `Liferay.Util.fetch`, `JSON.stringify`, `JSON.parse` | Submits updated AI settings payload via REST. |
+| `src/utils/apiLoader.ts` | `ensureStyles` | None | `void` | DOM manipulation | Inject global styles for api loading indicator. |
+| `src/utils/apiLoader.ts` | `getState` | None | `ApiLoaderState` | Host window state lookup | Retrieves global API loader state container. |
+| `src/utils/apiLoader.ts` | `getLoader` | None | `HTMLDivElement` | DOM element creation / query | Resolves or creates the API loader DOM element. |
+| `src/utils/apiLoader.ts` | `setVisible` | `visible: boolean` | `void` | DOM class toggling | Controls visibility of loading overlay and body classes. |
+| `src/utils/apiLoader.ts` | `beginRequest` | None | `void` | `setVisible` | Increments active requests and displays loader. |
+| `src/utils/apiLoader.ts` | `endRequest` | None | `void` | `getState`, `Math.max`, `setVisible` | Decrements active requests and hides loader when complete. |
+| `src/utils/apiLoader.ts` | `beginApiLoader` | None | `void` | `beginRequest` | Public entry to manually trigger loading state. |
+| `src/utils/apiLoader.ts` | `endApiLoader` | None | `void` | `endRequest` | Public entry to clear manual loading state. |
+| `src/utils/apiLoader.ts` | `installApiLoader` | None | `void` | `window.fetch.bind`, `document.addEventListener` | Monkey-patches `window.fetch` and click blockers during active requests. |
+| `src/utils/apiLoader.ts` | `fetch` | `args: Parameters<typeof window.fetch>` | `Promise<Response>` | `beginRequest`, `originalFetch`, `endRequest` | Wrapped global fetch method tracking active requests. |
+| `src/utils/apiLoader.ts` | `blockWhileLoading` | `event: Event` | `void` | `event.preventDefault`, `event.stopPropagation` | Intercepts UI interaction events during active API calls. |
+| `src/utils/useClientUEI.ts` | `useClientUEI` | None | `{ clientUEI, clientUEILoading }` | `useEffect`, `useState` | Custom React hook fetching client Unique Entity Identifier (UEI). |
+| `vite.config.ts` | `assetFileNames` | `assetInfo` | String | Conditional filename mapping | Vite build asset naming strategy. |
+
+---
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| --- | --- | --- | --- |
+| `useClientUEI.ts` (`loadClientUEI`) | `GET` | `/o/govcon-client-rest/v1.0/getClientUEI/${groupId}` | Fetches client UEI context; handled via try/catch blocks within React effect. |
+| `AISettingsService.ts` (`getAISettings`) | `GET` | `${AI_SETTINGS_ENDPOINT}${encodeURIComponent(clientUEI)}` | Requests AI configuration; throws error on non-OK status responses. |
+| `AISettingsService.ts` (`saveAISettings`) | `POST` | `${AI_SETTINGS_ENDPOINT}${encodeURIComponent(clientUEI)}` | Posts form data payload; parses text response or throws formatted status error. |

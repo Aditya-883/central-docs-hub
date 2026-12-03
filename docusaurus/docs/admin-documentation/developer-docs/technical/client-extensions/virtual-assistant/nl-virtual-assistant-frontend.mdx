@@ -1,0 +1,168 @@
+---
+id: "nl-virtual-assistant-frontend"
+title: "nl-virtual-assistant-frontend"
+sidebar_position: 3
+description: "Detailed architecture and engineering reference for the nl-virtual-assistant-frontend client extension."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Overview & Architecture
+
+The `nl-virtual-assistant-frontend` client extension (`client-extensions/virtual-assistant/nl-virtual-assistant-frontend`) is a React-based conversational AI interface and management console for Liferay portals. It integrates with `@package/sdk` and `@tanstack/react-query` to provide real-time chat interactions, thread management, speech services, and a comprehensive agent configuration dashboard.
+
+### Summary Counts
+
+| Metric | Value |
+| :--- | :--- |
+| Total Modules | 1 |
+| Total Configurations | 3 |
+| Frontend Files | 20 |
+| Total Components | 27 |
+| Total Hooks | 2 |
+| Total Contexts | 2 |
+| External Dependencies | 12 |
+
+### Architectural Flow
+
+```mermaid
+flowchart TD
+    subgraph Portal["Liferay Portal Environment"]
+        Index["src/index.js (Entry Point)"] --> App["src/App.js"]
+        App --> AppProvider["src/context/AppStateContext.js"]
+        App --> ManagerProvider["src/context/ManagerContext.js"]
+        App --> Widget["src/pages/chat/Widget.js"]
+        App --> Manager["src/pages/manager/Manager.js"]
+    end
+
+    subgraph ChatModule["Chat Workspace & UI"]
+        Widget --> ChatWidget["src/pages/chat/components/ChatWidget.js"]
+        AppProvider --> Chat["src/pages/chat/Chat.js"]
+        Chat --> ThreadSidebar["src/pages/chat/components/ThreadSidebar.js"]
+        Chat --> ChatUI["src/pages/chat/components/ChatUI.js"]
+        ChatUI --> ChatMessages["src/pages/chat/components/ChatMessages.js"]
+        ChatUI --> ChatInput["src/pages/chat/components/ChatInput.js"]
+        ChatMessages --> SpeechService["SpeechService.js"]
+        ChatMessages --> ChatService["ChatService.js"]
+    end
+
+    subgraph ManagerModule["Management Console"]
+        Manager --> AgentForm["src/pages/manager/components/AgentForm.js"]
+        AgentForm --> AgentDetailsForm["src/pages/manager/components/AgentDetailsForm.js"]
+        AgentForm --> AgentScopesTable["src/pages/manager/components/AgentScopesTable.js"]
+    end
+
+    AppProvider --> SDK["@package/sdk (getObjectByFilter / upsertObject)"]
+    ManagerProvider --> SDK
+```
+
+---
+
+## Module Architecture & Deployment
+
+This client extension packages multiple runtime entry points into Liferay via Custom Elements and global JavaScript modules.
+
+### Configurations & Build Assembly
+
+| Key | Name | Type | Friendly URL Mapping | HTML Element Name | Use ESM |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `nl-virtual-assistant-global-js` | Virtual Assistant | `globalJS` | — | — | `true` |
+| `nl-virtual-assistant-manager` | Virtual Assistant Manager | `customElement` | `nl-virtual-assistant-manager` | `nl-virtual-assistant-manager` | `true` |
+| `nl-virtual-assistant-element` | Virtual Assistant | `customElement` | `nl-virtual-assistant` | `nl-virtual-assistant` | `true` |
+
+**Assemble Directive:**
+- Copies files from `build/static` into `static`.
+
+### External Dependencies
+
+- `@package/eslint-plugin`
+- `@package/sdk`
+- `@package/ui`
+- `@tanstack/react-query`
+- `classnames`
+- `clayui-core`
+- `lodash`
+- `marked`
+- `react`
+- `react-dom`
+- `web-vitals`
+- `webpack-bundle-analyzer`
+
+---
+
+## Component Architecture
+
+The extension is organized into 27 React components managing the chat interface, threads, speech integration, and assistant configuration panels.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `ManagerWrapper` | — | — | `Manager`, `ManagerProvider`, `QueryClientProvider`, `StrictMode` | Root wrapper supplying the manager context and React Query client. |
+| `App` | `assistant`, `manager` | — | `AppProvider`, `Chat`, `QueryClientProvider`, `StrictMode` | Root application entry point switching between assistant and manager views. |
+| `AppProvider` | `children` | `selectedThreadId`, `selectedAvatar` (useState), `useQuery`, `useContext` | `AppStateContext.Provider` | Manages global chat state, questions, settings, and threads data fetching. |
+| `ManagerProvider` | `children` | `selectedSite`, `selectedThreadId`, `selectedAvatar` (useState), `useQuery`, `useContext` | `AppStateContext.Provider` | Manages management console state, sites, pages, avatars, models, and questions. |
+| `Chat` | `assistant` | `avatars`, `messages`, `selectedQuestions`, `input`, `isLoading`, `voiceMode`, `isListening`, `streamingText` (useState), `useAppState`, `useRef`, `useEffect`, `useCallback` | `AiTopHead`, `ChatUI`, `ChatWidget`, `Provider`, `ThreadSidebar` | Core chat page orchestrating message streaming, thread selection, and voice recording. |
+| `Chat` (Widget) | — | `messages`, `selectedQuestions`, `input`, `isLoading`, `voiceMode`, `isListening`, `streamingText` (useState), `useAppState`, `useRef`, `useEffect`, `useCallback` | `ChatWidget` | Floating widget variant of the chat assistant. |
+| `AiTopHead` | `betaLabel`, `selectedAvatar`, `settings` | `inputValue`, `visible` (useState), `useEffect` | `Icon` | Header component for the chat interface displaying avatar status and navigation. |
+| `AvatarDropdown` | `avatars`, `onClose`, `onSelect`, `selectedAvatar` | — | — | Dropdown selector for available AI assistant avatars. |
+| `AvatarHeader` | `avatars`, `selectedAvatar`, `setSelectedAvatar`, `settings` | `showAvatarDropdown` (useState) | `AvatarDropdown`, `Icon` | Header segment displaying current avatar and trigger for avatar switching. |
+| `ChatInput` | `input`, `isListening`, `isLoading`, `onInputChange`, `onListenClick`, `onSendMessage`, `settings`, `setVoiceMode` | — | `Icon` | Input toolbar for typing messages or toggling voice input. |
+| `MessageBubble` | `message` | — | — | Renders individual user or assistant chat message bubbles. |
+| `AssistantActions` | `message`, `onCopy`, `onRetry`, `onSpeak`, `playing` | — | `Icon` | Action toolbar for assistant messages (copy, retry, speech playback). |
+| `ChatMessages` | `isLoading`, `messages`, `onSuggestionClick`, `streamingText` | `audios`, `playing` (useState), `useAppState` | `AssistantActions`, `Fragment`, `MessageBubble` | Message feed renderer with inline audio player management and quick suggestions. |
+| `ChatUI` | `avatars`, `input`, `isListening`, `isLoading`, `messages`, `messagesEndRef`, `onInputChange`, `onListenClick`, `onSendMessage`, `onSuggestionClick`, `questions`, `selectedAvatar`, `setSelectedAvatar`, `settings`, `setVoiceMode` | — | `AvatarHeader`, `ChatInput`, `ChatMessages`, `Suggestions`, `VoiceChatUI` | Composition component uniting avatar header, messages, input, and suggestions. |
+| `ChatWidget` | `handleClearChat`, `input`, `isLoading`, `messages`, `onInputChange`, `onSendMessage`, `onSuggestionClick`, `suggestions` | `toggle`, `expanded` (useState), `useModal` | `ChatLauncher`, `ChatModal`, `Provider` | Floating widget container managing expansion state and modal visibility. |
+| `Avatar` | `className` | — | `Sticker`, `Sticker.Image` | Avatar display sticker. |
+| `ChatHeader` | `expanded`, `onClose`, `onExpandToggle` | — | `Avatar`, `Button`, `ExpandIcon`, `Icon`, `Modal.Header`, `Text` | Header bar for the expanded chat modal. |
+| `ChatInput` (Widget) | `handleClearChat`, `input`, `messages`, `onInputChange`, `onSendMessage` | — | `Button`, `EditIcon`, `Input`, `Input.Group`, `Input.GroupInsetItem`, `Input.GroupItem`, `SendIcon` | Widget-specific input component. |
+| `ChatLauncher` | `onClick`, `onClose`, `toggle` | — | `Avatar`, `Button`, `Icon` | Floating action button used to launch the assistant widget. |
+| `ChatModal` | `expanded`, `handleClearChat`, `input`, `isLoading`, `messages`, `observer`, `onClose`, `onExpandToggle`, `onInputChange`, `onSendMessage`, `onSuggestionClick`, `suggestions` | `useMemo` | `ChatHeader`, `ChatInput`, `MessageList`, `Modal`, `Modal.Body`, `Modal.Footer`, `QuickQuestions` | Modal window containing the active widget conversation. |
+| `EditIcon` | — | — | — | SVG / Icon element for editing. |
+| `ExpandIcon` | `expanded` | — | — | Icon toggling modal expansion. |
+| `Message` | `html`, `sender`, `text` | — | `Alert` | Individual message card with HTML rendering support. |
+| `MessageList` | `isLoading`, `messages` | — | `Message` | Scrollable container listing message history. |
+| `QuickQuestions` | `onSuggestionClick`, `suggestions`, `visible` | — | `Icon`, `List`, `List.Header`, `List.Item`, `List.ItemField` | Suggested prompt pills displayed before chat engagement. |
+| `SendIcon` | — | — | — | Icon for message submission button. |
+| `Suggestions` | `onSuggestionClick`, `questions` | — | `Icon` | Suggestion prompt renderer. |
+| `ThreadList` | `props` | `searchTerm`, `filteredThreads` (useState), `useEffect` | `Icon` | Searchable sidebar list categorizing chat threads by date. |
+| `ThreadTitleInput` | `onCancel`, `onRenameThread`, `thread` | `title` (useState), `useEffect` | — | Inline text input for renaming conversation threads. |
+| `ThreadSidebar` | `onNewChat`, `onSelectThread`, `selectedThreadId` | `open`, `threadUIState`, `isThreadListOpen` (useState), `useAppState` | `Icon`, `ThreadList`, `ThreadTitleInput` | Sidebar panel managing thread history, deletion, and renaming. |
+| `VoiceChatUI` | `handleListenClick`, `isListening`, `isLoading`, `setVoiceMode` | — | `Icon` | Voice interaction overlay UI during speech capture. |
+| `Manager` | — | `view`, `selectedAgent`, `agents`, `loading` (useState), `useManagerContext`, `useEffect` | `AgentForm`, `Header`, `ListView`, `LoadingIndicator`, `ViewAgentForm`, `Welcome` | Management console page orchestrating agent CRUD and views. |
+| `AgentConfigForm` | `agent`, `onValidateConfig` | `clientId`, `clientSecret` (useState) | `Button`, `Form.Group`, `Input` | Form for configuring API client credentials for an agent. |
+| `AgentDetailsForm` | `fields`, `handleFieldChange`, `models`, `pages`, `setFields`, `sites`, `widgetPageOptions` | — | `Form.Group`, `Input`, `MultiSelect`, `Radio`, `RadioGroup`, `Select`, `Select.Option` | Form capturing general agent parameters, model selection, and site scopes. |
+| `AgentForm` | `agent`, `isEdit`, `onBack` | `activeTab`, `permissions`, `loading`, `fields` (useState), `useManagerContext`, `useEffect` | `AgentDetailsForm`, `AgentHistoryTable`, `AgentScopesTable`, `Button`, `Icon`, `Tabs`, `Tabs.Item` | Tabbed container for editing agent settings, history, and scopes. |
+
+---
+
+## Functionality & Execution Workflows
+
+Important execution functions across services, contexts, and components:
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `src/App.js` | `App` | `{assistant, manager}` | React Element | Renders either the Chat assistant or Manager wrapper. | Main entry router component. |
+| `src/context/AppStateContext.js` | `customUseQuery` | `options` | Query Result | `useQuery` | Wrapper enforcing standard stale time and focus refetch settings. |
+| `src/context/AppStateContext.js` | `AppProvider` | `{children}` | Provider Element | `customUseQuery` | Fetches questions, settings, and threads data. |
+| `src/context/ManagerContext.js` | `ManagerProvider` | `{children}` | Provider Element | `customUseQuery`, `fetchUser`, `fetchSites`, `fetchPages`, `getObjectByFilter` | Loads user profile, sites, pages, avatars, models, and settings for the manager. |
+| `src/index.js` | `waitForMainContent` | — | void | `document.querySelector`, `createRoot`, `root.render` | Bootstraps custom elements and mounts React roots into Liferay DOM. |
+| `src/pages/chat/Chat.js` | `handleSendMessage` | `e`, `input` | Promise | `chatService.current.streamResponse`, `updateThread` | Submits prompt, streams response, and persists thread state. |
+| `src/pages/chat/Chat.js` | `fetchThreadMessages` | `thread` | void | `thread.messages.flatMap`, `setState(messages)` | Loads and formats historical messages for a selected thread. |
+| `src/pages/chat/components/ChatMessages.js` | `handleSpeak` | `message` | Promise | `audios[message.id].play`, `getOAuth2Client().fetch` | Requests text-to-speech audio stream and plays assistant speech. |
+| `src/pages/manager/Manager.js` | `fetchAgentList` | — | Promise | `getObjectByFilter`, `agents.find` | Loads all assistant agent configurations and selects active agent if specified in URL. |
+| `src/pages/manager/Manager.js` | `handleDeleteAgent` | `_agent` | Promise | `getObjectByFilter`, `deleteObject`, `getObjectByERC` | Cascades deletion of associated threads, messages, permissions, and agent settings. |
+| `src/pages/manager/components/AgentForm.js` | `handleSubmit` | `e` | Promise | `upsertObject`, `onBack` | Persists agent settings and permission scopes. |
+
+---
+
+## API Integration, Routing & State Flow
+
+### API Interactions & SDK Usage
+- **Data Layer:** Utilizes `@package/sdk` functions (`getObjectByFilter`, `getObjectByERC`, `upsertObject`, `deleteObject`, `upsertObjectByERC`) to interface with Liferay Headless / Object APIs.
+- **Query Caching:** Powered by `@tanstack/react-query` via `customUseQuery` with a default `staleTime` of 5 minutes (`1000 * 60 * 5`) and `refetchOnWindowFocus: false`.
+- **Speech Integration:** Integrates with OAuth2 client fetch endpoints (`/convert_stream`) for text-to-speech audio generation.
+
+### State Contexts
+- **`AppStateContext`**: Manages global assistant execution state, active thread ID, selected avatar, questions, and settings.
+- **`ManagerContext`**: Manages management console state including authenticated user, site list, site pages, available AI models, and avatars.

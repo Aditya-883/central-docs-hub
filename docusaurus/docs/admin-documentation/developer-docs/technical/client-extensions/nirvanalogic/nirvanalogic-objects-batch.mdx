@@ -1,0 +1,72 @@
+---
+id: "nirvanalogic-objects-batch"
+title: "nirvanalogic-objects-batch"
+sidebar_position: 3
+description: "Detailed architecture and deployment specifications for the nirvanalogic-objects-batch client extension."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+# nirvanalogic-objects-batch
+
+## Architectural Overview
+
+The `nirvanalogic-objects-batch` client extension manages batch processing operations and OAuth application headless server configurations for data ingestion and synchronization within the Nirvana Logic domain. It defines automated batch endpoints and secures headless server interactions across Liferay object, batch engine, and site management scopes.
+
+```mermaid
+flowchart TD
+    subgraph ClientExtension["nirvanalogic-objects-batch Client Extension"]
+        BatchConfig["nirvanalogic-requests-objects-batch (Batch Configuration)"]
+        OAuthConfig["nirvanalogic-batch-oauth-application (OAuth Application Headless Server)"]
+        Assemble["Assemble Rule (batch/nirvanalogic-requests)"]
+    end
+
+    subgraph TargetPlatform["Liferay Platform Services"]
+        BatchEngine["Liferay Headless Batch Engine"]
+        ObjectAdmin["Liferay Headless Admin Object"]
+        SiteAdmin["Liferay Headless Site"]
+    end
+
+    BatchConfig -->|Executes Data Ingestion| BatchEngine
+    OAuthConfig -->|Authenticates via Scopes| ObjectAdmin
+    OAuthConfig -->|Authenticates via Scopes| BatchEngine
+    OAuthConfig -->|Authenticates via Scopes| SiteAdmin
+    Assemble -->|Deploys Static Files| BatchConfig
+```
+
+## Module Architecture & Deployment
+
+This extension packages batch integration definitions and runtime authorization descriptors under the `client-extensions/nirvanalogic/nirvanalogic-objects-batch` path. 
+
+| Extension Name | Domain | Extension Path | Assemble Source | Assemble Target |
+| :--- | :--- | :--- | :--- | :--- |
+| `nirvanalogic-objects-batch` | `nirvanalogic` | `client-extensions/nirvanalogic/nirvanalogic-objects-batch` | `batch/nirvanalogic-requests` | `batch/nirvanalogic-requests` |
+
+## Component Architecture
+
+The client extension relies entirely on declarative configuration files to register batch jobs and secure headless server communication channels. No direct React components or UI hooks are declared in this module.
+
+| Component / Configuration | Type | Responsibility | Scopes / Settings |
+| :--- | :--- | :--- | :--- |
+| `nirvanalogic-requests-objects-batch` | `batch` | Defines batch object request definitions and data ingestion rules. | Type: `batch` |
+| `nirvanalogic-batch-oauth-application` | `oAuthApplicationHeadlessServer` | Provisions a headless server OAuth application credential profile for secured API requests. | `Liferay.Headless.Admin.Object.everything`, `Liferay.Headless.Batch.Engine.everything`, `Liferay.Headless.Site.everything` |
+
+## Functionality & Execution Workflows
+
+Because this is a pure configuration and assembly client extension, there are no custom JavaScript functions, hooks, or backend classes defined within its directory tree. Execution relies on platform-managed batch processors parsing the assembled batch payloads.
+
+| File / Artifact | Function / Rule | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `batch/nirvanalogic-requests` | Assemble Rule | `batch/nirvanalogic-requests` | Assembled batch artifact | Platform deployment pipeline | Copies batch data definitions into the runtime workspace during assembly. |
+
+## API Integration, Routing & State Flow
+
+The extension exposes no custom UI routes or frontend state stores. API access is governed strictly by the headless OAuth application scopes defined in the extension configuration.
+
+| Owner / Configuration | HTTP Method / Protocol | Endpoint / Scope | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `nirvanalogic-batch-oauth-application` | OAuth2 / Headless API | `Liferay.Headless.Admin.Object.everything` | Grants full administrative access to object definitions via headless server tokens. |
+| `nirvanalogic-batch-oauth-application` | OAuth2 / Headless API | `Liferay.Headless.Batch.Engine.everything` | Grants permissions to execute and monitor batch import/export operations. |
+| `nirvanalogic-batch-oauth-application` | OAuth2 / Headless API | `Liferay.Headless.Site.everything` | Grants permissions to manage site structures required by batch imports. |

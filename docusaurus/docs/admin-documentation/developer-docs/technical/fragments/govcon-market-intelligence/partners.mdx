@@ -1,0 +1,74 @@
+---
+id: "partners"
+title: "Partners"
+sidebar_position: 45
+description: "Documentation for Partners."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `partners` fragment resides within the `govcon-market-intelligence` collection (`fragments/govcon-market-intelligence/partners`). It functions as a client-side component designed to fetch account and partner data asynchronously and render it into an interactive data table using DataTables and jQuery libraries.
+
+### Architectural Overview
+
+```mermaid
+flowchart TD
+  subgraph Fragments["govcon-market-intelligence / partners"]
+    F_JSON["fragment.json"] --> IDX_JS["index.js"]
+    C_JSON["configuration.json"] --> IDX_JS
+    IDX_CSS["index.css"] --> IDX_HTML["index.html"]
+    IDX_HTML --> IDX_JS
+  end
+
+  subgraph External["External APIs & Libraries"]
+    API["API Endpoint (apiUrl)"]
+    DT["jQuery DataTables"]
+  end
+
+  IDX_JS -- "GET requests" --> API
+  IDX_JS -- "Initializes & populates" --> DT
+```
+
+### Folder Files & Resource Roles
+
+| File Name | Role & Responsibility |
+| :--- | :--- |
+| `configuration.json` | Fragment configuration definitions and environment keys. |
+| `fragment.json` | Fragment metadata, deployment descriptors, and asset mappings. |
+| `index.css` | Stylesheet governing the layout and presentation of the partner data table and links. |
+| `index.html` | DOM markup structure providing the mount points and tables for the fragment. |
+| `index.js` | Core JavaScript entry point handling API data retrieval, data formatting, and DataTables integration. |
+
+---
+
+## Component Architecture
+
+The `partners` fragment is structured around a single client-side runtime script (`fragments/govcon-market-intelligence/partners/index.js`) that manages DOM updates and API synchronization.
+
+| Component / File | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `index.js` | None (Fragment entry) | None (Vanilla JS / jQuery state) | `#partnerTable` DOM elements | Fetches partner account data via `fetch`, formats columns, and mounts the jQuery DataTables instance. |
+
+---
+
+## Functionality & Execution Workflows
+
+The fragment contains specific functions for managing network calls, data table population, and cell rendering logic.
+
+| File | Function | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fragments/govcon-market-intelligence/partners/index.js` | `fetchAccounts` | None | Promise / JSON data | `fetch(apiUrl) .then(...) .catch(...)` | Retrieves partner records from the configured `apiUrl` endpoint asynchronously. |
+| `fragments/govcon-market-intelligence/partners/index.js` | `populateDataTable` | `accounts` | Initialized DataTable instance | `$('#partnerTable').DataTable({ data: accounts, ... })` | Destroys existing table instances and binds fresh account records to `#partnerTable`. |
+| `fragments/govcon-market-intelligence/partners/index.js` | `render` | `data`, `type`, `row` | HTML String or fallback character (`'-'`) | `return '<a href="${website}" ...>${website}</a>'` | Formats table cell content, generating hyperlink anchors for account websites with fallback checks. |
+
+---
+
+## API Integration, Routing & State Flow
+
+| Owner / Function | HTTP Method | Endpoint | Request / Response & Error Handling |
+| :--- | :--- | :--- | :--- |
+| `fetchAccounts` | `GET` | `apiUrl` | Fetches JSON-formatted account payloads over HTTP GET. Errors are caught via `.catch()` handlers on the fetch promise chain. |

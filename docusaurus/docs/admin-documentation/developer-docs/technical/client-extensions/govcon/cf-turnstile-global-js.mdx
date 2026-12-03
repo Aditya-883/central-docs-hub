@@ -1,0 +1,49 @@
+---
+id: "cf-turnstile-global-js"
+title: "cf-turnstile-global-js"
+sidebar_position: 2
+description: "Detailed architecture and component reference for client extension cf-turnstile-global-js."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Overview & Architecture Summary
+
+The `cf-turnstile-global-js` client extension integrates global JavaScript functionality into the govcon domain. This extension is configured via `client-extension.yaml` and bundles static asset files for global execution across target environments.
+
+### Analysis Summary
+
+| Metric | Value |
+| :--- | :--- |
+
+### Module Architecture & Deployment
+
+The table below outlines the architecture, entry points, and build assemble steps defined for `cf-turnstile-global-js`.
+
+| Module Path | Root Evidence | File Count | Assemble Source | Assemble Target |
+| :--- | :--- | :--- | :--- | :--- |
+| `client-extensions/govcon/cf-turnstile-global-js` | `client-extension.yaml` | 1 | `assets` | `static` |
+
+## Component Architecture & Configuration
+
+The extension is declared using the following configuration keys and types within the build system:
+
+| Configuration Key | Name | Extension Type |
+| :--- | :--- | :--- |
+| `cf-turnstile-global-js` | Turnstile Global JS Extension | `globalJS` |
+
+## Component Architecture
+
+**Architecture Overview**
+
+The extension operates as a global JavaScript asset injection point, processing files from the `assets` directory and assembling them into the `static` distribution output.
+
+**File Analysis**
+
+The module scope contains a single primary evidence configuration (`client-extension.yaml`) governing the inclusion of assets.
+
+## Functionality, Execution Workflows & API Integration
+
+Because `cf-turnstile-global-js` is a lightweight static asset bundling extension, it contains no explicit internal class methods, custom React hooks, or server-side API endpoints within its scope. Execution relies entirely on the global script loading behavior defined by the host environment's configuration for `globalJS` extensions.

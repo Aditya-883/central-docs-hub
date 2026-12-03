@@ -1,0 +1,55 @@
+---
+id: "nl-marketing-accelerator-theme"
+title: "nl-marketing-accelerator-theme"
+sidebar_position: 4
+description: "Internal architecture and configuration reference for the nl-marketing-accelerator-theme client extension."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Architectural Overview & System Integration
+
+The `nl-marketing-accelerator-theme` is a specialized client extension engineered within the marketing accelerator domain. It provides core styling, layout definitions, and visual asset structures for platform user interfaces via a `themeCSS` configuration type.
+
+```mermaid
+flowchart TD
+    subgraph ClientExtensions["Client Extensions Repository"]
+        Theme["nl-marketing-accelerator-theme (themeCSS)"]
+    end
+
+    subgraph Platform["Platform Runtime"]
+        AssetPipeline["Asset Pipeline & Bundler"]
+        WebRuntime["Web Runtime Engine"]
+    end
+
+    Theme --> AssetPipeline
+    AssetPipeline --> WebRuntime
+```
+
+## Module Architecture & Deployment
+
+This client extension operates as a standalone theme package mapped under the repository path `client-extensions/marketing-accelerator/nl-marketing-accelerator-theme`. It integrates directly with the platform's asset pipeline to deliver design system specifications and style overlays.
+
+### Extension Configurations
+
+| Configuration Key | Name | Type |
+| :--- | :--- | :--- |
+| `nl-marketing-accelerator-theme` | Marketing Accelerator Theme | `themeCSS` |
+
+## Component Architecture
+
+As a pure styling and theme client extension (`themeCSS`), this module does not register complex React components or direct state management hooks. Styling rules and compiled outputs are resolved directly through the platform runtime framework.
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `nl-marketing-accelerator-theme` | None | None | None | Applies themeCSS definitions to the marketing accelerator interface layer. |
+
+## Functionality, Execution Workflows & API Integration
+
+This client extension functions as a static asset provider without local API interactions, custom business logic hooks, or routing tables. 
+
+| File / Module | Function / Target | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `nl-marketing-accelerator-theme` | Theme Injection | Runtime Configuration | Compiled CSS Assets | Platform Asset Pipeline | Injects themeCSS styles into the platform's presentation runtime. |

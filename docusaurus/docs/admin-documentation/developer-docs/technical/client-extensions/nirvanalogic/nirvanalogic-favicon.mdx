@@ -1,0 +1,58 @@
+---
+id: "nirvanalogic-favicon"
+title: "nirvanalogic-favicon"
+sidebar_position: 2
+description: "Detailed architecture and deployment reference for the nirvanalogic-favicon client extension."
+---
+
+:::warning[INTERNAL]
+This page is for engineering and operations. It documents internal services, extensions, and configurations without exposing credentials.
+:::
+
+## Module Architecture & Deployment
+
+The `nirvanalogic-favicon` client extension manages the deployment and static asset delivery of branding icons for the `nirvanalogic` domain. It operates as a structured frontend asset package, assembling static icon files into the runtime distribution environment.
+
+```mermaid
+flowchart TD
+    subgraph ClientExtension["Client Extension: nirvanalogic-favicon"]
+        Assets["Assets Source Folder<br/>(assets/)"] -->|Assemble Pipeline| Runtime["Static Distribution<br/>(static/)"]
+    end
+    
+    Runtime -->|Configured via| Config["Client Extension Configuration<br/>(nirvanalogic-favicon)"]
+    Config -->|Registers| Platform["Platform Theme Engine"]
+```
+
+### Build & Assembly Rules
+
+| Source Directory | Target Distribution | Extension Path | Extension Name |
+| :--- | :--- | :--- | :--- |
+| `assets` | `static` | `client-extensions/nirvanalogic/nirvanalogic-favicon` | `nirvanalogic-favicon` |
+
+### Configuration Reference
+
+| Key | Name | Type |
+| :--- | :--- | :--- |
+| `nirvanalogic-favicon` | NirvanaLogic Favicon | `themeFavicon` |
+
+## Component Architecture
+
+:::note[Architectural Scope]
+The `nirvanalogic-favicon` client extension is a pure asset-delivery and theme configuration package. It contains no React components, custom hooks, or runtime UI logic, acting instead as a static resource provider for the platform theme engine.
+:::
+
+| Component | Props | State & Hooks | Child Components Rendered | Responsibility |
+| :--- | :--- | :--- | :--- | :--- |
+| `NirvanaLogicFavicon` (Static Asset) | None | None | None | Supplies raw icon files from the `assets/` directory to be ingested into the `static/` runtime path. |
+
+## Functionality & Execution Workflows
+
+Because this module contains no dynamic execution code or backend processing routines, its workflow is limited to the build-time asset assembly pipeline.
+
+| File / Path | Function / Operation | Input Parameters | Return Type / Output | Calls / Flow | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `client-extensions/nirvanalogic/nirvanalogic-favicon` | Asset Assembly (`assemble`) | `from: "assets"` | `into: "static"` | Copies files from source asset repository to static runtime output | Maps raw icon assets to the platform favicon registry during build. |
+
+## API Integration, Routing & State Flow
+
+The `nirvanalogic-favicon` extension does not expose API endpoints, execute HTTP requests, manage local application state, or implement routing logic. It registers its configuration directly with the platform theme engine via the `themeFavicon` type definition.
