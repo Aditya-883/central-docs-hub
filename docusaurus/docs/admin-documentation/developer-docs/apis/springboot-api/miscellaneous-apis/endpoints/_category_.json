@@ -1,9 +1,0 @@
-{
-  "label": "Endpoints",
-  "position": 2,
-  "link": {
-    "type": "generated-index",
-    "title": "Endpoints",
-    "description": "Miscellaneous APIs REST endpoints by HTTP method."
-  }
-}

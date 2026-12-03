@@ -480,11 +480,67 @@ class GeminiMdxCompiler:
             raw_mdx = await self._call_gemini(system_prompt, user_prompt, image_path=image_path)
 
         shots = payload.get("screenshots") or []
-        if doc_kind == "frontend" and shots:
-            real = shots[0]
-            raw_mdx = raw_mdx.replace("](screenshot_path)", f"]({real})")
-            base = real.rsplit("/", 1)[-1]
-            raw_mdx = re.sub(r"\]\((?!/img/)(?:[^)\s]*/)?" + re.escape(base) + r"\)", lambda _m: f"]({real})", raw_mdx)
+        if doc_kind == "frontend":
+            # 1. Guarantee every frontend screenshot embeds the exact verified `/img/<portal>/...` path
+            if shots:
+                real = shots[0]
+                allowed_shots = set(shots)
+                seen_emitted: set[str] = set()
+                first_replaced = False
+
+                def _dedup_img(m: re.Match[str]) -> str:
+                    nonlocal first_replaced
+                    alt, url = m.group(1), m.group(2).strip()
+                    target = url if url in allowed_shots else real
+                    if not first_replaced:
+                        first_replaced = True
+                        target = real
+                    if target in seen_emitted:
+                        return ""  # Drop duplicate embed of the exact same screenshot
+                    seen_emitted.add(target)
+                    return f"{alt}({target})"
+
+                raw_mdx = raw_mdx.replace("](screenshot_path)", f"]({real})")
+                raw_mdx = re.sub(r"(!\[[^\]]*\])\(([^)]+)\)", _dedup_img, raw_mdx)
+                raw_mdx = re.sub(r"\n{3,}", "\n\n", raw_mdx)
+
+                # Append any additional verified page screenshots (e.g. form-1.png) ONLY when multiple distinct images exist
+                missing_extra = [s for s in shots[1:] if s not in seen_emitted]
+                if missing_extra:
+                    extra_block = "\n\n".join(
+                        f"![{title} — Additional View {i}]({s})" for i, s in enumerate(missing_extra, start=1)
+                    )
+                    raw_mdx = raw_mdx.rstrip() + "\n\n" + extra_block
+            # 2. Deterministically verify every Markdown link against `payload["links"]` (zero 404 Page Not Found links!)
+            verified_links = payload.get("links") or []
+            allowed_targets = {str(l.get("target") or "").strip() for l in verified_links if isinstance(l, dict)}
+            label_to_target = {
+                str(l.get("label") or "").strip().lower(): str(l.get("target") or "").strip()
+                for l in verified_links
+                if isinstance(l, dict) and l.get("label") and l.get("target")
+            }
+            basename_to_target = {
+                Path(t).stem.lower(): t for t in allowed_targets if t
+            }
+
+            def _fix_link(match: re.Match[str]) -> str:
+                lbl, href = match.group(1), match.group(2).strip()
+                if href.startswith(("http://", "https://", "mailto:", "#")):
+                    return match.group(0)
+                if href in allowed_targets:
+                    return match.group(0)
+                # Try matching by link label or target filename stem
+                by_lbl = label_to_target.get(lbl.strip().lower())
+                if by_lbl:
+                    return f"[{lbl}]({by_lbl})"
+                href_stem = Path(href.split("#", 1)[0]).stem.lower()
+                by_stem = basename_to_target.get(href_stem)
+                if by_stem:
+                    return f"[{lbl}]({by_stem})"
+                # Unverified/broken internal link -> render cleanly as bold text instead of a 404 link
+                return f"**{lbl}**"
+
+            raw_mdx = re.sub(r"(?<!!)\[([^\]]+)\]\(([^)\s]+)\)", _fix_link, raw_mdx)
 
         mdx = sanitize_mdx_for_docusaurus_v3(raw_mdx, doc_id, title, position, with_frontmatter)
         problems = validate_mdx_structure(mdx, with_frontmatter)

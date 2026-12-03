@@ -195,6 +195,13 @@ def sanitize_mdx_for_docusaurus_v3(
             cleaned_lines.append(ln)
         body = "\n".join(cleaned_lines)
 
+    # 0c. Deterministically strip redundant wizard/form Previous-Next navigation sections
+    body = re.sub(
+        r"(?mis)^##\s+(?:form\s+navigation|navigation(?:\s+and\s+progression)?|progress\s+and\s+navigation|wizard\s+navigation|step\s+navigation|managing\s+your\s+account\s+steps)\s*\r?\n(?:(?!^##\s).)*",
+        "",
+        body,
+    ).strip()
+
     # 1. Convert <Tabs>/<TabItem> into pure Markdown (avoids @theme/TabItem & JSX brace crashes)
     body = _unwrap_tabs_to_markdown(body)
     # 2. Clean accidental double-backtick wrappers like `` `https://...` ``
