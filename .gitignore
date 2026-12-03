@@ -2,6 +2,8 @@
 node_modules/
 .docusaurus/
 build/
+docusaurus/build-*/
+docusaurus/build-all/
 
 # Python
 .venv/
@@ -14,10 +16,3 @@ compile_mdx.log
 .repo-cache/
 .tmp_*
 .DS_Store
-
-docusaurus/docs 
-docusaurus/static
-frontend
-backend
-.sync-manifest.json
-docusaurus/build-all
