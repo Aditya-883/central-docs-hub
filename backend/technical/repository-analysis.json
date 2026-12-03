@@ -403,7 +403,7 @@
         "configurationFiles": 179,
         "frontendFiles": 61,
         "frontendModules": 6,
-        "javaClasses": 1286
+        "javaClasses": 1288
       },
       "description": "Detailed analysis of modules",
       "fileCountsByType": {
@@ -413,7 +413,7 @@
         "GIT": 43,
         "GRADLE": 106,
         "HTML": 1,
-        "JAVA": 1286,
+        "JAVA": 1288,
         "JAVASCRIPT": 14,
         "JSON": 274,
         "JSP": 27,
@@ -494,7 +494,7 @@
       "GIT": 46,
       "GRADLE": 113,
       "HTML": 201,
-      "JAVA": 1286,
+      "JAVA": 1288,
       "JAVASCRIPT": 537,
       "JSON": 1056,
       "JSP": 27,
@@ -783,7 +783,7 @@
       "modules/govcon360/nl-govcon-api-admin/src/main/resources/META-INF/resources/css/main.scss",
       "modules/govcon360/nl-govcon-datalake/src/main/resources/META-INF/resources/css/main.scss"
     ],
-    "totalFiles": 4581
+    "totalFiles": 4583
   },
   "frontendAnalysis": [
     {

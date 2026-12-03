@@ -81764,7 +81764,7 @@
       "configurationFiles": 179,
       "frontendFiles": 61,
       "frontendModules": 6,
-      "javaClasses": 1286
+      "javaClasses": 1288
     },
     "description": "Detailed analysis of modules",
     "fileCountsByType": {
@@ -81774,7 +81774,7 @@
       "GIT": 43,
       "GRADLE": 106,
       "HTML": 1,
-      "JAVA": 1286,
+      "JAVA": 1288,
       "JAVASCRIPT": 14,
       "JSON": 274,
       "JSP": 27,
@@ -81803,7 +81803,7 @@
       "GIT": 43,
       "GRADLE": 106,
       "HTML": 1,
-      "JAVA": 1286,
+      "JAVA": 1288,
       "JAVASCRIPT": 14,
       "JSON": 274,
       "JSP": 27,
@@ -81827,7 +81827,7 @@
       "modules/govcon360/nl-govcon-api-admin/src/main/resources/META-INF/resources/css/main.scss",
       "modules/govcon360/nl-govcon-datalake/src/main/resources/META-INF/resources/css/main.scss"
     ],
-    "totalFiles": 2098
+    "totalFiles": 2100
   },
   "frontendAnalysis": [
     {
@@ -640292,11 +640292,11 @@
           {
             "annotationName": "@Reference",
             "dependencyCategory": "INTERNAL_PROJECT",
-            "dependencyName": "nl.client.provisioning.core.internal.ObjectEntryPermissionProvisioner",
+            "dependencyName": "nl.client.provisioning.core.internal.RolePermissionProvisioner",
             "dependencyType": "FIELD",
             "injectionType": "OSGI_REFERENCE",
             "lineNumber": 1774,
-            "source": "Field: _objectEntryPermissionProvisioner"
+            "source": "Field: _rolePermissionProvisioner"
           },
           {
             "annotationName": "@Reference",
@@ -646160,7 +646160,7 @@
           },
           {
             "dependencyCategory": "INTERNAL_PROJECT",
-            "dependencyName": "nl.client.provisioning.core.internal.ObjectEntryPermissionProvisioner",
+            "dependencyName": "nl.client.provisioning.core.internal.RolePermissionProvisioner",
             "dependencyType": "METHOD_CALL",
             "lineNumber": 1050,
             "source": "Method call: provision"
@@ -647945,7 +647945,7 @@
           },
           {
             "dependencyCategory": "INTERNAL_PROJECT",
-            "dependencyName": "nl.client.provisioning.core.internal.ObjectEntryPermissionProvisioner",
+            "dependencyName": "nl.client.provisioning.core.internal.RolePermissionProvisioner",
             "dependencyType": "METHOD_CALL",
             "lineNumber": 1348,
             "source": "Method call: provision"
@@ -650425,8 +650425,8 @@
               "Reference"
             ],
             "endLine": 1774,
-            "fieldName": "_objectEntryPermissionProvisioner",
-            "fieldType": "ObjectEntryPermissionProvisioner",
+            "fieldName": "_rolePermissionProvisioner",
+            "fieldType": "RolePermissionProvisioner",
             "modifiers": [
               "private"
             ],
@@ -659421,6 +659421,367 @@
         }
       },
       {
+        "className": "CustomerPortalRolePermissions",
+        "classType": "CLASS",
+        "constructors": [
+          {
+            "constructorName": "CustomerPortalRolePermissions",
+            "endLine": 127,
+            "modifiers": [
+              "private"
+            ],
+            "startLine": 126
+          }
+        ],
+        "dependencies": [
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.List",
+            "dependencyType": "FIELD",
+            "lineNumber": 82,
+            "source": "Field: GRANTS"
+          },
+          {
+            "dependencyCategory": "UNKNOWN",
+            "dependencyName": "Grant",
+            "dependencyType": "FIELD",
+            "lineNumber": 82,
+            "source": "Field: GRANTS"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.Set",
+            "dependencyType": "FIELD",
+            "lineNumber": 85,
+            "source": "Field: OBJECT_DEFINITION_NAMES"
+          },
+          {
+            "dependencyCategory": "UNKNOWN",
+            "dependencyName": "Target",
+            "dependencyType": "METHOD_PARAMETER",
+            "lineNumber": 129,
+            "source": "Method: _allSites"
+          },
+          {
+            "dependencyCategory": "UNKNOWN",
+            "dependencyName": "Grant",
+            "dependencyType": "METHOD_RETURN_TYPE",
+            "lineNumber": 129,
+            "source": "Method: _allSites"
+          },
+          {
+            "dependencyCategory": "UNKNOWN",
+            "dependencyName": "Grant",
+            "dependencyType": "OBJECT_CREATION",
+            "lineNumber": 130,
+            "source": "Object creation: new Grant"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.List",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 130,
+            "source": "Method call: of"
+          },
+          {
+            "dependencyCategory": "UNKNOWN",
+            "dependencyName": "Target",
+            "dependencyType": "METHOD_PARAMETER",
+            "lineNumber": 133,
+            "source": "Method: _company"
+          },
+          {
+            "dependencyCategory": "UNKNOWN",
+            "dependencyName": "Grant",
+            "dependencyType": "METHOD_RETURN_TYPE",
+            "lineNumber": 133,
+            "source": "Method: _company"
+          },
+          {
+            "dependencyCategory": "UNKNOWN",
+            "dependencyName": "Grant",
+            "dependencyType": "OBJECT_CREATION",
+            "lineNumber": 134,
+            "source": "Object creation: new Grant"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.List",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 134,
+            "source": "Method call: of"
+          },
+          {
+            "dependencyCategory": "UNKNOWN",
+            "dependencyName": "Target",
+            "dependencyType": "METHOD_RETURN_TYPE",
+            "lineNumber": 137,
+            "source": "Method: _entries"
+          },
+          {
+            "dependencyCategory": "UNKNOWN",
+            "dependencyName": "ObjectEntries",
+            "dependencyType": "OBJECT_CREATION",
+            "lineNumber": 138,
+            "source": "Object creation: new ObjectEntries"
+          },
+          {
+            "dependencyCategory": "UNKNOWN",
+            "dependencyName": "Target",
+            "dependencyType": "METHOD_PARAMETER",
+            "lineNumber": 141,
+            "source": "Method: _getObjectDefinitionName"
+          },
+          {
+            "dependencyCategory": "UNKNOWN",
+            "dependencyName": "Target",
+            "dependencyType": "METHOD_RETURN_TYPE",
+            "lineNumber": 153,
+            "source": "Method: _object"
+          },
+          {
+            "dependencyCategory": "UNKNOWN",
+            "dependencyName": "ObjectDefinitionActions",
+            "dependencyType": "OBJECT_CREATION",
+            "lineNumber": 154,
+            "source": "Object creation: new ObjectDefinitionActions"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.lang.Class",
+            "dependencyType": "METHOD_PARAMETER",
+            "lineNumber": 157,
+            "source": "Method: _portal"
+          },
+          {
+            "dependencyCategory": "UNKNOWN",
+            "dependencyName": "Target",
+            "dependencyType": "METHOD_RETURN_TYPE",
+            "lineNumber": 157,
+            "source": "Method: _portal"
+          },
+          {
+            "dependencyCategory": "UNKNOWN",
+            "dependencyName": "PortalResource",
+            "dependencyType": "OBJECT_CREATION",
+            "lineNumber": 158,
+            "source": "Object creation: new PortalResource"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.lang.Class",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 158,
+            "source": "Method call: getName"
+          },
+          {
+            "annotationName": "@Override",
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.lang.Override",
+            "dependencyType": "ANNOTATION",
+            "lineNumber": 40,
+            "source": "Annotation: @Override"
+          },
+          {
+            "annotationName": "@Override",
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.lang.Override",
+            "dependencyType": "ANNOTATION",
+            "lineNumber": 53,
+            "source": "Annotation: @Override"
+          },
+          {
+            "annotationName": "@Override",
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.lang.Override",
+            "dependencyType": "ANNOTATION",
+            "lineNumber": 63,
+            "source": "Annotation: @Override"
+          }
+        ],
+        "fields": [
+          {
+            "endLine": 82,
+            "fieldName": "GRANTS",
+            "fieldType": "List<Grant>",
+            "modifiers": [
+              "static",
+              "final"
+            ],
+            "startLine": 82
+          },
+          {
+            "endLine": 85,
+            "fieldName": "OBJECT_DEFINITION_NAMES",
+            "fieldType": "Set<String>",
+            "modifiers": [
+              "static",
+              "final"
+            ],
+            "startLine": 85
+          }
+        ],
+        "fileMetadata": {
+          "fileName": "CustomerPortalRolePermissions.java",
+          "fileType": "JAVA",
+          "relativePath": "modules/common/nl-provisioning/nl-client-provisioning-core/src/main/java/nl/client/provisioning/core/internal/CustomerPortalRolePermissions.java"
+        },
+        "imports": [
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.account.constants.AccountActionKeys",
+            "lineNumber": 3
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.account.model.AccountEntry",
+            "lineNumber": 4
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.document.library.kernel.model.DLFileEntry",
+            "lineNumber": 5
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.document.library.kernel.model.DLFolder",
+            "lineNumber": 6
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.object.constants.ObjectActionKeys",
+            "lineNumber": 7
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.portal.kernel.model.ResourceConstants",
+            "lineNumber": 8
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.portal.kernel.model.Role",
+            "lineNumber": 9
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.portal.kernel.security.permission.ActionKeys",
+            "lineNumber": 10
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "importName": "java.util.List",
+            "lineNumber": 12
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "importName": "java.util.Set",
+            "lineNumber": 13
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "importName": "java.util.stream.Collectors",
+            "lineNumber": 14
+          },
+          {
+            "dependencyCategory": "INTERNAL_PROJECT",
+            "importName": "nl.client.provisioning.core.util.ClientProvisioningConstant",
+            "lineNumber": 16
+          }
+        ],
+        "methods": [
+          {
+            "endLine": 131,
+            "methodName": "_allSites",
+            "modifiers": [
+              "private",
+              "static"
+            ],
+            "parameters": [
+              "String roleName",
+              "Target target",
+              "String actionIds"
+            ],
+            "returnType": "Grant",
+            "startLine": 129
+          },
+          {
+            "endLine": 135,
+            "methodName": "_company",
+            "modifiers": [
+              "private",
+              "static"
+            ],
+            "parameters": [
+              "String roleName",
+              "Target target",
+              "String actionIds"
+            ],
+            "returnType": "Grant",
+            "startLine": 133
+          },
+          {
+            "endLine": 139,
+            "methodName": "_entries",
+            "modifiers": [
+              "private",
+              "static"
+            ],
+            "parameters": [
+              "String objectDefinitionName"
+            ],
+            "returnType": "Target",
+            "startLine": 137
+          },
+          {
+            "endLine": 151,
+            "methodName": "_getObjectDefinitionName",
+            "modifiers": [
+              "private",
+              "static"
+            ],
+            "parameters": [
+              "Target target"
+            ],
+            "returnType": "String",
+            "startLine": 141
+          },
+          {
+            "endLine": 155,
+            "methodName": "_object",
+            "modifiers": [
+              "private",
+              "static"
+            ],
+            "parameters": [
+              "String objectDefinitionName"
+            ],
+            "returnType": "Target",
+            "startLine": 153
+          },
+          {
+            "endLine": 159,
+            "methodName": "_portal",
+            "modifiers": [
+              "private",
+              "static"
+            ],
+            "parameters": [
+              "Class<?> modelClass"
+            ],
+            "returnType": "Target",
+            "startLine": 157
+          }
+        ],
+        "modifiers": [
+          "final"
+        ],
+        "packageName": "nl.client.provisioning.core.internal",
+        "sourceLocation": {
+          "endLine": 161,
+          "startLine": 25
+        }
+      },
+      {
         "annotations": [
           "Component"
         ],
@@ -661729,6 +662090,320 @@
         "sourceLocation": {
           "endLine": 170,
           "startLine": 34
+        }
+      },
+      {
+        "annotations": [
+          "Component"
+        ],
+        "className": "CustomerPortalObjectPermissionModelListener",
+        "classType": "CLASS",
+        "dependencies": [
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.log.Log",
+            "dependencyType": "FIELD",
+            "lineNumber": 67,
+            "source": "Field: _log"
+          },
+          {
+            "annotationName": "@Reference",
+            "dependencyCategory": "INTERNAL_PROJECT",
+            "dependencyName": "nl.client.provisioning.core.internal.RolePermissionProvisioner",
+            "dependencyType": "FIELD",
+            "injectionType": "OSGI_REFERENCE",
+            "lineNumber": 70,
+            "source": "Field: _rolePermissionProvisioner"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.model.BaseModelListener",
+            "dependencyType": "EXTENDS",
+            "lineNumber": 26,
+            "source": "Class: CustomerPortalObjectPermissionModelListener"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.model.ObjectDefinition",
+            "dependencyType": "EXTENDS",
+            "lineNumber": 26,
+            "source": "Class: CustomerPortalObjectPermissionModelListener"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.model.ObjectDefinition",
+            "dependencyType": "METHOD_PARAMETER",
+            "lineNumber": 29,
+            "source": "Method: onAfterCreate"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.model.ObjectDefinition",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 30,
+            "source": "Method call: isApproved"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.model.ObjectDefinition",
+            "dependencyType": "METHOD_PARAMETER",
+            "lineNumber": 36,
+            "source": "Method: onAfterUpdate"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.model.ObjectDefinition",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 39,
+            "source": "Method call: isApproved"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.model.ObjectDefinition",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 40,
+            "source": "Method call: isApproved"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.model.ObjectDefinition",
+            "dependencyType": "METHOD_PARAMETER",
+            "lineNumber": 46,
+            "source": "Method: _provision"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.lang.Exception",
+            "dependencyType": "CATCH_PARAMETER",
+            "lineNumber": 61,
+            "source": "Method: _provision"
+          },
+          {
+            "dependencyCategory": "INTERNAL_PROJECT",
+            "dependencyName": "nl.client.provisioning.core.internal.RolePermissionProvisioner",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 48,
+            "source": "Method call: isGrantedObjectDefinition"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.model.ObjectDefinition",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 48,
+            "source": "Method call: getName"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.model.ObjectDefinition",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 52,
+            "source": "Method call: getCompanyId"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.transaction.TransactionCommitCallbackUtil",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 54,
+            "source": "Method call: registerCallback"
+          },
+          {
+            "dependencyCategory": "INTERNAL_PROJECT",
+            "dependencyName": "nl.client.provisioning.core.internal.RolePermissionProvisioner",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 56,
+            "source": "Method call: provision"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.log.Log",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 62,
+            "source": "Method call: error"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.model.ObjectDefinition",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 63,
+            "source": "Method call: getName"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.model.ObjectDefinition",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 63,
+            "source": "Method call: getCompanyId"
+          },
+          {
+            "annotationName": "@Component",
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "org.osgi.service.component.annotations.Component",
+            "dependencyType": "ANNOTATION",
+            "lineNumber": 25,
+            "source": "Annotation: @Component"
+          },
+          {
+            "annotationName": "@Override",
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.lang.Override",
+            "dependencyType": "ANNOTATION",
+            "lineNumber": 28,
+            "source": "Annotation: @Override"
+          },
+          {
+            "annotationName": "@Override",
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.lang.Override",
+            "dependencyType": "ANNOTATION",
+            "lineNumber": 35,
+            "source": "Annotation: @Override"
+          },
+          {
+            "annotationName": "@Reference",
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "org.osgi.service.component.annotations.Reference",
+            "dependencyType": "ANNOTATION",
+            "lineNumber": 69,
+            "source": "Annotation: @Reference"
+          }
+        ],
+        "fields": [
+          {
+            "endLine": 67,
+            "fieldName": "_log",
+            "fieldType": "Log",
+            "modifiers": [
+              "private",
+              "static",
+              "final"
+            ],
+            "startLine": 67
+          },
+          {
+            "annotations": [
+              "Reference"
+            ],
+            "endLine": 70,
+            "fieldName": "_rolePermissionProvisioner",
+            "fieldType": "RolePermissionProvisioner",
+            "modifiers": [
+              "private"
+            ],
+            "startLine": 69
+          }
+        ],
+        "fileMetadata": {
+          "fileName": "CustomerPortalObjectPermissionModelListener.java",
+          "fileType": "JAVA",
+          "relativePath": "modules/common/nl-provisioning/nl-client-provisioning-core/src/main/java/nl/client/provisioning/core/internal/listener/CustomerPortalObjectPermissionModelListener.java"
+        },
+        "imports": [
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.object.model.ObjectDefinition",
+            "lineNumber": 3
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.portal.kernel.exception.ModelListenerException",
+            "lineNumber": 4
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.portal.kernel.log.Log",
+            "lineNumber": 5
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.portal.kernel.log.LogFactoryUtil",
+            "lineNumber": 6
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.portal.kernel.model.BaseModelListener",
+            "lineNumber": 7
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.portal.kernel.model.ModelListener",
+            "lineNumber": 8
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.portal.kernel.transaction.TransactionCommitCallbackUtil",
+            "lineNumber": 9
+          },
+          {
+            "dependencyCategory": "INTERNAL_PROJECT",
+            "importName": "nl.client.provisioning.core.internal.RolePermissionProvisioner",
+            "lineNumber": 11
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "org.osgi.service.component.annotations.Component",
+            "lineNumber": 13
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "org.osgi.service.component.annotations.Reference",
+            "lineNumber": 14
+          }
+        ],
+        "methods": [
+          {
+            "annotations": [
+              "Override"
+            ],
+            "endLine": 33,
+            "methodName": "onAfterCreate",
+            "modifiers": [
+              "public"
+            ],
+            "parameters": [
+              "ObjectDefinition objectDefinition"
+            ],
+            "returnType": "void",
+            "startLine": 28
+          },
+          {
+            "annotations": [
+              "Override"
+            ],
+            "endLine": 44,
+            "methodName": "onAfterUpdate",
+            "modifiers": [
+              "public"
+            ],
+            "parameters": [
+              "ObjectDefinition originalObjectDefinition",
+              "ObjectDefinition objectDefinition"
+            ],
+            "returnType": "void",
+            "startLine": 35
+          },
+          {
+            "endLine": 65,
+            "methodName": "_provision",
+            "modifiers": [
+              "private"
+            ],
+            "parameters": [
+              "ObjectDefinition objectDefinition"
+            ],
+            "returnType": "void",
+            "startLine": 46
+          }
+        ],
+        "modifiers": [
+          "public"
+        ],
+        "packageName": "nl.client.provisioning.core.internal.listener",
+        "relationships": {
+          "extendedClass": "BaseModelListener"
+        },
+        "sourceLocation": {
+          "endLine": 72,
+          "startLine": 25
         }
       },
       {
@@ -664887,781 +665562,6 @@
         "annotations": [
           "Component"
         ],
-        "className": "ObjectEntryPermissionProvisioner",
-        "classType": "CLASS",
-        "dependencies": [
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.log.Log",
-            "dependencyType": "FIELD",
-            "lineNumber": 217,
-            "source": "Field: _log"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.concurrent.ScheduledExecutorService",
-            "dependencyType": "FIELD",
-            "lineNumber": 219,
-            "source": "Field: _executor"
-          },
-          {
-            "annotationName": "@Reference",
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.object.service.ObjectDefinitionLocalService",
-            "dependencyType": "FIELD",
-            "injectionType": "OSGI_REFERENCE",
-            "lineNumber": 222,
-            "source": "Field: _objectDefinitionLocalService"
-          },
-          {
-            "annotationName": "@Reference",
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.service.ResourcePermissionLocalService",
-            "dependencyType": "FIELD",
-            "injectionType": "OSGI_REFERENCE",
-            "lineNumber": 225,
-            "source": "Field: _resourcePermissionLocalService"
-          },
-          {
-            "annotationName": "@Reference",
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.service.RoleLocalService",
-            "dependencyType": "FIELD",
-            "injectionType": "OSGI_REFERENCE",
-            "lineNumber": 228,
-            "source": "Field: _roleLocalService"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.lang.Exception",
-            "dependencyType": "CATCH_PARAMETER",
-            "lineNumber": 58,
-            "source": "Method: provision"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.ArrayList",
-            "dependencyType": "OBJECT_CREATION",
-            "lineNumber": 56,
-            "source": "Object creation: new ArrayList<>"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.log.Log",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 49,
-            "source": "Method call: warn"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.concurrent.ScheduledExecutorService",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 55,
-            "source": "Method call: execute"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.log.Log",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 59,
-            "source": "Method call: error"
-          },
-          {
-            "dependencyCategory": "UNKNOWN",
-            "dependencyName": "Thread",
-            "dependencyType": "LOCAL_VARIABLE",
-            "lineNumber": 67,
-            "source": "Method: activate"
-          },
-          {
-            "dependencyCategory": "UNKNOWN",
-            "dependencyName": "Thread",
-            "dependencyType": "OBJECT_CREATION",
-            "lineNumber": 67,
-            "source": "Object creation: new Thread"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.concurrent.Executors",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 65,
-            "source": "Method call: newSingleThreadScheduledExecutor"
-          },
-          {
-            "dependencyCategory": "UNKNOWN",
-            "dependencyName": "Thread",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 69,
-            "source": "Method call: setDaemon"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.concurrent.ScheduledExecutorService",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 77,
-            "source": "Method call: shutdownNow"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.List",
-            "dependencyType": "METHOD_PARAMETER",
-            "lineNumber": 86,
-            "source": "Method: _apply"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.List",
-            "dependencyType": "METHOD_RETURN_TYPE",
-            "lineNumber": 86,
-            "source": "Method: _apply"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.List",
-            "dependencyType": "LOCAL_VARIABLE",
-            "lineNumber": 87,
-            "source": "Method: _apply"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.model.Role",
-            "dependencyType": "LOCAL_VARIABLE",
-            "lineNumber": 87,
-            "source": "Method: _apply"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.List",
-            "dependencyType": "LOCAL_VARIABLE",
-            "lineNumber": 93,
-            "source": "Method: _apply"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.object.model.ObjectDefinition",
-            "dependencyType": "LOCAL_VARIABLE",
-            "lineNumber": 97,
-            "source": "Method: _apply"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.model.Role",
-            "dependencyType": "LOCAL_VARIABLE",
-            "lineNumber": 110,
-            "source": "Method: _apply"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.lang.Exception",
-            "dependencyType": "CATCH_PARAMETER",
-            "lineNumber": 128,
-            "source": "Method: _apply"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.ArrayList",
-            "dependencyType": "OBJECT_CREATION",
-            "lineNumber": 93,
-            "source": "Object creation: new ArrayList<>"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.object.service.ObjectDefinitionLocalService",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 98,
-            "source": "Method call: fetchObjectDefinitionByExternalReferenceCode"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.List",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 101,
-            "source": "Method call: add"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.object.model.ObjectDefinition",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 106,
-            "source": "Method call: getClassName"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.service.ResourcePermissionLocalService",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 111,
-            "source": "Method call: hasResourcePermission"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.model.Role",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 112,
-            "source": "Method call: getRoleId"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.service.ResourcePermissionLocalService",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 118,
-            "source": "Method call: addResourcePermission"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.model.Role",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 119,
-            "source": "Method call: getRoleId"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.log.Log",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 125,
-            "source": "Method call: info"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.log.Log",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 129,
-            "source": "Method call: error"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.List",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 132,
-            "source": "Method call: add"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.List",
-            "dependencyType": "METHOD_RETURN_TYPE",
-            "lineNumber": 143,
-            "source": "Method: _getRoles"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.model.Role",
-            "dependencyType": "METHOD_RETURN_TYPE",
-            "lineNumber": 143,
-            "source": "Method: _getRoles"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.List",
-            "dependencyType": "LOCAL_VARIABLE",
-            "lineNumber": 144,
-            "source": "Method: _getRoles"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.model.Role",
-            "dependencyType": "LOCAL_VARIABLE",
-            "lineNumber": 144,
-            "source": "Method: _getRoles"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.model.Role",
-            "dependencyType": "LOCAL_VARIABLE",
-            "lineNumber": 147,
-            "source": "Method: _getRoles"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.ArrayList",
-            "dependencyType": "OBJECT_CREATION",
-            "lineNumber": 144,
-            "source": "Object creation: new ArrayList<>"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.service.RoleLocalService",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 147,
-            "source": "Method call: fetchRole"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.model.Role",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 149,
-            "source": "Method call: getType"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.log.Log",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 150,
-            "source": "Method call: isDebugEnabled"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.log.Log",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 151,
-            "source": "Method call: debug"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.List",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 157,
-            "source": "Method call: add"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.List",
-            "dependencyType": "METHOD_PARAMETER",
-            "lineNumber": 163,
-            "source": "Method: _run"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.List",
-            "dependencyType": "LOCAL_VARIABLE",
-            "lineNumber": 164,
-            "source": "Method: _run"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.List",
-            "dependencyType": "LOCAL_VARIABLE",
-            "lineNumber": 202,
-            "source": "Method: _run"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.lang.Exception",
-            "dependencyType": "CATCH_PARAMETER",
-            "lineNumber": 172,
-            "source": "Method: _run"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.lang.Exception",
-            "dependencyType": "CATCH_PARAMETER",
-            "lineNumber": 207,
-            "source": "Method: _run"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.security.auth.CompanyThreadLocal",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 165,
-            "source": "Method call: getCompanyId"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.security.auth.CompanyThreadLocal",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 168,
-            "source": "Method call: setCompanyId"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.log.Log",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 173,
-            "source": "Method call: error"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.security.auth.CompanyThreadLocal",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 179,
-            "source": "Method call: setCompanyId"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.List",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 182,
-            "source": "Method call: isEmpty"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.log.Log",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 183,
-            "source": "Method call: isDebugEnabled"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.log.Log",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 184,
-            "source": "Method call: debug"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.log.Log",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 191,
-            "source": "Method call: warn"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.log.Log",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 197,
-            "source": "Method call: isDebugEnabled"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.log.Log",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 198,
-            "source": "Method call: debug"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.concurrent.ScheduledExecutorService",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 205,
-            "source": "Method call: schedule"
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "com.liferay.portal.kernel.log.Log",
-            "dependencyType": "METHOD_CALL",
-            "lineNumber": 208,
-            "source": "Method call: error"
-          },
-          {
-            "annotationName": "@Component",
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "org.osgi.service.component.annotations.Component",
-            "dependencyType": "ANNOTATION",
-            "lineNumber": 40,
-            "source": "Annotation: @Component"
-          },
-          {
-            "annotationName": "@Activate",
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "org.osgi.service.component.annotations.Activate",
-            "dependencyType": "ANNOTATION",
-            "lineNumber": 63,
-            "source": "Annotation: @Activate"
-          },
-          {
-            "annotationName": "@Deactivate",
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "org.osgi.service.component.annotations.Deactivate",
-            "dependencyType": "ANNOTATION",
-            "lineNumber": 75,
-            "source": "Annotation: @Deactivate"
-          },
-          {
-            "annotationName": "@Reference",
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "org.osgi.service.component.annotations.Reference",
-            "dependencyType": "ANNOTATION",
-            "lineNumber": 221,
-            "source": "Annotation: @Reference"
-          },
-          {
-            "annotationName": "@Reference",
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "org.osgi.service.component.annotations.Reference",
-            "dependencyType": "ANNOTATION",
-            "lineNumber": 224,
-            "source": "Annotation: @Reference"
-          },
-          {
-            "annotationName": "@Reference",
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "dependencyName": "org.osgi.service.component.annotations.Reference",
-            "dependencyType": "ANNOTATION",
-            "lineNumber": 227,
-            "source": "Annotation: @Reference"
-          }
-        ],
-        "fields": [
-          {
-            "endLine": 213,
-            "fieldName": "_MAX_ATTEMPTS",
-            "fieldType": "int",
-            "modifiers": [
-              "private",
-              "static",
-              "final"
-            ],
-            "startLine": 213
-          },
-          {
-            "endLine": 215,
-            "fieldName": "_RETRY_DELAY_SECONDS",
-            "fieldType": "long",
-            "modifiers": [
-              "private",
-              "static",
-              "final"
-            ],
-            "startLine": 215
-          },
-          {
-            "endLine": 217,
-            "fieldName": "_log",
-            "fieldType": "Log",
-            "modifiers": [
-              "private",
-              "static",
-              "final"
-            ],
-            "startLine": 217
-          },
-          {
-            "endLine": 219,
-            "fieldName": "_executor",
-            "fieldType": "ScheduledExecutorService",
-            "modifiers": [
-              "private",
-              "volatile"
-            ],
-            "startLine": 219
-          },
-          {
-            "annotations": [
-              "Reference"
-            ],
-            "endLine": 222,
-            "fieldName": "_objectDefinitionLocalService",
-            "fieldType": "ObjectDefinitionLocalService",
-            "modifiers": [
-              "private"
-            ],
-            "startLine": 221
-          },
-          {
-            "annotations": [
-              "Reference"
-            ],
-            "endLine": 225,
-            "fieldName": "_resourcePermissionLocalService",
-            "fieldType": "ResourcePermissionLocalService",
-            "modifiers": [
-              "private"
-            ],
-            "startLine": 224
-          },
-          {
-            "annotations": [
-              "Reference"
-            ],
-            "endLine": 228,
-            "fieldName": "_roleLocalService",
-            "fieldType": "RoleLocalService",
-            "modifiers": [
-              "private"
-            ],
-            "startLine": 227
-          }
-        ],
-        "fileMetadata": {
-          "fileName": "ObjectEntryPermissionProvisioner.java",
-          "fileType": "JAVA",
-          "relativePath": "modules/common/nl-provisioning/nl-client-provisioning-core/src/main/java/nl/client/provisioning/core/internal/ObjectEntryPermissionProvisioner.java"
-        },
-        "imports": [
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "importName": "com.liferay.object.model.ObjectDefinition",
-            "lineNumber": 3
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "importName": "com.liferay.object.service.ObjectDefinitionLocalService",
-            "lineNumber": 4
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "importName": "com.liferay.portal.kernel.log.Log",
-            "lineNumber": 5
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "importName": "com.liferay.portal.kernel.log.LogFactoryUtil",
-            "lineNumber": 6
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "importName": "com.liferay.portal.kernel.model.ResourceConstants",
-            "lineNumber": 7
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "importName": "com.liferay.portal.kernel.model.Role",
-            "lineNumber": 8
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "importName": "com.liferay.portal.kernel.model.role.RoleConstants",
-            "lineNumber": 9
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "importName": "com.liferay.portal.kernel.security.auth.CompanyThreadLocal",
-            "lineNumber": 10
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "importName": "com.liferay.portal.kernel.security.permission.ActionKeys",
-            "lineNumber": 11
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "importName": "com.liferay.portal.kernel.service.ResourcePermissionLocalService",
-            "lineNumber": 12
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "importName": "com.liferay.portal.kernel.service.RoleLocalService",
-            "lineNumber": 13
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "importName": "java.util.ArrayList",
-            "lineNumber": 15
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "importName": "java.util.List",
-            "lineNumber": 16
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "importName": "java.util.concurrent.Executors",
-            "lineNumber": 17
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "importName": "java.util.concurrent.ScheduledExecutorService",
-            "lineNumber": 18
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "importName": "java.util.concurrent.TimeUnit",
-            "lineNumber": 19
-          },
-          {
-            "dependencyCategory": "INTERNAL_PROJECT",
-            "importName": "nl.client.provisioning.core.util.ClientProvisioningConstant",
-            "lineNumber": 21
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "importName": "org.osgi.service.component.annotations.Activate",
-            "lineNumber": 23
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "importName": "org.osgi.service.component.annotations.Component",
-            "lineNumber": 24
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "importName": "org.osgi.service.component.annotations.Deactivate",
-            "lineNumber": 25
-          },
-          {
-            "dependencyCategory": "EXTERNAL_FRAMEWORK",
-            "importName": "org.osgi.service.component.annotations.Reference",
-            "lineNumber": 26
-          }
-        ],
-        "methods": [
-          {
-            "endLine": 61,
-            "methodName": "provision",
-            "modifiers": [
-              "public"
-            ],
-            "parameters": [
-              "long companyId"
-            ],
-            "returnType": "void",
-            "startLine": 47
-          },
-          {
-            "annotations": [
-              "Activate"
-            ],
-            "endLine": 73,
-            "methodName": "activate",
-            "modifiers": [
-              "protected"
-            ],
-            "returnType": "void",
-            "startLine": 63
-          },
-          {
-            "annotations": [
-              "Deactivate"
-            ],
-            "endLine": 78,
-            "methodName": "deactivate",
-            "modifiers": [
-              "protected"
-            ],
-            "returnType": "void",
-            "startLine": 75
-          },
-          {
-            "endLine": 137,
-            "methodName": "_apply",
-            "modifiers": [
-              "private"
-            ],
-            "parameters": [
-              "long companyId",
-              "List<String> ercs"
-            ],
-            "returnType": "List<String>",
-            "startLine": 86
-          },
-          {
-            "endLine": 161,
-            "methodName": "_getRoles",
-            "modifiers": [
-              "private"
-            ],
-            "parameters": [
-              "long companyId"
-            ],
-            "returnType": "List<Role>",
-            "startLine": 143
-          },
-          {
-            "endLine": 211,
-            "methodName": "_run",
-            "modifiers": [
-              "private"
-            ],
-            "parameters": [
-              "long companyId",
-              "List<String> pendingERCs",
-              "int attempt"
-            ],
-            "returnType": "void",
-            "startLine": 163
-          }
-        ],
-        "modifiers": [
-          "public"
-        ],
-        "packageName": "nl.client.provisioning.core.internal",
-        "sourceLocation": {
-          "endLine": 230,
-          "startLine": 40
-        }
-      },
-      {
-        "annotations": [
-          "Component"
-        ],
         "className": "OrganizationServiceImpl",
         "classType": "CLASS",
         "dependencies": [
@@ -668416,6 +668316,1112 @@
         "sourceLocation": {
           "endLine": 196,
           "startLine": 29
+        }
+      },
+      {
+        "annotations": [
+          "Component"
+        ],
+        "className": "RolePermissionProvisioner",
+        "classType": "CLASS",
+        "dependencies": [
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.log.Log",
+            "dependencyType": "FIELD",
+            "lineNumber": 281,
+            "source": "Field: _log"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.concurrent.ScheduledExecutorService",
+            "dependencyType": "FIELD",
+            "lineNumber": 283,
+            "source": "Field: _executor"
+          },
+          {
+            "annotationName": "@Reference",
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.service.ObjectDefinitionLocalService",
+            "dependencyType": "FIELD",
+            "injectionType": "OSGI_REFERENCE",
+            "lineNumber": 286,
+            "source": "Field: _objectDefinitionLocalService"
+          },
+          {
+            "annotationName": "@Reference",
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.service.ResourcePermissionLocalService",
+            "dependencyType": "FIELD",
+            "injectionType": "OSGI_REFERENCE",
+            "lineNumber": 289,
+            "source": "Field: _resourcePermissionLocalService"
+          },
+          {
+            "annotationName": "@Reference",
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.service.RoleLocalService",
+            "dependencyType": "FIELD",
+            "injectionType": "OSGI_REFERENCE",
+            "lineNumber": 292,
+            "source": "Field: _roleLocalService"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.Set",
+            "dependencyType": "FIELD",
+            "lineNumber": 294,
+            "source": "Field: _scheduledCompanyIds"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.util.PortalUtil",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 67,
+            "source": "Method call: getDefaultCompanyId"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.log.Log",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 68,
+            "source": "Method call: isDebugEnabled"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.log.Log",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 69,
+            "source": "Method call: debug"
+          },
+          {
+            "dependencyCategory": "UNKNOWN",
+            "dependencyName": "Thread",
+            "dependencyType": "LOCAL_VARIABLE",
+            "lineNumber": 83,
+            "source": "Method: activate"
+          },
+          {
+            "dependencyCategory": "UNKNOWN",
+            "dependencyName": "Thread",
+            "dependencyType": "OBJECT_CREATION",
+            "lineNumber": 83,
+            "source": "Object creation: new Thread"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.concurrent.Executors",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 81,
+            "source": "Method call: newSingleThreadScheduledExecutor"
+          },
+          {
+            "dependencyCategory": "UNKNOWN",
+            "dependencyName": "Thread",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 85,
+            "source": "Method call: setDaemon"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.concurrent.ScheduledExecutorService",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 93,
+            "source": "Method call: shutdownNow"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.List",
+            "dependencyType": "METHOD_RETURN_TYPE",
+            "lineNumber": 102,
+            "source": "Method: _apply"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_DEPENDENCY",
+            "dependencyName": "nl.client.provisioning.core.internal.CustomerPortalRolePermissions.Grant",
+            "dependencyType": "METHOD_RETURN_TYPE",
+            "lineNumber": 102,
+            "source": "Method: _apply"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.Map",
+            "dependencyType": "LOCAL_VARIABLE",
+            "lineNumber": 103,
+            "source": "Method: _apply"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.model.Role",
+            "dependencyType": "LOCAL_VARIABLE",
+            "lineNumber": 103,
+            "source": "Method: _apply"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.Map",
+            "dependencyType": "LOCAL_VARIABLE",
+            "lineNumber": 104,
+            "source": "Method: _apply"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.model.ObjectDefinition",
+            "dependencyType": "LOCAL_VARIABLE",
+            "lineNumber": 104,
+            "source": "Method: _apply"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.List",
+            "dependencyType": "LOCAL_VARIABLE",
+            "lineNumber": 105,
+            "source": "Method: _apply"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_DEPENDENCY",
+            "dependencyName": "nl.client.provisioning.core.internal.CustomerPortalRolePermissions.Grant",
+            "dependencyType": "LOCAL_VARIABLE",
+            "lineNumber": 105,
+            "source": "Method: _apply"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_DEPENDENCY",
+            "dependencyName": "nl.client.provisioning.core.internal.CustomerPortalRolePermissions.Grant",
+            "dependencyType": "LOCAL_VARIABLE",
+            "lineNumber": 108,
+            "source": "Method: _apply"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.model.Role",
+            "dependencyType": "LOCAL_VARIABLE",
+            "lineNumber": 110,
+            "source": "Method: _apply"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.model.ResourcePermission",
+            "dependencyType": "LOCAL_VARIABLE",
+            "lineNumber": 122,
+            "source": "Method: _apply"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.lang.Exception",
+            "dependencyType": "CATCH_PARAMETER",
+            "lineNumber": 136,
+            "source": "Method: _apply"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.HashMap",
+            "dependencyType": "OBJECT_CREATION",
+            "lineNumber": 103,
+            "source": "Object creation: new HashMap<>"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.HashMap",
+            "dependencyType": "OBJECT_CREATION",
+            "lineNumber": 104,
+            "source": "Object creation: new HashMap<>"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.ArrayList",
+            "dependencyType": "OBJECT_CREATION",
+            "lineNumber": 105,
+            "source": "Object creation: new ArrayList<>"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.Map",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 110,
+            "source": "Method call: computeIfAbsent"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_DEPENDENCY",
+            "dependencyName": "nl.client.provisioning.core.internal.CustomerPortalRolePermissions.Grant",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 110,
+            "source": "Method call: roleName"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_DEPENDENCY",
+            "dependencyName": "nl.client.provisioning.core.internal.CustomerPortalRolePermissions.Grant",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 111,
+            "source": "Method call: target"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.List",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 114,
+            "source": "Method call: add"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_DEPENDENCY",
+            "dependencyName": "nl.client.provisioning.core.internal.CustomerPortalRolePermissions.Grant",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 119,
+            "source": "Method call: scope"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.service.ResourcePermissionLocalService",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 122,
+            "source": "Method call: fetchResourcePermission"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_DEPENDENCY",
+            "dependencyName": "nl.client.provisioning.core.internal.CustomerPortalRolePermissions.Grant",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 123,
+            "source": "Method call: scope"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.model.Role",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 123,
+            "source": "Method call: getRoleId"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_DEPENDENCY",
+            "dependencyName": "nl.client.provisioning.core.internal.CustomerPortalRolePermissions.Grant",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 125,
+            "source": "Method call: actionIds"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.model.ResourcePermission",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 126,
+            "source": "Method call: hasActionId"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.service.ResourcePermissionLocalService",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 130,
+            "source": "Method call: addResourcePermission"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_DEPENDENCY",
+            "dependencyName": "nl.client.provisioning.core.internal.CustomerPortalRolePermissions.Grant",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 131,
+            "source": "Method call: scope"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.model.Role",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 131,
+            "source": "Method call: getRoleId"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.log.Log",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 138,
+            "source": "Method call: error"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_DEPENDENCY",
+            "dependencyName": "nl.client.provisioning.core.internal.CustomerPortalRolePermissions.Grant",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 138,
+            "source": "Method call: description"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.log.Log",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 141,
+            "source": "Method call: isDebugEnabled"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.log.Log",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 142,
+            "source": "Method call: debug"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_DEPENDENCY",
+            "dependencyName": "nl.client.provisioning.core.internal.CustomerPortalRolePermissions.Grant",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 142,
+            "source": "Method call: description"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.List",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 146,
+            "source": "Method call: add"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.log.Log",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 151,
+            "source": "Method call: info"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.model.Role",
+            "dependencyType": "METHOD_RETURN_TYPE",
+            "lineNumber": 157,
+            "source": "Method: _fetchRole"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.model.Role",
+            "dependencyType": "LOCAL_VARIABLE",
+            "lineNumber": 158,
+            "source": "Method: _fetchRole"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.service.RoleLocalService",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 158,
+            "source": "Method call: fetchRole"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.model.Role",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 160,
+            "source": "Method call: getType"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_DEPENDENCY",
+            "dependencyName": "nl.client.provisioning.core.internal.CustomerPortalRolePermissions.Target",
+            "dependencyType": "METHOD_PARAMETER",
+            "lineNumber": 171,
+            "source": "Method: _getResourceName"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.Map",
+            "dependencyType": "METHOD_PARAMETER",
+            "lineNumber": 171,
+            "source": "Method: _getResourceName"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.model.ObjectDefinition",
+            "dependencyType": "METHOD_PARAMETER",
+            "lineNumber": 171,
+            "source": "Method: _getResourceName"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.model.ObjectDefinition",
+            "dependencyType": "LOCAL_VARIABLE",
+            "lineNumber": 177,
+            "source": "Method: _getResourceName"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.model.ObjectDefinition",
+            "dependencyType": "LOCAL_VARIABLE",
+            "lineNumber": 184,
+            "source": "Method: _getResourceName"
+          },
+          {
+            "dependencyCategory": "UNKNOWN",
+            "dependencyName": "IllegalArgumentException",
+            "dependencyType": "OBJECT_CREATION",
+            "lineNumber": 190,
+            "source": "Object creation: new IllegalArgumentException"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.model.ObjectDefinition",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 180,
+            "source": "Method call: getClassName"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.model.ObjectDefinition",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 187,
+            "source": "Method call: getResourceName"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.Map",
+            "dependencyType": "METHOD_PARAMETER",
+            "lineNumber": 194,
+            "source": "Method: _getObjectDefinition"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.model.ObjectDefinition",
+            "dependencyType": "METHOD_PARAMETER",
+            "lineNumber": 194,
+            "source": "Method: _getObjectDefinition"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.model.ObjectDefinition",
+            "dependencyType": "METHOD_RETURN_TYPE",
+            "lineNumber": 193,
+            "source": "Method: _getObjectDefinition"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.model.ObjectDefinition",
+            "dependencyType": "LOCAL_VARIABLE",
+            "lineNumber": 199,
+            "source": "Method: _getObjectDefinition"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.Map",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 196,
+            "source": "Method call: computeIfAbsent"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.service.ObjectDefinitionLocalService",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 199,
+            "source": "Method call: fetchObjectDefinition"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.object.model.ObjectDefinition",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 202,
+            "source": "Method call: isApproved"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.List",
+            "dependencyType": "LOCAL_VARIABLE",
+            "lineNumber": 212,
+            "source": "Method: _run"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_DEPENDENCY",
+            "dependencyName": "nl.client.provisioning.core.internal.CustomerPortalRolePermissions.Grant",
+            "dependencyType": "LOCAL_VARIABLE",
+            "lineNumber": 212,
+            "source": "Method: _run"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.List",
+            "dependencyType": "LOCAL_VARIABLE",
+            "lineNumber": 240,
+            "source": "Method: _run"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_DEPENDENCY",
+            "dependencyName": "nl.client.provisioning.core.internal.CustomerPortalRolePermissions.Grant",
+            "dependencyType": "LOCAL_VARIABLE",
+            "lineNumber": 242,
+            "source": "Method: _run"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.lang.Exception",
+            "dependencyType": "CATCH_PARAMETER",
+            "lineNumber": 220,
+            "source": "Method: _run"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.ArrayList",
+            "dependencyType": "OBJECT_CREATION",
+            "lineNumber": 240,
+            "source": "Object creation: new ArrayList<>"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.Set",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 210,
+            "source": "Method call: remove"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.security.auth.CompanyThreadLocal",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 213,
+            "source": "Method call: getCompanyId"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.security.auth.CompanyThreadLocal",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 216,
+            "source": "Method call: setCompanyId"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.log.Log",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 221,
+            "source": "Method call: error"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.security.auth.CompanyThreadLocal",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 227,
+            "source": "Method call: setCompanyId"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.List",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 230,
+            "source": "Method call: isEmpty"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.log.Log",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 231,
+            "source": "Method call: isDebugEnabled"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.log.Log",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 232,
+            "source": "Method call: debug"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.List",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 243,
+            "source": "Method call: add"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_DEPENDENCY",
+            "dependencyName": "nl.client.provisioning.core.internal.CustomerPortalRolePermissions.Grant",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 243,
+            "source": "Method call: description"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.log.Log",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 246,
+            "source": "Method call: warn"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.log.Log",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 253,
+            "source": "Method call: isDebugEnabled"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.log.Log",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 254,
+            "source": "Method call: debug"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.List",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 254,
+            "source": "Method call: size"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.lang.Exception",
+            "dependencyType": "CATCH_PARAMETER",
+            "lineNumber": 269,
+            "source": "Method: _schedule"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.Set",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 262,
+            "source": "Method call: add"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.concurrent.ScheduledExecutorService",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 267,
+            "source": "Method call: schedule"
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "dependencyName": "java.util.Set",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 270,
+            "source": "Method call: remove"
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "com.liferay.portal.kernel.log.Log",
+            "dependencyType": "METHOD_CALL",
+            "lineNumber": 272,
+            "source": "Method call: error"
+          },
+          {
+            "annotationName": "@Component",
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "org.osgi.service.component.annotations.Component",
+            "dependencyType": "ANNOTATION",
+            "lineNumber": 52,
+            "source": "Annotation: @Component"
+          },
+          {
+            "annotationName": "@Activate",
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "org.osgi.service.component.annotations.Activate",
+            "dependencyType": "ANNOTATION",
+            "lineNumber": 79,
+            "source": "Annotation: @Activate"
+          },
+          {
+            "annotationName": "@Deactivate",
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "org.osgi.service.component.annotations.Deactivate",
+            "dependencyType": "ANNOTATION",
+            "lineNumber": 91,
+            "source": "Annotation: @Deactivate"
+          },
+          {
+            "annotationName": "@Reference",
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "org.osgi.service.component.annotations.Reference",
+            "dependencyType": "ANNOTATION",
+            "lineNumber": 285,
+            "source": "Annotation: @Reference"
+          },
+          {
+            "annotationName": "@Reference",
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "org.osgi.service.component.annotations.Reference",
+            "dependencyType": "ANNOTATION",
+            "lineNumber": 288,
+            "source": "Annotation: @Reference"
+          },
+          {
+            "annotationName": "@Reference",
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "dependencyName": "org.osgi.service.component.annotations.Reference",
+            "dependencyType": "ANNOTATION",
+            "lineNumber": 291,
+            "source": "Annotation: @Reference"
+          }
+        ],
+        "fields": [
+          {
+            "endLine": 277,
+            "fieldName": "_MAX_ATTEMPTS",
+            "fieldType": "int",
+            "modifiers": [
+              "private",
+              "static",
+              "final"
+            ],
+            "startLine": 277
+          },
+          {
+            "endLine": 279,
+            "fieldName": "_RETRY_DELAY_SECONDS",
+            "fieldType": "long",
+            "modifiers": [
+              "private",
+              "static",
+              "final"
+            ],
+            "startLine": 279
+          },
+          {
+            "endLine": 281,
+            "fieldName": "_log",
+            "fieldType": "Log",
+            "modifiers": [
+              "private",
+              "static",
+              "final"
+            ],
+            "startLine": 281
+          },
+          {
+            "endLine": 283,
+            "fieldName": "_executor",
+            "fieldType": "ScheduledExecutorService",
+            "modifiers": [
+              "private",
+              "volatile"
+            ],
+            "startLine": 283
+          },
+          {
+            "annotations": [
+              "Reference"
+            ],
+            "endLine": 286,
+            "fieldName": "_objectDefinitionLocalService",
+            "fieldType": "ObjectDefinitionLocalService",
+            "modifiers": [
+              "private"
+            ],
+            "startLine": 285
+          },
+          {
+            "annotations": [
+              "Reference"
+            ],
+            "endLine": 289,
+            "fieldName": "_resourcePermissionLocalService",
+            "fieldType": "ResourcePermissionLocalService",
+            "modifiers": [
+              "private"
+            ],
+            "startLine": 288
+          },
+          {
+            "annotations": [
+              "Reference"
+            ],
+            "endLine": 292,
+            "fieldName": "_roleLocalService",
+            "fieldType": "RoleLocalService",
+            "modifiers": [
+              "private"
+            ],
+            "startLine": 291
+          },
+          {
+            "endLine": 294,
+            "fieldName": "_scheduledCompanyIds",
+            "fieldType": "Set<Long>",
+            "modifiers": [
+              "private",
+              "final"
+            ],
+            "startLine": 294
+          }
+        ],
+        "fileMetadata": {
+          "fileName": "RolePermissionProvisioner.java",
+          "fileType": "JAVA",
+          "relativePath": "modules/common/nl-provisioning/nl-client-provisioning-core/src/main/java/nl/client/provisioning/core/internal/RolePermissionProvisioner.java"
+        },
+        "imports": [
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.object.model.ObjectDefinition",
+            "lineNumber": 3
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.object.service.ObjectDefinitionLocalService",
+            "lineNumber": 4
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.portal.kernel.log.Log",
+            "lineNumber": 5
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.portal.kernel.log.LogFactoryUtil",
+            "lineNumber": 6
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.portal.kernel.model.GroupConstants",
+            "lineNumber": 7
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.portal.kernel.model.ResourceConstants",
+            "lineNumber": 8
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.portal.kernel.model.ResourcePermission",
+            "lineNumber": 9
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.portal.kernel.model.Role",
+            "lineNumber": 10
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.portal.kernel.model.role.RoleConstants",
+            "lineNumber": 11
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.portal.kernel.security.auth.CompanyThreadLocal",
+            "lineNumber": 12
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.portal.kernel.service.ResourcePermissionLocalService",
+            "lineNumber": 13
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.portal.kernel.service.RoleLocalService",
+            "lineNumber": 14
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "com.liferay.portal.kernel.util.PortalUtil",
+            "lineNumber": 15
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "importName": "java.util.ArrayList",
+            "lineNumber": 17
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "importName": "java.util.HashMap",
+            "lineNumber": 18
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "importName": "java.util.List",
+            "lineNumber": 19
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "importName": "java.util.Map",
+            "lineNumber": 20
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "importName": "java.util.Set",
+            "lineNumber": 21
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "importName": "java.util.concurrent.ConcurrentHashMap",
+            "lineNumber": 22
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "importName": "java.util.concurrent.Executors",
+            "lineNumber": 23
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "importName": "java.util.concurrent.ScheduledExecutorService",
+            "lineNumber": 24
+          },
+          {
+            "dependencyCategory": "STANDARD_LIBRARY",
+            "importName": "java.util.concurrent.TimeUnit",
+            "lineNumber": 25
+          },
+          {
+            "dependencyCategory": "EXTERNAL_DEPENDENCY",
+            "importName": "nl.client.provisioning.core.internal.CustomerPortalRolePermissions.Grant",
+            "lineNumber": 27
+          },
+          {
+            "dependencyCategory": "EXTERNAL_DEPENDENCY",
+            "importName": "nl.client.provisioning.core.internal.CustomerPortalRolePermissions.ObjectDefinitionActions",
+            "lineNumber": 28
+          },
+          {
+            "dependencyCategory": "EXTERNAL_DEPENDENCY",
+            "importName": "nl.client.provisioning.core.internal.CustomerPortalRolePermissions.ObjectEntries",
+            "lineNumber": 29
+          },
+          {
+            "dependencyCategory": "EXTERNAL_DEPENDENCY",
+            "importName": "nl.client.provisioning.core.internal.CustomerPortalRolePermissions.PortalResource",
+            "lineNumber": 30
+          },
+          {
+            "dependencyCategory": "EXTERNAL_DEPENDENCY",
+            "importName": "nl.client.provisioning.core.internal.CustomerPortalRolePermissions.Target",
+            "lineNumber": 31
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "org.osgi.service.component.annotations.Activate",
+            "lineNumber": 33
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "org.osgi.service.component.annotations.Component",
+            "lineNumber": 34
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "org.osgi.service.component.annotations.Deactivate",
+            "lineNumber": 35
+          },
+          {
+            "dependencyCategory": "EXTERNAL_FRAMEWORK",
+            "importName": "org.osgi.service.component.annotations.Reference",
+            "lineNumber": 36
+          }
+        ],
+        "methods": [
+          {
+            "endLine": 60,
+            "methodName": "isGrantedObjectDefinition",
+            "modifiers": [
+              "public"
+            ],
+            "parameters": [
+              "String objectDefinitionName"
+            ],
+            "returnType": "boolean",
+            "startLine": 58
+          },
+          {
+            "endLine": 77,
+            "methodName": "provision",
+            "modifiers": [
+              "public"
+            ],
+            "parameters": [
+              "long companyId"
+            ],
+            "returnType": "void",
+            "startLine": 66
+          },
+          {
+            "annotations": [
+              "Activate"
+            ],
+            "endLine": 89,
+            "methodName": "activate",
+            "modifiers": [
+              "protected"
+            ],
+            "returnType": "void",
+            "startLine": 79
+          },
+          {
+            "annotations": [
+              "Deactivate"
+            ],
+            "endLine": 94,
+            "methodName": "deactivate",
+            "modifiers": [
+              "protected"
+            ],
+            "returnType": "void",
+            "startLine": 91
+          },
+          {
+            "endLine": 155,
+            "methodName": "_apply",
+            "modifiers": [
+              "private"
+            ],
+            "parameters": [
+              "long companyId",
+              "boolean lastAttempt"
+            ],
+            "returnType": "List<Grant>",
+            "startLine": 102
+          },
+          {
+            "endLine": 165,
+            "methodName": "_fetchRole",
+            "modifiers": [
+              "private"
+            ],
+            "parameters": [
+              "long companyId",
+              "String roleName"
+            ],
+            "returnType": "Role",
+            "startLine": 157
+          },
+          {
+            "endLine": 191,
+            "methodName": "_getResourceName",
+            "modifiers": [
+              "private"
+            ],
+            "parameters": [
+              "long companyId",
+              "Target target",
+              "Map<String,ObjectDefinition> objectDefinitions"
+            ],
+            "returnType": "String",
+            "startLine": 171
+          },
+          {
+            "endLine": 204,
+            "methodName": "_getObjectDefinition",
+            "modifiers": [
+              "private"
+            ],
+            "parameters": [
+              "long companyId",
+              "String name",
+              "Map<String,ObjectDefinition> objectDefinitions"
+            ],
+            "returnType": "ObjectDefinition",
+            "startLine": 193
+          },
+          {
+            "endLine": 259,
+            "methodName": "_run",
+            "modifiers": [
+              "private"
+            ],
+            "parameters": [
+              "long companyId",
+              "int attempt"
+            ],
+            "returnType": "void",
+            "startLine": 206
+          },
+          {
+            "endLine": 275,
+            "methodName": "_schedule",
+            "modifiers": [
+              "private"
+            ],
+            "parameters": [
+              "long companyId",
+              "int attempt",
+              "long delaySeconds"
+            ],
+            "returnType": "void",
+            "startLine": 261
+          }
+        ],
+        "modifiers": [
+          "public"
+        ],
+        "packageName": "nl.client.provisioning.core.internal",
+        "sourceLocation": {
+          "endLine": 296,
+          "startLine": 52
         }
       },
       {
@@ -678381,20 +679387,13 @@
             "dependencyName": "java.util.List",
             "dependencyType": "FIELD",
             "lineNumber": 152,
-            "source": "Field: CUSTOMER_PORTAL_OBJECT_ERCS"
-          },
-          {
-            "dependencyCategory": "STANDARD_LIBRARY",
-            "dependencyName": "java.util.List",
-            "dependencyType": "FIELD",
-            "lineNumber": 158,
             "source": "Field: CUSTOMER_PORTAL_PICKLIST_ERCS"
           },
           {
             "dependencyCategory": "STANDARD_LIBRARY",
             "dependencyName": "java.util.List",
             "dependencyType": "FIELD",
-            "lineNumber": 169,
+            "lineNumber": 163,
             "source": "Field: CUSTOMER_PORTAL_ROLES"
           }
         ],
@@ -679522,8 +680521,8 @@
             "startLine": 149
           },
           {
-            "endLine": 155,
-            "fieldName": "CUSTOMER_PORTAL_OBJECT_ERCS",
+            "endLine": 161,
+            "fieldName": "CUSTOMER_PORTAL_PICKLIST_ERCS",
             "fieldType": "List<String>",
             "modifiers": [
               "public",
@@ -679533,18 +680532,7 @@
             "startLine": 152
           },
           {
-            "endLine": 167,
-            "fieldName": "CUSTOMER_PORTAL_PICKLIST_ERCS",
-            "fieldType": "List<String>",
-            "modifiers": [
-              "public",
-              "static",
-              "final"
-            ],
-            "startLine": 158
-          },
-          {
-            "endLine": 172,
+            "endLine": 166,
             "fieldName": "CUSTOMER_PORTAL_ROLES",
             "fieldType": "List<String>",
             "modifiers": [
@@ -679552,7 +680540,7 @@
               "static",
               "final"
             ],
-            "startLine": 169
+            "startLine": 163
           }
         ],
         "fileMetadata": {
@@ -679582,7 +680570,7 @@
         ],
         "packageName": "nl.client.provisioning.core.util",
         "sourceLocation": {
-          "endLine": 174,
+          "endLine": 168,
           "startLine": 7
         }
       },
@@ -1571368,8 +1572356,8 @@
         }
       }
     ],
-    "totalClasses": 1286,
-    "totalJavaFiles": 1286
+    "totalClasses": 1288,
+    "totalJavaFiles": 1288
   },
   "mainAnalysisFile": "repository-analysis.json",
   "moduleAnalysis": [
