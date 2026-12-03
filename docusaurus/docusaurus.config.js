@@ -1,66 +1,45 @@
 // @ts-check
 import fs from 'node:fs';
 import path from 'node:path';
-import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {themes as prismThemes} from 'prism-react-renderer';
 
-const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /**
- * Isolated single-portal build selector (or 'all' for local combined preview).
- * CI uses DOCS_PORTAL=user | client | admin; local dev can use PORTAL=...
+ * Isolated single-portal build selector.
+ * Matches DevOps Pipeline 4 (DOCS_PORTAL=user | client | admin) and local PORTAL=...
  */
 const RAW_PORTAL = (process.env.DOCS_PORTAL || process.env.PORTAL || 'user').toLowerCase();
 
-/** @type {Record<string, 'user' | 'client' | 'admin' | 'all'>} */
+/** @type {Record<string, 'user' | 'client' | 'admin'>} */
 const PORTAL_ALIASES = {
   user: 'user',
   public: 'user',
   govcon360: 'user',
   client: 'client',
   admin: 'admin',
-  all: 'all',
 };
 const PORTAL = PORTAL_ALIASES[RAW_PORTAL];
 
 if (!PORTAL) {
   throw new Error(
-    `Invalid DOCS_PORTAL/PORTAL="${RAW_PORTAL}". Expected one of: user, client, admin, all`
+    `Invalid DOCS_PORTAL/PORTAL="${RAW_PORTAL}". Expected one of: user, client, admin`
   );
 }
 
-const IN_ACTIONS = process.env.GITHUB_ACTIONS === 'true';
-
 /**
- * GitHub Pages hosting:
- *   https://<owner>.github.io/<repo>/<portal>/
- * Overrides: DOCS_SITE_URL, DOCS_BASE_URL (e.g. "/" for local root preview).
+ * Resolve baseUrl for GitHub Pages subpath hosting (build-all/user, build-all/client, build-all/admin).
+ * - Override explicitly anytime with DOCS_BASE_URL (e.g. "/user/" for custom domain, "/" for root).
+ * - In GitHub Actions without DOCS_BASE_URL, defaults to "/<repo-name>/<portal>/".
+ * - Locally without env vars, defaults to "/".
  */
-const GH_OWNER = process.env.GITHUB_REPOSITORY_OWNER || 'harshh122';
-const GH_REPO = process.env.GITHUB_REPOSITORY
+const githubRepoName = process.env.GITHUB_REPOSITORY
   ? process.env.GITHUB_REPOSITORY.split('/')[1]
-  : 'central-docs-hub';
-
+  : null;
 const baseUrl =
   process.env.DOCS_BASE_URL ||
-  (IN_ACTIONS ? `/${GH_REPO}/${PORTAL}/` : '/');
-const siteUrl = process.env.DOCS_SITE_URL || `https://${GH_OWNER}.github.io`;
-
-/** Safe optional-package check */
-function canResolve(id) {
-  try {
-    require.resolve(id);
-    return true;
-  } catch {
-    return false;
-  }
-}
-const HAS_MERMAID = canResolve('@docusaurus/theme-mermaid');
-if (!HAS_MERMAID) {
-  console.warn('[docs] @docusaurus/theme-mermaid not installed - mermaid diagrams disabled.');
-}
+  (githubRepoName ? `/${githubRepoName}/${PORTAL}/` : '/');
 
 /**
  * @param {string} docsPath
@@ -87,7 +66,7 @@ function hasDocs(docsPath, relDir) {
 }
 
 /**
- * "market-intel" -> "marketIntelSidebar" (MUST match sidebars.js)
+ * Convert a folder slug (e.g. "market-intel") into a matching camelCase sidebar ID ("marketIntelSidebar").
  * @param {string} dirName
  * @returns {string}
  */
@@ -103,38 +82,20 @@ function toSidebarId(dirName) {
 }
 
 /**
- * Guarantee unique sidebar IDs (MUST match sidebars.js).
- * @template {{sidebarId: string}} T
- * @param {T[]} list
- * @returns {T[]}
- */
-function assignUniqueIds(list) {
-  const seen = new Set();
-  return list.map((item) => {
-    let id = item.sidebarId;
-    let n = 2;
-    while (seen.has(id)) id = `${item.sidebarId.replace(/Sidebar$/, '')}${n++}Sidebar`;
-    seen.add(id);
-    return {...item, sidebarId: id};
-  });
-}
-
-/**
- * Auto-discover top-level navbar items from a portal's docs folder.
+ * Auto-discover top-level navbar items from a portal's docs folder using `_category_.json` labels & positions.
+ * Keeps up to `maxDirect` items directly in the navbar and groups overflow under a clean "More" dropdown.
  * @param {string} docsPath
  * @param {number} [maxDirect]
- * @param {string[]} [excludeDirs]
- * @returns {any[]}
+ * @returns {import('@docusaurus/theme-common').NavbarItem[]}
  */
-function discoverNavbarItems(docsPath, maxDirect = 6, excludeDirs = []) {
+function discoverNavbarItems(docsPath, maxDirect = 6) {
   const absRoot = path.resolve(__dirname, docsPath);
   if (!fs.existsSync(absRoot)) return [];
 
   /** @type {Array<{sidebarId: string, label: string, position: number, dirName: string}>} */
-  let discovered = [];
+  const discovered = [];
   for (const entry of fs.readdirSync(absRoot, {withFileTypes: true})) {
-    if (!entry.isDirectory() || entry.name.startsWith('.') || entry.name === 'node_modules') continue;
-    if (excludeDirs.includes(entry.name)) continue;
+    if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
     if (!hasDocs(docsPath, entry.name)) continue;
 
     let label = entry.name
@@ -152,30 +113,34 @@ function discoverNavbarItems(docsPath, maxDirect = 6, excludeDirs = []) {
         // ignore malformed _category_.json
       }
     }
-    discovered.push({sidebarId: toSidebarId(entry.name), label, position, dirName: entry.name});
+    discovered.push({
+      sidebarId: toSidebarId(entry.name),
+      label,
+      position,
+      dirName: entry.name,
+    });
   }
 
   discovered.sort((a, b) => a.position - b.position || a.dirName.localeCompare(b.dirName));
-  discovered = assignUniqueIds(discovered);
 
   const direct = discovered.slice(0, maxDirect);
   const overflow = discovered.slice(maxDirect);
 
-  /** @type {any[]} */
+  /** @type {import('@docusaurus/theme-common').NavbarItem[]} */
   const navItems = direct.map(({sidebarId, label}) => ({
-    type: 'docSidebar',
+    type: /** @type {const} */ ('docSidebar'),
     sidebarId,
-    position: 'left',
+    position: /** @type {const} */ ('left'),
     label,
   }));
 
   if (overflow.length > 0) {
     navItems.push({
-      type: 'dropdown',
+      type: /** @type {const} */ ('dropdown'),
       label: 'More',
-      position: 'left',
+      position: /** @type {const} */ ('left'),
       items: overflow.map(({sidebarId, label}) => ({
-        type: 'docSidebar',
+        type: /** @type {const} */ ('docSidebar'),
         sidebarId,
         label,
       })),
@@ -185,14 +150,23 @@ function discoverNavbarItems(docsPath, maxDirect = 6, excludeDirs = []) {
 }
 
 /**
+ * @typedef {{type: 'docSidebar', sidebarId: string, position: 'left', label: string}} SidebarNavItem
  * @param {string} docsPath
  * @param {string} relDir
  * @param {string} sidebarId
  * @param {string} label
+ * @returns {SidebarNavItem | null}
  */
 function docSidebarItem(docsPath, relDir, sidebarId, label) {
-  if (!hasDocs(docsPath, relDir)) return null;
-  return {type: 'docSidebar', sidebarId, position: 'left', label};
+  if (!hasDocs(docsPath, relDir)) {
+    return null;
+  }
+  return {
+    type: 'docSidebar',
+    sidebarId,
+    position: 'left',
+    label,
+  };
 }
 
 /**
@@ -204,23 +178,36 @@ function nonNull(items) {
   return /** @type {T[]} */ (items.filter((item) => item !== null));
 }
 
-const ENV_DOCS_PATH = process.env.DOCS_PATH;
+const PUBLIC_DOCS_PATH = 'docs/govcon360-system-documentation/user-guide';
+const CLIENT_DOCS_PATH = 'docs/client-documentation/user-guide';
+const ADMIN_DOCS_PATH = 'docs/admin-documentation';
 
-const PUBLIC_DOCS_PATH = ENV_DOCS_PATH || 'docs/govcon360-system-documentation/user-guide';
-const CLIENT_DOCS_PATH = ENV_DOCS_PATH || 'docs/client-documentation/user-guide';
-const ADMIN_DOCS_PATH = ENV_DOCS_PATH || 'docs/admin-documentation';
-
+/**
+ * @typedef {{
+ *   title: string,
+ *   tagline: string,
+ *   url: string,
+ *   docsPath: string,
+ *   navbarTitle: string,
+ *   navbarItems: import('@docusaurus/theme-common').NavbarItem[],
+ *   footerLinks: import('@docusaurus/theme-common').FooterLinkItem[],
+ * }} PortalConfig
+ * @type {Record<'user' | 'client' | 'admin', PortalConfig>}
+ */
 const PORTAL_CONFIGS = {
   user: {
     title: 'GovCon360 Docs',
     tagline: 'GovCon360 Public Portal User Guides',
+    url: 'https://docs.govcon360.com',
     docsPath: PUBLIC_DOCS_PATH,
     navbarTitle: 'GovCon360 Docs',
     navbarItems: discoverNavbarItems(PUBLIC_DOCS_PATH, 7),
     footerLinks: [
       {
         title: 'GovCon360 Documentation',
-        items: [{label: 'Welcome', to: '/'}],
+        items: [
+          {label: 'Welcome', to: '/'},
+        ],
       },
     ],
   },
@@ -228,13 +215,16 @@ const PORTAL_CONFIGS = {
   client: {
     title: 'GovCon360 Client Portal Docs',
     tagline: 'Client Portal User Guides and Workflows',
+    url: 'https://client-docs.govcon360.com',
     docsPath: CLIENT_DOCS_PATH,
     navbarTitle: 'GovCon360 Client Docs',
     navbarItems: discoverNavbarItems(CLIENT_DOCS_PATH, 6),
     footerLinks: [
       {
         title: 'Client Portal',
-        items: [{label: 'Welcome', to: '/'}],
+        items: [
+          {label: 'Welcome', to: '/'},
+        ],
       },
     ],
   },
@@ -242,86 +232,35 @@ const PORTAL_CONFIGS = {
   admin: {
     title: 'GovCon360 Admin & Developer Docs',
     tagline: 'Internal Admin Guide, APIs, and System Architecture',
+    url: 'https://admin-docs.govcon360.com',
     docsPath: ADMIN_DOCS_PATH,
     navbarTitle: 'GovCon360 Admin Docs',
-    navbarItems: [
-      ...nonNull([
-        docSidebarItem(ADMIN_DOCS_PATH, 'admin-user-guide', 'adminGuideSidebar', 'Admin Guide'),
-        docSidebarItem(ADMIN_DOCS_PATH, 'developer-docs/apis', 'apisSidebar', 'APIs'),
-        docSidebarItem(ADMIN_DOCS_PATH, 'developer-docs/technical', 'technicalSidebar', 'Technical'),
-      ]),
-      // Auto-discover any extra folders inside admin-documentation so nothing is silently hidden
-      ...discoverNavbarItems(ADMIN_DOCS_PATH, 5, ['admin-user-guide', 'developer-docs']),
-    ],
+    navbarItems: nonNull([
+      docSidebarItem(ADMIN_DOCS_PATH, 'admin-user-guide', 'adminGuideSidebar', 'Admin Guide'),
+      docSidebarItem(ADMIN_DOCS_PATH, 'developer-docs/apis', 'apisSidebar', 'APIs'),
+      docSidebarItem(ADMIN_DOCS_PATH, 'developer-docs/technical', 'technicalSidebar', 'Technical'),
+    ]),
     footerLinks: [
       {
         title: 'Admin Documentation',
-        items: [{label: 'Admin User Guide', to: '/admin-user-guide/'}],
+        items: [
+          {label: 'Admin User Guide', to: '/admin-user-guide/'},
+        ],
       },
       {
         title: 'Developer Documentation',
         items: [
-          {label: 'Liferay API', to: '/developer-docs/apis/liferay-api/'},
-          {label: 'Spring Boot API', to: '/developer-docs/apis/springboot-api/'},
+          {label: 'Admin Liferay API', to: '/developer-docs/apis/admin-api/liferay-api/'},
+          {label: 'Admin Spring Boot API', to: '/developer-docs/apis/admin-api/springboot-api/'},
+          {label: 'Client Liferay API', to: '/developer-docs/apis/client-api/liferay-api/'},
           {label: 'Architecture Overview', to: '/developer-docs/technical/architecture-overview'},
         ],
-      },
-    ],
-  },
-
-  all: {
-    title: 'GovCon360 Documentation',
-    tagline: 'User, client, admin, and developer documentation',
-    docsPath: ENV_DOCS_PATH || 'docs',
-    navbarTitle: 'GovCon360 Documentation',
-    navbarItems: [
-      {
-        type: 'docSidebar',
-        sidebarId: 'allDocsSidebar',
-        position: 'left',
-        label: 'All Documentation',
-      },
-    ],
-    footerLinks: [
-      {
-        title: 'Documentation',
-        items: [{label: 'All Documentation', to: '/'}],
       },
     ],
   },
 };
 
 const active = PORTAL_CONFIGS[PORTAL];
-
-function resolveDocsPathSafely(docsPath) {
-  const abs = path.resolve(__dirname, docsPath);
-  if (fs.existsSync(abs) && fs.statSync(abs).isDirectory()) return docsPath;
-
-  if (process.env.DOCS_STRICT === 'true') {
-    throw new Error(
-      `[docs] Docs folder "${docsPath}" not found for portal "${PORTAL}" (DOCS_STRICT=true).`
-    );
-  }
-
-  const fallbackRel = path.join('.fallback-docs', PORTAL);
-  const fallbackAbs = path.resolve(__dirname, fallbackRel);
-  fs.mkdirSync(fallbackAbs, {recursive: true});
-  const indexFile = path.join(fallbackAbs, 'index.md');
-  if (!fs.existsSync(indexFile)) {
-    fs.writeFileSync(
-      indexFile,
-      `---\nslug: /\ntitle: Docs not found\n---\n\nNo documents were found at \`${docsPath}\`.\n`
-    );
-  }
-  const msg = `Docs folder "${docsPath}" not found for portal "${PORTAL}" - using placeholder docs.`;
-  console.warn(IN_ACTIONS ? `::warning::${msg}` : `[docs] ${msg}`);
-  return fallbackRel;
-}
-
-const hasCustomCss = fs.existsSync(path.resolve(__dirname, 'src/css/custom.css'));
-const hasLogo = fs.existsSync(path.resolve(__dirname, 'static/img/logo.svg'));
-const hideLinksModule = path.resolve(__dirname, 'src/clientModules/hideLinkUrls.js');
-const hasHideLinks = fs.existsSync(hideLinksModule);
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -333,23 +272,22 @@ const config = {
     v4: true,
   },
 
-  url: siteUrl,
+  url: active.url,
   baseUrl,
 
-  organizationName: GH_OWNER,
-  projectName: GH_REPO,
+  organizationName: 'nirvanalogic',
+  projectName: `govcon360-docs-${PORTAL}`,
 
   onBrokenLinks: 'warn',
-  onBrokenAnchors: 'warn',
 
+  // Render ```mermaid code blocks as diagrams
   markdown: {
-    mermaid: HAS_MERMAID,
+    mermaid: true,
     hooks: {
       onBrokenMarkdownImages: 'warn',
     },
   },
-  themes: HAS_MERMAID ? ['@docusaurus/theme-mermaid'] : [],
-  ...(hasHideLinks ? {clientModules: [hideLinksModule]} : {}),
+  themes: ['@docusaurus/theme-mermaid'],
 
   i18n: {
     defaultLocale: 'en',
@@ -362,13 +300,15 @@ const config = {
       /** @type {import('@docusaurus/preset-classic').Options} */
       ({
         docs: {
-          path: resolveDocsPathSafely(active.docsPath),
+          path: active.docsPath,
           routeBasePath: '/',
           sidebarPath: './sidebars.js',
         },
         blog: false,
         pages: false,
-        theme: hasCustomCss ? {customCss: './src/css/custom.css'} : {},
+        theme: {
+          customCss: './src/css/custom.css',
+        },
       }),
     ],
   ],
@@ -378,20 +318,14 @@ const config = {
     ({
       image: 'img/docusaurus-social-card.jpg',
       colorMode: {
-        defaultMode: 'dark',
         respectPrefersColorScheme: true,
       },
       navbar: {
         title: active.navbarTitle,
-        ...(hasLogo
-          ? {
-              logo: {
-                alt: `${active.navbarTitle} Logo`,
-                src: 'img/logo.svg',
-                href: PORTAL === 'admin' ? '/admin-user-guide/' : '/',
-              },
-            }
-          : {}),
+        logo: {
+          alt: `${active.navbarTitle} Logo`,
+          src: 'img/logo.svg',
+        },
         items: active.navbarItems,
       },
       footer: {

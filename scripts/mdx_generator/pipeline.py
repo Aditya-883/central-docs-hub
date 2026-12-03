@@ -998,7 +998,7 @@ class DocumentationPipeline:
         self._groups: list[DocGroup] = []
         self._fatal: FatalLLMError | None = None
         self._ocr_sem = asyncio.Semaphore(OCR_CONCURRENCY)
-        self._liferay_api_planned = 0
+        self._liferay_api_planned: Counter[str] = Counter()
 
     # ------------------------------------------------------------------ manifest
     def _load_manifest(self) -> dict[str, str]:
@@ -1771,11 +1771,20 @@ class DocumentationPipeline:
                 )
 
     # ---------------------------------------------------------------- Backend API (Subset of Admin)
-    def process_backend_api_json(self, json_path: Path, api_source: str, portal: str | None = None) -> None:
-        if api_source == "liferay-api" and MAX_LIFERAY_API_FILES and self._liferay_api_planned >= MAX_LIFERAY_API_FILES:
+    def process_backend_api_json(
+        self,
+        json_path: Path,
+        api_source: str,
+        portal: str | None = None,
+        *,
+        api_group_slug: str = "admin-api",
+        api_group_label: str = "Admin API",
+        api_group_pos: int = 1,
+    ) -> None:
+        if api_source == "liferay-api" and MAX_LIFERAY_API_FILES and self._liferay_api_planned[api_group_slug] >= MAX_LIFERAY_API_FILES:
             logger.info(
-                "Skipping %s: already reached MAX_LIFERAY_API_FILES (%d).",
-                json_path.name, MAX_LIFERAY_API_FILES,
+                "Skipping %s (%s): already reached MAX_LIFERAY_API_FILES (%d).",
+                json_path.name, api_group_slug, MAX_LIFERAY_API_FILES,
             )
             return
 
@@ -1788,15 +1797,23 @@ class DocumentationPipeline:
 
         dev_docs_dir = self._ensure_admin_developer_docs_dir()
         apis_dir = dev_docs_dir / "apis"
-        write_docusaurus_category_json(apis_dir, "APIs and Services", 1, "Liferay and Spring Boot REST API specifications.")
+        write_docusaurus_category_json(apis_dir, "APIs and Services", 1, "Admin and Client REST API specifications.")
+
+        group_dir = apis_dir / api_group_slug
+        write_docusaurus_category_json(
+            group_dir,
+            api_group_label,
+            api_group_pos,
+            f"{api_group_label} specifications.",
+        )
 
         api_source_label = "Liferay API" if bundle.api_source == "liferay-api" else "Spring Boot API"
-        sub_dir = apis_dir / bundle.api_source
+        sub_dir = group_dir / bundle.api_source
         write_docusaurus_category_json(
             sub_dir,
             api_source_label,
             1 if bundle.api_source == "liferay-api" else 2,
-            f"{api_source_label} reference.",
+            f"{api_group_label} — {api_source_label} reference.",
             use_index_doc=True,  # binds index.mdx directly to the category click
         )
 
@@ -1815,7 +1832,7 @@ class DocumentationPipeline:
                 break
 
             is_liferay = bundle.api_source == "liferay-api"
-            if is_liferay and MAX_LIFERAY_API_FILES and self._liferay_api_planned >= MAX_LIFERAY_API_FILES:
+            if is_liferay and MAX_LIFERAY_API_FILES and self._liferay_api_planned[api_group_slug] >= MAX_LIFERAY_API_FILES:
                 logger.info(
                     "Reached MAX_LIFERAY_API_FILES (%d) in %s; stopping Liferay API generation and continuing with the rest of the pipeline.",
                     MAX_LIFERAY_API_FILES, json_path.name,
@@ -1838,7 +1855,7 @@ class DocumentationPipeline:
 
             # Reserve 1 slot for `<api-slug>-overview.mdx` (LLM), then allocate remaining slots to individual endpoints
             if is_liferay and MAX_LIFERAY_API_FILES:
-                self._liferay_api_planned += 1
+                self._liferay_api_planned[api_group_slug] += 1
 
             endpoints_dir = api_group_dir / "endpoints"
             documented_methods: list[str] = []
@@ -1849,13 +1866,13 @@ class DocumentationPipeline:
             for method in ordered_methods:
                 if self._limit_reached():
                     break
-                if is_liferay and MAX_LIFERAY_API_FILES and self._liferay_api_planned >= MAX_LIFERAY_API_FILES:
+                if is_liferay and MAX_LIFERAY_API_FILES and self._liferay_api_planned[api_group_slug] >= MAX_LIFERAY_API_FILES:
                     break
 
                 method_eps = by_method[method]
                 # Cap endpoints queued for this method if MAX_LIFERAY_API_FILES is active
                 if is_liferay and MAX_LIFERAY_API_FILES:
-                    budget_left = MAX_LIFERAY_API_FILES - self._liferay_api_planned
+                    budget_left = MAX_LIFERAY_API_FILES - self._liferay_api_planned[api_group_slug]
                     if budget_left <= 0:
                         break
                     planned_eps = method_eps[:budget_left]
@@ -1889,14 +1906,14 @@ class DocumentationPipeline:
                         "endpoints": [ep.model_dump()],
                     }
                     self._queue_single_job(
-                        key=f"api::{bundle.api_source}::{slug}::{method_lower}::{ep_slug}",
+                        key=f"api::{api_group_slug}::{bundle.api_source}::{slug}::{method_lower}::{ep_slug}",
                         target=method_dir / f"{ep_slug}.mdx",
                         doc_id=ep_slug,
                         title=ep_title,
                         position=ep_idx,
                         payload=ep_payload,
                         doc_kind=doc_kind,
-                        label=f"api/{bundle.api_source}/{tag}/{method}/{ep_slug} ({json_path.name})",
+                        label=f"api/{api_group_slug}/{bundle.api_source}/{tag}/{method}/{ep_slug} ({json_path.name})",
                         section_mode="endpoints",
                     )
                     method_overview_entries.append({
@@ -1907,7 +1924,7 @@ class DocumentationPipeline:
                     documented_method_counts[method] += 1
                     documented_total += 1
                     if is_liferay:
-                        self._liferay_api_planned += 1
+                        self._liferay_api_planned[api_group_slug] += 1
 
                 # Deterministic (0 LLM calls) `<method>-overview.mdx` with exact counts + clickable links
                 method_overview_mdx = _build_method_overview_mdx(
@@ -1923,14 +1940,14 @@ class DocumentationPipeline:
             # Queue `<api-slug>-overview.mdx` linking ONLY to methods actually generated (zero broken links)
             overview_payload = _build_api_overview_payload(bundle, tag, endpoints, documented_methods)
             self._queue_single_job(
-                key=f"api::{bundle.api_source}::{slug}::overview",
+                key=f"api::{api_group_slug}::{bundle.api_source}::{slug}::overview",
                 target=api_group_dir / f"{overview_slug}.mdx",
                 doc_id=overview_slug,
                 title=f"{tag} Overview",
                 position=1,
                 payload=overview_payload,
                 doc_kind=doc_kind,
-                label=f"api/{bundle.api_source}/{tag} Overview ({json_path.name})",
+                label=f"api/{api_group_slug}/{bundle.api_source}/{tag} Overview ({json_path.name})",
                 section_mode="overview",
             )
 
@@ -1971,18 +1988,33 @@ class DocumentationPipeline:
 
         # Backend APIs & Technical docs belong under admin-documentation/developer-docs/
         if not portal_filter or portal_filter == "admin":
-            for api_source, rel in (("liferay-api", Path("backend/api/liferay")), ("springboot-api", Path("backend/api/springboot"))):
-                api_dir = project_dir / rel
+            # Support new split layout (`backend/admin-api/` + `backend/client-api/`)
+            # with automatic backward-compatible fallback to legacy `backend/api/` if `admin-api/` is absent.
+            admin_api_root = project_dir / "backend" / "admin-api"
+            admin_api_base = admin_api_root if admin_api_root.is_dir() else (project_dir / "backend" / "api")
+            api_scan_plan: list[tuple[str, str, int, str, Path]] = [
+                ("admin-api", "Admin API", 1, "liferay-api", admin_api_base / "liferay"),
+                ("admin-api", "Admin API", 1, "springboot-api", admin_api_base / "springboot"),
+                ("client-api", "Client API", 2, "liferay-api", project_dir / "backend" / "client-api"),
+            ]
+            for group_slug, group_label, group_pos, api_source, api_dir in api_scan_plan:
                 if api_dir.is_dir():
                     for jf in sorted((p for p in api_dir.rglob("*.json") if not _is_ignored_json(p)), key=_natural_sort_key):
                         if self._limit_reached():
                             return
                         try:
-                            self.process_backend_api_json(jf, api_source, "admin")
+                            self.process_backend_api_json(
+                                jf,
+                                api_source,
+                                "admin",
+                                api_group_slug=group_slug,
+                                api_group_label=group_label,
+                                api_group_pos=group_pos,
+                            )
                         except FatalLLMError:
                             raise
                         except Exception as exc:
-                            self._record_failure(f"api/{api_source}/{jf.name}", exc)
+                            self._record_failure(f"api/{group_slug}/{api_source}/{jf.name}", exc)
 
             tech_root = project_dir / "backend" / "technical"
             if tech_root.is_dir():
