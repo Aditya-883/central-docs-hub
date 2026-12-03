@@ -2,29 +2,29 @@ name: Master Docs Pipeline (All-in-One)
 
 on:
   # schedule:
-  #   - cron: '30 18 * * *' # Roz 12:00 AM IST (1 hafte manual testing ke baad uncomment karein)
+  #   - cron: '30 18 * * *' # Daily at 12:00 AM IST (uncomment after one week of manual testing)
   push:
     branches: [main]
     paths:
-      - 'docusaurus/**' # Manual doc edits seedha deploy karenge
+      - 'docusaurus/**' # Deploy manual documentation edits directly
   workflow_dispatch:
     inputs:
       start_from:
-        description: 'Kya run karna hai?'
+        description: 'Select which part of the pipeline to run'
         type: choice
         default: 'all'
         options:
           - all            # P1 + P2 -> Sync -> P3 -> P4
-          - frontend-only  # Sirf P1 -> Sync -> P3 -> P4
-          - backend-only   # Sirf P2 -> Sync -> P3 -> P4
-          - generate       # Sirf P3 (AI MDX) -> P4
-          - deploy         # Sirf P4 (Build & Deploy)
+          - frontend-only  # P1 only -> Sync -> P3 -> P4
+          - backend-only   # P2 only -> Sync -> P3 -> P4
+          - generate       # P3 only (AI MDX generation) -> P4
+          - deploy         # P4 only (build & deploy)
       force_ai:
-        description: 'Force rebuild all MDX (ignore .sync-manifest.json)'
+        description: 'Force a full rebuild of all MDX files (ignores .sync-manifest.json)'
         type: boolean
         default: false
       mock_ai:
-        description: 'Mock mode (Gemini API call nahi hogi, commit/deploy skip hoga)'
+        description: 'Mock mode (no Gemini API calls; commit and deploy are skipped)'
         type: boolean
         default: false
 
@@ -38,9 +38,9 @@ permissions:
 jobs:
   # ====================================================================
   # STAGE 1: SINGLE VPN JOB
-  #   Before VPN : checkout, deps, Maven builds, docker pull, (try) Azure clone
-  #   VPN connect -> public-portal network diagnosis + route/pin
-  #   Then        : Frontend(Docker) + Liferay + SpringBoot + Technical in parallel
+  #   Before VPN : checkout, dependencies, Maven builds, Docker image pull, Azure clone attempt
+  #   After VPN  : public-portal network diagnosis, route fix and host pinning
+  #   Then       : Frontend (Docker), Liferay, Spring Boot and Technical run in parallel
   # ====================================================================
   vpn-extract-all:
     if: >-
@@ -61,7 +61,7 @@ jobs:
             frontend-only) RUN_FE=true ;;
             backend-only)  RUN_LR=true; RUN_SB=true; RUN_TC=true ;;
           esac
-          # Spring Boot tabhi chalega jab Swagger URL set ho
+          # Spring Boot runs only when the Swagger URL is set
           if [ -z "$SWAGGER_URL" ]; then RUN_SB=false; fi
           RUN_BE=false
           if [ "$RUN_LR" = "true" ] || [ "$RUN_SB" = "true" ] || [ "$RUN_TC" = "true" ]; then RUN_BE=true; fi
@@ -73,8 +73,8 @@ jobs:
             echo "run_be=$RUN_BE"
           } >> "$GITHUB_OUTPUT"
 
-      # ================= PREPARE (VPN se pehle, taaki VPN speed slow na kare) =================
-      - name: Install OpenVPN & DNS tools (Before VPN)
+      # ================= PREPARE (before VPN, so the VPN does not slow down downloads) =================
+      - name: Install OpenVPN & DNS Tools (Before VPN)
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
@@ -82,7 +82,7 @@ jobs:
           sudo apt-get install -y -qq --no-install-recommends openvpn iproute2 dnsutils
 
       # --- Frontend prep ---
-      - name: Checkout Frontend Crawler Repo
+      - name: Check Out Frontend Crawler Repository
         if: steps.tasks.outputs.run_fe == 'true'
         uses: actions/checkout@v4
         with:
@@ -110,7 +110,7 @@ jobs:
         run: docker pull mcr.microsoft.com/playwright:v1.65.1-noble
 
       # --- Backend prep (Liferay + Spring Boot + Technical) ---
-      - name: Checkout Backend Parser Repo
+      - name: Check Out Backend Parser Repository
         if: steps.tasks.outputs.run_be == 'true'
         uses: actions/checkout@v4
         with:
@@ -118,7 +118,7 @@ jobs:
           token: ${{ secrets.BACKEND_REPO_PAT }}
           path: backend-repo
 
-      - name: Setup Java 21 for Backend Analyzers
+      - name: Set Up Java 21 for Backend Analyzers
         if: steps.tasks.outputs.run_be == 'true'
         uses: actions/setup-java@v4
         with:
@@ -145,7 +145,7 @@ jobs:
         working-directory: ./backend-repo/source-code-analyzer
         run: mvn -B package -DskipTests -Daether.connector.http.retryHandler.count=5
 
-      - name: Try Azure Clone (Before VPN)
+      - name: Attempt Azure Clone (Before VPN)
         if: steps.tasks.outputs.run_tc == 'true' && vars.AZURE_NEEDS_VPN != 'true'
         continue-on-error: true
         env:
@@ -159,7 +159,7 @@ jobs:
           if timeout 120 git -c http.extraheader="AUTHORIZATION: basic ${AUTH_HEADER}" clone --depth 1 "https://${AZURE_REPO_URL}" /tmp/azure-source-code; then
             echo "Azure clone OK before VPN"
           else
-            echo "::notice::Azure clone VPN ke bina fail hua; VPN connect ke baad dobara try hoga."
+            echo "::notice::The Azure clone failed without the VPN and will be retried after the VPN connects."
             rm -rf /tmp/azure-source-code
             exit 1
           fi
@@ -197,7 +197,7 @@ jobs:
           echo "VPN connected (tun0 is up)"
           ip route | grep tun0 || true
 
-      # --- Route check: kaun sa host tun0 se ja rha hai, kaun eth0 se ---
+      # --- Route check: shows which hosts are routed through tun0 and which through eth0 ---
       - name: VPN Route Check (Debug)
         continue-on-error: true
         timeout-minutes: 2
@@ -216,7 +216,7 @@ jobs:
             echo "$NAME ($HOST -> $IP): $(ip route get "$IP" | head -n 1)"
           done
 
-      # ================= PUBLIC PORTAL: diagnose + route + pin (runs AFTER VPN) =================
+      # ================= PUBLIC PORTAL: diagnose, route and pin (runs AFTER VPN connects) =================
       - name: Public Portal Network Diagnosis & Route Fix
         id: public_net
         if: steps.tasks.outputs.run_fe == 'true'
@@ -287,14 +287,14 @@ jobs:
             echo "RESULT: public portal reachable at $USED, $METHOD"
             echo "### Public portal network: OK ($USED, $METHOD)" >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "::warning::Public portal ($HOST) is not reachable from the runner. DNS gives private IPs and the VPN server does not forward to them. Ask the VPN admin to push + forward the subnets listed above (candidate IPs)."
+            echo "::warning::Public portal ($HOST) is not reachable from the runner. DNS returns private IPs, and the VPN server does not forward traffic to them. Ask the VPN administrator to push and forward the subnets listed above (candidate IPs)."
             {
               echo "### Public portal network: NOT reachable"
               echo "Resolved private IPs:"
               echo '```'
               echo "$CANDS"
               echo '```'
-              echo "VPN server did not carry TCP $PORT to any of them. Needs a VPN-side route/forward, a self-hosted runner, or a different PUBLIC_URL."
+              echo "The VPN server did not carry TCP $PORT traffic to any of them. This requires a VPN-side route or forward, a self-hosted runner, or a different PUBLIC_URL."
             } >> "$GITHUB_STEP_SUMMARY"
           fi
           exit 0
@@ -323,7 +323,7 @@ jobs:
             curl -sS -o /dev/null -m 20 -w "HTTP %{http_code}\n" "$CLIENT_URL" \
             || echo "FAILED: network"
 
-      # ================= RUN EVERYTHING IN PARALLEL (inside VPN) =================
+      # ================= RUN EVERYTHING IN PARALLEL (inside the VPN) =================
       - name: Run Frontend, Liferay, Spring Boot & Technical in Parallel
         timeout-minutes: 35
         env:
@@ -354,7 +354,7 @@ jobs:
           AZURE_REPO_URL: ${{ vars.AZURE_REPO_URL }}
         run: |
           LR_PID=""; SB_PID=""; TC_PID=""; HB_PID=""
-          # Host heartbeat
+          # Host heartbeat (logs a status line every 60 seconds)
           (
             while true; do
               sleep 60
@@ -436,7 +436,7 @@ jobs:
           fi
 
           # ---------- Technical / Azure (host, :8080) ----------
-          # Analyzer now writes 4 split JSON files to ./output (split-json enabled);
+          # The analyzer now writes four split JSON files to ./output (split-json enabled);
           # the HTTP response body is discarded.
           if [ "$RUN_TC" = "true" ]; then
             (
@@ -450,7 +450,7 @@ jobs:
                     || { echo "Azure clone failed even inside VPN"; exit 1; }
                 fi
                 JAR_FILE=$(find target -maxdepth 1 -name "*.jar" ! -name "*original*" | head -n 1)
-                # Remove stale split files so only fresh output is uploaded
+                # Remove stale split files so that only fresh output is uploaded
                 mkdir -p output
                 rm -rf output/*.json
                 java -jar "$JAR_FILE" > /tmp/app-technical.log 2>&1 &
@@ -463,7 +463,7 @@ jobs:
                 curl -sS -f --max-time 180 -X POST "http://localhost:8080/api/analyzer/scan" \
                   -H "Content-Type: application/json" -d '{"repositoryPath": "/tmp/azure-source-code/"}' \
                   > /dev/null || { cat /tmp/app-technical.log; kill -TERM "$pid" || true; exit 1; }
-                # Safety net: wait up to 30s in case files are flushed just after the response
+                # Safety net: wait up to 30 seconds in case the files are flushed shortly after the response
                 for i in $(seq 1 30); do
                   if compgen -G "output/*.json" > /dev/null; then break; fi
                   sleep 1
@@ -483,7 +483,7 @@ jobs:
             TC_PID=$!
           fi
 
-          # ---------- Frontend (docker, --network host => host /etc/hosts pin + tun0 routes visible) ----------
+          # ---------- Frontend (Docker, --network host => the host /etc/hosts pin and tun0 routes are visible) ----------
           FE_EXIT=0
           if [ "$RUN_FE" = "true" ]; then
             echo "[HOST] starting frontend container at $(date -u +%T) (PUBLIC_OK=${PUBLIC_OK:-false})"
@@ -531,7 +531,7 @@ jobs:
               ' || FE_EXIT=$?
             echo "[HOST] frontend container exited with code $FE_EXIT at $(date -u +%T)"
             if [ "$FE_EXIT" -eq 124 ]; then
-              echo "::error::Frontend crawl hit the 30 minute timeout"
+              echo "::error::Frontend crawl hit the 30-minute timeout"
             fi
             docker rm -f fe-crawler >/dev/null 2>&1 || true
             if [ "$PUBLIC_OK" != "true" ]; then
@@ -564,7 +564,7 @@ jobs:
             exit 1
           fi
 
-      - name: Cleanup (Disconnect VPN, Azure source, Fix Permissions)
+      - name: Clean Up (Disconnect VPN, Remove Azure Source, Fix Permissions)
         if: always()
         run: |
           if [ -f /tmp/openvpn.pid ]; then sudo kill -TERM "$(cat /tmp/openvpn.pid)" || true; fi
@@ -610,14 +610,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: backend-technical-${{ github.run_id }}
-          # *.json glob => only the 4 split files; .split-json-manifest is excluded
+          # The *.json glob matches only the four split files; .split-json-manifest is excluded
           path: backend-repo/source-code-analyzer/output/*.json
           retention-days: 1
           overwrite: true
           if-no-files-found: warn
 
   # ====================================================================
-  # STAGE 2: FAN-IN (Validate JSON, Strip Volatile Fields & Atomic Commit)
+  # STAGE 2: FAN-IN (Validate JSON, Strip Volatile Fields & Commit Atomically)
   # ====================================================================
   sync-json-data:
     needs: [vpn-extract-all]
@@ -637,23 +637,23 @@ jobs:
         with:
           ref: main
 
-      - name: Warn on partial extraction
+      - name: Warn on Partial Extraction
         if: contains(needs.*.result, 'failure')
-        run: echo "::warning::Kuch extraction jobs fail hue. Sirf successful jobs ka data sync hoga (partial update)."
+        run: echo "::warning::Some extraction jobs failed. Only data from the successful jobs will be synced (partial update)."
 
       - name: Download All Frontend & Backend Artifacts
         uses: actions/download-artifact@v4
         with:
           path: incoming
 
-      - name: Normalize JSON & Single Atomic Commit
+      - name: Normalize JSON & Create a Single Atomic Commit
         id: dedup
         run: |
           mkdir -p frontend backend/api/springboot backend/api/liferay backend/client-api backend/technical
           FE_JSON_CHANGED=0
           JQ_NORM='if type == "object" then del(.generatedAt, .timestamp, .runId, .crawledAt) else . end'
 
-          # 1. Frontend JSONs & Screenshots
+          # 1. Frontend JSON files & screenshots
           for dir in incoming/frontend-*; do
             [ -d "$dir" ] || continue
             while IFS= read -r file; do
@@ -680,7 +680,7 @@ jobs:
             done < <(find "$dir" -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.webp" \))
           done
 
-          # 2. Backend JSONs
+          # 2. Backend JSON files
           sync_be() {
             local src="$1" dest="$2"
             [ -f "$src" ] || return 0
@@ -696,10 +696,10 @@ jobs:
           sync_be "incoming/backend-liferay-${{ github.run_id }}/liferay-admin.json" "backend/api/liferay/liferay.json"
           sync_be "incoming/backend-liferay-${{ github.run_id }}/liferay-client.json" "backend/client-api/liferay-client.json"
 
-          # Technical: 4 split JSON files -> backend/technical/
+          # Technical: four split JSON files -> backend/technical/
           TECH_DIR="incoming/backend-technical-${{ github.run_id }}"
           if compgen -G "${TECH_DIR}/*.json" > /dev/null; then
-            # Remove legacy single file so no duplicate/stale data remains
+            # Remove the legacy single file so that no duplicate or stale data remains
             rm -f backend/technical/technical.json
             for f in "${TECH_DIR}"/*.json; do
               sync_be "$f" "backend/technical/$(basename "$f")"
@@ -714,14 +714,14 @@ jobs:
           git add frontend backend
           if git diff --staged --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "### JSON sync: koi change nahi" >> "$GITHUB_STEP_SUMMARY"
+            echo "### JSON sync: no changes" >> "$GITHUB_STEP_SUMMARY"
           else
             git commit -m "chore: sync frontend & backend JSON [run:${{ github.run_id }}] [skip ci]"
             git pull --rebase origin main
             git push
             echo "changed=true" >> "$GITHUB_OUTPUT"
             {
-              echo "### JSON sync: changes commit hue"
+              echo "### JSON sync: changes committed"
               echo '```'
               git show --stat --oneline HEAD | head -n 40
               echo '```'
@@ -730,7 +730,7 @@ jobs:
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   # ====================================================================
-  # STAGE 3: PIPELINE 3 - AI MDX GENERATOR (Artifact Only, No Commit Yet)
+  # STAGE 3: PIPELINE 3 - AI MDX GENERATOR (Artifact Only; No Commit Yet)
   # ====================================================================
   p3-generate-mdx:
     needs: [sync-json-data]
@@ -757,7 +757,7 @@ jobs:
           cache: 'pip'
           cache-dependency-path: 'requirements.txt'
 
-      - name: Install Tesseract & Python Deps
+      - name: Install Tesseract & Python Dependencies
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends tesseract-ocr
@@ -794,13 +794,13 @@ jobs:
           set -e
 
           if [ "$EXIT_CODE" -eq 1 ]; then
-            echo "::warning::Partial MDX compilation (exit code 1). Kuch files skip hui hain, logs check karein."
+            echo "::warning::Partial MDX compilation (exit code 1). Some files were skipped; check the logs for details."
           elif [ "$EXIT_CODE" -gt 1 ]; then
             echo "::error::Fatal compiler error ($EXIT_CODE)."
             exit "$EXIT_CODE"
           fi
 
-      - name: Check If MDX Changed
+      - name: Check Whether MDX Changed
         id: check_mdx
         run: |
           git add docusaurus/docs docusaurus/static .sync-manifest.json
@@ -965,7 +965,7 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
           if [ -z "$SLACK_WEBHOOK_URL" ]; then
-            echo "::warning::SLACK_WEBHOOK_URL secret set nahi hai, alert skip ho gaya."
+            echo "::warning::The SLACK_WEBHOOK_URL secret is not set, so the alert was skipped."
             exit 0
           fi
           curl -X POST -H 'Content-type: application/json' \
