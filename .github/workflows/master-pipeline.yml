@@ -676,7 +676,7 @@ jobs:
       - name: Normalize JSON & Create a Single Atomic Commit
         id: dedup
         run: |
-          mkdir -p frontend backend/api/springboot backend/api/liferay backend/client-api backend/technical
+          mkdir -p frontend backend/admin-api/springboot backend/admin-api/liferay backend/client-api backend/technical
           FE_JSON_CHANGED=0
           JQ_NORM='if type == "object" then del(.generatedAt, .timestamp, .runId, .crawledAt) else . end'
 
@@ -719,8 +719,8 @@ jobs:
               cp /tmp/norm.json "$dest"
             fi
           }
-          sync_be "incoming/backend-springboot-${{ github.run_id }}/springboot.json" "backend/api/springboot/springboot.json"
-          sync_be "incoming/backend-liferay-${{ github.run_id }}/liferay-admin.json" "backend/api/liferay/liferay.json"
+          sync_be "incoming/backend-springboot-${{ github.run_id }}/springboot.json" "backend/admin-api/springboot/springboot.json"
+          sync_be "incoming/backend-liferay-${{ github.run_id }}/liferay-admin.json" "backend/admin-api/liferay/liferay.json"
           sync_be "incoming/backend-liferay-${{ github.run_id }}/liferay-client.json" "backend/client-api/liferay-client.json"
 
           # Technical: four split JSON files -> backend/technical/
