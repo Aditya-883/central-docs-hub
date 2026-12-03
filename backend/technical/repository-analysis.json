@@ -417,7 +417,7 @@
         "JAVASCRIPT": 14,
         "JSON": 274,
         "JSP": 27,
-        "MARKDOWN": 3,
+        "MARKDOWN": 4,
         "OTHER": 20,
         "PROPERTIES": 127,
         "PYTHON": 4,
@@ -455,7 +455,7 @@
         "PYTHON": 67,
         "STYLESHEETS": 72,
         "TOML": 2,
-        "TYPESCRIPT": 172,
+        "TYPESCRIPT": 173,
         "XML": 14,
         "YAML": 43
       },
@@ -498,14 +498,14 @@
       "JAVASCRIPT": 537,
       "JSON": 1056,
       "JSP": 27,
-      "MARKDOWN": 48,
+      "MARKDOWN": 49,
       "OTHER": 354,
       "PROPERTIES": 141,
       "PYTHON": 75,
       "SHELL": 5,
       "STYLESHEETS": 76,
       "TOML": 2,
-      "TYPESCRIPT": 220,
+      "TYPESCRIPT": 221,
       "WINDOWS_SCRIPT": 1,
       "XML": 15,
       "YAML": 92
@@ -783,7 +783,7 @@
       "modules/govcon360/nl-govcon-api-admin/src/main/resources/META-INF/resources/css/main.scss",
       "modules/govcon360/nl-govcon-datalake/src/main/resources/META-INF/resources/css/main.scss"
     ],
-    "totalFiles": 4579
+    "totalFiles": 4581
   },
   "frontendAnalysis": [
     {

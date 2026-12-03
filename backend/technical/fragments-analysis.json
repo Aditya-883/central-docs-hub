@@ -91418,8 +91418,6 @@
               "d3.axisBottom(x) .ticks",
               "d3.axisBottom",
               "axisSvg.append",
-              "bottomAxis.select(\".domain\").remove",
-              "bottomAxis.select",
               "axisSvg.append(\"text\") .attr(\"x\", width / 2) .attr(\"y\", 42) .attr(\"text-anchor\",…",
               "axisSvg.append(\"text\") .attr(\"x\", width / 2) .attr(\"y\", 42) .attr",
               "axisSvg.append(\"text\") .attr(\"x\", width / 2) .attr",
@@ -91646,18 +91644,12 @@
               },
               {
                 "expr": "axisSvg.append(\"g\") .call( d3.axisBottom(x) .ticks(5) .tickFormat(formatAxis) )",
-                "into": "bottomAxis",
                 "line": 968,
                 "op": "call"
               },
               {
-                "expr": "bottomAxis.select(\".domain\").remove()",
-                "line": 975,
-                "op": "call"
-              },
-              {
                 "expr": "axisSvg.append(\"text\") .attr(\"x\", width / 2) .attr(\"y\", 42) .attr(\"text-anchor\", \"middle\") .style(\"font-weight\", \"600\") .style(\"fill\", \"#333\") .text(chartConfig…",
-                "line": 977,
+                "line": 975,
                 "op": "call"
               }
             ],
@@ -91676,7 +91668,7 @@
               }
             ],
             "source": {
-              "endLine": 984,
+              "endLine": 982,
               "startLine": 750
             }
           },
@@ -92099,55 +92091,55 @@
               {
                 "expr": "document.getElementById(containerId)",
                 "into": "container",
-                "line": 1011,
+                "line": 1009,
                 "op": "call"
               },
               {
                 "expr": "container.querySelector(\"table\")",
                 "into": "table",
-                "line": 1015,
+                "line": 1013,
                 "op": "call"
               },
               {
                 "expr": "parseGridTableMetadata( additionalMetadata.displayOptions )",
                 "into": "displayOptions",
-                "line": 1022,
+                "line": 1020,
                 "op": "call"
               },
               {
                 "expr": "hasDisplayConfig ? displayOptions.availableViews || [\"list\"] : []",
                 "into": "availableViews",
-                "line": 1030,
+                "line": 1028,
                 "op": "assign"
               },
               {
                 "expr": "hasDisplayConfig ? displayOptions.defaultView || \"list\" : \"list\"",
                 "into": "defaultView",
-                "line": 1034,
+                "line": 1032,
                 "op": "assign"
               },
               {
                 "expr": "container.querySelector( \".generic-view-options\" )",
                 "into": "viewContainer",
-                "line": 1039,
+                "line": 1037,
                 "op": "call"
               },
               {
                 "expr": "viewContainer",
-                "line": 1043,
+                "line": 1041,
                 "op": "if",
                 "then": [
                   {
                     "expr": "viewContainer.style.display = hasDisplayConfig ? \"flex\" : \"none\"",
-                    "line": 1046,
+                    "line": 1044,
                     "op": "assign"
                   },
                   {
-                    "expr": "viewContainer.querySelectorAll(\"[data-view]\").forEach(<fn initializeDataTable.<callback@1051:59>>)",
+                    "expr": "viewContainer.querySelectorAll(\"[data-view]\").forEach(<fn initializeDataTable.<callback@1049:59>>)",
                     "fn": [
-                      "initializeDataTable.<callback@1051:59>"
+                      "initializeDataTable.<callback@1049:59>"
                     ],
-                    "line": 1051,
+                    "line": 1049,
                     "op": "call"
                   }
                 ]
@@ -92155,29 +92147,29 @@
               {
                 "expr": "parseGridTableMetadata( additionalMetadata.chartConfig )",
                 "into": "chartConfig",
-                "line": 1067,
+                "line": 1065,
                 "op": "call"
               },
               {
-                "expr": "$(window).on(\"resize.\" + cleanId, <fn initializeDataTable.<callback@1074:36>> )",
+                "expr": "$(window).on(\"resize.\" + cleanId, <fn initializeDataTable.<callback@1072:36>> )",
                 "fn": [
-                  "initializeDataTable.<callback@1074:36>"
+                  "initializeDataTable.<callback@1072:36>"
                 ],
-                "line": 1074,
+                "line": 1072,
                 "op": "call"
               },
               {
                 "expr": "!table",
-                "line": 1079,
+                "line": 1077,
                 "op": "if",
                 "then": [
                   {
                     "expr": "console.error(`No table found in ${containerId}`)",
-                    "line": 1080,
+                    "line": 1078,
                     "op": "call"
                   },
                   {
-                    "line": 1081,
+                    "line": 1079,
                     "op": "return"
                   }
                 ]
@@ -92185,82 +92177,82 @@
               {
                 "expr": "buildColumns(columnsConfig)",
                 "into": "columns",
-                "line": 1084,
+                "line": 1082,
                 "op": "call"
               },
               {
                 "fn": [
                   "initializeDataTable.applyColumnWidth"
                 ],
-                "line": 1087,
+                "line": 1085,
                 "op": "fn"
               },
               {
                 "fn": [
                   "initializeDataTable.addResizeHandles"
                 ],
-                "line": 1148,
+                "line": 1146,
                 "op": "fn"
               },
               {
                 "fn": [
                   "initializeDataTable.onPointerDown"
                 ],
-                "line": 1178,
+                "line": 1176,
                 "op": "fn"
               },
               {
                 "fn": [
                   "initializeDataTable.onPointerMove"
                 ],
-                "line": 1220,
+                "line": 1218,
                 "op": "fn"
               },
               {
                 "fn": [
                   "initializeDataTable.onPointerUp"
                 ],
-                "line": 1268,
+                "line": 1266,
                 "op": "fn"
               },
               {
                 "expr": "$(container) .off( \"touchstart.\" + cleanId, \".col-resize-handle\" ) .on( \"touchstart.\" + cleanId, \".col-resize-handle\", onPointerDown )",
-                "line": 1307,
+                "line": 1305,
                 "op": "call"
               },
               {
                 "expr": "$(document) .off(\"mousemove.\" + cleanId) .on(\"mousemove.\" + cleanId, onPointerMove)",
-                "line": 1318,
+                "line": 1316,
                 "op": "call"
               },
               {
                 "expr": "$(document) .off(\"touchmove.\" + cleanId) .on(\"touchmove.\" + cleanId, onPointerMove)",
-                "line": 1322,
+                "line": 1320,
                 "op": "call"
               },
               {
                 "expr": "$(document) .off(\"mouseup.\" + cleanId) .on(\"mouseup.\" + cleanId, onPointerUp)",
-                "line": 1326,
+                "line": 1324,
                 "op": "call"
               },
               {
                 "expr": "$(document) .off(\"touchend.\" + cleanId) .on(\"touchend.\" + cleanId, onPointerUp)",
-                "line": 1330,
+                "line": 1328,
                 "op": "call"
               },
               {
                 "expr": "$.fn.DataTable.isDataTable(tableId)",
-                "line": 1334,
+                "line": 1332,
                 "op": "if",
                 "then": [
                   {
                     "expr": "$(tableId).DataTable().state.clear()",
-                    "line": 1335,
+                    "line": 1333,
                     "op": "call"
                   },
                   {
                     "expr": "$(tableId).DataTable().destroy()",
-                    "line": 1336,
+                    "line": 1334,
                     "op": "call"
                   }
                 ]
@@ -92268,33 +92260,33 @@
               {
                 "expr": "$(tableId).DataTable({ order, processing: false, serverSide: true, //stateSave: tableConfig?.statePersistenceEnabled ?? true, stateSave: false, scrollY: \"500px\"…",
                 "into": "dtInstance",
-                "line": 1339,
+                "line": 1337,
                 "op": "call"
               },
               {
                 "expr": "document.createElement(\"div\")",
                 "into": "cardContainer",
-                "line": 2155,
+                "line": 2153,
                 "op": "call"
               },
               {
                 "expr": "cardContainer.className = \"generic-card-view\"",
-                "line": 2157,
+                "line": 2155,
                 "op": "assign"
               },
               {
                 "expr": "cardContainer.style.display = \"none\"",
-                "line": 2158,
+                "line": 2156,
                 "op": "assign"
               },
               {
                 "expr": "tableWrapper",
-                "line": 2160,
+                "line": 2158,
                 "op": "if",
                 "then": [
                   {
                     "expr": "tableWrapper.insertAdjacentElement( \"afterend\", cardContainer )",
-                    "line": 2161,
+                    "line": 2159,
                     "op": "call"
                   }
                 ]
@@ -92302,27 +92294,27 @@
               {
                 "expr": "document.createElement(\"div\")",
                 "into": "chartContainer",
-                "line": 2169,
+                "line": 2167,
                 "op": "call"
               },
               {
                 "expr": "chartContainer.className = \"generic-chart-view\"",
-                "line": 2171,
+                "line": 2169,
                 "op": "assign"
               },
               {
                 "expr": "chartContainer.style.display = \"none\"",
-                "line": 2172,
+                "line": 2170,
                 "op": "assign"
               },
               {
                 "expr": "tableWrapper",
-                "line": 2174,
+                "line": 2172,
                 "op": "if",
                 "then": [
                   {
                     "expr": "tableWrapper.insertAdjacentElement( \"afterend\", chartContainer )",
-                    "line": 2175,
+                    "line": 2173,
                     "op": "call"
                   }
                 ]
@@ -92330,27 +92322,27 @@
               {
                 "expr": "document.createElement(\"div\")",
                 "into": "mapContainer",
-                "line": 2183,
+                "line": 2181,
                 "op": "call"
               },
               {
                 "expr": "mapContainer.className = \"generic-map-view\"",
-                "line": 2185,
+                "line": 2183,
                 "op": "assign"
               },
               {
                 "expr": "mapContainer.style.display = \"none\"",
-                "line": 2186,
+                "line": 2184,
                 "op": "assign"
               },
               {
                 "expr": "tableWrapper",
-                "line": 2188,
+                "line": 2186,
                 "op": "if",
                 "then": [
                   {
                     "expr": "tableWrapper.insertAdjacentElement( \"afterend\", mapContainer )",
-                    "line": 2189,
+                    "line": 2187,
                     "op": "call"
                   }
                 ]
@@ -92359,59 +92351,59 @@
                 "fn": [
                   "initializeDataTable.renderCardView"
                 ],
-                "line": 2198,
+                "line": 2196,
                 "op": "fn"
               },
               {
                 "fn": [
                   "initializeDataTable.switchDisplayView"
                 ],
-                "line": 2231,
+                "line": 2229,
                 "op": "fn"
               },
               {
                 "expr": "viewContainer",
-                "line": 2299,
+                "line": 2297,
                 "op": "if",
                 "then": [
                   {
-                    "expr": "viewContainer.querySelectorAll(\"[data-view]\") .forEach(<fn initializeDataTable.<callback@2302:18>>)",
+                    "expr": "viewContainer.querySelectorAll(\"[data-view]\") .forEach(<fn initializeDataTable.<callback@2300:18>>)",
                     "fn": [
-                      "initializeDataTable.<callback@2302:18>"
+                      "initializeDataTable.<callback@2300:18>"
                     ],
-                    "line": 2301,
+                    "line": 2299,
                     "op": "call"
                   }
                 ]
               },
               {
-                "expr": "dtInstance.on(\"draw\", <fn initializeDataTable.<callback@2318:23>>)",
+                "expr": "dtInstance.on(\"draw\", <fn initializeDataTable.<callback@2316:23>>)",
                 "fn": [
-                  "initializeDataTable.<callback@2318:23>"
+                  "initializeDataTable.<callback@2316:23>"
                 ],
-                "line": 2318,
+                "line": 2316,
                 "op": "call"
               },
               {
                 "expr": "hasDisplayConfig",
-                "line": 2326,
+                "line": 2324,
                 "op": "if",
                 "then": [
                   {
                     "expr": "switchDisplayView(defaultView)",
-                    "line": 2327,
+                    "line": 2325,
                     "op": "call"
                   }
                 ]
               },
               {
                 "expr": "dtInstance.getRequestPayload = <fn initializeDataTable.getRequestPayload>",
-                "line": 2331,
+                "line": 2329,
                 "op": "assign"
               },
               {
                 "expr": "dtInstance",
-                "line": 2334,
+                "line": 2332,
                 "op": "return"
               }
             ],
@@ -92428,42 +92420,42 @@
                   "columnsConfig",
                   "order = []",
                   "tableConfig = {}",
-                  "getFilters = <fn initializeDataTable.<anonymous@993:15>>",
+                  "getFilters = <fn initializeDataTable.<anonymous@991:15>>",
                   "staticParameters = {}",
                   "embeddedParameters = {}",
                   "hideTopFilter = false",
-                  "onColumnFilterChange = <fn initializeDataTable.<anonymous@997:25>>"
+                  "onColumnFilterChange = <fn initializeDataTable.<anonymous@995:25>>"
                 ]
               }
             ],
             "source": {
-              "endLine": 2335,
-              "startLine": 986
+              "endLine": 2333,
+              "startLine": 984
             }
           },
           {
             "flow": [
               {
                 "expr": "({})",
-                "line": 993,
+                "line": 991,
                 "op": "return"
               }
             ],
-            "id": "initializeDataTable.<anonymous@993:15>",
+            "id": "initializeDataTable.<anonymous@991:15>",
             "kind": "ARROW",
             "parent": "initializeDataTable",
             "source": {
-              "endLine": 993,
-              "startLine": 993
+              "endLine": 991,
+              "startLine": 991
             }
           },
           {
-            "id": "initializeDataTable.<anonymous@997:25>",
+            "id": "initializeDataTable.<anonymous@995:25>",
             "kind": "ARROW",
             "parent": "initializeDataTable",
             "source": {
-              "endLine": 997,
-              "startLine": 997
+              "endLine": 995,
+              "startLine": 995
             }
           },
           {
@@ -92475,16 +92467,16 @@
             "flow": [
               {
                 "expr": "button.style.display = availableViews.includes(viewName) ? \"\" : \"none\"",
-                "line": 1055,
+                "line": 1053,
                 "op": "assign"
               },
               {
                 "expr": "button.classList.toggle( \"active\", viewName === defaultView )",
-                "line": 1060,
+                "line": 1058,
                 "op": "call"
               }
             ],
-            "id": "initializeDataTable.<callback@1051:59>",
+            "id": "initializeDataTable.<callback@1049:59>",
             "kind": "ARROW",
             "parameters": [
               {
@@ -92493,8 +92485,8 @@
             ],
             "parent": "initializeDataTable",
             "source": {
-              "endLine": 1064,
-              "startLine": 1051
+              "endLine": 1062,
+              "startLine": 1049
             }
           },
           {
@@ -92505,16 +92497,16 @@
             "flow": [
               {
                 "expr": "initializeTopScrollbar(container)",
-                "line": 1075,
+                "line": 1073,
                 "op": "call"
               }
             ],
-            "id": "initializeDataTable.<callback@1074:36>",
+            "id": "initializeDataTable.<callback@1072:36>",
             "kind": "EXPRESSION",
             "parent": "initializeDataTable",
             "source": {
-              "endLine": 1076,
-              "startLine": 1074
+              "endLine": 1074,
+              "startLine": 1072
             }
           },
           {
@@ -92522,11 +92514,11 @@
             "flow": [
               {
                 "expr": "c.visible !== false",
-                "line": 1086,
+                "line": 1084,
                 "op": "return"
               }
             ],
-            "id": "initializeDataTable.<callback@1086:20>",
+            "id": "initializeDataTable.<callback@1084:20>",
             "kind": "ARROW",
             "parameters": [
               {
@@ -92535,8 +92527,8 @@
             ],
             "parent": "initializeDataTable",
             "source": {
-              "endLine": 1086,
-              "startLine": 1086
+              "endLine": 1084,
+              "startLine": 1084
             }
           },
           {
@@ -92554,37 +92546,37 @@
               {
                 "expr": "$(container) .find( \".dt-scroll-head colgroup col,\" + \".dt-scroll-body colgroup col,\" + \".dt-scroll-foot colgroup col\" ) .each(<fn initializeDataTable.applyColu…",
                 "fn": [
-                  "initializeDataTable.applyColumnWidth.<callback@1100:15>"
+                  "initializeDataTable.applyColumnWidth.<callback@1098:15>"
                 ],
-                "line": 1094,
+                "line": 1092,
                 "op": "call"
               },
               {
                 "expr": "$(container) .find(\".dt-scroll-head thead th\") .eq(colIndex) .css({ width: px, minWidth: px, maxWidth: px })",
-                "line": 1108,
+                "line": 1106,
                 "op": "call"
               },
               {
-                "expr": "$(container) .find(\".dt-scroll-body tbody tr\") .each(<fn initializeDataTable.applyColumnWidth.<callback@1118:15>>)",
+                "expr": "$(container) .find(\".dt-scroll-body tbody tr\") .each(<fn initializeDataTable.applyColumnWidth.<callback@1116:15>>)",
                 "fn": [
-                  "initializeDataTable.applyColumnWidth.<callback@1118:15>"
+                  "initializeDataTable.applyColumnWidth.<callback@1116:15>"
                 ],
-                "line": 1116,
+                "line": 1114,
                 "op": "call"
               },
               {
                 "expr": "dataTableApi && dataTableApi.settings && dataTableApi.settings()[0]",
-                "line": 1126,
+                "line": 1124,
                 "op": "if",
                 "then": [
                   {
                     "expr": "settings.aoColumns[colIndex]",
-                    "line": 1135,
+                    "line": 1133,
                     "op": "if",
                     "then": [
                       {
                         "expr": "settings.aoColumns[colIndex].sWidth = px",
-                        "line": 1139,
+                        "line": 1137,
                         "op": "assign"
                       }
                     ]
@@ -92593,7 +92585,7 @@
               },
               {
                 "expr": "initializeTopScrollbar(container)",
-                "line": 1144,
+                "line": 1142,
                 "op": "call"
               }
             ],
@@ -92610,8 +92602,8 @@
             ],
             "parent": "initializeDataTable",
             "source": {
-              "endLine": 1145,
-              "startLine": 1087
+              "endLine": 1143,
+              "startLine": 1085
             }
           },
           {
@@ -92623,38 +92615,38 @@
               {
                 "expr": "this.parentNode.querySelectorAll(\"col\")",
                 "into": "cols",
-                "line": 1101,
+                "line": 1099,
                 "op": "call"
               },
               {
                 "expr": "cols[colIndex]",
-                "line": 1102,
+                "line": 1100,
                 "op": "if",
                 "then": [
                   {
                     "expr": "cols[colIndex].style.width = px",
-                    "line": 1103,
+                    "line": 1101,
                     "op": "assign"
                   },
                   {
                     "expr": "cols[colIndex].style.minWidth = px",
-                    "line": 1104,
+                    "line": 1102,
                     "op": "assign"
                   },
                   {
                     "expr": "cols[colIndex].style.maxWidth = px",
-                    "line": 1105,
+                    "line": 1103,
                     "op": "assign"
                   }
                 ]
               }
             ],
-            "id": "initializeDataTable.applyColumnWidth.<callback@1100:15>",
+            "id": "initializeDataTable.applyColumnWidth.<callback@1098:15>",
             "kind": "EXPRESSION",
             "parent": "initializeDataTable.applyColumnWidth",
             "source": {
-              "endLine": 1107,
-              "startLine": 1100
+              "endLine": 1105,
+              "startLine": 1098
             }
           },
           {
@@ -92669,21 +92661,21 @@
               {
                 "expr": "$(this).children().eq(colIndex)",
                 "into": "td",
-                "line": 1119,
+                "line": 1117,
                 "op": "call"
               },
               {
                 "expr": "td.css({ width: px, minWidth: px, maxWidth: px })",
-                "line": 1120,
+                "line": 1118,
                 "op": "call"
               }
             ],
-            "id": "initializeDataTable.applyColumnWidth.<callback@1118:15>",
+            "id": "initializeDataTable.applyColumnWidth.<callback@1116:15>",
             "kind": "EXPRESSION",
             "parent": "initializeDataTable.applyColumnWidth",
             "source": {
-              "endLine": 1125,
-              "startLine": 1118
+              "endLine": 1123,
+              "startLine": 1116
             }
           },
           {
@@ -92696,15 +92688,15 @@
               {
                 "expr": "$(container).find( \".dt-scroll-head thead th\" )",
                 "into": "headerCells",
-                "line": 1149,
+                "line": 1147,
                 "op": "call"
               },
               {
-                "expr": "headerCells.each(<fn initializeDataTable.addResizeHandles.<callback@1152:22>>)",
+                "expr": "headerCells.each(<fn initializeDataTable.addResizeHandles.<callback@1150:22>>)",
                 "fn": [
-                  "initializeDataTable.addResizeHandles.<callback@1152:22>"
+                  "initializeDataTable.addResizeHandles.<callback@1150:22>"
                 ],
-                "line": 1152,
+                "line": 1150,
                 "op": "call"
               }
             ],
@@ -92713,8 +92705,8 @@
             "name": "addResizeHandles",
             "parent": "initializeDataTable",
             "source": {
-              "endLine": 1175,
-              "startLine": 1148
+              "endLine": 1173,
+              "startLine": 1146
             }
           },
           {
@@ -92729,22 +92721,22 @@
             "flow": [
               {
                 "expr": "index === headerCells.length - 1",
-                "line": 1153,
+                "line": 1151,
                 "op": "if",
                 "then": [
                   {
-                    "line": 1154,
+                    "line": 1152,
                     "op": "return"
                   }
                 ]
               },
               {
                 "expr": "$(this).find(\".col-resize-handle\").length",
-                "line": 1156,
+                "line": 1154,
                 "op": "if",
                 "then": [
                   {
-                    "line": 1157,
+                    "line": 1155,
                     "op": "return"
                   }
                 ]
@@ -92752,26 +92744,26 @@
               {
                 "expr": "document.createElement(\"div\")",
                 "into": "handle",
-                "line": 1159,
+                "line": 1157,
                 "op": "call"
               },
               {
                 "expr": "handle.className = \"col-resize-handle\"",
-                "line": 1160,
+                "line": 1158,
                 "op": "assign"
               },
               {
                 "expr": "handle.addEventListener(\"mousedown\", onPointerDown, true)",
-                "line": 1161,
+                "line": 1159,
                 "op": "call"
               },
               {
                 "expr": "this.appendChild(handle)",
-                "line": 1173,
+                "line": 1171,
                 "op": "call"
               }
             ],
-            "id": "initializeDataTable.addResizeHandles.<callback@1152:22>",
+            "id": "initializeDataTable.addResizeHandles.<callback@1150:22>",
             "kind": "EXPRESSION",
             "parameters": [
               {
@@ -92780,8 +92772,8 @@
             ],
             "parent": "initializeDataTable.addResizeHandles",
             "source": {
-              "endLine": 1174,
-              "startLine": 1152
+              "endLine": 1172,
+              "startLine": 1150
             }
           },
           {
@@ -92801,50 +92793,50 @@
               {
                 "expr": "handle.closest(\"th\")",
                 "into": "th",
-                "line": 1183,
+                "line": 1181,
                 "op": "call"
               },
               {
                 "expr": "$(container) .find(\".dt-scroll-head thead th\") .toArray()",
                 "into": "headerCells",
-                "line": 1188,
+                "line": 1186,
                 "op": "call"
               },
               {
                 "expr": "headerCells.indexOf(th)",
                 "into": "colIndex",
-                "line": 1192,
+                "line": 1190,
                 "op": "call"
               },
               {
                 "expr": "e.pageX !== undefined ? e.pageX : e.originalEvent?.touches?.[0]?.pageX",
                 "into": "pageX",
-                "line": 1196,
+                "line": 1194,
                 "op": "assign"
               },
               {
                 "expr": "dragState = { colIndex, startX: pageX, startWidth: th.getBoundingClientRect().width }",
-                "line": 1203,
+                "line": 1201,
                 "op": "assign"
               },
               {
                 "expr": "$(handle).addClass(\"resizing\")",
-                "line": 1211,
+                "line": 1209,
                 "op": "call"
               },
               {
                 "expr": "$(\"body\").addClass(\"col-resizing\")",
-                "line": 1212,
+                "line": 1210,
                 "op": "call"
               },
               {
                 "expr": "e.preventDefault()",
-                "line": 1214,
+                "line": 1212,
                 "op": "call"
               },
               {
                 "expr": "e.stopPropagation()",
-                "line": 1215,
+                "line": 1213,
                 "op": "call"
               }
             ],
@@ -92858,8 +92850,8 @@
             ],
             "parent": "initializeDataTable",
             "source": {
-              "endLine": 1218,
-              "startLine": 1178
+              "endLine": 1216,
+              "startLine": 1176
             }
           },
           {
@@ -92870,62 +92862,62 @@
             "flow": [
               {
                 "expr": "!dragState",
-                "line": 1222,
+                "line": 1220,
                 "op": "if",
                 "then": [
                   {
-                    "line": 1223,
+                    "line": 1221,
                     "op": "return"
                   }
                 ]
               },
               {
                 "expr": "didResize = true",
-                "line": 1229,
+                "line": 1227,
                 "op": "assign"
               },
               {
                 "expr": "suppressNextClick = true",
-                "line": 1230,
+                "line": 1228,
                 "op": "assign"
               },
               {
                 "expr": "e.pageX !== undefined ? e.pageX : e.originalEvent?.touches?.[0]?.pageX",
                 "into": "pageX",
-                "line": 1232,
+                "line": 1230,
                 "op": "assign"
               },
               {
                 "expr": "pageX === undefined",
-                "line": 1239,
+                "line": 1237,
                 "op": "if",
                 "then": [
                   {
-                    "line": 1241,
+                    "line": 1239,
                     "op": "return"
                   }
                 ]
               },
               {
                 "expr": "newWidth < 60",
-                "line": 1250,
+                "line": 1248,
                 "op": "if",
                 "then": [
                   {
                     "expr": "newWidth = 60",
-                    "line": 1251,
+                    "line": 1249,
                     "op": "assign"
                   }
                 ]
               },
               {
                 "expr": "applyColumnWidth( dragState.colIndex, newWidth )",
-                "line": 1258,
+                "line": 1256,
                 "op": "call"
               },
               {
                 "expr": "e.preventDefault()",
-                "line": 1265,
+                "line": 1263,
                 "op": "call"
               }
             ],
@@ -92939,8 +92931,8 @@
             ],
             "parent": "initializeDataTable",
             "source": {
-              "endLine": 1266,
-              "startLine": 1220
+              "endLine": 1264,
+              "startLine": 1218
             }
           },
           {
@@ -92958,46 +92950,46 @@
             "flow": [
               {
                 "expr": "!dragState",
-                "line": 1270,
+                "line": 1268,
                 "op": "if",
                 "then": [
                   {
-                    "line": 1271,
+                    "line": 1269,
                     "op": "return"
                   }
                 ]
               },
               {
                 "expr": "dragState = null",
-                "line": 1274,
+                "line": 1272,
                 "op": "assign"
               },
               {
                 "expr": "$(container) .find(\".col-resize-handle\") .removeClass(\"resizing\")",
-                "line": 1280,
+                "line": 1278,
                 "op": "call"
               },
               {
                 "expr": "$(\"body\") .removeClass(\"col-resizing\")",
-                "line": 1284,
+                "line": 1282,
                 "op": "call"
               },
               {
                 "expr": "dataTableApi",
-                "line": 1287,
+                "line": 1285,
                 "op": "if"
               },
               {
                 "expr": "localStorage.setItem( cleanId + \"-column-widths\", JSON.stringify( $(container) .find(\".dt-scroll-head thead th\") .map(<fn initializeDataTable.onPointerUp.<callb…",
-                "line": 1290,
+                "line": 1288,
                 "op": "call"
               },
               {
-                "expr": "setTimeout(<fn initializeDataTable.onPointerUp.<callback@1302:13>>, 200)",
+                "expr": "setTimeout(<fn initializeDataTable.onPointerUp.<callback@1300:13>>, 200)",
                 "fn": [
-                  "initializeDataTable.onPointerUp.<callback@1302:13>"
+                  "initializeDataTable.onPointerUp.<callback@1300:13>"
                 ],
-                "line": 1302,
+                "line": 1300,
                 "op": "call"
               }
             ],
@@ -93006,8 +92998,8 @@
             "name": "onPointerUp",
             "parent": "initializeDataTable",
             "source": {
-              "endLine": 1305,
-              "startLine": 1268
+              "endLine": 1303,
+              "startLine": 1266
             }
           },
           {
@@ -93019,16 +93011,16 @@
             "flow": [
               {
                 "expr": "$(this).outerWidth()",
-                "line": 1296,
+                "line": 1294,
                 "op": "return"
               }
             ],
-            "id": "initializeDataTable.onPointerUp.<callback@1295:10>",
+            "id": "initializeDataTable.onPointerUp.<callback@1293:10>",
             "kind": "EXPRESSION",
             "parent": "initializeDataTable.onPointerUp",
             "source": {
-              "endLine": 1297,
-              "startLine": 1295
+              "endLine": 1295,
+              "startLine": 1293
             }
           },
           {
@@ -93036,16 +93028,16 @@
             "flow": [
               {
                 "expr": "didResize = false",
-                "line": 1303,
+                "line": 1301,
                 "op": "assign"
               }
             ],
-            "id": "initializeDataTable.onPointerUp.<callback@1302:13>",
+            "id": "initializeDataTable.onPointerUp.<callback@1300:13>",
             "kind": "EXPRESSION",
             "parent": "initializeDataTable.onPointerUp",
             "source": {
-              "endLine": 1304,
-              "startLine": 1302
+              "endLine": 1302,
+              "startLine": 1300
             }
           },
           {
@@ -93077,28 +93069,28 @@
             "flow": [
               {
                 "expr": "typeof showSkeletonOverlay === \"function\"",
-                "line": 1406,
+                "line": 1404,
                 "op": "if",
                 "then": [
                   {
                     "expr": "$(tableId + \" tbody\")",
                     "into": "tbody",
-                    "line": 1407,
+                    "line": 1405,
                     "op": "call"
                   },
                   {
                     "expr": "tbody.find(\"td.dt-empty\").html(\"\")",
-                    "line": 1408,
+                    "line": 1406,
                     "op": "call"
                   },
                   {
                     "expr": "$(tableId + \" tbody\").empty()",
-                    "line": 1409,
+                    "line": 1407,
                     "op": "call"
                   },
                   {
                     "expr": "showSkeletonOverlay(dtTableId, visibleColumnCount, 20)",
-                    "line": 1410,
+                    "line": 1408,
                     "op": "call"
                   }
                 ]
@@ -93106,31 +93098,31 @@
               {
                 "expr": "Math.floor( request.start / request.length )",
                 "into": "page",
-                "line": 1413,
+                "line": 1411,
                 "op": "call"
               },
               {
                 "expr": "request.order && request.order.length",
-                "line": 1418,
+                "line": 1416,
                 "op": "if",
                 "then": [
                   {
-                    "expr": "columnsConfig.find( <fn initializeDataTable.ajax.<callback@1430:9>> )",
+                    "expr": "columnsConfig.find( <fn initializeDataTable.ajax.<callback@1428:9>> )",
                     "fn": [
-                      "initializeDataTable.ajax.<callback@1430:9>"
+                      "initializeDataTable.ajax.<callback@1428:9>"
                     ],
                     "into": "columnConfiguration",
-                    "line": 1429,
+                    "line": 1427,
                     "op": "call"
                   },
                   {
                     "expr": "sortField = columnConfiguration?.sortConfiguration?.sortField || displayedField",
-                    "line": 1435,
+                    "line": 1433,
                     "op": "assign"
                   },
                   {
                     "expr": "sortOrder = request.order[0].dir",
-                    "line": 1439,
+                    "line": 1437,
                     "op": "assign"
                   }
                 ]
@@ -93138,76 +93130,76 @@
               {
                 "expr": "buildRequestPayload( getFilters(), sortField, sortOrder, request.search.value, additionalParameters )",
                 "into": "requestPayload",
-                "line": 1475,
+                "line": 1473,
                 "op": "call"
               },
               {
                 "expr": "Object.assign(requestPayload, runtimeParameters)",
-                "line": 1484,
+                "line": 1482,
                 "op": "call"
               },
               {
                 "expr": "JSON.parse( JSON.stringify(requestPayload) )",
                 "into": "lastRequestPayload",
-                "line": 1486,
+                "line": 1484,
                 "op": "call"
               },
               {
                 "expr": "JSON.parse(JSON.stringify(requestPayload))",
                 "into": "lastRequestPayload",
-                "line": 1491,
+                "line": 1489,
                 "op": "call"
               },
               {
                 "expr": "(dataSourceConfig.method || \"POST\").toUpperCase()",
                 "into": "requestMethod",
-                "line": 1500,
+                "line": 1498,
                 "op": "call"
               },
               {
                 "expr": "window.location.pathname .split(\"/\") .filter(Boolean) .pop()",
                 "into": "urlId",
-                "line": 1508,
+                "line": 1506,
                 "op": "call"
               },
               {
                 "expr": "apiUrl.replace( /\\{__URL_ID__\\}/g, urlId )",
                 "into": "requestUrl",
-                "line": 1513,
+                "line": 1511,
                 "op": "call"
               },
               {
                 "expr": "requestUrl.includes(\"?\") ? (requestUrl.endsWith(\"?\") || requestUrl.endsWith(\"&\") ? \"\" : \"&\") : \"?\"",
                 "into": "separator",
-                "line": 1525,
+                "line": 1523,
                 "op": "assign"
               },
               {
                 "expr": "requestUrl += `${separator}page=${page}&limit=${request.length}`",
-                "line": 1530,
+                "line": 1528,
                 "op": "assign"
               },
               {
                 "expr": "requestMethod === \"GET\"",
-                "line": 1542,
+                "line": 1540,
                 "op": "if",
                 "then": [
                   {
-                    "expr": "Object.entries(urlParameters).forEach(<fn initializeDataTable.ajax.<callback@1558:43>>)",
+                    "expr": "Object.entries(urlParameters).forEach(<fn initializeDataTable.ajax.<callback@1556:43>>)",
                     "fn": [
-                      "initializeDataTable.ajax.<callback@1558:43>"
+                      "initializeDataTable.ajax.<callback@1556:43>"
                     ],
-                    "line": 1558,
+                    "line": 1556,
                     "op": "call"
                   },
                   {
                     "expr": "queryParams.toString()",
-                    "line": 1573,
+                    "line": 1571,
                     "op": "if",
                     "then": [
                       {
                         "expr": "requestUrl += \"&\" + queryParams.toString()",
-                        "line": 1575,
+                        "line": 1573,
                         "op": "assign"
                       }
                     ]
@@ -93216,7 +93208,7 @@
               },
               {
                 "expr": "$.ajax({ //type: dataSourceConfig.method || \"POST\", //url: `${apiUrl}?page=${page}&limit=${request.length}`, type: requestMethod, url: requestUrl, headers: { Au…",
-                "line": 1581,
+                "line": 1579,
                 "op": "call"
               }
             ],
@@ -93236,8 +93228,8 @@
             ],
             "parent": "initializeDataTable",
             "source": {
-              "endLine": 1764,
-              "startLine": 1401
+              "endLine": 1762,
+              "startLine": 1399
             }
           },
           {
@@ -93245,11 +93237,11 @@
             "flow": [
               {
                 "expr": "column.dataField === displayedField",
-                "line": 1430,
+                "line": 1428,
                 "op": "return"
               }
             ],
-            "id": "initializeDataTable.ajax.<callback@1430:9>",
+            "id": "initializeDataTable.ajax.<callback@1428:9>",
             "kind": "ARROW",
             "parameters": [
               {
@@ -93258,8 +93250,8 @@
             ],
             "parent": "initializeDataTable.ajax",
             "source": {
-              "endLine": 1430,
-              "startLine": 1430
+              "endLine": 1428,
+              "startLine": 1428
             }
           },
           {
@@ -93271,18 +93263,18 @@
             "flow": [
               {
                 "expr": "value !== undefined && value !== null",
-                "line": 1560,
+                "line": 1558,
                 "op": "if",
                 "then": [
                   {
                     "expr": "queryParams.append( key, Array.isArray(value) ? value[0] : value )",
-                    "line": 1562,
+                    "line": 1560,
                     "op": "call"
                   }
                 ]
               }
             ],
-            "id": "initializeDataTable.ajax.<callback@1558:43>",
+            "id": "initializeDataTable.ajax.<callback@1556:43>",
             "kind": "ARROW",
             "parameters": [
               {
@@ -93295,8 +93287,8 @@
             ],
             "parent": "initializeDataTable.ajax",
             "source": {
-              "endLine": 1571,
-              "startLine": 1558
+              "endLine": 1569,
+              "startLine": 1556
             }
           },
           {
@@ -93320,17 +93312,17 @@
             "flow": [
               {
                 "expr": "latestMapData = response.results || []",
-                "line": 1607,
+                "line": 1605,
                 "op": "assign"
               },
               {
                 "expr": "viewContainer",
-                "line": 1608,
+                "line": 1606,
                 "op": "if",
                 "then": [
                   {
                     "expr": "viewContainer.style.display = hasDisplayConfig && totalRecords > 0 ? \"flex\" : \"none\"",
-                    "line": 1609,
+                    "line": 1607,
                     "op": "assign"
                   }
                 ]
@@ -93338,114 +93330,114 @@
               {
                 "expr": "Object.keys( tableConfig.dataSourceConfig?.parameters || {} )",
                 "into": "embeddedKeys",
-                "line": 1616,
+                "line": 1614,
                 "op": "call"
               },
               {
-                "expr": "Object.keys(lastRequestPayload).filter( <fn initializeDataTable.ajax.success.<callback@1622:9>> )",
+                "expr": "Object.keys(lastRequestPayload).filter( <fn initializeDataTable.ajax.success.<callback@1620:9>> )",
                 "fn": [
-                  "initializeDataTable.ajax.success.<callback@1622:9>"
+                  "initializeDataTable.ajax.success.<callback@1620:9>"
                 ],
                 "into": "requestKeys",
-                "line": 1621,
+                "line": 1619,
                 "op": "call"
               },
               {
                 "else": [
                   {
                     "expr": "!tableConfig?.searchConfig?.columnFiltering && !hideTopFilter",
-                    "line": 1657,
+                    "line": 1655,
                     "op": "if",
                     "then": [
                       {
                         "expr": "$(container) .find(\".nlTableContainer, .tab-content.filter-area.inner-tabs-filter.filtersection\") .show()",
-                        "line": 1662,
+                        "line": 1660,
                         "op": "call"
                       },
                       {
                         "expr": "$(container) .find('[id$=\"_filtersection\"]') .show()",
-                        "line": 1666,
+                        "line": 1664,
                         "op": "call"
                       }
                     ]
                   },
                   {
                     "expr": "$(container) .find(\".empty-state.partpagenorecords\") .hide()",
-                    "line": 1673,
+                    "line": 1671,
                     "op": "call"
                   }
                 ],
                 "expr": "tableConfig?.embedded && onlyEmbedded && totalRecords === 0",
-                "line": 1637,
+                "line": 1635,
                 "op": "if",
                 "then": [
                   {
                     "expr": "$(container) .find(\".nlTableContainer, .tab-content.filter-area.inner-tabs-filter.filtersection\") .hide()",
-                    "line": 1643,
+                    "line": 1641,
                     "op": "call"
                   },
                   {
                     "expr": "viewContainer",
-                    "line": 1646,
+                    "line": 1644,
                     "op": "if",
                     "then": [
                       {
                         "expr": "viewContainer.style.display = \"none\"",
-                        "line": 1647,
+                        "line": 1645,
                         "op": "assign"
                       }
                     ]
                   },
                   {
                     "expr": "$(container) .find('[id$=\"_filtersection\"]') .hide()",
-                    "line": 1649,
+                    "line": 1647,
                     "op": "call"
                   },
                   {
                     "expr": "$(container) .find(\".empty-state.partpagenorecords\") .show()",
-                    "line": 1652,
+                    "line": 1650,
                     "op": "call"
                   }
                 ]
               },
               {
-                "expr": "(response.results || []).map(<fn initializeDataTable.ajax.success.<callback@1681:51>>)",
+                "expr": "(response.results || []).map(<fn initializeDataTable.ajax.success.<callback@1679:51>>)",
                 "fn": [
-                  "initializeDataTable.ajax.success.<callback@1681:51>"
+                  "initializeDataTable.ajax.success.<callback@1679:51>"
                 ],
                 "into": "tableResults",
-                "line": 1681,
+                "line": 1679,
                 "op": "call"
               },
               {
                 "expr": "document.querySelector(\"#associated-entities\")",
                 "into": "associatedEntities",
-                "line": 1692,
+                "line": 1690,
                 "op": "call"
               },
               {
                 "expr": "associatedEntities",
-                "line": 1694,
+                "line": 1692,
                 "op": "if",
                 "then": [
                   {
                     "expr": "associatedEntities.classList.toggle( \"assoentries-table-is-empty\", totalRecords === 0 )",
-                    "line": 1695,
+                    "line": 1693,
                     "op": "call"
                   }
                 ]
               },
               {
                 "expr": "callback({ draw: request.draw, recordsTotal: totalRecords, recordsFiltered: totalRecords, data: tableResults })",
-                "line": 1702,
+                "line": 1700,
                 "op": "call"
               },
               {
-                "expr": "setTimeout(<fn initializeDataTable.ajax.success.<callback@1719:20>>, 50)",
+                "expr": "setTimeout(<fn initializeDataTable.ajax.success.<callback@1717:20>>, 50)",
                 "fn": [
-                  "initializeDataTable.ajax.success.<callback@1719:20>"
+                  "initializeDataTable.ajax.success.<callback@1717:20>"
                 ],
-                "line": 1719,
+                "line": 1717,
                 "op": "call"
               }
             ],
@@ -93459,8 +93451,8 @@
             ],
             "parent": "initializeDataTable.ajax",
             "source": {
-              "endLine": 1723,
-              "startLine": 1601
+              "endLine": 1721,
+              "startLine": 1599
             }
           },
           {
@@ -93471,11 +93463,11 @@
             "flow": [
               {
                 "expr": "![ \"sort_field\", \"sort_order\", \"search\" ].includes(key)",
-                "line": 1623,
+                "line": 1621,
                 "op": "return"
               }
             ],
-            "id": "initializeDataTable.ajax.success.<callback@1622:9>",
+            "id": "initializeDataTable.ajax.success.<callback@1620:9>",
             "kind": "ARROW",
             "parameters": [
               {
@@ -93484,8 +93476,8 @@
             ],
             "parent": "initializeDataTable.ajax.success",
             "source": {
-              "endLine": 1627,
-              "startLine": 1622
+              "endLine": 1625,
+              "startLine": 1620
             }
           },
           {
@@ -93496,11 +93488,11 @@
             "flow": [
               {
                 "expr": "requestKeys.includes(key)",
-                "line": 1634,
+                "line": 1632,
                 "op": "return"
               }
             ],
-            "id": "initializeDataTable.ajax.success.<callback@1634:9>",
+            "id": "initializeDataTable.ajax.success.<callback@1632:9>",
             "kind": "ARROW",
             "parameters": [
               {
@@ -93509,8 +93501,8 @@
             ],
             "parent": "initializeDataTable.ajax.success",
             "source": {
-              "endLine": 1634,
-              "startLine": 1634
+              "endLine": 1632,
+              "startLine": 1632
             }
           },
           {
@@ -93522,11 +93514,11 @@
             "flow": [
               {
                 "expr": "({ ...vendor, location: [ vendor.state, vendor.countryCode ].filter(Boolean).join(\", \") || \"--\" })",
-                "line": 1681,
+                "line": 1679,
                 "op": "return"
               }
             ],
-            "id": "initializeDataTable.ajax.success.<callback@1681:51>",
+            "id": "initializeDataTable.ajax.success.<callback@1679:51>",
             "kind": "ARROW",
             "parameters": [
               {
@@ -93535,8 +93527,8 @@
             ],
             "parent": "initializeDataTable.ajax.success",
             "source": {
-              "endLine": 1688,
-              "startLine": 1681
+              "endLine": 1686,
+              "startLine": 1679
             }
           },
           {
@@ -93549,16 +93541,16 @@
               {
                 "expr": "$(tableId).DataTable()",
                 "into": "table",
-                "line": 1720,
+                "line": 1718,
                 "op": "call"
               }
             ],
-            "id": "initializeDataTable.ajax.success.<callback@1719:20>",
+            "id": "initializeDataTable.ajax.success.<callback@1717:20>",
             "kind": "EXPRESSION",
             "parent": "initializeDataTable.ajax.success",
             "source": {
-              "endLine": 1722,
-              "startLine": 1719
+              "endLine": 1720,
+              "startLine": 1717
             }
           },
           {
@@ -93575,46 +93567,46 @@
             "flow": [
               {
                 "expr": "console.error( \"API Error\", xhr )",
-                "line": 1730,
+                "line": 1728,
                 "op": "call"
               },
               {
                 "expr": "typeof hideSkeletonOverlay === \"function\"",
-                "line": 1735,
+                "line": 1733,
                 "op": "if",
                 "then": [
                   {
                     "expr": "hideSkeletonOverlay(cleanId)",
-                    "line": 1736,
+                    "line": 1734,
                     "op": "call"
                   }
                 ]
               },
               {
                 "expr": "tableConfig?.embedded === true",
-                "line": 1739,
+                "line": 1737,
                 "op": "if",
                 "then": [
                   {
                     "expr": "$(container) .find( \".nlTableContainer, \" + \".tab-content.filter-area.inner-tabs-filter.filtersection\" ) .hide()",
-                    "line": 1740,
+                    "line": 1738,
                     "op": "call"
                   },
                   {
                     "expr": "$(container) .find('[id$=\"_filtersection\"]') .hide()",
-                    "line": 1747,
+                    "line": 1745,
                     "op": "call"
                   },
                   {
                     "expr": "$(container) .find(\".empty-state.partpagenorecords\") .show()",
-                    "line": 1751,
+                    "line": 1749,
                     "op": "call"
                   }
                 ]
               },
               {
                 "expr": "callback({ draw: request.draw, recordsTotal: 0, recordsFiltered: 0, data: [] })",
-                "line": 1756,
+                "line": 1754,
                 "op": "call"
               }
             ],
@@ -93628,8 +93620,8 @@
             ],
             "parent": "initializeDataTable.ajax",
             "source": {
-              "endLine": 1762,
-              "startLine": 1726
+              "endLine": 1760,
+              "startLine": 1724
             }
           },
           {
@@ -93641,11 +93633,11 @@
             ],
             "flow": [
               {
-                "expr": "$(\"td\", row).each(<fn initializeDataTable.createdRow.<callback@1807:23>>)",
+                "expr": "$(\"td\", row).each(<fn initializeDataTable.createdRow.<callback@1805:23>>)",
                 "fn": [
-                  "initializeDataTable.createdRow.<callback@1807:23>"
+                  "initializeDataTable.createdRow.<callback@1805:23>"
                 ],
-                "line": 1807,
+                "line": 1805,
                 "op": "call"
               }
             ],
@@ -93662,8 +93654,8 @@
             ],
             "parent": "initializeDataTable",
             "source": {
-              "endLine": 1833,
-              "startLine": 1804
+              "endLine": 1831,
+              "startLine": 1802
             }
           },
           {
@@ -93679,11 +93671,11 @@
             "flow": [
               {
                 "expr": "$(this).find(\"ul, li\").length > 0",
-                "line": 1810,
+                "line": 1808,
                 "op": "if",
                 "then": [
                   {
-                    "line": 1811,
+                    "line": 1809,
                     "op": "return"
                   }
                 ]
@@ -93693,43 +93685,43 @@
                   {
                     "expr": "$(this).text().trim()",
                     "into": "tooltip",
-                    "line": 1823,
+                    "line": 1821,
                     "op": "call"
                   }
                 ],
                 "expr": "template",
-                "line": 1818,
+                "line": 1816,
                 "op": "if",
                 "then": [
                   {
-                    "expr": "template.replace(/\\+\\+([^+]+)\\+\\+/g, <fn initializeDataTable.createdRow.<callback@1807:23>.<callback@1819:60>> )",
+                    "expr": "template.replace(/\\+\\+([^+]+)\\+\\+/g, <fn initializeDataTable.createdRow.<callback@1805:23>.<callback@1817:60>> )",
                     "fn": [
-                      "initializeDataTable.createdRow.<callback@1807:23>.<callback@1819:60>"
+                      "initializeDataTable.createdRow.<callback@1805:23>.<callback@1817:60>"
                     ],
                     "into": "tooltip",
-                    "line": 1819,
+                    "line": 1817,
                     "op": "call"
                   }
                 ]
               },
               {
                 "expr": "!tooltip || tooltip === \"--\"",
-                "line": 1827,
+                "line": 1825,
                 "op": "if",
                 "then": [
                   {
-                    "line": 1828,
+                    "line": 1826,
                     "op": "return"
                   }
                 ]
               },
               {
                 "expr": "$(this).attr(\"title\", tooltip)",
-                "line": 1831,
+                "line": 1829,
                 "op": "call"
               }
             ],
-            "id": "initializeDataTable.createdRow.<callback@1807:23>",
+            "id": "initializeDataTable.createdRow.<callback@1805:23>",
             "kind": "EXPRESSION",
             "parameters": [
               {
@@ -93738,8 +93730,8 @@
             ],
             "parent": "initializeDataTable.createdRow",
             "source": {
-              "endLine": 1832,
-              "startLine": 1807
+              "endLine": 1830,
+              "startLine": 1805
             }
           },
           {
@@ -93750,11 +93742,11 @@
             "flow": [
               {
                 "expr": "data[field.trim()] ?? \"\"",
-                "line": 1820,
+                "line": 1818,
                 "op": "return"
               }
             ],
-            "id": "initializeDataTable.createdRow.<callback@1807:23>.<callback@1819:60>",
+            "id": "initializeDataTable.createdRow.<callback@1805:23>.<callback@1817:60>",
             "kind": "ARROW",
             "parameters": [
               {
@@ -93764,10 +93756,10 @@
                 "name": "field"
               }
             ],
-            "parent": "initializeDataTable.createdRow.<callback@1807:23>",
+            "parent": "initializeDataTable.createdRow.<callback@1805:23>",
             "source": {
-              "endLine": 1820,
-              "startLine": 1819
+              "endLine": 1818,
+              "startLine": 1817
             }
           },
           {
@@ -93786,65 +93778,65 @@
               {
                 "expr": "$(\"#\" + cleanId + \"-appliedFilters\")",
                 "into": "appliedFiltersContainer",
-                "line": 1858,
+                "line": 1856,
                 "op": "call"
               },
               {
                 "expr": "appliedFiltersContainer.closest(\".show_result_badge\")",
                 "into": "resultBadge",
-                "line": 1859,
+                "line": 1857,
                 "op": "call"
               },
               {
                 "else": [
                   {
                     "expr": "resultBadge.show()",
-                    "line": 1864,
+                    "line": 1862,
                     "op": "call"
                   }
                 ],
                 "expr": "appliedFiltersContainer.children().length === 0",
-                "line": 1861,
+                "line": 1859,
                 "op": "if",
                 "then": [
                   {
                     "expr": "resultBadge.hide()",
-                    "line": 1862,
+                    "line": 1860,
                     "op": "call"
                   }
                 ]
               },
               {
                 "expr": "typeof showSkeletonOverlay === \"function\"",
-                "line": 1868,
+                "line": 1866,
                 "op": "if",
                 "then": [
                   {
                     "expr": "$(tableId + \" tbody\")",
                     "into": "tbody",
-                    "line": 1870,
+                    "line": 1868,
                     "op": "call"
                   },
                   {
                     "expr": "tbody.find(\"td.dt-empty\").html(\"\")",
-                    "line": 1871,
+                    "line": 1869,
                     "op": "call"
                   },
                   {
                     "expr": "$(tableId + \" tbody\").empty()",
-                    "line": 1872,
+                    "line": 1870,
                     "op": "call"
                   },
                   {
                     "expr": "showSkeletonOverlay(cleanId, visibleColumnCount, 20)",
-                    "line": 1873,
+                    "line": 1871,
                     "op": "call"
                   }
                 ]
               },
               {
                 "expr": "true",
-                "line": 1876,
+                "line": 1874,
                 "op": "return"
               }
             ],
@@ -93853,8 +93845,8 @@
             "name": "preDrawCallback",
             "parent": "initializeDataTable",
             "source": {
-              "endLine": 1877,
-              "startLine": 1856
+              "endLine": 1875,
+              "startLine": 1854
             }
           },
           {
@@ -93873,12 +93865,12 @@
             "flow": [
               {
                 "expr": "typeof hideSkeletonOverlay === \"function\"",
-                "line": 1880,
+                "line": 1878,
                 "op": "if",
                 "then": [
                   {
                     "expr": "hideSkeletonOverlay(cleanId)",
-                    "line": 1881,
+                    "line": 1879,
                     "op": "call"
                   }
                 ]
@@ -93886,32 +93878,32 @@
               {
                 "expr": "$(tableId).DataTable()",
                 "into": "table",
-                "line": 1884,
+                "line": 1882,
                 "op": "call"
               },
               {
                 "expr": "this.api()",
                 "into": "api",
-                "line": 1885,
+                "line": 1883,
                 "op": "call"
               },
               {
                 "expr": "$(api.table().container())",
                 "into": "wrapper",
-                "line": 1886,
+                "line": 1884,
                 "op": "call"
               },
               {
                 "expr": "wrapper.find(\".datatables-toolbar\").toggle(hasData)",
-                "line": 1890,
+                "line": 1888,
                 "op": "call"
               },
               {
-                "expr": "setTimeout(<fn initializeDataTable.drawCallback.<callback@1892:16>>, 200)",
+                "expr": "setTimeout(<fn initializeDataTable.drawCallback.<callback@1890:16>>, 200)",
                 "fn": [
-                  "initializeDataTable.drawCallback.<callback@1892:16>"
+                  "initializeDataTable.drawCallback.<callback@1890:16>"
                 ],
-                "line": 1892,
+                "line": 1890,
                 "op": "call"
               }
             ],
@@ -93920,8 +93912,8 @@
             "name": "drawCallback",
             "parent": "initializeDataTable",
             "source": {
-              "endLine": 1909,
-              "startLine": 1879
+              "endLine": 1907,
+              "startLine": 1877
             }
           },
           {
@@ -93937,34 +93929,34 @@
               {
                 "expr": "JSON.parse( localStorage.getItem(cleanId + \"-column-widths\") || \"[]\" )",
                 "into": "savedWidths",
-                "line": 1893,
+                "line": 1891,
                 "op": "call"
               },
               {
-                "expr": "columns.forEach(<fn initializeDataTable.drawCallback.<callback@1892:16>.<callback@1897:22>>)",
+                "expr": "columns.forEach(<fn initializeDataTable.drawCallback.<callback@1890:16>.<callback@1895:22>>)",
                 "fn": [
-                  "initializeDataTable.drawCallback.<callback@1892:16>.<callback@1897:22>"
+                  "initializeDataTable.drawCallback.<callback@1890:16>.<callback@1895:22>"
                 ],
-                "line": 1897,
+                "line": 1895,
                 "op": "call"
               },
               {
                 "expr": "dataTableApi.columns.adjust()",
-                "line": 1905,
+                "line": 1903,
                 "op": "call"
               },
               {
                 "expr": "initializeTopScrollbar(container)",
-                "line": 1907,
+                "line": 1905,
                 "op": "call"
               }
             ],
-            "id": "initializeDataTable.drawCallback.<callback@1892:16>",
+            "id": "initializeDataTable.drawCallback.<callback@1890:16>",
             "kind": "EXPRESSION",
             "parent": "initializeDataTable.drawCallback",
             "source": {
-              "endLine": 1908,
-              "startLine": 1892
+              "endLine": 1906,
+              "startLine": 1890
             }
           },
           {
@@ -93978,30 +93970,30 @@
                 "else": [
                   {
                     "expr": "col.width",
-                    "line": 1900,
+                    "line": 1898,
                     "op": "if",
                     "then": [
                       {
                         "expr": "applyColumnWidth(index, parseInt(col.width, 10))",
-                        "line": 1901,
+                        "line": 1899,
                         "op": "call"
                       }
                     ]
                   }
                 ],
                 "expr": "savedWidths[index]",
-                "line": 1898,
+                "line": 1896,
                 "op": "if",
                 "then": [
                   {
                     "expr": "applyColumnWidth(index, savedWidths[index])",
-                    "line": 1899,
+                    "line": 1897,
                     "op": "call"
                   }
                 ]
               }
             ],
-            "id": "initializeDataTable.drawCallback.<callback@1892:16>.<callback@1897:22>",
+            "id": "initializeDataTable.drawCallback.<callback@1890:16>.<callback@1895:22>",
             "kind": "EXPRESSION",
             "parameters": [
               {
@@ -94011,10 +94003,10 @@
                 "name": "index"
               }
             ],
-            "parent": "initializeDataTable.drawCallback.<callback@1892:16>",
+            "parent": "initializeDataTable.drawCallback.<callback@1890:16>",
             "source": {
-              "endLine": 1903,
-              "startLine": 1897
+              "endLine": 1901,
+              "startLine": 1895
             }
           },
           {
@@ -94057,194 +94049,194 @@
               {
                 "expr": "this.api()",
                 "into": "dt",
-                "line": 1912,
+                "line": 1910,
                 "op": "call"
               },
               {
                 "expr": "tableConfig?.searchConfig?.columnFiltering",
-                "line": 1915,
+                "line": 1913,
                 "op": "if",
                 "then": [
                   {
                     "expr": "createColumnFilterRow( container, columns, cleanId, onColumnFilterChange )",
-                    "line": 1917,
+                    "line": 1915,
                     "op": "call"
                   }
                 ]
               },
               {
-                "expr": "dt.columns().every(<fn initializeDataTable.initComplete.<callback@1926:24>>)",
+                "expr": "dt.columns().every(<fn initializeDataTable.initComplete.<callback@1924:24>>)",
                 "fn": [
-                  "initializeDataTable.initComplete.<callback@1926:24>"
+                  "initializeDataTable.initComplete.<callback@1924:24>"
                 ],
-                "line": 1926,
+                "line": 1924,
                 "op": "call"
               },
               {
                 "expr": "initializeTopScrollbar(container)",
-                "line": 1931,
+                "line": 1929,
                 "op": "call"
               },
               {
-                "expr": "setTimeout(<fn initializeDataTable.initComplete.<callback@1932:16>>, 100)",
+                "expr": "setTimeout(<fn initializeDataTable.initComplete.<callback@1930:16>>, 100)",
                 "fn": [
-                  "initializeDataTable.initComplete.<callback@1932:16>"
+                  "initializeDataTable.initComplete.<callback@1930:16>"
                 ],
-                "line": 1932,
+                "line": 1930,
                 "op": "call"
               },
               {
                 "expr": "$(tableId).closest(\".dataTables_wrapper\")",
                 "into": "wrapper",
+                "line": 1931,
+                "op": "call"
+              },
+              {
+                "expr": "wrapper.on(\"click\", \".paginate_button, th\", <fn initializeDataTable.initComplete.<callback@1933:49>> )",
+                "fn": [
+                  "initializeDataTable.initComplete.<callback@1933:49>"
+                ],
                 "line": 1933,
                 "op": "call"
               },
               {
-                "expr": "wrapper.on(\"click\", \".paginate_button, th\", <fn initializeDataTable.initComplete.<callback@1935:49>> )",
+                "expr": "wrapper.find(\"select\").on(\"change\", <fn initializeDataTable.initComplete.<callback@1944:41>> )",
                 "fn": [
-                  "initializeDataTable.initComplete.<callback@1935:49>"
+                  "initializeDataTable.initComplete.<callback@1944:41>"
                 ],
-                "line": 1935,
-                "op": "call"
-              },
-              {
-                "expr": "wrapper.find(\"select\").on(\"change\", <fn initializeDataTable.initComplete.<callback@1946:41>> )",
-                "fn": [
-                  "initializeDataTable.initComplete.<callback@1946:41>"
-                ],
-                "line": 1946,
+                "line": 1944,
                 "op": "call"
               },
               {
                 "expr": "JSON.parse( localStorage.getItem( cleanId + \"-column-widths\" ) || \"[]\" )",
                 "into": "savedWidths",
-                "line": 1957,
+                "line": 1955,
                 "op": "call"
               },
               {
-                "expr": "savedWidths.forEach(<fn initializeDataTable.initComplete.<callback@1961:25>>)",
+                "expr": "savedWidths.forEach(<fn initializeDataTable.initComplete.<callback@1959:25>>)",
                 "fn": [
-                  "initializeDataTable.initComplete.<callback@1961:25>"
+                  "initializeDataTable.initComplete.<callback@1959:25>"
                 ],
-                "line": 1961,
+                "line": 1959,
                 "op": "call"
               },
               {
                 "fn": [
                   "initializeDataTable.initComplete.buildJumpToPageHtml"
                 ],
-                "line": 1968,
+                "line": 1966,
                 "op": "fn"
               },
               {
                 "expr": "$(`#${cleanId}-jump-to-page`).html( buildJumpToPageHtml(`${cleanId}-jump-input`, `${cleanId}-jump-btn`) )",
-                "line": 1982,
+                "line": 1980,
                 "op": "call"
               },
               {
                 "expr": "$(`#${cleanId}-jump-to-page-bottom`).html( buildJumpToPageHtml(`${cleanId}-jump-input-bottom`, `${cleanId}-jump-btn-bottom`) )",
-                "line": 1985,
+                "line": 1983,
                 "op": "call"
               },
               {
                 "fn": [
                   "initializeDataTable.initComplete.syncJumpInput"
                 ],
-                "line": 1989,
+                "line": 1987,
                 "op": "fn"
               },
               {
                 "expr": "syncJumpInput()",
+                "line": 1993,
+                "op": "call"
+              },
+              {
+                "expr": "dt.on(\"draw.dt\", <fn initializeDataTable.initComplete.<callback@1994:34>>)",
+                "fn": [
+                  "initializeDataTable.initComplete.<callback@1994:34>"
+                ],
+                "line": 1994,
+                "op": "call"
+              },
+              {
+                "expr": "dt.on(\"page.dt\", <fn initializeDataTable.initComplete.<callback@1995:34>>)",
+                "fn": [
+                  "initializeDataTable.initComplete.<callback@1995:34>"
+                ],
                 "line": 1995,
-                "op": "call"
-              },
-              {
-                "expr": "dt.on(\"draw.dt\", <fn initializeDataTable.initComplete.<callback@1996:34>>)",
-                "fn": [
-                  "initializeDataTable.initComplete.<callback@1996:34>"
-                ],
-                "line": 1996,
-                "op": "call"
-              },
-              {
-                "expr": "dt.on(\"page.dt\", <fn initializeDataTable.initComplete.<callback@1997:34>>)",
-                "fn": [
-                  "initializeDataTable.initComplete.<callback@1997:34>"
-                ],
-                "line": 1997,
                 "op": "call"
               },
               {
                 "fn": [
                   "initializeDataTable.initComplete.goToJumpPage"
                 ],
-                "line": 1999,
+                "line": 1997,
                 "op": "fn"
               },
               {
-                "expr": "$(document) .off(\"click\", `#${cleanId}-jump-btn`) .on(\"click\", `#${cleanId}-jump-btn`, <fn initializeDataTable.initComplete.<callback@2012:58>> )",
+                "expr": "$(document) .off(\"click\", `#${cleanId}-jump-btn`) .on(\"click\", `#${cleanId}-jump-btn`, <fn initializeDataTable.initComplete.<callback@2010:58>> )",
                 "fn": [
-                  "initializeDataTable.initComplete.<callback@2012:58>"
+                  "initializeDataTable.initComplete.<callback@2010:58>"
                 ],
-                "line": 2010,
+                "line": 2008,
                 "op": "call"
               },
               {
-                "expr": "$(document) .off(\"click\", `#${cleanId}-jump-btn-bottom`) .on(\"click\", `#${cleanId}-jump-btn-bottom`, <fn initializeDataTable.initComplete.<callback@2019:65>> )",
+                "expr": "$(document) .off(\"click\", `#${cleanId}-jump-btn-bottom`) .on(\"click\", `#${cleanId}-jump-btn-bottom`, <fn initializeDataTable.initComplete.<callback@2017:65>> )",
                 "fn": [
-                  "initializeDataTable.initComplete.<callback@2019:65>"
+                  "initializeDataTable.initComplete.<callback@2017:65>"
                 ],
-                "line": 2017,
+                "line": 2015,
                 "op": "call"
               },
               {
-                "expr": "$(document) .off(\"keypress\", `#${cleanId}-jump-input`) .on(\"keypress\", `#${cleanId}-jump-input`, <fn initializeDataTable.initComplete.<callback@2027:25>> )",
+                "expr": "$(document) .off(\"keypress\", `#${cleanId}-jump-input`) .on(\"keypress\", `#${cleanId}-jump-input`, <fn initializeDataTable.initComplete.<callback@2025:25>> )",
                 "fn": [
-                  "initializeDataTable.initComplete.<callback@2027:25>"
+                  "initializeDataTable.initComplete.<callback@2025:25>"
                 ],
-                "line": 2024,
+                "line": 2022,
                 "op": "call"
               },
               {
                 "expr": "$(document) .off(\"keypress\", `#${cleanId}-jump-input-bottom`) .on(\"keypress\", `#${cleanId}-jump-input-bottom`, <fn initializeDataTable.initComplete.<callback@20…",
                 "fn": [
-                  "initializeDataTable.initComplete.<callback@2035:25>"
+                  "initializeDataTable.initComplete.<callback@2033:25>"
                 ],
-                "line": 2032,
+                "line": 2030,
                 "op": "call"
               },
               {
                 "expr": "dataTableApi = dt",
-                "line": 2063,
+                "line": 2061,
                 "op": "assign"
               },
               {
                 "expr": "addResizeHandles()",
-                "line": 2064,
+                "line": 2062,
                 "op": "call"
               },
               {
-                "expr": "columns.forEach(<fn initializeDataTable.initComplete.<callback@2067:24>>)",
+                "expr": "columns.forEach(<fn initializeDataTable.initComplete.<callback@2065:24>>)",
                 "fn": [
-                  "initializeDataTable.initComplete.<callback@2067:24>"
+                  "initializeDataTable.initComplete.<callback@2065:24>"
                 ],
-                "line": 2067,
+                "line": 2065,
                 "op": "call"
               },
               {
                 "expr": "dataTableApi.columns.adjust()",
-                "line": 2078,
+                "line": 2076,
                 "op": "call"
               },
               {
                 "expr": "hideTopFilter",
-                "line": 2080,
+                "line": 2078,
                 "op": "if",
                 "then": [
                   {
                     "expr": "$(container) .find(\".dt-scroll-head thead\")",
                     "into": "header",
-                    "line": 2082,
+                    "line": 2080,
                     "op": "call"
                   }
                 ]
@@ -94252,52 +94244,52 @@
               {
                 "expr": "container.querySelector( \".dt-scroll-head thead\" )",
                 "into": "scrollHeader",
-                "line": 2090,
+                "line": 2088,
                 "op": "call"
               },
               {
                 "expr": "scrollHeader",
-                "line": 2094,
+                "line": 2092,
                 "op": "if",
                 "then": [
                   {
                     "expr": "scrollHeader.__sortCaptureHandler",
-                    "line": 2095,
+                    "line": 2093,
                     "op": "if",
                     "then": [
                       {
                         "expr": "scrollHeader.removeEventListener( \"click\", scrollHeader.__sortCaptureHandler, true )",
-                        "line": 2096,
+                        "line": 2094,
                         "op": "call"
                       }
                     ]
                   },
                   {
                     "expr": "scrollHeader.__sortCaptureHandler = <fn initializeDataTable.initComplete.__sortCaptureHandler>",
-                    "line": 2103,
+                    "line": 2101,
                     "op": "assign"
                   },
                   {
                     "expr": "scrollHeader.addEventListener( \"click\", scrollHeader.__sortCaptureHandler, true )",
-                    "line": 2130,
+                    "line": 2128,
                     "op": "call"
                   }
                 ]
               },
               {
-                "expr": "$(container).find(\".dt-scroll-head thead th\").on(\"mousedown\", <fn initializeDataTable.initComplete.<callback@2137:67>>)",
+                "expr": "$(container).find(\".dt-scroll-head thead th\").on(\"mousedown\", <fn initializeDataTable.initComplete.<callback@2135:67>>)",
                 "fn": [
-                  "initializeDataTable.initComplete.<callback@2137:67>"
+                  "initializeDataTable.initComplete.<callback@2135:67>"
                 ],
-                "line": 2137,
+                "line": 2135,
                 "op": "call"
               },
               {
-                "expr": "dt.on(\"draw.dt column-reorder.dt\", <fn initializeDataTable.initComplete.<callback@2139:40>> )",
+                "expr": "dt.on(\"draw.dt column-reorder.dt\", <fn initializeDataTable.initComplete.<callback@2137:40>> )",
                 "fn": [
-                  "initializeDataTable.initComplete.<callback@2139:40>"
+                  "initializeDataTable.initComplete.<callback@2137:40>"
                 ],
-                "line": 2139,
+                "line": 2137,
                 "op": "call"
               }
             ],
@@ -94306,28 +94298,28 @@
             "name": "initComplete",
             "parent": "initializeDataTable",
             "source": {
-              "endLine": 2144,
-              "startLine": 1911
+              "endLine": 2142,
+              "startLine": 1909
             }
           },
           {
             "callbackOf": "dt.columns().every",
-            "id": "initializeDataTable.initComplete.<callback@1926:24>",
+            "id": "initializeDataTable.initComplete.<callback@1924:24>",
             "kind": "EXPRESSION",
             "parent": "initializeDataTable.initComplete",
             "source": {
-              "endLine": 1927,
-              "startLine": 1926
+              "endLine": 1925,
+              "startLine": 1924
             }
           },
           {
             "callbackOf": "setTimeout",
-            "id": "initializeDataTable.initComplete.<callback@1932:16>",
+            "id": "initializeDataTable.initComplete.<callback@1930:16>",
             "kind": "EXPRESSION",
             "parent": "initializeDataTable.initComplete",
             "source": {
-              "endLine": 1932,
-              "startLine": 1932
+              "endLine": 1930,
+              "startLine": 1930
             }
           },
           {
@@ -94342,39 +94334,39 @@
             "flow": [
               {
                 "expr": "typeof showSkeletonOverlay === \"function\"",
-                "line": 1936,
+                "line": 1934,
                 "op": "if",
                 "then": [
                   {
                     "expr": "$(tableId + \" tbody\")",
                     "into": "tbody",
-                    "line": 1938,
+                    "line": 1936,
                     "op": "call"
                   },
                   {
                     "expr": "tbody.find(\"td.dt-empty\").html(\"\")",
-                    "line": 1939,
+                    "line": 1937,
                     "op": "call"
                   },
                   {
                     "expr": "$(tableId + \" tbody\").empty()",
-                    "line": 1940,
+                    "line": 1938,
                     "op": "call"
                   },
                   {
                     "expr": "showSkeletonOverlay(cleanId, visibleColumnCount, 20)",
-                    "line": 1941,
+                    "line": 1939,
                     "op": "call"
                   }
                 ]
               }
             ],
-            "id": "initializeDataTable.initComplete.<callback@1935:49>",
+            "id": "initializeDataTable.initComplete.<callback@1933:49>",
             "kind": "EXPRESSION",
             "parent": "initializeDataTable.initComplete",
             "source": {
-              "endLine": 1943,
-              "startLine": 1935
+              "endLine": 1941,
+              "startLine": 1933
             }
           },
           {
@@ -94389,39 +94381,39 @@
             "flow": [
               {
                 "expr": "typeof showSkeletonOverlay === \"function\"",
-                "line": 1947,
+                "line": 1945,
                 "op": "if",
                 "then": [
                   {
                     "expr": "$(tableId + \" tbody\")",
                     "into": "tbody",
-                    "line": 1949,
+                    "line": 1947,
                     "op": "call"
                   },
                   {
                     "expr": "tbody.find(\"td.dt-empty\").html(\"\")",
-                    "line": 1950,
+                    "line": 1948,
                     "op": "call"
                   },
                   {
                     "expr": "$(tableId + \" tbody\").empty()",
-                    "line": 1951,
+                    "line": 1949,
                     "op": "call"
                   },
                   {
                     "expr": "showSkeletonOverlay(cleanId, visibleColumnCount, 20)",
-                    "line": 1952,
+                    "line": 1950,
                     "op": "call"
                   }
                 ]
               }
             ],
-            "id": "initializeDataTable.initComplete.<callback@1946:41>",
+            "id": "initializeDataTable.initComplete.<callback@1944:41>",
             "kind": "EXPRESSION",
             "parent": "initializeDataTable.initComplete",
             "source": {
-              "endLine": 1954,
-              "startLine": 1946
+              "endLine": 1952,
+              "startLine": 1944
             }
           },
           {
@@ -94432,18 +94424,18 @@
             "flow": [
               {
                 "expr": "width",
-                "line": 1962,
+                "line": 1960,
                 "op": "if",
                 "then": [
                   {
                     "expr": "applyColumnWidth( index, width)",
-                    "line": 1963,
+                    "line": 1961,
                     "op": "call"
                   }
                 ]
               }
             ],
-            "id": "initializeDataTable.initComplete.<callback@1961:25>",
+            "id": "initializeDataTable.initComplete.<callback@1959:25>",
             "kind": "EXPRESSION",
             "parameters": [
               {
@@ -94455,15 +94447,15 @@
             ],
             "parent": "initializeDataTable.initComplete",
             "source": {
-              "endLine": 1965,
-              "startLine": 1961
+              "endLine": 1963,
+              "startLine": 1959
             }
           },
           {
             "flow": [
               {
                 "expr": "` <div class=\"jump-to-page\"> <div class=\"input-group\"> <small class=\"jump-lbl\">Jump To:</small> <input type=\"number\" min=\"1\" value=\"1\" id=\"${inputId}\" class=\"fo…",
-                "line": 1969,
+                "line": 1967,
                 "op": "return"
               }
             ],
@@ -94480,8 +94472,8 @@
             ],
             "parent": "initializeDataTable.initComplete",
             "source": {
-              "endLine": 1980,
-              "startLine": 1968
+              "endLine": 1978,
+              "startLine": 1966
             }
           },
           {
@@ -94495,17 +94487,17 @@
               {
                 "expr": "dt.page.info()",
                 "into": "pageInfo",
-                "line": 1990,
+                "line": 1988,
                 "op": "call"
               },
               {
                 "expr": "$(`#${cleanId}-jump-input`).val( pageInfo.page + 1 )",
-                "line": 1991,
+                "line": 1989,
                 "op": "call"
               },
               {
                 "expr": "$(`#${cleanId}-jump-input-bottom`).val( pageInfo.page + 1 )",
-                "line": 1992,
+                "line": 1990,
                 "op": "call"
               }
             ],
@@ -94514,8 +94506,8 @@
             "name": "syncJumpInput",
             "parent": "initializeDataTable.initComplete",
             "source": {
-              "endLine": 1993,
-              "startLine": 1989
+              "endLine": 1991,
+              "startLine": 1987
             }
           },
           {
@@ -94526,16 +94518,16 @@
             "flow": [
               {
                 "expr": "syncJumpInput()",
-                "line": 1996,
+                "line": 1994,
                 "op": "call"
               }
             ],
-            "id": "initializeDataTable.initComplete.<callback@1996:34>",
+            "id": "initializeDataTable.initComplete.<callback@1994:34>",
             "kind": "EXPRESSION",
             "parent": "initializeDataTable.initComplete",
             "source": {
-              "endLine": 1996,
-              "startLine": 1996
+              "endLine": 1994,
+              "startLine": 1994
             }
           },
           {
@@ -94546,16 +94538,16 @@
             "flow": [
               {
                 "expr": "syncJumpInput()",
-                "line": 1997,
+                "line": 1995,
                 "op": "call"
               }
             ],
-            "id": "initializeDataTable.initComplete.<callback@1997:34>",
+            "id": "initializeDataTable.initComplete.<callback@1995:34>",
             "kind": "EXPRESSION",
             "parent": "initializeDataTable.initComplete",
             "source": {
-              "endLine": 1997,
-              "startLine": 1997
+              "endLine": 1995,
+              "startLine": 1995
             }
           },
           {
@@ -94574,16 +94566,16 @@
               {
                 "expr": "dt.page.info()",
                 "into": "pageInfo",
-                "line": 2000,
+                "line": 1998,
                 "op": "call"
               },
               {
                 "expr": "isNaN(page)",
-                "line": 2002,
+                "line": 2000,
                 "op": "if",
                 "then": [
                   {
-                    "line": 2003,
+                    "line": 2001,
                     "op": "return"
                   }
                 ]
@@ -94591,12 +94583,12 @@
               {
                 "expr": "Math.max(0, Math.min( page, maxPage ))",
                 "into": "page",
-                "line": 2006,
+                "line": 2004,
                 "op": "call"
               },
               {
                 "expr": "dt.page(page).draw(false)",
-                "line": 2007,
+                "line": 2005,
                 "op": "call"
               }
             ],
@@ -94610,8 +94602,8 @@
             ],
             "parent": "initializeDataTable.initComplete",
             "source": {
-              "endLine": 2008,
-              "startLine": 1999
+              "endLine": 2006,
+              "startLine": 1997
             }
           },
           {
@@ -94622,16 +94614,16 @@
             "flow": [
               {
                 "expr": "goToJumpPage(`${cleanId}-jump-input`)",
-                "line": 2013,
+                "line": 2011,
                 "op": "call"
               }
             ],
-            "id": "initializeDataTable.initComplete.<callback@2012:58>",
+            "id": "initializeDataTable.initComplete.<callback@2010:58>",
             "kind": "EXPRESSION",
             "parent": "initializeDataTable.initComplete",
             "source": {
-              "endLine": 2014,
-              "startLine": 2012
+              "endLine": 2012,
+              "startLine": 2010
             }
           },
           {
@@ -94642,16 +94634,16 @@
             "flow": [
               {
                 "expr": "goToJumpPage(`${cleanId}-jump-input-bottom`)",
-                "line": 2020,
+                "line": 2018,
                 "op": "call"
               }
             ],
-            "id": "initializeDataTable.initComplete.<callback@2019:65>",
+            "id": "initializeDataTable.initComplete.<callback@2017:65>",
             "kind": "EXPRESSION",
             "parent": "initializeDataTable.initComplete",
             "source": {
-              "endLine": 2021,
-              "startLine": 2019
+              "endLine": 2019,
+              "startLine": 2017
             }
           },
           {
@@ -94663,18 +94655,18 @@
             "flow": [
               {
                 "expr": "e.which === 13",
-                "line": 2028,
+                "line": 2026,
                 "op": "if",
                 "then": [
                   {
                     "expr": "$(`#${cleanId}-jump-btn`).click()",
-                    "line": 2028,
+                    "line": 2026,
                     "op": "call"
                   }
                 ]
               }
             ],
-            "id": "initializeDataTable.initComplete.<callback@2027:25>",
+            "id": "initializeDataTable.initComplete.<callback@2025:25>",
             "kind": "EXPRESSION",
             "parameters": [
               {
@@ -94683,8 +94675,8 @@
             ],
             "parent": "initializeDataTable.initComplete",
             "source": {
-              "endLine": 2029,
-              "startLine": 2027
+              "endLine": 2027,
+              "startLine": 2025
             }
           },
           {
@@ -94696,18 +94688,18 @@
             "flow": [
               {
                 "expr": "e.which === 13",
-                "line": 2036,
+                "line": 2034,
                 "op": "if",
                 "then": [
                   {
                     "expr": "$(`#${cleanId}-jump-btn-bottom`).click()",
-                    "line": 2036,
+                    "line": 2034,
                     "op": "call"
                   }
                 ]
               }
             ],
-            "id": "initializeDataTable.initComplete.<callback@2035:25>",
+            "id": "initializeDataTable.initComplete.<callback@2033:25>",
             "kind": "EXPRESSION",
             "parameters": [
               {
@@ -94716,8 +94708,8 @@
             ],
             "parent": "initializeDataTable.initComplete",
             "source": {
-              "endLine": 2037,
-              "startLine": 2035
+              "endLine": 2035,
+              "startLine": 2033
             }
           },
           {
@@ -94729,33 +94721,33 @@
             "flow": [
               {
                 "expr": "savedWidths[index]",
-                "line": 2068,
+                "line": 2066,
                 "op": "if",
                 "then": [
                   {
-                    "line": 2069,
+                    "line": 2067,
                     "op": "return"
                   }
                 ]
               },
               {
                 "expr": "!col.width",
-                "line": 2071,
+                "line": 2069,
                 "op": "if",
                 "then": [
                   {
-                    "line": 2072,
+                    "line": 2070,
                     "op": "return"
                   }
                 ]
               },
               {
                 "expr": "applyColumnWidth(index, parseInt(col.width, 10))",
-                "line": 2075,
+                "line": 2073,
                 "op": "call"
               }
             ],
-            "id": "initializeDataTable.initComplete.<callback@2067:24>",
+            "id": "initializeDataTable.initComplete.<callback@2065:24>",
             "kind": "EXPRESSION",
             "parameters": [
               {
@@ -94767,8 +94759,8 @@
             ],
             "parent": "initializeDataTable.initComplete",
             "source": {
-              "endLine": 2076,
-              "startLine": 2067
+              "endLine": 2074,
+              "startLine": 2065
             }
           },
           {
@@ -94782,16 +94774,16 @@
               {
                 "expr": "e.target.closest(\"th\")",
                 "into": "th",
-                "line": 2104,
+                "line": 2102,
                 "op": "call"
               },
               {
                 "expr": "!th",
-                "line": 2105,
+                "line": 2103,
                 "op": "if",
                 "then": [
                   {
-                    "line": 2106,
+                    "line": 2104,
                     "op": "return"
                   }
                 ]
@@ -94799,67 +94791,67 @@
               {
                 "expr": "e.target.closest(\".dt-column-order\")",
                 "into": "sortButton",
-                "line": 2108,
+                "line": 2106,
                 "op": "call"
               },
               {
                 "expr": "!sortButton",
-                "line": 2110,
+                "line": 2108,
                 "op": "if",
                 "then": [
                   {
                     "expr": "e.preventDefault()",
-                    "line": 2111,
+                    "line": 2109,
                     "op": "call"
                   },
                   {
                     "expr": "e.stopPropagation()",
-                    "line": 2112,
+                    "line": 2110,
                     "op": "call"
                   },
                   {
                     "expr": "e.stopImmediatePropagation()",
-                    "line": 2113,
+                    "line": 2111,
                     "op": "call"
                   },
                   {
-                    "line": 2115,
+                    "line": 2113,
                     "op": "return"
                   }
                 ]
               },
               {
                 "expr": "suppressNextClick || didResize",
-                "line": 2118,
+                "line": 2116,
                 "op": "if",
                 "then": [
                   {
                     "expr": "suppressNextClick = false",
-                    "line": 2120,
+                    "line": 2118,
                     "op": "assign"
                   },
                   {
                     "expr": "didResize = false",
-                    "line": 2121,
+                    "line": 2119,
                     "op": "assign"
                   },
                   {
                     "expr": "e.preventDefault()",
-                    "line": 2123,
+                    "line": 2121,
                     "op": "call"
                   },
                   {
                     "expr": "e.stopPropagation()",
-                    "line": 2124,
+                    "line": 2122,
                     "op": "call"
                   },
                   {
                     "expr": "e.stopImmediatePropagation()",
-                    "line": 2125,
+                    "line": 2123,
                     "op": "call"
                   },
                   {
-                    "line": 2127,
+                    "line": 2125,
                     "op": "return"
                   }
                 ]
@@ -94875,18 +94867,18 @@
             ],
             "parent": "initializeDataTable.initComplete",
             "source": {
-              "endLine": 2129,
-              "startLine": 2103
+              "endLine": 2127,
+              "startLine": 2101
             }
           },
           {
             "callbackOf": "$(container).find(\".dt-scroll-head thead th\").on",
-            "id": "initializeDataTable.initComplete.<callback@2137:67>",
+            "id": "initializeDataTable.initComplete.<callback@2135:67>",
             "kind": "EXPRESSION",
             "parent": "initializeDataTable.initComplete",
             "source": {
-              "endLine": 2138,
-              "startLine": 2137
+              "endLine": 2136,
+              "startLine": 2135
             }
           },
           {
@@ -94898,24 +94890,24 @@
             "flow": [
               {
                 "expr": "addResizeHandles()",
-                "line": 2140,
+                "line": 2138,
                 "op": "call"
               },
               {
-                "expr": "setTimeout(<fn initializeDataTable.initComplete.<callback@2139:40>.<callback@2141:18>>, 0)",
+                "expr": "setTimeout(<fn initializeDataTable.initComplete.<callback@2137:40>.<callback@2139:18>>, 0)",
                 "fn": [
-                  "initializeDataTable.initComplete.<callback@2139:40>.<callback@2141:18>"
+                  "initializeDataTable.initComplete.<callback@2137:40>.<callback@2139:18>"
                 ],
-                "line": 2141,
+                "line": 2139,
                 "op": "call"
               }
             ],
-            "id": "initializeDataTable.initComplete.<callback@2139:40>",
+            "id": "initializeDataTable.initComplete.<callback@2137:40>",
             "kind": "EXPRESSION",
             "parent": "initializeDataTable.initComplete",
             "source": {
-              "endLine": 2142,
-              "startLine": 2139
+              "endLine": 2140,
+              "startLine": 2137
             }
           },
           {
@@ -94926,16 +94918,16 @@
             "flow": [
               {
                 "expr": "initializeTopScrollbar(container)",
-                "line": 2141,
+                "line": 2139,
                 "op": "call"
               }
             ],
-            "id": "initializeDataTable.initComplete.<callback@2139:40>.<callback@2141:18>",
+            "id": "initializeDataTable.initComplete.<callback@2137:40>.<callback@2139:18>",
             "kind": "EXPRESSION",
-            "parent": "initializeDataTable.initComplete.<callback@2139:40>",
+            "parent": "initializeDataTable.initComplete.<callback@2137:40>",
             "source": {
-              "endLine": 2141,
-              "startLine": 2141
+              "endLine": 2139,
+              "startLine": 2139
             }
           },
           {
@@ -94943,22 +94935,22 @@
               "dtInstance .rows({ page: \"current\" }) .data() .toArray",
               "dtInstance .rows({ page: \"current\" }) .data",
               "dtInstance .rows",
-              "records .map(<fn initializeDataTable.renderCardView.<callback@2222:14>>) .join",
+              "records .map(<fn initializeDataTable.renderCardView.<callback@2220:14>>) .join",
               "records .map"
             ],
             "flow": [
               {
                 "expr": "!cardMarkup",
-                "line": 2202,
+                "line": 2200,
                 "op": "if",
                 "then": [
                   {
                     "expr": "cardContainer.innerHTML = \"<p>Card View Markup is not configured for this table.</p>\"",
-                    "line": 2203,
+                    "line": 2201,
                     "op": "assign"
                   },
                   {
-                    "line": 2205,
+                    "line": 2203,
                     "op": "return"
                   }
                 ]
@@ -94966,29 +94958,29 @@
               {
                 "expr": "dtInstance .rows({ page: \"current\" }) .data() .toArray()",
                 "into": "records",
-                "line": 2209,
+                "line": 2207,
                 "op": "call"
               },
               {
                 "expr": "!records.length",
-                "line": 2214,
+                "line": 2212,
                 "op": "if",
                 "then": [
                   {
                     "expr": "cardContainer.innerHTML = \"<p>No records found.</p>\"",
-                    "line": 2215,
+                    "line": 2213,
                     "op": "assign"
                   },
                   {
-                    "line": 2217,
+                    "line": 2215,
                     "op": "return"
                   }
                 ]
               },
               {
-                "expr": "records .map(<fn initializeDataTable.renderCardView.<callback@2222:14>>) .join(\"\")",
+                "expr": "records .map(<fn initializeDataTable.renderCardView.<callback@2220:14>>) .join(\"\")",
                 "into": "cardContainer.innerHTML",
-                "line": 2221,
+                "line": 2219,
                 "op": "call"
               }
             ],
@@ -94997,8 +94989,8 @@
             "name": "renderCardView",
             "parent": "initializeDataTable",
             "source": {
-              "endLine": 2224,
-              "startLine": 2198
+              "endLine": 2222,
+              "startLine": 2196
             }
           },
           {
@@ -95009,11 +95001,11 @@
             "flow": [
               {
                 "expr": "resolveTemplate(cardMarkup, record)",
-                "line": 2222,
+                "line": 2220,
                 "op": "return"
               }
             ],
-            "id": "initializeDataTable.renderCardView.<callback@2222:14>",
+            "id": "initializeDataTable.renderCardView.<callback@2220:14>",
             "kind": "ARROW",
             "parameters": [
               {
@@ -95022,8 +95014,8 @@
             ],
             "parent": "initializeDataTable.renderCardView",
             "source": {
-              "endLine": 2222,
-              "startLine": 2222
+              "endLine": 2220,
+              "startLine": 2220
             }
           },
           {
@@ -95047,108 +95039,108 @@
                         "else": [
                           {
                             "expr": "tableWrapper.style.display = \"\"",
+                            "line": 2279,
+                            "op": "assign"
+                          },
+                          {
+                            "expr": "cardContainer.style.display = \"none\"",
+                            "line": 2280,
+                            "op": "assign"
+                          },
+                          {
+                            "expr": "chartContainer.style.display = \"none\"",
                             "line": 2281,
                             "op": "assign"
                           },
                           {
-                            "expr": "cardContainer.style.display = \"none\"",
-                            "line": 2282,
-                            "op": "assign"
-                          },
-                          {
-                            "expr": "chartContainer.style.display = \"none\"",
-                            "line": 2283,
-                            "op": "assign"
-                          },
-                          {
                             "expr": "mapContainer.style.display = \"none\"",
-                            "line": 2284,
+                            "line": 2282,
                             "op": "assign"
                           }
                         ],
                         "expr": "viewName === \"map\"",
-                        "line": 2265,
+                        "line": 2263,
                         "op": "if",
                         "then": [
                           {
                             "expr": "tableWrapper.style.display = \"none\"",
-                            "line": 2267,
+                            "line": 2265,
                             "op": "assign"
                           },
                           {
                             "expr": "cardContainer.style.display = \"none\"",
-                            "line": 2268,
+                            "line": 2266,
                             "op": "assign"
                           },
                           {
                             "expr": "chartContainer.style.display = \"none\"",
-                            "line": 2269,
+                            "line": 2267,
                             "op": "assign"
                           },
                           {
                             "expr": "mapContainer.style.display = \"block\"",
-                            "line": 2270,
+                            "line": 2268,
                             "op": "assign"
                           },
                           {
-                            "expr": "usStatesGeoJsonPromise.then(<fn initializeDataTable.switchDisplayView.<callback@2272:37>>)",
+                            "expr": "usStatesGeoJsonPromise.then(<fn initializeDataTable.switchDisplayView.<callback@2270:37>>)",
                             "fn": [
-                              "initializeDataTable.switchDisplayView.<callback@2272:37>"
+                              "initializeDataTable.switchDisplayView.<callback@2270:37>"
                             ],
-                            "line": 2272,
+                            "line": 2270,
                             "op": "call"
                           }
                         ]
                       }
                     ],
                     "expr": "viewName === \"card\"",
-                    "line": 2256,
+                    "line": 2254,
                     "op": "if",
                     "then": [
                       {
                         "expr": "tableWrapper.style.display = \"none\"",
-                        "line": 2258,
+                        "line": 2256,
                         "op": "assign"
                       },
                       {
                         "expr": "chartContainer.style.display = \"none\"",
-                        "line": 2259,
+                        "line": 2257,
                         "op": "assign"
                       },
                       {
                         "expr": "mapContainer.style.display = \"none\"",
-                        "line": 2260,
+                        "line": 2258,
                         "op": "assign"
                       },
                       {
                         "expr": "cardContainer.style.display = \"block\"",
-                        "line": 2261,
+                        "line": 2259,
                         "op": "assign"
                       },
                       {
                         "expr": "renderCardView()",
-                        "line": 2263,
+                        "line": 2261,
                         "op": "call"
                       }
                     ]
                   }
                 ],
                 "expr": "viewName === \"chart\"",
-                "line": 2233,
+                "line": 2231,
                 "op": "if",
                 "then": [
                   {
                     "expr": "chartConfig.chartType !== \"bar\"",
-                    "line": 2235,
+                    "line": 2233,
                     "op": "if",
                     "then": [
                       {
                         "expr": "console.error(\"Only bar charts are supported currently.\")",
-                        "line": 2236,
+                        "line": 2234,
                         "op": "call"
                       },
                       {
-                        "line": 2237,
+                        "line": 2235,
                         "op": "return"
                       }
                     ]
@@ -95156,42 +95148,42 @@
                   {
                     "expr": "dtInstance .rows({ page: \"current\" }) .data() .toArray()",
                     "into": "records",
-                    "line": 2240,
+                    "line": 2238,
                     "op": "call"
                   },
                   {
                     "expr": "tableWrapper.style.display = \"none\"",
-                    "line": 2245,
+                    "line": 2243,
                     "op": "assign"
                   },
                   {
                     "expr": "cardContainer.style.display = \"none\"",
-                    "line": 2246,
+                    "line": 2244,
                     "op": "assign"
                   },
                   {
                     "expr": "mapContainer.style.display = \"none\"",
-                    "line": 2247,
+                    "line": 2245,
                     "op": "assign"
                   },
                   {
                     "expr": "chartContainer.style.display = \"block\"",
-                    "line": 2248,
+                    "line": 2246,
                     "op": "assign"
                   },
                   {
                     "expr": "renderGenericD3Chart( chartContainer, records, chartConfig )",
-                    "line": 2250,
+                    "line": 2248,
                     "op": "call"
                   }
                 ]
               },
               {
-                "expr": "viewContainer?.querySelectorAll(\"[data-view]\") .forEach(<fn initializeDataTable.switchDisplayView.<callback@2289:18>>)",
+                "expr": "viewContainer?.querySelectorAll(\"[data-view]\") .forEach(<fn initializeDataTable.switchDisplayView.<callback@2287:18>>)",
                 "fn": [
-                  "initializeDataTable.switchDisplayView.<callback@2289:18>"
+                  "initializeDataTable.switchDisplayView.<callback@2287:18>"
                 ],
-                "line": 2288,
+                "line": 2286,
                 "op": "call"
               }
             ],
@@ -95205,8 +95197,8 @@
             ],
             "parent": "initializeDataTable",
             "source": {
-              "endLine": 2295,
-              "startLine": 2231
+              "endLine": 2293,
+              "startLine": 2229
             }
           },
           {
@@ -95217,16 +95209,16 @@
             "flow": [
               {
                 "expr": "renderGenericStateMap( mapContainer, latestMapData )",
-                "line": 2273,
+                "line": 2271,
                 "op": "call"
               }
             ],
-            "id": "initializeDataTable.switchDisplayView.<callback@2272:37>",
+            "id": "initializeDataTable.switchDisplayView.<callback@2270:37>",
             "kind": "EXPRESSION",
             "parent": "initializeDataTable.switchDisplayView",
             "source": {
-              "endLine": 2277,
-              "startLine": 2272
+              "endLine": 2275,
+              "startLine": 2270
             }
           },
           {
@@ -95237,11 +95229,11 @@
             "flow": [
               {
                 "expr": "button.classList.toggle( \"active\", button.dataset.view === viewName )",
-                "line": 2290,
+                "line": 2288,
                 "op": "call"
               }
             ],
-            "id": "initializeDataTable.switchDisplayView.<callback@2289:18>",
+            "id": "initializeDataTable.switchDisplayView.<callback@2287:18>",
             "kind": "ARROW",
             "parameters": [
               {
@@ -95250,8 +95242,8 @@
             ],
             "parent": "initializeDataTable.switchDisplayView",
             "source": {
-              "endLine": 2294,
-              "startLine": 2289
+              "endLine": 2292,
+              "startLine": 2287
             }
           },
           {
@@ -95261,15 +95253,15 @@
             ],
             "flow": [
               {
-                "expr": "button.addEventListener(\"click\", <fn initializeDataTable.<callback@2302:18>.<callback@2304:46>>)",
+                "expr": "button.addEventListener(\"click\", <fn initializeDataTable.<callback@2300:18>.<callback@2302:46>>)",
                 "fn": [
-                  "initializeDataTable.<callback@2302:18>.<callback@2304:46>"
+                  "initializeDataTable.<callback@2300:18>.<callback@2302:46>"
                 ],
-                "line": 2304,
+                "line": 2302,
                 "op": "call"
               }
             ],
-            "id": "initializeDataTable.<callback@2302:18>",
+            "id": "initializeDataTable.<callback@2300:18>",
             "kind": "ARROW",
             "parameters": [
               {
@@ -95278,8 +95270,8 @@
             ],
             "parent": "initializeDataTable",
             "source": {
-              "endLine": 2314,
-              "startLine": 2302
+              "endLine": 2312,
+              "startLine": 2300
             }
           },
           {
@@ -95291,27 +95283,27 @@
             "flow": [
               {
                 "expr": "!availableViews.includes(selectedView)",
-                "line": 2308,
+                "line": 2306,
                 "op": "if",
                 "then": [
                   {
-                    "line": 2309,
+                    "line": 2307,
                     "op": "return"
                   }
                 ]
               },
               {
                 "expr": "switchDisplayView(selectedView)",
-                "line": 2312,
+                "line": 2310,
                 "op": "call"
               }
             ],
-            "id": "initializeDataTable.<callback@2302:18>.<callback@2304:46>",
+            "id": "initializeDataTable.<callback@2300:18>.<callback@2302:46>",
             "kind": "EXPRESSION",
-            "parent": "initializeDataTable.<callback@2302:18>",
+            "parent": "initializeDataTable.<callback@2300:18>",
             "source": {
-              "endLine": 2313,
-              "startLine": 2304
+              "endLine": 2311,
+              "startLine": 2302
             }
           },
           {
@@ -95322,23 +95314,23 @@
             "flow": [
               {
                 "expr": "cardContainer.style.display !== \"none\"",
-                "line": 2320,
+                "line": 2318,
                 "op": "if",
                 "then": [
                   {
                     "expr": "renderCardView()",
-                    "line": 2321,
+                    "line": 2319,
                     "op": "call"
                   }
                 ]
               }
             ],
-            "id": "initializeDataTable.<callback@2318:23>",
+            "id": "initializeDataTable.<callback@2316:23>",
             "kind": "EXPRESSION",
             "parent": "initializeDataTable",
             "source": {
-              "endLine": 2323,
-              "startLine": 2318
+              "endLine": 2321,
+              "startLine": 2316
             }
           },
           {
@@ -95349,7 +95341,7 @@
             "flow": [
               {
                 "expr": "JSON.parse(JSON.stringify(lastRequestPayload))",
-                "line": 2332,
+                "line": 2330,
                 "op": "return"
               }
             ],
@@ -95358,8 +95350,8 @@
             "name": "getRequestPayload",
             "parent": "initializeDataTable",
             "source": {
-              "endLine": 2333,
-              "startLine": 2331
+              "endLine": 2331,
+              "startLine": 2329
             }
           },
           {
@@ -95372,12 +95364,12 @@
             "flow": [
               {
                 "expr": "!template",
-                "line": 2362,
+                "line": 2360,
                 "op": "if",
                 "then": [
                   {
                     "expr": "\"--\"",
-                    "line": 2363,
+                    "line": 2361,
                     "op": "return"
                   }
                 ]
@@ -95385,42 +95377,42 @@
               {
                 "else": [
                   {
-                    "expr": "template.replace(/\\{([^}]+)\\}/g, <fn resolveTemplate.<callback@2373:51>>)",
+                    "expr": "template.replace(/\\{([^}]+)\\}/g, <fn resolveTemplate.<callback@2371:51>>)",
                     "fn": [
-                      "resolveTemplate.<callback@2373:51>"
+                      "resolveTemplate.<callback@2371:51>"
                     ],
                     "into": "result",
-                    "line": 2373,
+                    "line": 2371,
                     "op": "call"
                   }
                 ],
                 "expr": "!template.includes(\"{\")",
-                "line": 2369,
+                "line": 2367,
                 "op": "if",
                 "then": [
                   {
                     "expr": "getValueByPath(row, template)",
                     "into": "result",
-                    "line": 2370,
+                    "line": 2368,
                     "op": "call"
                   }
                 ]
               },
               {
                 "expr": "result == null || result === \"\" || (typeof result === \"string\" && result.trim() === \"\")",
-                "line": 2379,
+                "line": 2377,
                 "op": "if",
                 "then": [
                   {
                     "expr": "\"--\"",
-                    "line": 2384,
+                    "line": 2382,
                     "op": "return"
                   }
                 ]
               },
               {
                 "expr": "result",
-                "line": 2387,
+                "line": 2385,
                 "op": "return"
               }
             ],
@@ -95437,8 +95429,8 @@
               }
             ],
             "source": {
-              "endLine": 2388,
-              "startLine": 2360
+              "endLine": 2386,
+              "startLine": 2358
             }
           },
           {
@@ -95450,16 +95442,16 @@
               {
                 "expr": "getValueByPath(row, path)",
                 "into": "value",
-                "line": 2374,
+                "line": 2372,
                 "op": "call"
               },
               {
                 "expr": "value ?? \"\"",
-                "line": 2375,
+                "line": 2373,
                 "op": "return"
               }
             ],
-            "id": "resolveTemplate.<callback@2373:51>",
+            "id": "resolveTemplate.<callback@2371:51>",
             "kind": "ARROW",
             "parameters": [
               {
@@ -95471,8 +95463,8 @@
             ],
             "parent": "resolveTemplate",
             "source": {
-              "endLine": 2376,
-              "startLine": 2373
+              "endLine": 2374,
+              "startLine": 2371
             }
           },
           {
@@ -95486,19 +95478,19 @@
             "flow": [
               {
                 "expr": "!url",
-                "line": 2391,
+                "line": 2389,
                 "op": "if",
                 "then": [
                   {
                     "expr": "url",
-                    "line": 2392,
+                    "line": 2390,
                     "op": "return"
                   }
                 ]
               },
               {
                 "expr": "encodeURI(url) .replace(/\\(/g, \"%28\") .replace(/\\)/g, \"%29\") .replace(/\\{/g, \"%7B\") .replace(/\\}/g, \"%7D\")",
-                "line": 2394,
+                "line": 2392,
                 "op": "return"
               }
             ],
@@ -95511,8 +95503,8 @@
               }
             ],
             "source": {
-              "endLine": 2399,
-              "startLine": 2390
+              "endLine": 2397,
+              "startLine": 2388
             }
           },
           {
@@ -95523,12 +95515,12 @@
             "flow": [
               {
                 "expr": "obj == null || !path",
-                "line": 2402,
+                "line": 2400,
                 "op": "if",
                 "then": [
                   {
                     "expr": "obj",
-                    "line": 2403,
+                    "line": 2401,
                     "op": "return"
                   }
                 ]
@@ -95536,19 +95528,19 @@
               {
                 "expr": "path.split(\".\")",
                 "into": "parts",
-                "line": 2405,
+                "line": 2403,
                 "op": "call"
               },
               {
                 "fn": [
                   "getValueByPath.resolve"
                 ],
-                "line": 2406,
+                "line": 2404,
                 "op": "fn"
               },
               {
                 "expr": "resolve(obj, 0)",
-                "line": 2443,
+                "line": 2441,
                 "op": "return"
               }
             ],
@@ -95564,8 +95556,8 @@
               }
             ],
             "source": {
-              "endLine": 2444,
-              "startLine": 2401
+              "endLine": 2442,
+              "startLine": 2399
             }
           },
           {
@@ -95575,56 +95567,56 @@
               "Array.isArray",
               "parts.slice(index + 1).join",
               "parts.slice",
-              "arr .map(<fn getValueByPath.resolve.<callback@2422:14>>) .filter",
+              "arr .map(<fn getValueByPath.resolve.<callback@2420:14>>) .filter",
               "arr .map",
-              "commaseparatedlsvvalues.map(<fn getValueByPath.resolve.<callback@2436:41>>).join",
+              "commaseparatedlsvvalues.map(<fn getValueByPath.resolve.<callback@2434:41>>).join",
               "commaseparatedlsvvalues.map",
               "resolve"
             ],
             "flow": [
               {
                 "expr": "current == null",
-                "line": 2407,
+                "line": 2405,
                 "op": "if",
                 "then": [
                   {
                     "expr": "\"\"",
-                    "line": 2408,
+                    "line": 2406,
                     "op": "return"
                   }
                 ]
               },
               {
                 "expr": "index >= parts.length",
-                "line": 2410,
+                "line": 2408,
                 "op": "if",
                 "then": [
                   {
                     "expr": "current",
-                    "line": 2411,
+                    "line": 2409,
                     "op": "return"
                   }
                 ]
               },
               {
                 "expr": "part.endsWith(\"[]\")",
-                "line": 2414,
+                "line": 2412,
                 "op": "if",
                 "then": [
                   {
                     "expr": "part.slice(0, -2)",
                     "into": "key",
-                    "line": 2415,
+                    "line": 2413,
                     "op": "call"
                   },
                   {
                     "expr": "!Array.isArray(arr)",
-                    "line": 2417,
+                    "line": 2415,
                     "op": "if",
                     "then": [
                       {
                         "expr": "\"\"",
-                        "line": 2418,
+                        "line": 2416,
                         "op": "return"
                       }
                     ]
@@ -95632,28 +95624,28 @@
                   {
                     "expr": "parts.slice(index + 1).join(\".\")",
                     "into": "remainingPath",
-                    "line": 2420,
+                    "line": 2418,
                     "op": "call"
                   },
                   {
-                    "expr": "arr .map(<fn getValueByPath.resolve.<callback@2422:14>>) .filter(<fn getValueByPath.resolve.<callback@2432:17>>)",
+                    "expr": "arr .map(<fn getValueByPath.resolve.<callback@2420:14>>) .filter(<fn getValueByPath.resolve.<callback@2430:17>>)",
                     "fn": [
-                      "getValueByPath.resolve.<callback@2432:17>"
+                      "getValueByPath.resolve.<callback@2430:17>"
                     ],
                     "into": "commaseparatedlsvvalues",
-                    "line": 2421,
+                    "line": 2419,
                     "op": "call"
                   },
                   {
-                    "expr": "commaseparatedlsvvalues.length ? ` <ul class=\"dataTableBulletedList\"> ${commaseparatedlsvvalues.map(<fn getValueByPath.resolve.<callback@2436:41>>).join(\"\")} </…",
-                    "line": 2433,
+                    "expr": "commaseparatedlsvvalues.length ? ` <ul class=\"dataTableBulletedList\"> ${commaseparatedlsvvalues.map(<fn getValueByPath.resolve.<callback@2434:41>>).join(\"\")} </…",
+                    "line": 2431,
                     "op": "return"
                   }
                 ]
               },
               {
                 "expr": "resolve(current[part], index + 1)",
-                "line": 2441,
+                "line": 2439,
                 "op": "return"
               }
             ],
@@ -95670,15 +95662,15 @@
             ],
             "parent": "getValueByPath",
             "source": {
-              "endLine": 2442,
-              "startLine": 2406
+              "endLine": 2440,
+              "startLine": 2404
             }
           },
           {
             "callbackOf": "arr .map",
             "calls": [
               "remainingPath.includes",
-              "remainingPath .split(\"&&\") .map(<fn getValueByPath.resolve.<callback@2422:14>.<c…",
+              "remainingPath .split(\"&&\") .map(<fn getValueByPath.resolve.<callback@2420:14>.<c…",
               "remainingPath .split(\"&&\") .map",
               "remainingPath .split",
               "getValueByPath"
@@ -95686,23 +95678,23 @@
             "flow": [
               {
                 "expr": "remainingPath.includes(\"&&\")",
-                "line": 2423,
+                "line": 2421,
                 "op": "if",
                 "then": [
                   {
-                    "expr": "remainingPath .split(\"&&\") .map(<fn getValueByPath.resolve.<callback@2422:14>.<callback@2426:26>>) .filter(<fn getValueByPath.resolve.<callback@2422:14>.<callba…",
-                    "line": 2424,
+                    "expr": "remainingPath .split(\"&&\") .map(<fn getValueByPath.resolve.<callback@2420:14>.<callback@2424:26>>) .filter(<fn getValueByPath.resolve.<callback@2420:14>.<callba…",
+                    "line": 2422,
                     "op": "return"
                   }
                 ]
               },
               {
                 "expr": "getValueByPath(item, remainingPath)",
-                "line": 2430,
+                "line": 2428,
                 "op": "return"
               }
             ],
-            "id": "getValueByPath.resolve.<callback@2422:14>",
+            "id": "getValueByPath.resolve.<callback@2420:14>",
             "kind": "ARROW",
             "parameters": [
               {
@@ -95711,8 +95703,8 @@
             ],
             "parent": "getValueByPath.resolve",
             "source": {
-              "endLine": 2431,
-              "startLine": 2422
+              "endLine": 2429,
+              "startLine": 2420
             }
           },
           {
@@ -95724,21 +95716,21 @@
             "flow": [
               {
                 "expr": "getValueByPath(item, field.trim())",
-                "line": 2426,
+                "line": 2424,
                 "op": "return"
               }
             ],
-            "id": "getValueByPath.resolve.<callback@2422:14>.<callback@2426:26>",
+            "id": "getValueByPath.resolve.<callback@2420:14>.<callback@2424:26>",
             "kind": "ARROW",
             "parameters": [
               {
                 "name": "field"
               }
             ],
-            "parent": "getValueByPath.resolve.<callback@2422:14>",
+            "parent": "getValueByPath.resolve.<callback@2420:14>",
             "source": {
-              "endLine": 2426,
-              "startLine": 2426
+              "endLine": 2424,
+              "startLine": 2424
             }
           },
           {
@@ -95746,21 +95738,21 @@
             "flow": [
               {
                 "expr": "v",
-                "line": 2427,
+                "line": 2425,
                 "op": "return"
               }
             ],
-            "id": "getValueByPath.resolve.<callback@2422:14>.<callback@2427:29>",
+            "id": "getValueByPath.resolve.<callback@2420:14>.<callback@2425:29>",
             "kind": "ARROW",
             "parameters": [
               {
                 "name": "v"
               }
             ],
-            "parent": "getValueByPath.resolve.<callback@2422:14>",
+            "parent": "getValueByPath.resolve.<callback@2420:14>",
             "source": {
-              "endLine": 2427,
-              "startLine": 2427
+              "endLine": 2425,
+              "startLine": 2425
             }
           },
           {
@@ -95768,11 +95760,11 @@
             "flow": [
               {
                 "expr": "v",
-                "line": 2432,
+                "line": 2430,
                 "op": "return"
               }
             ],
-            "id": "getValueByPath.resolve.<callback@2432:17>",
+            "id": "getValueByPath.resolve.<callback@2430:17>",
             "kind": "ARROW",
             "parameters": [
               {
@@ -95781,8 +95773,8 @@
             ],
             "parent": "getValueByPath.resolve",
             "source": {
-              "endLine": 2432,
-              "startLine": 2432
+              "endLine": 2430,
+              "startLine": 2430
             }
           },
           {
@@ -95790,11 +95782,11 @@
             "flow": [
               {
                 "expr": "`<li>${v}</li>`",
-                "line": 2436,
+                "line": 2434,
                 "op": "return"
               }
             ],
-            "id": "getValueByPath.resolve.<callback@2436:41>",
+            "id": "getValueByPath.resolve.<callback@2434:41>",
             "kind": "ARROW",
             "parameters": [
               {
@@ -95803,8 +95795,8 @@
             ],
             "parent": "getValueByPath.resolve",
             "source": {
-              "endLine": 2436,
-              "startLine": 2436
+              "endLine": 2434,
+              "startLine": 2434
             }
           },
           {
@@ -95815,7 +95807,7 @@
             "flow": [
               {
                 "expr": "date.toISOString().split(\"T\")[0]",
-                "line": 2448,
+                "line": 2446,
                 "op": "return"
               }
             ],
@@ -95828,8 +95820,8 @@
               }
             ],
             "source": {
-              "endLine": 2449,
-              "startLine": 2446
+              "endLine": 2447,
+              "startLine": 2444
             }
           }
         ]

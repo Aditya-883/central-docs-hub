@@ -203437,6 +203437,7 @@
       "type": "object"
     },
     "NlContact.v1.0.EnrichedContact": {
+      "description": "Array of enriched contacts for the current page",
       "properties": {
         "contactAudits": {
           "description": "Add-attempt events, oldest first; included only when includeAudit is true.",
