@@ -46,6 +46,27 @@ MAX_LLM_ATTEMPTS = 3
 LLM_TIMEOUT_SECONDS = 120.0
 MIN_SECONDS_BETWEEN_CALLS = float(os.getenv("GEMINI_MIN_INTERVAL", "7"))
 MAX_ENDPOINTS_PER_MDX = 15
+# --- Technical docs folder tree (built from each file's `filePath`) ----------------------------
+# A collection (first folder under the section root) whose analysed files fit in this many tokens
+# is documented on ONE page: <collection>/index.mdx. Bigger collections get a generated directory
+# page plus one page per item (sub-folder) that is large enough to deserve it.
+TECH_SINGLE_PAGE_TOKENS = max(2000, int(os.getenv("TECH_SINGLE_PAGE_TOKENS", "25000")))
+# In a split collection, an item smaller than this is grouped into "other-fragments.mdx" instead of
+# getting its own page.
+TECH_MIN_PAGE_TOKENS = max(0, int(os.getenv("TECH_MIN_PAGE_TOKENS", "2000")))
+
+# Field names an analyzer may use to say which group / item a file belongs to. The first one present wins,
+# so another analyzer's field names can simply be added here. When none is present, the group and item are
+# derived from the folders in `filePath` instead.
+TECH_GROUP_KEYS = ("fragmentGroup", "itemGroup", "group", "collection")
+TECH_GROUP_PATH_KEYS = ("fragmentGroupPath", "itemGroupPath", "groupPath", "collectionPath")
+TECH_ITEM_KEYS = ("fragmentName", "itemName")
+TECH_ITEM_PATH_KEYS = ("fragmentPath", "itemPath")
+# Key under which an analyzer may supply the full folder tree (nodes with `name`, `path`, optional `children`).
+# When present it decides the docs folder structure. TECH_FRAGMENT_PAGES: "each" = every leaf of the tree gets
+# its own page (default); "auto" = ignore the tree and use the size-based grouping instead.
+TECH_HIERARCHY_KEYS = ("fragmentHierarchy", "itemHierarchy", "hierarchy")
+TECH_FRAGMENT_PAGES = os.getenv("TECH_FRAGMENT_PAGES", "each").strip().lower()
 # Cap Liferay API MDX files per run during pipeline testing (0 = unlimited).
 # Set MAX_LIFERAY_API_FILES=0 in env when ready for full production runs.
 MAX_LIFERAY_API_FILES = max(0, int(os.getenv("MAX_LIFERAY_API_FILES", "15")))

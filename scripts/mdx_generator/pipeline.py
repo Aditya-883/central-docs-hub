@@ -7,7 +7,8 @@ import os
 import re
 import shutil
 import tempfile
-from collections import Counter
+import time
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path, PureWindowsPath
 from typing import Any
@@ -48,6 +49,7 @@ from .preprocessor import (
     slugify,
 )
 from .redactor import collect_pii_terms, redact_image
+from .prompts import TECHNICAL_SYSTEM_PROMPT
 from .schemas import BackendApiBundle, FrontendPageItem, TechnicalDocItem
 from .site_graph import (
     build_site_graph,
@@ -107,7 +109,20 @@ def atomic_write_text(target_path: Path, content: str) -> None:
     ) as tmp:
         tmp.write(content)
         tmp_path = Path(tmp.name)
-    os.replace(tmp_path, target_path)
+    # Retry os.replace on Windows where antivirus / VS Code file watchers briefly lock target_path
+    for attempt in range(6):
+        try:
+            os.replace(tmp_path, target_path)
+            return
+        except PermissionError:
+            if attempt < 5:
+                time.sleep(0.05 * (attempt + 1))
+            else:
+                try:
+                    target_path.write_text(content, encoding="utf-8", newline="\n")
+                finally:
+                    tmp_path.unlink(missing_ok=True)
+                return
 
 
 def write_docusaurus_category_json(
@@ -136,7 +151,7 @@ def _natural_sort_key(path: Path) -> list[Any]:
 
 def _is_ignored_json(path: Path) -> bool:
     name = path.name.lower()
-    if name.startswith(".") or name in ("_category_.json", "crawl-summary.json") or name.endswith("manifest.json"):
+    if name.startswith(".") or name in ("_category_.json", "crawl-summary.json") or name.endswith(("manifest.json", "-flow.json")):
         return True
     return any(part.lower() in IGNORED_DIR_NAMES or part.lower() == "navigation" for part in path.parts[:-1])
 
@@ -476,6 +491,50 @@ class ScreenshotPublisher:
                 continue
         return None, None, None
 
+    def resolve_all(self, ref: str | None, source_dir: Path | None = None) -> list[tuple[str, Path, Path]]:
+        """Return ALL unique screenshots for a page (main screenshot first, then form-1.png, modal-*.png, etc.)."""
+        found: list[tuple[str, Path, Path]] = []
+        seen_src: set[Path] = set()
+        seen_hashes: set[str] = set()
+
+        def _add(cand: Path) -> None:
+            try:
+                if not cand.is_file():
+                    return
+                rp = cand.resolve()
+                if rp in seen_src:
+                    return
+                img_hash = hashlib.sha256(cand.read_bytes()).hexdigest()
+                if img_hash in seen_hashes:
+                    return
+                seen_src.add(rp)
+                seen_hashes.add(img_hash)
+                raw_name = cand.name
+                if cand.stem.lower() in GENERIC_IMAGE_STEMS and cand.parent.name:
+                    raw_name = f"{slugify(cand.parent.name)}-{raw_name}"
+                elif cand.parent.name and cand.stem.lower().startswith("form-"):
+                    raw_name = f"{slugify(cand.parent.name)}-{raw_name}"
+                dest = self.static_root / "img" / self.portal / raw_name
+                found.append((f"/img/{self.portal}/{quote(raw_name)}", cand, dest))
+            except OSError:
+                return
+
+        if ref:
+            name = PureWindowsPath(ref).name
+            _add(Path(ref))
+            for root in self.search_roots:
+                for p in (root / ref, root / "screenshots" / name, root / name):
+                    _add(p)
+
+        if source_dir and source_dir.is_dir():
+            imgs = sorted(
+                (p for p in source_dir.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS),
+                key=lambda p: (0 if "screenshot" in p.stem.lower() else 1, _natural_sort_key(p)),
+            )
+            for p in imgs:
+                _add(p)
+        return found
+
 
 @dataclass
 class ImageSpec:
@@ -514,6 +573,7 @@ class DocJob:
     digest: str
     part: tuple[int, int] | None = None
     image: ImageSpec | None = None
+    extra_images: list[ImageSpec] = field(default_factory=list)
 
 
 @dataclass
@@ -530,54 +590,103 @@ class DocGroup:
 def _build_technical_summary_mdx(
     repo_raw: dict[str, Any],
     section_links: list[tuple[str, str, str]],
+    repo_file: str = "repository-analysis.json",
 ) -> str:
-    """Deterministic 0-LLM Technical Documentation Summary MDX with exact repository metrics."""
+    """Deterministic 0-LLM Technical Documentation Summary MDX.
+
+    The inventory table is driven by the file's own `repositorySummary`: one row per key (key name -> label,
+    value -> count). Each row's source folder(s) and analysis file(s) are taken from the
+    `detailedAnalysisReferences` entries whose `analysisSummary` carries the same key. Nothing is counted here.
+    """
     repo_info = repo_raw.get("repositoryInfo") or {}
     fd = repo_raw.get("fileDiscovery") or {}
     counts = fd.get("fileCountsByType") or {}
-    total_files = fd.get("totalFiles", sum(int(v) for v in counts.values() if isinstance(v, (int, float))))
-    refs = repo_raw.get("detailedAnalysisReferences") or []
+    refs = [r for r in (repo_raw.get("detailedAnalysisReferences") or []) if isinstance(r, dict)]
+    rep_sum = repo_raw.get("repositorySummary") if isinstance(repo_raw.get("repositorySummary"), dict) else {}
 
-    ref_by_name = {r.get("groupName"): r for r in refs if isinstance(r, dict)}
-    mod_sum = (ref_by_name.get("modules") or {}).get("analysisSummary") or {}
-    cx_sum = (ref_by_name.get("client-extensions") or {}).get("analysisSummary") or {}
-    frag_sum = (ref_by_name.get("fragments") or {}).get("analysisSummary") or {}
+    repo_name = str(repo_info.get("repositoryName") or "this repository")
+    root_folder = str(repo_info.get("repositoryPath") or "./")
+    total_files = rep_sum.get("totalFiles") or fd.get("totalFiles") or sum(
+        int(v) for v in counts.values() if isinstance(v, (int, float))
+    )
+
+    def _is_count(v: Any) -> bool:
+        return isinstance(v, (int, float)) and not isinstance(v, bool) and v != 0
+
+    def _where(key: str) -> tuple[list[str], list[str]]:
+        folders: list[str] = []
+        files: list[str] = []
+        for r in refs:
+            if key in (r.get("analysisSummary") or {}):
+                for f in r.get("sourceFolders") or []:
+                    cell = f"{str(f).strip('/')}/"
+                    if cell not in folders:
+                        folders.append(cell)
+                out = str(r.get("outputFile") or "")
+                if out and out not in files:
+                    files.append(out)
+        return folders, files
+
+    rows: list[tuple[str, Any, list[str], list[str]]] = []
+    if rep_sum:
+        for key, val in rep_sum.items():
+            if _is_count(val):
+                folders, files = _where(key)
+                rows.append((_camel_label(key), val, folders or [root_folder], files or [repo_file]))
+    else:                                               # no repositorySummary: use each detail file's own summary keys
+        if total_files:
+            rows.append(("Total Files", total_files, [root_folder], [repo_file]))
+        for r in refs:
+            group = _camel_label(str(r.get("groupName") or ""))
+            for key, val in (r.get("analysisSummary") or {}).items():
+                if _is_count(val):
+                    folders, files = _where(key)
+                    rows.append((f"{group}: {_camel_label(key)}" if group else _camel_label(key), val,
+                                 [f"{str(f).strip('/')}/" for f in (r.get("sourceFolders") or [])] or [root_folder],
+                                 [str(r.get("outputFile") or repo_file)]))
+
+    def _cell(items: list[str]) -> str:
+        return ", ".join(f"`{_mdx_cell(i)}`" for i in items)
+
+    def _num(v: Any) -> str:
+        return f"{v:,}" if isinstance(v, int) else _mdx_cell(str(v))
 
     lines = [
         "---",
         'title: "Technical Documentation Summary"',
         'sidebar_label: "Summary"',
         "sidebar_position: 1",
-        'description: "Repository-wide technical inventory, architecture metrics, and drill-down index for GovCon360."',
+        f"description: {json.dumps(f'Repository-wide technical inventory and drill-down index for {repo_name}.', ensure_ascii=False)}",
         "---",
         "",
         ":::warning[INTERNAL]",
-        "This documentation is for engineering and operations. It documents internal services, modules, client extensions, fragments, and configurations without exposing credentials.",
+        "This documentation is for engineering and operations. It documents internal services, modules, extensions, and configurations without exposing credentials.",
         ":::",
         "",
         "## Repository Inventory Summary",
         "",
-        f"Workspace **`{repo_info.get('repositoryName', 'nl-govcon-ws')}`** (Liferay Workspace: `{repo_info.get('liferayWorkspace', True)}`) contains **{total_files:,}** total files across backend OSGi modules, client extensions, Liferay fragments, shared workspace packages, and environment configurations.",
-        "",
+    ]
+    if total_files:
+        lines += [f"Repository **`{_mdx_cell(repo_name)}`** contains **{int(total_files):,}** total files, analyzed across the sections listed below.", ""]
+    else:
+        lines += [f"Repository **`{_mdx_cell(repo_name)}`** is analyzed across the sections listed below.", ""]
+    lines += [
         "| Component / Metric | Count | Source Folder(s) | Analysis Source |",
         "| :--- | ---: | :--- | :--- |",
-        f"| **Total Repository Files** | {total_files:,} | `./` | `repository-analysis.json` |",
-        f"| **Java Classes (OSGi Modules)** | {mod_sum.get('javaClasses', counts.get('JAVA', 0)):,} | `modules/` | `modules-analysis.json` |",
-        f"| **Java Classes (Tools)** | {(repo_raw.get('javaAnalysis') or {}).get('totalClasses', 0):,} | `tools/` | `repository-analysis.json` |",
-        f"| **Liferay Client Extensions** | {cx_sum.get('clientExtensions', 0):,} | `client-extensions/` | `client-extensions-analysis.json` |",
-        f"| **Frontend Modules (Client Extensions + Modules)** | {cx_sum.get('frontendModules', 0) + mod_sum.get('frontendModules', 0):,} | `client-extensions/`, `modules/` | `client-extensions-analysis.json`, `modules-analysis.json` |",
-        f"| **Liferay Fragments (JS Analyzed)** | {frag_sum.get('frontendFiles', 0):,} | `fragments/` | `fragments-analysis.json` |",
-        f"| **Gradle Build Files** | {counts.get('GRADLE', 0):,} | Workspace & Modules | All analysis files |",
-        f"| **OSGi BND Descriptors** | {counts.get('BND', 0):,} | `modules/` | `modules-analysis.json` |",
-        f"| **Module & Root Config Files** | {mod_sum.get('configurationFiles', 0) + len(repo_raw.get('configurationFiles') or []):,} | `modules/`, `configs/` | `modules-analysis.json`, `repository-analysis.json` |",
-        "",
-        "## File Classification by Type",
-        "",
-        "| File Type | Total Files |",
-        "| :--- | ---: |",
     ]
-    for ftype, cnt in sorted(counts.items(), key=lambda kv: (-int(kv[1]), str(kv[0]))):
-        lines.append(f"| `{ftype}` | {int(cnt):,} |")
+    for label, val, folders, files in rows:
+        lines.append(f"| **{_mdx_cell(label)}** | {_num(val)} | {_cell(folders)} | {_cell(files)} |")
+
+    if counts:
+        lines += [
+            "",
+            "## File Classification by Type",
+            "",
+            "| File Type | Total Files |",
+            "| :--- | ---: |",
+        ]
+        for ftype, cnt in sorted(counts.items(), key=lambda kv: (-int(kv[1]), str(kv[0]))):
+            lines.append(f"| `{ftype}` | {int(cnt):,} |")
 
     lines += [
         "",
@@ -591,8 +700,6 @@ def _build_technical_summary_mdx(
 
     lines.append("")
     return "\n".join(lines)
-
-
 
 
 _V2_SUBSYSTEM_SPECS: list[tuple[str, str, str, tuple[str, ...]]] = [
@@ -662,108 +769,201 @@ def _build_v2_subsystem_slice(
     return payload
 
 
+def _camel_label(key: str) -> str:
+    """`totalModules` -> `Total Modules` (split camelCase; the key name is the only source of the label)."""
+    words = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", str(key)).replace("_", " ").replace("-", " ").split()
+    return " ".join(w[:1].upper() + w[1:] for w in words)
+
+
+def _label_from_file(path: Path) -> str:
+    stem = path.stem[: -len("-analysis")] if path.stem.endswith("-analysis") else path.stem
+    return " ".join(w.capitalize() for w in re.split(r"[-_\s]+", stem) if w)
+
+
+def _frontmatter(title: str, description: str, position: int = 1) -> list[str]:
+    return [
+        "---",
+        f"title: {json.dumps(title, ensure_ascii=False)}",
+        f"sidebar_label: {json.dumps(title, ensure_ascii=False)}",
+        f"sidebar_position: {position}",
+        f"description: {json.dumps(description, ensure_ascii=False)}",
+        "---",
+        "",
+    ]
+
+
+def _summary_lines(overview: dict[str, Any]) -> list[str]:
+    """Summary table. Headline numbers come ONLY from the file's own `analysisSummary`: one row per key that
+    exists and is non-zero, labelled from the key name. Nothing is counted or derived here."""
+    src = overview.get("sourceFile") or (f"{overview.get('groupName')}-analysis.json" if overview.get("groupName") else "")
+    lines = ["## Summary", "", "| Property | Value |", "| :--- | :--- |"]
+    if src:
+        lines.append(f"| Source Analysis File | `{src}` |")
+    for key, val in (overview.get("analysisSummary") or {}).items():
+        if isinstance(val, bool) or val in (None, "", 0):
+            continue
+        if isinstance(val, int):
+            shown = f"{val:,}"
+        elif isinstance(val, (float, str)):
+            shown = _mdx_cell(str(val))
+        else:
+            continue
+        lines.append(f"| {_camel_label(key)} | {shown} |")
+    lines.append("")
+    return lines
+
+
+def _intro_line(overview: dict[str, Any], what: str) -> str:
+    folder = overview.get("sourceFolder") or overview.get("groupName") or ""
+    where = f" in `{folder}/`" if folder else ""
+    return f"This section lists every {what} analyzed{where}, with a page for each one that links to its detailed reference."
+
+
 def _build_modules_index_mdx(mod_overview: dict[str, Any]) -> str:
-    """Deterministic 0-LLM Liferay OSGi Modules clickable directory (API-style)."""
+    """Deterministic 0-LLM directory of the modules section, built only from the data."""
     modules = mod_overview.get("modules") or []
-    counts = mod_overview.get("fileCountsByType") or {}
-    lines = [
-        "---",
-        'title: "Liferay OSGi Modules"',
-        'sidebar_label: "Liferay OSGi Modules"',
-        "sidebar_position: 1",
-        'description: "Directory of all Liferay OSGi backend modules with class counts, configs, and clickable links."',
-        "---",
+    label = mod_overview.get("title") or "Modules"
+    lines = _frontmatter(label, f"Directory of every item in {label}, with class counts, configuration files, and links.")
+    lines += [_intro_line(mod_overview, "module"), ""]
+    lines += _summary_lines(mod_overview)
+    lines += [
+        f"## {label}",
         "",
-        "This section documents all **Liferay OSGi Modules** in `modules/`, organized by real OSGi module root with Java class references, `@Reference` DI, method inputs/outputs, and Gradle/BND configurations.",
-        "",
-        "## Summary",
-        "",
-        "| Property | Value |",
-        "| :--- | :--- |",
-        "| Source Analysis File | `modules-analysis.json` |",
-        f"| Total OSGi Modules | {mod_overview.get('totalModules', len(modules))} |",
-        f"| Total Java Classes | {mod_overview.get('totalJavaClasses', 0):,} |",
-        f"| Gradle / BND / Config Files | `GRADLE`: {counts.get('GRADLE', 0)}, `BND`: {counts.get('BND', 0)}, `CONFIGS`: {mod_overview.get('configFileCount', 0)} |",
-        "",
-        "## OSGi Modules",
-        "",
-        "| OSGi Module | Domain | Classes (Custom / @Generated) | Configs / BND | Overview |",
+        "| Module | Group | Classes (Custom / Generated) | Configuration Files | Details |",
         "| :--- | :--- | ---: | :--- | :--- |",
     ]
     for m in modules:
-        cfgs = ", ".join(f"`{c}`" for c in (m.get("configFiles") or [])[:4]) or "—"
+        cfgs = ", ".join(f"`{_mdx_cell(c)}`" for c in (m.get("configFiles") or [])[:4]) or "—"
         lines.append(
-            f"| `{m['name']}` | `{m['domain']}` | {m['customClasses']} / {m['generatedClasses']} | {cfgs} | [{m['name']} Overview](./{m['slug']}.mdx) |"
+            f"| `{_mdx_cell(m['name'])}` | `{_mdx_cell(m['domain'])}` | {m['customClasses']} / {m['generatedClasses']} | {cfgs} | "
+            f"[{_mdx_cell(m['name'])}](./{m.get('path', m['slug'])}.mdx) |"
         )
     lines.append("")
     return "\n".join(lines)
 
 
 def _build_client_extensions_index_mdx(cx_overview: dict[str, Any]) -> str:
-    """Deterministic 0-LLM Client Extensions clickable directory (API-style)."""
+    """Deterministic 0-LLM directory of the client-extensions section, built only from the data."""
     exts = cx_overview.get("clientExtensions") or []
-    lines = [
-        "---",
-        'title: "Client Extensions"',
-        'sidebar_label: "Client Extensions"',
-        "sidebar_position: 1",
-        'description: "Directory of all Liferay Client Extensions with YAML types, frontend counts, and clickable links."',
-        "---",
+    label = cx_overview.get("title") or "Client Extensions"
+    lines = _frontmatter(label, f"Directory of every item in {label}, with configuration types, frontend counts, and links.")
+    lines += [_intro_line(cx_overview, "extension"), ""]
+    lines += _summary_lines(cx_overview)
+    lines += [
+        f"## {label}",
         "",
-        "This section documents all **Liferay Client Extensions** in `client-extensions/`, with clickable links to each extension's `client-extension.yaml` config, React component architecture, hooks, and API integrations.",
-        "",
-        "## Summary",
-        "",
-        "| Property | Value |",
-        "| :--- | :--- |",
-        "| Source Analysis File | `client-extensions-analysis.json` |",
-        f"| Total Client Extensions | {cx_overview.get('totalClientExtensions', len(exts))} |",
-        f"| Frontend Modules Analyzed | {cx_overview.get('frontendModuleCount', 0)} |",
-        "",
-        "## Client Extensions",
-        "",
-        "| Client Extension | Domain | YAML Type(s) | Frontend Files / APIs | Overview |",
+        "| Extension | Group | Type(s) | Frontend Files / APIs | Details |",
         "| :--- | :--- | :--- | ---: | :--- |",
     ]
     for e in exts:
-        types = ", ".join(f"`{t}`" for t in (e.get("types") or [])) or "—"
+        types = ", ".join(f"`{_mdx_cell(t)}`" for t in (e.get("types") or [])) or "—"
         lines.append(
-            f"| `{e['name']}` | `{e['domain']}` | {types} | {e['frontendFileCount']} files / {e['apiEndpointCount']} APIs | [{e['name']} Overview](./{e['slug']}.mdx) |"
+            f"| `{_mdx_cell(e['name'])}` | `{_mdx_cell(e['domain'])}` | {types} | {e['frontendFileCount']} files / {e['apiEndpointCount']} APIs | "
+            f"[{_mdx_cell(e['name'])}](./{e.get('path', e['slug'])}.mdx) |"
         )
     lines.append("")
     return "\n".join(lines)
 
 
 def _build_fragments_index_mdx(frag_overview: dict[str, Any]) -> str:
-    """Deterministic 0-LLM Liferay Fragments clickable directory (API-style)."""
+    """Deterministic 0-LLM directory of the fragments section, built only from the data."""
     cols = frag_overview.get("collections") or []
-    lines = [
-        "---",
-        'title: "Liferay Fragments"',
-        'sidebar_label: "Liferay Fragments"',
-        "sidebar_position: 1",
-        'description: "Directory of all Liferay Fragment Collections with JS file counts, API integrations, and clickable links."',
-        "---",
+    label = frag_overview.get("title") or "Fragments"
+    lines = _frontmatter(label, f"Directory of every group in {label}, with file counts, API integrations, and links.")
+    lines += [_intro_line(frag_overview, "group"), ""]
+    lines += _summary_lines(frag_overview)
+    lines += [
+        "## Groups",
         "",
-        "This section documents all **Liferay Fragment Collections** in `fragments/`, with clickable links to each collection's JavaScript workflows and backend API integrations.",
-        "",
-        "## Summary",
-        "",
-        "| Property | Value |",
-        "| :--- | :--- |",
-        "| Source Analysis File | `fragments-analysis.json` |",
-        f"| Total Fragment Collections | {frag_overview.get('totalFragmentCollections', len(cols))} |",
-        f"| Total Analyzed JS Files | {frag_overview.get('totalAnalyzedFiles', 0)} |",
-        "",
-        "## Fragment Collections",
-        "",
-        "| Fragment Collection | Analyzed JS Files | API-Calling Fragments | Overview |",
-        "| :--- | ---: | ---: | :--- |",
+        "| Group | Items | Files | API-Calling Files | Details |",
+        "| :--- | ---: | ---: | ---: | :--- |",
     ]
     for c in cols:
         lines.append(
-            f"| `{c['collection']}` | {c['analyzedJsFiles']} | {c['apiCallingFiles']} | [{c['collection']} Overview](./{c['slug']}.mdx) |"
+            f"| `{_mdx_cell(c['collection'])}` | {len(c.get('fragments') or [])} | {c['analyzedJsFiles']} | {c['apiCallingFiles']} | "
+            f"[{_mdx_cell(c['collection'])}](./{c.get('path') or c['slug'] + '/index'}.mdx) |"
         )
+    lines.append("")
+    return "\n".join(lines)
+
+
+def _dir_label(slug: str) -> str:
+    return slug.replace("-", " ").replace("_", " ").strip().title() or slug
+
+
+def _build_fragment_collection_index_mdx(col: dict[str, Any]) -> str:
+    """Deterministic 0-LLM directory page for a group that is split into several pages."""
+    name = str(col.get("collection") or "")
+    frags = col.get("fragments") or []
+    lines = _frontmatter(name, f"Directory of the items in {name}, with file counts, API-calling files, and links.")
+    lines += [
+        f"This group contains **{len(frags)}** items across **{col.get('analyzedJsFiles', 0)}** source files "
+        f"({col.get('apiCallingFiles', 0)} of them call backend APIs).",
+        "",
+        "## Items",
+        "",
+        "| Item | Files | API-Calling Files | Documentation |",
+        "| :--- | ---: | ---: | :--- |",
+    ]
+    for f in frags:
+        page = f.get("page") or "index"
+        lines.append(f"| `{_mdx_cell(f['name'])}` | {f['files']} | {f['apiCallingFiles']} | [{_mdx_cell(f['name'])}](./{page}.mdx) |")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def _build_fragment_dir_index_mdx(spec: dict[str, Any]) -> str:
+    """Deterministic 0-LLM directory page for one folder of the fragment tree."""
+    title = str(spec.get("title") or "")
+    rows = spec.get("rows") or []
+    st = spec.get("stats") or {}
+    lines = _frontmatter(title, f"Directory of the items in {title}, with type, file count, analysis status, and links.", 1)
+    lines += [
+        f"This folder contains **{len(rows)}** entries covering **{st.get('leaves', 0)}** items, "
+        f"**{st.get('analyzed', 0)}** of which have analyzed logic ({st.get('api', 0)} source files call backend APIs).",
+        "",
+        "## Contents",
+        "",
+        "| Name | Type | Files in Folder | Analyzed Logic | Details |",
+        "| :--- | :--- | ---: | :--- | :--- |",
+    ]
+    for r in rows:
+        if r.get("kind") == "group":
+            lines.append(f"| `{_mdx_cell(r['name'])}` | group | — | {r.get('analyzed', 0)} of {r.get('leaves', 0)} items | "
+                         f"[{_mdx_cell(r['name'])}](./{r['page']}) |")
+        else:
+            lines.append(f"| `{_mdx_cell(r['name'])}` | {_mdx_cell(r.get('kind') or 'fragment')} | {r.get('files', 0)} | "
+                         f"{'Yes' if r.get('analyzed') else 'No'} | [{_mdx_cell(r['name'])}](./{r['page']}) |")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def _build_static_fragment_mdx(spec: dict[str, Any]) -> str:
+    """Deterministic 0-LLM page for a leaf with no analyzed logic, built only from the hierarchy data."""
+    title = str(spec.get("title") or spec.get("name") or "")
+    lines = _frontmatter(title, f"Details of {title}: type, location and files.", int(spec.get("position") or 2))
+    lines += [
+        ":::info[No analyzed logic]",
+        "No functions, components, hooks, API calls or exports were extracted for this item, so there is no logic to document beyond what is listed below.",
+        ":::",
+        "",
+        "## Details",
+        "",
+        "| Property | Value |",
+        "| :--- | :--- |",
+        f"| Name | `{_mdx_cell(spec.get('name') or title)}` |",
+    ]
+    if title != spec.get("name"):
+        lines.append(f"| Display Name | {_mdx_cell(title)} |")
+    if spec.get("type"):
+        lines.append(f"| Type | {_mdx_cell(spec['type'])} |")
+    if spec.get("group"):
+        lines.append(f"| Group | `{_mdx_cell(spec['group'])}` |")
+    if spec.get("path"):
+        lines.append(f"| Source Path | `{_mdx_cell(spec['path'])}` |")
+    files = spec.get("files") or []
+    if files:
+        lines += ["", "## Files in this folder", ""] + [f"- `{_mdx_cell(f)}`" for f in files]
     lines.append("")
     return "\n".join(lines)
 
@@ -863,8 +1063,10 @@ class DocumentationPipeline:
         section_mode: str = "full",
         part: tuple[int, int] | None = None,
         image: ImageSpec | None = None,
+        extra_images: list[ImageSpec] | None = None,
     ) -> None:
-        image_sig = image.signature() if image else ""
+        all_imgs = ([image] if image else []) + list(extra_images or [])
+        image_sig = "|".join(im.signature() for im in all_imgs)
         digest = compute_sha256({
             "payload": payload,
             "part": list(part) if part else [1, 1],
@@ -873,8 +1075,37 @@ class DocumentationPipeline:
             "mode": self.compiler.mode_label,
             "prompt": PROMPT_VERSION,
             "frontmatter": self.with_frontmatter,
+            # technical pages are also invalidated when the technical prompt text changes
+            **({"tech_prompt": compute_sha256(TECHNICAL_SYSTEM_PROMPT)[:16]} if doc_kind == "technical" else {}),
         })
         if self.only_missing and not self.force_rebuild and target.exists():
+            for im in all_imgs:
+                if not im.dest.exists():
+                    try:
+                        _materialize_image(im)
+                    except Exception as exc:
+                        logger.warning("Failed to materialize screenshot %s: %s", im.dest.name, exc)
+            # Auto-heal stale screenshot filename and frontmatter title/sidebar_label in skipped MDX (0 LLM calls)
+            shots = payload.get("screenshots") or []
+            if doc_kind == "frontend":
+                try:
+                    existing = target.read_text(encoding="utf-8")
+                    healed = existing
+                    if shots and shots[0] not in healed and re.search(r"!\[[^\]]*\]\(/img/[^)]+\)", healed):
+                        healed = re.sub(
+                            r"(!\[[^\]]*\])\(/img/[^)]+\)",
+                            lambda m: f"{m.group(1)}({shots[0]})",
+                            healed,
+                            count=1,
+                        )
+                    if title and healed.startswith("---"):
+                        expected_t = json.dumps(title, ensure_ascii=False)
+                        healed = re.sub(r"(?m)^title:\s*.*$", f"title: {expected_t}", healed, count=1)
+                        healed = re.sub(r"(?m)^sidebar_label:\s*.*$", f"sidebar_label: {expected_t}", healed, count=1)
+                    if healed != existing:
+                        atomic_write_text(target, healed)
+                except Exception:
+                    pass
             self.manifest[key] = digest
             self.skipped_files.append(str(target))
             return
@@ -882,7 +1113,7 @@ class DocumentationPipeline:
             not self.force_rebuild
             and self.manifest.get(key) == digest
             and target.exists()
-            and (image is None or image.dest.exists())
+            and all(im.dest.exists() for im in all_imgs)
         )
         if up_to_date:
             self.skipped_files.append(str(target))
@@ -904,6 +1135,7 @@ class DocumentationPipeline:
             digest=digest,
             part=part,
             image=image,
+            extra_images=list(extra_images or []),
         ))
 
     def _plan_document(
@@ -918,6 +1150,7 @@ class DocumentationPipeline:
         doc_kind: str,
         label: str,
         image: ImageSpec | None = None,
+        extra_images: list[ImageSpec] | None = None,
         max_list_items: dict[str, int] | None = None,
         max_parts: int | None = None,
         section_mode: str = "full",
@@ -953,15 +1186,16 @@ class DocumentationPipeline:
                 section_mode=section_mode,
                 part=(i, total) if total > 1 else None,
                 image=part_image,
+                extra_images=(extra_images if i == 1 else None),
             )
         return total
 
     # ------------------------------------------------------------------ running (concurrent)
     async def _run_job(self, job: DocJob) -> None:
         try:
-            if job.image:
+            for im in ([job.image] if job.image else []) + list(job.extra_images or []):
                 async with self._ocr_sem:
-                    await asyncio.to_thread(_materialize_image, job.image)
+                    await asyncio.to_thread(_materialize_image, im)
             mdx = await self.compiler.compile_to_validated_mdx(
                 payload=job.payload,
                 with_frontmatter=self.with_frontmatter,
@@ -1079,7 +1313,12 @@ class DocumentationPipeline:
                 raw = load_and_check_json_file(doc.json_path)
                 extracted = extract_structured_frontend_fields(raw)
                 publisher = ScreenshotPublisher(self.static_root, portal, [doc.json_path.parent, input_dir])
-                web_path, shot_src, shot_dest = publisher.resolve(raw.get("screenshot"), doc.json_path.parent)
+                shot_ref = raw.get("screenshot") or raw.get("screenshotPath")
+                if isinstance(shot_ref, dict):
+                    shot_ref = shot_ref.get("path") or shot_ref.get("file")
+                resolved_shots = publisher.resolve_all(str(shot_ref) if shot_ref else None, doc.json_path.parent)
+                web_paths = [wp for wp, _, _ in resolved_shots]
+                shot_specs = [ImageSpec(src, dst, pii_terms) for _, src, dst in resolved_shots]
 
                 links = []
                 seen_targets: set[str] = set()
@@ -1108,9 +1347,26 @@ class DocumentationPipeline:
                         form_fields=[],
                         buttons=extracted["buttons"][:25],
                         table_headers=[],
-                        screenshots=[web_path] if web_path else [],
+                        screenshots=web_paths,
                         links=links,
                         raw_content={"dropdown_menu_only": True},
+                    )
+                elif doc.is_modal_overlay:
+                    # Deterministically strip dimmed background DOM behind open modal/dialog overlays
+                    page = FrontendPageItem(
+                        route=doc.route,
+                        title=doc.title,
+                        category_slug=doc.category_slug or "general",
+                        category_label=doc.category_label or "General",
+                        headings=[doc.title],
+                        summary_text="",
+                        sections=[],
+                        form_fields=[],
+                        buttons=[],
+                        table_headers=[],
+                        screenshots=web_paths,
+                        links=links,
+                        raw_content={"modal_overlay_only": True},
                     )
                 else:
                     page = FrontendPageItem(
@@ -1125,7 +1381,7 @@ class DocumentationPipeline:
                         form_fields=extracted["form_fields"],
                         buttons=extracted["buttons"],
                         table_headers=extracted.get("table_headers", []),
-                        screenshots=[web_path] if web_path else [],
+                        screenshots=web_paths,
                         links=links,
                     )
 
@@ -1136,7 +1392,7 @@ class DocumentationPipeline:
                         parent_key = Path(rel_dir).parent.as_posix()
                         if parent_key == ".":
                             order = explicit_pos
-                        elif explicit_pos < 50:
+                        elif explicit_pos != 50:
                             order = explicit_pos
                             sibling_counters[parent_key] = max(sibling_counters.get(parent_key, 0), explicit_pos)
                         else:
@@ -1183,7 +1439,8 @@ class DocumentationPipeline:
                     payload=page.model_dump(),
                     doc_kind="frontend",
                     label=label,
-                    image=ImageSpec(shot_src, shot_dest, pii_terms) if shot_src and shot_dest else None,
+                    image=shot_specs[0] if shot_specs else None,
+                    extra_images=shot_specs[1:] if len(shot_specs) > 1 else None,
                 )
                 sibling_counters[doc.category_slug] = start + used - 1
                 cat_positions[doc.category_slug] = start + used - 1
@@ -1209,14 +1466,17 @@ class DocumentationPipeline:
         for cat, title, desc, _ in _V2_SUBSYSTEM_SPECS:
             section_links.append((title, desc, f"./{slugify(title)}.mdx"))
         if modules_path.is_file():
-            section_links.append(("Liferay OSGi Modules", "Java package architecture, @Reference DI, class relationships, method input/output tables, Gradle/BND configs.", "./modules/index.mdx"))
+            _l = _label_from_file(modules_path)
+            section_links.append((_l, f"Directory and reference pages for every item analyzed in {_l}.", "./modules/index.mdx"))
         if cx_path.is_file():
-            section_links.append(("Client Extensions", "42 client extensions: client-extension.yaml, React component hierarchy, hooks, API integration, and workflows.", "./client-extensions/index.mdx"))
+            _l = _label_from_file(cx_path)
+            section_links.append((_l, f"Directory and reference pages for every item analyzed in {_l}.", "./client-extensions/index.mdx"))
         if frag_path.is_file():
-            section_links.append(("Liferay Fragments", "Fragment JS/TS collections, portal workflows, and API calls.", "./fragments/index.mdx"))
+            _l = _label_from_file(frag_path)
+            section_links.append((_l, f"Directory and reference pages for every item analyzed in {_l}.", "./fragments/index.mdx"))
 
         # 1. Deterministic 0-LLM Summary Page (technical/index.mdx)
-        summary_mdx = _build_technical_summary_mdx(repo_raw, section_links)
+        summary_mdx = _build_technical_summary_mdx(repo_raw, section_links, repo_json_path.name)
         atomic_write_text(tech_out_root / "index.mdx", summary_mdx)
         logger.info("Generated deterministic technical summary: %s", tech_out_root / "index.mdx")
 
@@ -1249,7 +1509,7 @@ class DocumentationPipeline:
         if cx_path.is_file():
             cx_raw = load_and_check_json_file(cx_path)
             if isinstance(cx_raw, dict):
-                cx_overview, cx_items = extract_client_extensions_v2(cx_raw)
+                cx_overview, cx_items = extract_client_extensions_v2(cx_raw, section_root="client-extensions")
             del cx_raw
 
         # 3. Cross-Cutting Subsystem Overviews (Database, Authentication, Integrations, Infrastructure)
@@ -1274,80 +1534,134 @@ class DocumentationPipeline:
         if mod_overview and not self._limit_reached():
             mod_dir = tech_out_root / "modules"
             write_docusaurus_category_json(
-                mod_dir, "Liferay OSGi Modules", 7,
-                "Java architecture, OSGi services, DI relationships, method contracts, and Gradle/BND configs.",
+                mod_dir, mod_overview["title"], 7,
+                f"Directory and reference pages for every item in {mod_overview['title']}.",
                 use_index_doc=True,
             )
             atomic_write_text(mod_dir / "index.mdx", _build_modules_index_mdx(mod_overview))
             logger.info("Generated deterministic OSGi modules directory: %s (%d modules)", mod_dir / "index.mdx", len(mod_items))
-            for idx, item in enumerate(mod_items, start=2):
-                if self._limit_reached():
-                    return
-                self._plan_document(
-                    key=f"technical::v2::modules::{item['slug']}",
-                    target_dir=mod_dir,
-                    slug=item["slug"],
-                    title=item["title"],
-                    position=idx,
-                    payload=item,
-                    doc_kind="technical",
-                    label=f"technical/modules-analysis.json ({item['title']})",
-                    token_budget=90_000,
-                )
+            self._plan_tree_items(mod_dir, mod_items, "technical::v2::modules",
+                                  "technical/modules-analysis.json", mod_overview["title"])
 
         # 5. Client Extensions (deterministic directory + 1 unified page per extension)
         if cx_overview and not self._limit_reached():
             cx_dir = tech_out_root / "client-extensions"
             write_docusaurus_category_json(
-                cx_dir, "Client Extensions", 8,
-                "Client extension YAML configs, React component architecture, hooks, workflows, and API integration.",
+                cx_dir, cx_overview["title"], 8,
+                f"Directory and reference pages for every item in {cx_overview['title']}.",
                 use_index_doc=True,
             )
             atomic_write_text(cx_dir / "index.mdx", _build_client_extensions_index_mdx(cx_overview))
             logger.info("Generated deterministic Client Extensions directory: %s (%d extensions)", cx_dir / "index.mdx", len(cx_items))
-            for idx, item in enumerate(cx_items, start=2):
-                if self._limit_reached():
-                    return
-                self._plan_document(
-                    key=f"technical::v2::client-extensions::{item['slug']}",
-                    target_dir=cx_dir,
-                    slug=item["slug"],
-                    title=item["title"],
-                    position=idx,
-                    payload=item,
-                    doc_kind="technical",
-                    label=f"technical/client-extensions-analysis.json ({item['title']})",
-                    token_budget=90_000,
-                )
+            self._plan_tree_items(cx_dir, cx_items, "technical::v2::client-extensions",
+                                  "technical/client-extensions-analysis.json", cx_overview["title"])
 
         # 6. Liferay Fragments (deterministic directory + 1 unified page per collection)
         if frag_path.is_file() and not self._limit_reached():
             frag_dir = tech_out_root / "fragments"
-            write_docusaurus_category_json(
-                frag_dir, "Liferay Fragments", 9,
-                "Liferay fragment JS/TS workflows, portal integration, and API calls.",
-                use_index_doc=True,
-            )
             frag_raw = load_and_check_json_file(frag_path)
             if isinstance(frag_raw, dict):
-                frag_overview, frag_items = extract_fragments_v2(frag_raw)
+                frag_overview, frag_items = extract_fragments_v2(frag_raw, section_root=frag_dir.name)
                 del frag_raw
+                write_docusaurus_category_json(
+                    frag_dir, frag_overview["title"], 9,
+                    f"Directory and reference pages for every group in {frag_overview['title']}.",
+                    use_index_doc=True,
+                )
                 atomic_write_text(frag_dir / "index.mdx", _build_fragments_index_mdx(frag_overview))
-                logger.info("Generated deterministic Fragments directory: %s (%d collections)", frag_dir / "index.mdx", len(frag_items))
-                for idx, item in enumerate(frag_items, start=2):
-                    if self._limit_reached():
-                        return
-                    self._plan_document(
-                        key=f"technical::v2::fragments::{item['slug']}",
-                        target_dir=frag_dir,
-                        slug=item["slug"],
-                        title=item["title"],
-                        position=idx,
-                        payload=item,
-                        doc_kind="technical",
-                        label=f"technical/fragments-analysis.json ({item['title']})",
-                        token_budget=90_000,
-                    )
+                logger.info("Generated deterministic Fragments directory: %s (%d groups, %d pages)",
+                            frag_dir / "index.mdx", len(frag_overview.get("collections") or []), len(frag_items))
+                if frag_overview.get("layout") == "hierarchy":
+                    self._plan_fragment_hierarchy(frag_dir, frag_items)
+                else:
+                    self._plan_fragment_tree(frag_dir, frag_overview, frag_items)
+
+    def _plan_tree_items(
+        self, section_dir: Path, items: list[dict[str, Any]], key_prefix: str, label_prefix: str, section_title: str,
+    ) -> None:
+        """Queue one page per item, nested in the folders given by item['relDir'] (from the file path)."""
+        counters: dict[tuple[str, ...], int] = defaultdict(lambda: 1)   # next sidebar position per folder
+        folders = sorted({tuple(it["relDir"][:n]) for it in items for n in range(1, len(it["relDir"]) + 1)})
+        for d in folders:
+            counters[d[:-1]] += 1
+            write_docusaurus_category_json(
+                section_dir.joinpath(*d), _dir_label(d[-1]), counters[d[:-1]],
+                f"{section_title}: {_dir_label(d[-1])}.",
+            )
+        for item in items:
+            if self._limit_reached():
+                return
+            d = tuple(item["relDir"])
+            counters[d] += 1
+            payload = {k: v for k, v in item.items() if k not in ("relDir", "path")}
+            self._plan_document(
+                key=f"{key_prefix}::{item['path']}",
+                target_dir=section_dir.joinpath(*d),
+                slug=item["slug"],
+                title=item["title"],
+                position=counters[d],
+                payload=payload,
+                doc_kind="technical",
+                label=f"{label_prefix} ({item['title']})",
+                token_budget=90_000,
+            )
+
+    def _plan_fragment_hierarchy(self, frag_dir: Path, specs: list[dict[str, Any]]) -> None:
+        """Mirror the analyzer's folder tree: a folder + directory page per group, one page per leaf."""
+        for spec in specs:
+            target = frag_dir.joinpath(*spec["relDir"])
+            kind = spec["kind"]
+            if kind == "directory":
+                write_docusaurus_category_json(
+                    target, spec["title"], spec["position"], f"Items in {spec['title']}.", use_index_doc=True,
+                )
+                atomic_write_text(target / "index.mdx", _build_fragment_dir_index_mdx(spec))
+            elif kind == "static":
+                atomic_write_text(target / f"{spec['slug']}.mdx", _build_static_fragment_mdx(spec))
+            else:
+                if self._limit_reached():
+                    continue
+                self._plan_document(
+                    key=f"technical::v2::fragments::{'/'.join(spec['relDir'] + [spec['slug']])}",
+                    target_dir=target,
+                    slug=spec["slug"],
+                    title=spec["title"],
+                    position=spec["position"],
+                    payload=spec["payload"],
+                    doc_kind="technical",
+                    label=f"technical/fragments-analysis.json ({'/'.join(spec['relDir'] + [spec['slug']])})",
+                    token_budget=90_000,
+                )
+
+    def _plan_fragment_tree(self, frag_dir: Path, frag_overview: dict[str, Any], page_specs: list[dict[str, Any]]) -> None:
+        """One folder per collection; index.mdx per collection; pages only where the size calls for them."""
+        by_col: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for spec in page_specs:
+            by_col[spec["relDir"][0]].append(spec)
+        for idx, col in enumerate(frag_overview.get("collections") or [], start=2):
+            col_dir = frag_dir / col["slug"]
+            write_docusaurus_category_json(
+                col_dir, col["collection"], idx,
+                f"Fragments in the {col['collection']} collection.", use_index_doc=True,
+            )
+            if col["layout"] == "split":
+                atomic_write_text(col_dir / "index.mdx", _build_fragment_collection_index_mdx(col))
+            position = 1
+            for spec in by_col.get(col["slug"], []):
+                if self._limit_reached():
+                    return
+                position += 1 if spec["slug"] != "index" else 0
+                self._plan_document(
+                    key=f"technical::v2::fragments::{col['slug']}/{spec['slug']}",
+                    target_dir=col_dir,
+                    slug=spec["slug"],
+                    title=spec["title"],
+                    position=position,
+                    payload=spec["payload"],
+                    doc_kind="technical",
+                    label=f"technical/fragments-analysis.json ({col['collection']} / {spec['title']})",
+                    token_budget=90_000,
+                )
 
     def process_technical_dir(self, technical_root: Path) -> None:
         dev_docs_dir = self._ensure_admin_developer_docs_dir()

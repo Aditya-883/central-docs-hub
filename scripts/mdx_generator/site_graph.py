@@ -37,6 +37,7 @@ class PlannedDoc:
     section_position: int = 50  # Explicit _category_.json position for top-level section
     category_trail: list[tuple[str, str, int]] = field(default_factory=list)  # [(rel_dir, label, pos), ...]
     is_dropdown_only: bool = False
+    is_modal_overlay: bool = False
 
 
 def normalize_route_path(raw_url: str) -> str:
@@ -52,8 +53,43 @@ def normalize_route_path(raw_url: str) -> str:
     return path.rstrip("/") or "/"
 
 
+_ACRONYM_TITLE_MAP: dict[str, str] = {
+    "b2b": "B2B",
+    "b2c": "B2C",
+    "b2g": "B2G",
+    "naics": "NAICs",
+    "pscs": "PSCs",
+    "sics": "SICs",
+    "sins": "SINs",
+    "api": "API",
+    "apis": "APIs",
+    "faq": "FAQ",
+    "faqs": "FAQs",
+    "sso": "SSO",
+    "uei": "UEI",
+    "cage": "CAGE",
+    "pdf": "PDF",
+    "csv": "CSV",
+    "url": "URL",
+    "urls": "URLs",
+    "id": "ID",
+    "ids": "IDs",
+}
+
+
+def _normalize_acronyms(text: str) -> str:
+    """Preserve canonical casing for acronyms like B2B, NAICs, PSCs, SICs, SINs, API."""
+    if not text:
+        return text
+    return re.sub(
+        r"\b([A-Za-z0-9]+)\b",
+        lambda m: _ACRONYM_TITLE_MAP.get(m.group(1).lower(), m.group(1)),
+        text,
+    )
+
+
 def _title_from_slug_name(raw_name: str) -> str:
-    """Turn '047-data-sidebar-classifications' or '002-add-new-client-step-1' into clean Title Case."""
+    """Turn '047-data-sidebar-classifications' or '001-b2b-clients' into clean Title Case."""
     name = _LEADING_NUM_RE.sub("", (raw_name or "").strip())
     prev = None
     while prev != name:
@@ -61,7 +97,12 @@ def _title_from_slug_name(raw_name: str) -> str:
         name = _FOLDER_SUFFIX_RE.sub("", name).strip("-_ ")
     if not name or name.lower() in GENERIC_JSON_STEMS:
         return ""
-    return " ".join(w.capitalize() if w.islower() else w for w in re.split(r"[-_\s]+", name) if w)
+    titled = " ".join(
+        _ACRONYM_TITLE_MAP.get(w.lower(), w.capitalize() if w.islower() else w)
+        for w in re.split(r"[-_\s]+", name)
+        if w
+    )
+    return _normalize_acronyms(titled)
 
 
 # Keep backward-compatible alias
@@ -334,7 +375,7 @@ def build_site_graph(json_files: list[Path]) -> tuple[list[PlannedDoc], dict[str
 
 def compute_relative_doc_link(from_rel_path: str, to_rel_path: str) -> str:
     """Compute a Docusaurus-valid relative link between two .mdx files in different category folders."""
-    from_dir = os.path.dirname(from_rel_path)
+    from_dir = os.path.dirname(from_rel_path) or "."
     rel = os.path.relpath(to_rel_path, start=from_dir).replace("\\", "/")
     if not rel.startswith("."):
         rel = "./" + rel
@@ -342,11 +383,33 @@ def compute_relative_doc_link(from_rel_path: str, to_rel_path: str) -> str:
 
 
 def build_welcome_mdx(portal_label: str, planned_docs: list[PlannedDoc], root_slug: bool = False) -> str:
-    """Auto-generate a clean Welcome landing page with inline links."""
-    by_cat: dict[str, list[PlannedDoc]] = {}
+    """Auto-generate a clean Welcome landing page mirroring the sidebar's direct hierarchy."""
+    by_top: dict[str, tuple[int, list[PlannedDoc]]] = {}
+    # For Dashboard: mod_label -> (mod_pos, ordered dict of direct_child_label -> (child_pos, first_rel_path))
+    dashboard_modules: dict[str, tuple[int, dict[str, tuple[int, str]]]] = {}
+
     for doc in planned_docs:
-        top_label = doc.category_trail[0][1] if doc.category_trail else (doc.parent_category_label or doc.category_label)
-        by_cat.setdefault(top_label, []).append(doc)
+        if doc.category_trail:
+            top_label, top_pos = doc.category_trail[0][1], doc.category_trail[0][2]
+        else:
+            top_label = doc.parent_category_label or doc.category_label
+            top_pos = doc.section_position
+        if top_label not in by_top:
+            by_top[top_label] = (top_pos, [])
+        by_top[top_label][1].append(doc)
+
+        if top_label == "Dashboard" and len(doc.category_trail) >= 2:
+            mod_label, mod_pos = doc.category_trail[1][1], doc.category_trail[1][2]
+            if mod_label not in dashboard_modules:
+                dashboard_modules[mod_label] = (mod_pos, {})
+            children_map = dashboard_modules[mod_label][1]
+            if len(doc.category_trail) >= 3:
+                # Direct child is a subfolder (e.g., Customer Contract, Invoices & Payments, User Administration)
+                child_label, child_pos = doc.category_trail[2][1], doc.category_trail[2][2]
+            else:
+                # Direct child is a page right inside the module (e.g., Accounts Home, General Information, Emails)
+                child_label, child_pos = doc.title, doc.position
+            children_map.setdefault(child_label, (child_pos, doc.rel_doc_path))
 
     lines = [
         "---",
@@ -366,22 +429,40 @@ def build_welcome_mdx(portal_label: str, planned_docs: list[PlannedDoc], root_sl
         "",
     ]
 
-    getting_started = by_cat.get("Getting started", [])
-    if getting_started:
-        for doc in getting_started[:5]:
-            lines.append(f"- [{doc.title}](./{doc.rel_doc_path})")
-    else:
-        for doc in planned_docs[:3]:
-            lines.append(f"- [{doc.title}](./{doc.rel_doc_path})")
+    start_docs: list[PlannedDoc] = []
+    for key in ("Home", "Getting Started", "Getting started", "Authentication"):
+        if key in by_top:
+            start_docs.extend(by_top[key][1])
+    if not start_docs:
+        start_docs = planned_docs[:4]
+    for doc in start_docs[:6]:
+        lines.append(f"- [{doc.title}](./{doc.rel_doc_path})")
 
     lines += ["", "## Sections", ""]
-    for cat_label, docs in by_cat.items():
-        if cat_label == "Getting started":
-            continue
-        sample_links = ", ".join(f"[{d.title}](./{d.rel_doc_path})" for d in docs[:4])
-        lines.append(f"- **{cat_label}**: {sample_links}")
 
-    lines.append("")
+    for top_label, (_top_pos, docs) in sorted(by_top.items(), key=lambda kv: (kv[1][0], kv[0].lower())):
+        if top_label == "Home":
+            continue
+        lines.append(f"### {top_label}")
+        lines.append("")
+        if top_label == "Dashboard" and dashboard_modules:
+            for mod_label, (_mpos, children_map) in sorted(dashboard_modules.items(), key=lambda kv: (kv[1][0], kv[0].lower())):
+                ordered_children = sorted(children_map.items(), key=lambda kv: (kv[1][0], kv[0].lower()))
+                links_str = ", ".join(f"[{c_lbl}](./{c_path})" for c_lbl, (_cpos, c_path) in ordered_children)
+                lines.append(f"- **{mod_label}**: {links_str}")
+        else:
+            # Group by direct child folder if nested, otherwise list direct pages
+            direct_map: dict[str, tuple[int, str]] = {}
+            for d in docs:
+                if len(d.category_trail) >= 2:
+                    c_lbl, c_pos = d.category_trail[1][1], d.category_trail[1][2]
+                else:
+                    c_lbl, c_pos = d.title, d.position
+                direct_map.setdefault(c_lbl, (c_pos, d.rel_doc_path))
+            for c_lbl, (_cpos, c_path) in sorted(direct_map.items(), key=lambda kv: (kv[1][0], kv[0].lower())):
+                lines.append(f"- [{c_lbl}](./{c_path})")
+        lines.append("")
+
     return "\n".join(lines)
 
 
@@ -411,11 +492,17 @@ def _auth_sort_rank(title: str, route: str, fallback: int) -> tuple[int, int]:
     return (50, fallback)
 
 
+_FILE_EXT_TAIL_RE = re.compile(r"\.(?:png|jpe?g|webp|gif|json|html?)$", re.IGNORECASE)
+
+
 def _clean_nav_label(raw: str, fallback: str = "Overview") -> str:
-    cleaned = clean_page_title(raw or "", fallback)
+    base = _FILE_EXT_TAIL_RE.sub("", (raw or "").strip())
+    cleaned = clean_page_title(base, fallback)
     cleaned = _EMOJI_PREFIX_RE.sub("", cleaned).strip()
+    cleaned = _FILE_EXT_TAIL_RE.sub("", cleaned).strip()
     if cleaned and "-" in cleaned and cleaned == cleaned.lower():
         cleaned = " ".join(w.capitalize() for w in cleaned.split("-") if w)
+    cleaned = _normalize_acronyms(cleaned)
     return cleaned or fallback
 
 
@@ -629,6 +716,116 @@ def _is_dropdown_capture(label: str, path_str: str) -> bool:
     return low_l.endswith("dropdown") or low_p.endswith("-dropdown") or low_p.endswith("_dropdown")
 
 
+_MODAL_CAPTURE_TOKENS = (
+    "modal",
+    "dialog",
+    "popup",
+    "recipient-selected",
+    "recipient selected",
+    "edit-name",
+    "edit name",
+    "upload-invoice",
+    "upload invoice",
+)
+
+
+def _is_modal_capture(label: str, path_str: str) -> bool:
+    low_l = (label or "").strip().lower()
+    low_p = Path(path_str).stem.lower() if path_str else ""
+    return any(tok in low_l or tok in low_p for tok in _MODAL_CAPTURE_TOKENS)
+
+
+def _natural_dir_key(p: Path) -> list[Any]:
+    return [int(tok) if tok.isdigit() else tok for tok in re.split(r"(\d+)", p.name.lower())]
+
+
+def _discover_forgot_password_docs(
+    input_dir: Path,
+    already_seen_jsons: set[Path],
+    used_rel_paths: set[str],
+    route_to_rel_path: dict[str, str],
+) -> list[PlannedDoc]:
+    """Discover numbered step folders inside `<portal>/forgot-password/` (e.g. 001-forgot-password .. 004-reset-password)
+    and place them as a clean ordered subfolder under `Getting Started > Forgot Password`."""
+    fp_dir = input_dir / "forgot-password"
+    if not fp_dir.is_dir():
+        return []
+
+    step_jsons: list[Path] = []
+    for child in sorted(fp_dir.iterdir(), key=_natural_dir_key):
+        if not child.is_dir():
+            continue
+        jsons = sorted(
+            (p for p in child.glob("*.json") if p.is_file() and not p.name.lower().endswith("-flow.json")),
+            key=_natural_dir_key,
+        )
+        if jsons:
+            step_jsons.append(jsons[0])
+
+    if not step_jsons:
+        return []
+
+    docs: list[PlannedDoc] = []
+    folder_slug = "getting-started/forgot-password"
+    trail = [
+        ("getting-started", "Getting Started", 2),
+        (folder_slug, "Forgot Password", 3),
+    ]
+    used_titles: set[str] = set()
+
+    for idx, jp in enumerate(step_jsons, start=1):
+        try:
+            rp = jp.resolve()
+        except OSError:
+            rp = jp
+        if rp in already_seen_jsons:
+            continue
+        already_seen_jsons.add(rp)
+
+        # Prefer descriptive numbered folder name (001-forgot-password -> Forgot Password, 002-email-submitted -> Email Submitted)
+        step_title = _title_from_slug_name(jp.parent.name) or _title_from_slug_name(jp.stem) or f"Step {idx}"
+        if step_title.lower() in used_titles:
+            step_title = f"{step_title} ({idx})"
+        used_titles.add(step_title.lower())
+
+        doc_slug = slugify(step_title)
+        rel_path = f"{folder_slug}/{doc_slug}.mdx"
+        if rel_path in used_rel_paths:
+            doc_slug = f"{doc_slug}-{idx}"
+            rel_path = f"{folder_slug}/{doc_slug}.mdx"
+        used_rel_paths.add(rel_path)
+
+        # Read route from JSON if available
+        route = f"/forgot-password/{doc_slug}"
+        try:
+            raw = load_and_check_json_file(jp)
+            if isinstance(raw, dict):
+                extracted_r = normalize_route_path(_extract_raw_url(jp, raw))
+                if extracted_r and extracted_r != "/":
+                    route = extracted_r
+        except Exception:
+            pass
+        route_to_rel_path.setdefault(route, rel_path)
+
+        docs.append(
+            PlannedDoc(
+                json_path=jp,
+                route=route,
+                title=step_title,
+                category_slug=folder_slug,
+                category_label="Forgot Password",
+                doc_slug=doc_slug,
+                rel_doc_path=rel_path,
+                parent_category_slug="getting-started",
+                parent_category_label="Getting Started",
+                position=idx,
+                section_position=2,
+                category_trail=list(trail),
+            )
+        )
+    return docs
+
+
 def build_site_graph_from_navigation(
     input_dir: Path,
     portal_structure: dict[str, Any] | None = None,
@@ -648,6 +845,12 @@ def build_site_graph_from_navigation(
         return None
 
     menus = list((portal_structure or {}).get("menus") or [])
+    obs_links, _ = collect_observed_dom_nav(input_dir)
+    dom_route_order: dict[str, int] = {
+        normalize_route_path(item["route"]): idx
+        for idx, item in enumerate(obs_links, start=1)
+        if item.get("route")
+    }
 
     # Optional crawling-history.json for true visit sequence
     visit_seq: dict[str, int] = {}
@@ -709,7 +912,10 @@ def build_site_graph_from_navigation(
 
             for page in pages:
                 route = normalize_route_path(str(page.get("url") or ""))
-                base_title = _clean_nav_label(str(page.get("pageName") or ""), "Overview")
+                raw_page_name = str(page.get("pageName") or "")
+                base_title = _clean_nav_label(raw_page_name, "Overview")
+                if _is_poison_page(base_title, route, raw_page_name):
+                    continue
                 if route in ("/", "/home") and (is_home_sec or is_auth_sec):
                     base_title = "Homepage"
                 elif base_title.lower().startswith("sign in to "):
@@ -777,11 +983,57 @@ def build_site_graph_from_navigation(
                     trail = []
                     entries = [(jp, "Home", "home") for jp, _t, _s in entries[:1]]
                 elif is_auth_sec:
-                    eff_cat_slug = "authentication"
-                    eff_cat_label = "Authentication"
-                    parent_slug, parent_label, eff_sec_pos = "", "", 2
-                    trail = [("authentication", "Authentication", 2)]
+                    # Route authenticated Reset/Change Password under User Profile & Account Settings;
+                    # keep Sign Up, Login, and Forgot Password under Getting Started
+                    in_forgot_dir = any(
+                        "forgot-password" in str(jp).replace("\\", "/").lower()
+                        for jp, _, _ in entries
+                    )
+                    is_reset_pw = (not in_forgot_dir) and (
+                        any(k in route.lower() for k in ("/reset-password", "/change-password"))
+                        or any(k in base_title.lower() for k in ("reset password", "change password"))
+                    )
+                    if is_reset_pw:
+                        eff_cat_slug = "user-profile-account-settings"
+                        eff_cat_label = "User Profile & Account Settings"
+                        parent_slug, parent_label, eff_sec_pos = "", "", 90
+                        trail = [("user-profile-account-settings", "User Profile & Account Settings", 90)]
+                        # Match the actual in-portal UI heading & user profile menu label ("Change Password")
+                        entries = [
+                            (jp, "Change Password", "change-password")
+                            if lbl.strip().lower() == "reset password"
+                            else (jp, lbl, sl)
+                            for jp, lbl, sl in entries
+                        ]
+                    elif in_forgot_dir:
+                        eff_cat_slug = "getting-started/forgot-password"
+                        eff_cat_label = "Forgot Password"
+                        parent_slug, parent_label, eff_sec_pos = "getting-started", "Getting Started", 2
+                        trail = [
+                            ("getting-started", "Getting Started", 2),
+                            ("getting-started/forgot-password", "Forgot Password", 3),
+                        ]
+                        # Normalize title from numbered folder (e.g. 003-reset-email -> Reset Email, never Reset Email.png)
+                        clean_entries: list[tuple[Path, str, str]] = []
+                        for jp, lbl, _sl in entries:
+                            nice = _title_from_slug_name(jp.parent.name) or _clean_nav_label(lbl, "Step")
+                            clean_entries.append((jp, nice, slugify(nice)))
+                        entries = clean_entries
+                    else:
+                        eff_cat_slug = "getting-started"
+                        eff_cat_label = "Getting Started"
+                        parent_slug, parent_label, eff_sec_pos = "", "", 2
+                        trail = [("getting-started", "Getting Started", 2)]
                 elif is_profile_sec:
+                    # Match the actual in-portal UI heading & user profile menu label ("Change Password")
+                    entries = [
+                        (jp, "Change Password", "change-password")
+                        if lbl.strip().lower() == "reset password"
+                        else (jp, lbl, sl)
+                        for jp, lbl, sl in entries
+                    ]
+                    if base_title.strip().lower() == "reset password":
+                        base_title = "Change Password"
                     parent_slug, parent_label, eff_sec_pos = raw_sec_slug, raw_sec_name, 90
                     if len(entries) > 1:
                         ent_slug = slugify(base_title)
@@ -810,8 +1062,11 @@ def build_site_graph_from_navigation(
                     else:
                         m_slug, m_lbl, m_pos = "general", "General", 85
 
-                    menu_dir = f"dashboard/{m_slug}"
-                    trail.append((menu_dir, m_lbl, m_pos))
+                    if m_slug == "dashboard":
+                        menu_dir = "dashboard"
+                    else:
+                        menu_dir = f"dashboard/{m_slug}"
+                        trail.append((menu_dir, m_lbl, m_pos))
 
                     # Nest multi-step/multi-tab entities inside their own subfolder unless entity == menu name
                     ent_slug = slugify(sub_label or base_title)
@@ -820,7 +1075,8 @@ def build_site_graph_from_navigation(
                         eff_cat_slug = f"{menu_dir}/{ent_slug}"
                         eff_cat_label = ent_label
                         parent_slug, parent_label = menu_dir, m_lbl
-                        trail.append((eff_cat_slug, eff_cat_label, 50))
+                        ent_pos = dom_route_order.get(route, 50)
+                        trail.append((eff_cat_slug, eff_cat_label, ent_pos))
                     else:
                         eff_cat_slug = menu_dir
                         eff_cat_label = m_lbl
@@ -864,6 +1120,7 @@ def build_site_graph_from_navigation(
                             position=pos_counter_per_folder[eff_cat_slug],
                             section_position=eff_sec_pos,
                             category_trail=list(trail),
+                            is_modal_overlay=_is_modal_capture(final_title, str(jp)),
                         )
                     )
 
@@ -928,7 +1185,7 @@ def build_site_graph_from_navigation(
             if d.is_dropdown_only:
                 continue
             for parent_dir, (sub_slug, sub_lbl) in sub_dropdown_map.items():
-                if d.category_slug == parent_dir or d.category_slug.startswith(f"{parent_dir}/"):
+                if d.category_slug.startswith(f"{parent_dir}/"):
                     # Keep sub_slug right under parent_dir (e.g. dashboard/administration/user-administration/...)
                     rest = d.category_slug[len(parent_dir):].lstrip("/")
                     if rest.startswith(f"{sub_slug}/") or rest == sub_slug:
@@ -972,5 +1229,32 @@ def build_site_graph_from_navigation(
             if menu_key in menus_with_real_pages:
                 continue
         filtered.append(d)
+
+    seen_jsons: set[Path] = set()
+    for d in filtered:
+        try:
+            seen_jsons.add(d.json_path.resolve())
+        except OSError:
+            seen_jsons.add(d.json_path)
+
+    fp_docs = _discover_forgot_password_docs(input_dir, seen_jsons, used_rel_paths, route_to_rel_path)
+    if fp_docs:
+        insert_at = 0
+        for i, d in enumerate(filtered):
+            if d.category_slug in ("", "getting-started"):
+                insert_at = i + 1
+        filtered[insert_at:insert_at] = fp_docs
+
+    # Guarantee forgot-password steps are ALWAYS ordered by numbered capture folder (001 -> 002 -> 003 -> 004)
+    fp_indices = [i for i, d in enumerate(filtered) if d.category_slug == "getting-started/forgot-password"]
+    if fp_indices:
+        fp_sorted = sorted(
+            (filtered[i] for i in fp_indices),
+            key=lambda d: _natural_dir_key(d.json_path.parent),
+        )
+        for pos, d in enumerate(fp_sorted, start=1):
+            d.position = pos
+        for idx_slot, d in zip(fp_indices, fp_sorted):
+            filtered[idx_slot] = d
 
     return filtered, route_to_rel_path

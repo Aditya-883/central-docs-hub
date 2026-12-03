@@ -7,7 +7,18 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-from .config import logger
+from .chunker import estimate_tokens
+from .config import (
+    TECH_GROUP_KEYS,
+    TECH_FRAGMENT_PAGES,
+    TECH_GROUP_PATH_KEYS,
+    TECH_HIERARCHY_KEYS,
+    TECH_ITEM_KEYS,
+    TECH_ITEM_PATH_KEYS,
+    TECH_MIN_PAGE_TOKENS,
+    TECH_SINGLE_PAGE_TOKENS,
+    logger,
+)
 
 # --- PII & Sensitive Patterns ---
 EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
@@ -100,12 +111,83 @@ def slugify(value: str) -> str:
     return re.sub(r"[^a-zA-Z0-9]+", "-", value.strip().lower()).strip("-") or "index"
 
 
+def split_section_dirs(file_path: str, section_root: str) -> list[str]:
+    """Directory segments of `file_path` below `section_root`, without the file name.
+
+    `fragments/common-fragment/cards/index.js` with root `fragments` -> ['common-fragment', 'cards'].
+    `.` / `..` segments are dropped so a path can never climb out of the docs folder.
+    """
+    clean = re.sub(r"^file://", "", (file_path or "").strip()).replace("\\", "/")
+    parts = [p for p in clean.split("/") if p and p not in (".", "..")]
+    if section_root in parts:
+        parts = parts[parts.index(section_root) + 1:]
+    return parts[:-1]
+
+
+def _title_words(name: str) -> str:
+    """`client-extensions` -> `Client Extensions` (no platform names involved)."""
+    words = re.sub(r"[-_]+", " ", str(name or "")).split()
+    return " ".join(w[:1].upper() + w[1:] for w in words)
+
+
+def source_section(raw: dict[str, Any], default_name: str) -> dict[str, Any]:
+    """Describe a detail file from its own `detailedAnalysisGroup` (name, label, source folder, summary counts)."""
+    grp = raw.get("detailedAnalysisGroup") if isinstance(raw.get("detailedAnalysisGroup"), dict) else {}
+    name = str(grp.get("groupName") or default_name).strip() or default_name
+    folders = [f for f in (grp.get("sourceFolders") or []) if isinstance(f, str) and f.strip()]
+    root = folders[0].replace("\\", "/").strip("/").split("/")[-1] if folders else default_name
+    summary = grp.get("analysisSummary") if isinstance(grp.get("analysisSummary"), dict) else {}
+    return {
+        "name": name,
+        "label": _title_words(name),
+        "root": root or default_name,
+        "sourceFile": str(grp.get("outputFile") or ""),
+        "summary": dict(summary),
+    }
+
+
+def _first_str(entry: dict[str, Any], keys: tuple[str, ...]) -> str:
+    for k in keys:
+        v = entry.get(k)
+        if isinstance(v, str) and v.strip():
+            return v.strip().replace("\\", "/").strip("/")
+    return ""
+
+
+def _is_ignored_source_file(file_path: str) -> bool:
+    return file_path.endswith((".css", ".scss", "prettier.config.js", "eslint.config.js"))
+
+
+def unique_slug(base: str, used: set[str]) -> str:
+    """Return `base` (or `base-2`, `base-3`...) not yet in `used`, and record it."""
+    slug, n = base, 2
+    while slug in used:
+        slug = f"{base}-{n}"
+        n += 1
+    used.add(slug)
+    return slug
+
+
+_TITLE_ACRONYM_FIXES = (
+    (re.compile(r"\bb2b\b", re.IGNORECASE), "B2B"),
+    (re.compile(r"\bb2c\b", re.IGNORECASE), "B2C"),
+    (re.compile(r"\bb2g\b", re.IGNORECASE), "B2G"),
+    (re.compile(r"\bnaics\b", re.IGNORECASE), "NAICs"),
+    (re.compile(r"\bpscs\b", re.IGNORECASE), "PSCs"),
+    (re.compile(r"\bsics\b", re.IGNORECASE), "SICs"),
+    (re.compile(r"\bsins\b", re.IGNORECASE), "SINs"),
+)
+
+
 def clean_page_title(raw_title: str, fallback_stem: str = "") -> str:
     """Strip Liferay/tenant suffixes and normalize common page titles."""
     cleaned = TITLE_SUFFIX_RE.sub("", (raw_title or "").strip()).strip(" -–—|")
     if not cleaned:
         cleaned = fallback_stem.replace("-", " ").title() or "Overview"
-    return TITLE_NORMALIZATIONS.get(cleaned.lower(), cleaned)
+    cleaned = TITLE_NORMALIZATIONS.get(cleaned.lower(), cleaned)
+    for pat, repl in _TITLE_ACRONYM_FIXES:
+        cleaned = pat.sub(repl, cleaned)
+    return cleaned
 
 
 def _redaction_token_for_key(key: str) -> str | None:
@@ -291,7 +373,9 @@ def extract_structured_frontend_fields(rec: dict[str, Any]) -> dict[str, Any]:
             table_headers_out.append(th)
     for tbl in rec.get("tables") or []:
         if isinstance(tbl, dict):
-            hdrs = tbl.get("headers") or tbl.get("columns") or []
+            hdrs = tbl.get("headers") or tbl.get("columns") or tbl.get("thead") or []
+            if not hdrs and isinstance(tbl.get("rows"), list) and tbl["rows"] and isinstance(tbl["rows"][0], list):
+                hdrs = tbl["rows"][0]
             for th in _extract_clean_strings(hdrs if isinstance(hdrs, list) else [], limit=40):
                 k = th.lower()
                 if k not in seen_th:
@@ -322,6 +406,8 @@ def extract_structured_frontend_fields(rec: dict[str, Any]) -> dict[str, Any]:
     for form in rec.get("forms") or []:
         if isinstance(form, dict):
             raw_inputs.extend(form.get("fields") or [])
+            raw_inputs.extend(form.get("inputs") or [])
+            raw_inputs.extend(form.get("elements") or [])
 
     for field in raw_inputs:
         if not isinstance(field, dict):
@@ -330,25 +416,34 @@ def extract_structured_frontend_fields(rec: dict[str, Any]) -> dict[str, Any]:
         name = _as_text(field.get("name"))
         if ftype in ("hidden", "submit", "button") or "recaptcha" in name.lower():
             continue
-        label = (
-            _as_text(field.get("label"))
-            or _as_text(field.get("ariaLabel"))
-            or _as_text(field.get("placeholder"))
-            or name
-            or _as_text(field.get("id"))
-        )
+        placeholder = _as_text(field.get("placeholder"))
+        raw_lbl = _as_text(field.get("label")) or _as_text(field.get("ariaLabel"))
+        if not raw_lbl and name:
+            # Convert camelCase / snake_case / hyphenated name (e.g. phoneNumber, company_name) to readable label
+            clean_n = re.sub(r"([a-z])([A-Z])", r"\1 \2", name)
+            clean_n = re.sub(r"[-_]+", " ", clean_n).strip()
+            # Ignore ugly Liferay portlet-prefixed names if too technical
+            if clean_n and len(clean_n) <= 45 and not clean_n.lower().startswith("_com_"):
+                raw_lbl = " ".join(w.capitalize() if w.islower() else w for w in clean_n.split())
+        if not raw_lbl:
+            raw_lbl = placeholder or _as_text(field.get("id"))
+        label = raw_lbl.strip()
         if not label or _is_noise_text(label):
             continue
         key = label.lower()
         if key in seen_fields:
             continue
         seen_fields.add(key)
-        form_fields_out.append({
+        item_dict: dict[str, Any] = {
             "label": label,
             "field_type": ftype,
             "required": bool(field.get("required", False)),
-            "placeholder": _as_text(field.get("placeholder")),
-        })
+            "placeholder": placeholder,
+        }
+        sec_hint = _as_text(field.get("section") or field.get("group") or field.get("fieldset") or field.get("legend"))
+        if sec_hint:
+            item_dict["section"] = sec_hint
+        form_fields_out.append(item_dict)
 
     # Deduplicate summary_text against headings/sections so we never send the same copy twice (saves ~40-50% tokens)
     already_captured: set[str] = {
@@ -1013,7 +1108,7 @@ def compact_frontend_file_v2(entry: dict[str, Any], max_functions: int = 20) -> 
     if not isinstance(entry, dict) or entry.get("failed"):
         return None
     fp = str(entry.get("filePath") or "")
-    if fp.endswith((".css", ".scss", "prettier.config.js", "eslint.config.js")):
+    if _is_ignored_source_file(fp):
         return None
 
     ie = entry.get("importExportAnalysis") or {}
@@ -1317,7 +1412,7 @@ def extract_modules_analysis_v2(modules_raw: dict[str, Any]) -> tuple[dict[str, 
 
     module_summaries: list[dict[str, Any]] = []
     module_items: list[dict[str, Any]] = []
-    used_slugs: set[str] = set()
+    used_slugs: defaultdict[str, set[str]] = defaultdict(lambda: {"index"})  # one slug namespace per folder
 
     for mod in sorted(by_mod.keys()):
         clist = by_mod[mod]
@@ -1360,10 +1455,9 @@ def extract_modules_analysis_v2(modules_raw: dict[str, Any]) -> tuple[dict[str, 
         parts = mod.split("/")
         domain = parts[1] if len(parts) >= 3 else "general"
         leaf_name = parts[-1]
-        base_slug = slugify(leaf_name)
-        if base_slug in used_slugs:
-            base_slug = slugify(f"{domain}-{leaf_name}")
-        used_slugs.add(base_slug)
+        rel_dir = [slugify(p) for p in parts[1:-1]]          # folders between the root and the module
+        base_slug = unique_slug(slugify(leaf_name), used_slugs["/".join(rel_dir)])
+        page_path = "/".join(rel_dir + [base_slug])
 
         cfg_names = [c["filePath"].rsplit("/", 1)[-1] for c in cfg_by_mod.get(mod, [])[:8]]
         module_summaries.append({
@@ -1371,6 +1465,7 @@ def extract_modules_analysis_v2(modules_raw: dict[str, Any]) -> tuple[dict[str, 
             "name": leaf_name,
             "domain": domain,
             "slug": base_slug,
+            "path": page_path,
             "customClasses": len(custom_classes),
             "generatedClasses": generated_count,
             "apiContracts": sorted(set(api_contracts))[:12],
@@ -1382,6 +1477,8 @@ def extract_modules_analysis_v2(modules_raw: dict[str, Any]) -> tuple[dict[str, 
         module_items.append({
             "title": leaf_name,
             "slug": base_slug,
+            "relDir": rel_dir,
+            "path": page_path,
             "domain": domain,
             "module": mod,
             "category": "modules-detail",
@@ -1395,8 +1492,13 @@ def extract_modules_analysis_v2(modules_raw: dict[str, Any]) -> tuple[dict[str, 
         })
 
     fd = modules_raw.get("fileDiscovery") or {}
+    meta = source_section(modules_raw, "modules")
     overview = {
-        "title": "Liferay OSGi Modules",
+        "title": meta["label"],
+        "groupName": meta["name"],
+        "sourceFile": meta["sourceFile"],
+        "sourceFolder": meta["root"],
+        "analysisSummary": meta["summary"],
         "category": "modules-overview",
         "totalModules": len(module_summaries),
         "totalJavaClasses": len(classes),
@@ -1410,16 +1512,31 @@ def extract_modules_analysis_v2(modules_raw: dict[str, Any]) -> tuple[dict[str, 
     return overview, module_items
 
 
-def extract_client_extensions_v2(cx_raw: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """Return (overview_payload, list_of_per_extension_payloads) from client-extensions-analysis.json (1 page per extension)."""
+def extract_client_extensions_v2(
+    cx_raw: dict[str, Any], section_root: str = "client-extensions"
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Return (overview_payload, list_of_per_extension_payloads) from client-extensions-analysis.json (1 page per extension).
+
+    Each page is nested in the folders of the extension's `extensionPath` (below `section_root`). If an
+    extension has no `extensionPath`, the folders fall back to its module path, then to its name."""
     mod_by_path: dict[str, dict[str, Any]] = {}
     for m in cx_raw.get("moduleAnalysis") or []:
         if isinstance(m, dict) and m.get("modulePath"):
             mod_by_path[str(m["modulePath"]).strip("/")] = compact_module_analysis_v2(m)
 
+    # `extensionName` is only the last folder name; the real folders (e.g. client-extensions/<group>/<name>)
+    # are in each module's `modulePath`. Index them by leaf name so an extension can be placed in its folder.
+    meta = source_section(cx_raw, section_root)
+    section_root = meta["root"]
+    dirs_by_leaf: dict[str, list[str]] = {}
+    for mp in list(mod_by_path):
+        segs = split_section_dirs(f"{mp}/_", section_root)      # folders below the root, leaf included
+        if segs:
+            dirs_by_leaf.setdefault(segs[-1], segs[:-1])
+
     overview_rows: list[dict[str, Any]] = []
     extension_items: list[dict[str, Any]] = []
-    used_slugs: set[str] = set()
+    used_slugs: defaultdict[str, set[str]] = defaultdict(lambda: {"index"})
 
     for cx in sorted(
         (c for c in (cx_raw.get("clientExtensions") or []) if isinstance(c, dict)),
@@ -1427,12 +1544,14 @@ def extract_client_extensions_v2(cx_raw: dict[str, Any]) -> tuple[dict[str, Any]
     ):
         ext_name = str(cx.get("extensionName") or "unnamed").strip("/")
         parts = ext_name.split("/")
-        domain = parts[0] if len(parts) > 1 else "general"
         leaf_name = parts[-1]
-        base_slug = slugify(leaf_name)
-        if base_slug in used_slugs:
-            base_slug = slugify(f"{domain}-{leaf_name}")
-        used_slugs.add(base_slug)
+        ext_path = str(cx.get("extensionPath") or "").strip().strip("/")
+        path_dirs = split_section_dirs(f"{ext_path}/_", section_root)[:-1] if ext_path else []
+        known_dirs = path_dirs or parts[:-1] or dirs_by_leaf.get(leaf_name, [])
+        domain = known_dirs[0] if known_dirs else "general"
+        rel_dir = [slugify(p) for p in known_dirs]
+        base_slug = unique_slug(slugify(leaf_name), used_slugs["/".join(rel_dir)])
+        page_path = "/".join(rel_dir + [base_slug])
 
         configs = []
         for cfg in cx.get("configurations") or []:
@@ -1451,9 +1570,14 @@ def extract_client_extensions_v2(cx_raw: dict[str, Any]) -> tuple[dict[str, Any]
 
         matched_mod = None
         for mp, mv in mod_by_path.items():
-            if mp.endswith(ext_name) or ext_name in mp:
+            if mp.split("/")[-1] == leaf_name:                  # exact folder-name match first
                 matched_mod = mv
                 break
+        if matched_mod is None:
+            for mp, mv in mod_by_path.items():
+                if mp.endswith(ext_name) or ext_name in mp:
+                    matched_mod = mv
+                    break
 
         fe_files = []
         for fe in cx.get("frontendFiles") or []:
@@ -1468,6 +1592,7 @@ def extract_client_extensions_v2(cx_raw: dict[str, Any]) -> tuple[dict[str, Any]
             "name": leaf_name,
             "domain": domain,
             "slug": base_slug,
+            "path": page_path,
             "types": yaml_types,
             "assemble": cx.get("assemble") or [],
             "frontendFileCount": len(fe_files),
@@ -1477,7 +1602,10 @@ def extract_client_extensions_v2(cx_raw: dict[str, Any]) -> tuple[dict[str, Any]
         extension_items.append({
             "title": leaf_name,
             "slug": base_slug,
+            "relDir": rel_dir,
+            "path": page_path,
             "domain": domain,
+            "extensionPath": ext_path,
             "extensionName": ext_name,
             "category": "client-extensions-detail",
             "configurations": configs,
@@ -1487,7 +1615,11 @@ def extract_client_extensions_v2(cx_raw: dict[str, Any]) -> tuple[dict[str, Any]
         })
 
     overview = {
-        "title": "Client Extensions",
+        "title": meta["label"],
+        "groupName": meta["name"],
+        "sourceFile": meta["sourceFile"],
+        "sourceFolder": meta["root"],
+        "analysisSummary": meta["summary"],
         "category": "client-extensions-overview",
         "totalClientExtensions": len(overview_rows),
         "frontendModuleCount": len(cx_raw.get("moduleAnalysis") or []),
@@ -1497,49 +1629,287 @@ def extract_client_extensions_v2(cx_raw: dict[str, Any]) -> tuple[dict[str, Any]
     return overview, extension_items
 
 
-def extract_fragments_v2(frag_raw: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """Return (overview_payload, list_of_per_collection_payloads) from fragments-analysis.json (1 page per collection)."""
-    by_col: dict[str, list[dict[str, Any]]] = defaultdict(list)
+def _find_hierarchy(raw: dict[str, Any]) -> list[dict[str, Any]] | None:
+    for key in TECH_HIERARCHY_KEYS:
+        val = raw.get(key)
+        if isinstance(val, list) and val and all(isinstance(x, dict) for x in val):
+            return val
+    return None
+
+
+def _rel_parts(path: str, section_root: str) -> list[str]:
+    """All folders of `path` below the section root (the last segment is kept)."""
+    clean = str(path or "").replace("\\", "/")
+    parts = [p for p in clean.split("/") if p and p not in (".", "..")]
+    if section_root in parts:
+        parts = parts[parts.index(section_root) + 1:]
+    return parts
+
+
+def _new_node(name: str, rel: tuple[str, ...], path: str = "", meta: dict[str, Any] | None = None) -> dict[str, Any]:
+    return {"name": name, "rel": rel, "path": path, "meta": meta or {}, "children": {}, "records": []}
+
+
+def _extract_fragments_from_hierarchy(
+    frag_raw: dict[str, Any], hierarchy: list[dict[str, Any]], meta: dict[str, Any]
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Folder tree from the analyzer's own hierarchy; analysis records are attached to their node by path.
+
+    Every non-leaf node becomes a folder with a generated directory page; every leaf becomes a page: an
+    LLM-written one when analysis exists for it, otherwise a static one built from the hierarchy data.
+    Analyzed files that the hierarchy does not list are added to the tree by their own path, so none are lost.
+    """
+    root_name = meta["root"]
+    root = _new_node("", ())
+    by_rel: dict[tuple[str, ...], dict[str, Any]] = {(): root}
+
+    def add(n: dict[str, Any], parent: dict[str, Any]) -> None:
+        name = str(n.get("name") or "").strip()
+        if not name:
+            return
+        info = {k: n[k] for k in ("displayName", "type", "files", "hasLogic") if k in n}
+        rel = parent["rel"] + (name,)
+        node = parent["children"].get(name)
+        if node is None:
+            node = parent["children"][name] = _new_node(name, rel, str(n.get("path") or ""), info)
+            by_rel[rel] = node
+        else:
+            node["meta"].update(info)
+        for child in n.get("children") or []:
+            if isinstance(child, dict):
+                add(child, node)
+
+    for top in hierarchy:
+        add(top, root)
+
+    def ensure(rel: tuple[str, ...], path: str) -> dict[str, Any]:
+        cur = root
+        for i, seg in enumerate(rel):
+            nxt = cur["children"].get(seg)
+            if nxt is None:
+                nxt = cur["children"][seg] = _new_node(seg, rel[: i + 1], path if i == len(rel) - 1 else "")
+                by_rel[rel[: i + 1]] = nxt
+            cur = nxt
+        return cur
+
     for fe in frag_raw.get("frontendAnalysis") or []:
         if not isinstance(fe, dict):
             continue
         fp = str(fe.get("filePath") or "")
-        rel = fp.split("fragments/", 1)[1] if "fragments/" in fp else fp
-        col = rel.split("/", 1)[0] if "/" in rel else "general"
+        if not fp or _is_ignored_source_file(fp):
+            continue
         cf = compact_frontend_file_v2(fe, max_functions=10)
-        if cf:
-            by_col[col].append(cf)
+        if cf is None:
+            continue                                    # nothing extractable: the node stays a static page
+        item_path = _first_str(fe, TECH_ITEM_PATH_KEYS)
+        rel = tuple(_rel_parts(item_path, root_name)) if item_path else tuple(split_section_dirs(fp, root_name))
+        if not rel:
+            continue
+        node = by_rel.get(rel) or ensure(rel, item_path)
+        if node["children"]:                            # path points at a folder: keep its files in a child page
+            node = ensure(rel + ("(root files)",), "")
+        node["records"].append(cf)
 
-    overview_rows = []
-    collection_items: list[dict[str, Any]] = []
-    used_slugs: set[str] = set()
+    specs: list[dict[str, Any]] = []
+    top_rows: list[dict[str, Any]] = []
 
-    for col, files in sorted(by_col.items()):
-        base_slug = slugify(col)
-        if base_slug in used_slugs:
-            base_slug = f"{base_slug}-2"
-        used_slugs.add(base_slug)
-        api_calling = sum(1 for f in files if f.get("apiInteractions"))
-        overview_rows.append({
+    def stats_of(node: dict[str, Any]) -> dict[str, int]:
+        if not node["children"]:
+            return {"leaves": 1, "analyzed": 1 if node["records"] else 0,
+                    "records": len(node["records"]), "api": sum(1 for r in node["records"] if r.get("apiInteractions"))}
+        tot = {"leaves": 0, "analyzed": 0, "records": 0, "api": 0}
+        for kid in node["children"].values():
+            for k, v in stats_of(kid).items():
+                tot[k] += v
+        return tot
+
+    def walk(node: dict[str, Any], dir_slugs: list[str], top: str, position: int) -> None:
+        kids = sorted(node["children"].values(), key=lambda n: n["name"].lower())
+        used: set[str] = {"index"}
+        rows: list[dict[str, Any]] = []
+        for i, kid in enumerate(kids):
+            slug = unique_slug(slugify(kid["name"]), used)
+            pos = i + 2                                         # index.mdx takes position 1
+            st = stats_of(kid)
+            kid_top = top or kid["name"]
+            if kid["children"]:
+                walk(kid, dir_slugs + [slug], kid_top, pos)
+                rows.append({"name": kid["name"], "kind": "group", "slug": slug, "page": f"{slug}/index.mdx", **st})
+                if not top:
+                    top_rows.append({
+                        "collection": kid["name"], "slug": slug, "path": f"{slug}/index", "layout": "hierarchy",
+                        "analyzedJsFiles": st["records"], "apiCallingFiles": st["api"],
+                        "fragments": [{}] * st["leaves"],
+                    })
+                continue
+            info = kid["meta"]
+            title = str(info.get("displayName") or kid["name"])
+            folder_files = [str(f) for f in (info.get("files") or [])]
+            rows.append({"name": title, "kind": str(info.get("type") or "fragment"), "slug": slug,
+                         "page": f"{slug}.mdx", "files": len(folder_files), "analyzed": bool(kid["records"]), **st})
+            if not top:
+                top_rows.append({
+                    "collection": kid["name"], "slug": slug, "path": slug, "layout": "hierarchy",
+                    "analyzedJsFiles": st["records"], "apiCallingFiles": st["api"], "fragments": [{}],
+                })
+            base = {"relDir": dir_slugs, "slug": slug, "title": title, "position": pos}
+            if kid["records"]:
+                payload = {"title": title, "category": "fragments-detail", "collection": kid_top,
+                           "fragment": kid["name"], "fragments": kid["records"]}
+                if kid["path"]:
+                    payload["fragmentPath"] = kid["path"]
+                if info.get("type"):
+                    payload["fragmentType"] = info["type"]
+                if folder_files:
+                    payload["folderFiles"] = folder_files
+                specs.append({**base, "kind": "llm", "payload": payload})
+            else:
+                specs.append({**base, "kind": "static", "group": kid_top, "name": kid["name"],
+                              "path": kid["path"], "type": str(info.get("type") or ""),
+                              "files": folder_files, "hierarchyHasLogic": bool(info.get("hasLogic"))})
+        if top:                                                 # the section root has its own generated index
+            specs.append({"kind": "directory", "relDir": dir_slugs, "slug": "index", "title": node["name"],
+                          "position": position, "rows": rows, "stats": stats_of(node)})
+
+    walk(root, [], "", 0)
+    overview = {
+        "title": meta["label"],
+        "groupName": meta["name"],
+        "sourceFile": meta["sourceFile"],
+        "sourceFolder": meta["root"],
+        "analysisSummary": meta["summary"],
+        "category": "fragments-overview",
+        "layout": "hierarchy",
+        "totalFragmentCollections": len(top_rows),
+        "collections": top_rows,
+    }
+    return overview, specs
+
+
+_NO_LOGIC_NOTE = "no functions, components, hooks, API calls or exports were detected in this file"
+
+
+def extract_fragments_v2(
+    frag_raw: dict[str, Any], section_root: str = "fragments"
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Return (overview_payload, list_of_page_specs) from fragments-analysis.json.
+
+    Group and item come from the analyzer's own fields when present (see TECH_GROUP_KEYS / TECH_ITEM_KEYS in
+    config), otherwise from the folders of `filePath` below the section root. Every listed source file is kept:
+    a file with nothing extractable becomes a small stub record, so its group and item still appear in the docs.
+    Per group:
+      * small group  -> ONE page, `<group>/index.mdx`
+      * large group  -> a generated directory page plus one page per item big enough (TECH_MIN_PAGE_TOKENS);
+        the small items share `other-fragments.mdx`.
+    Each page spec has `relDir` (folders under the section), `slug`, `title` and `payload`.
+    """
+    meta = source_section(frag_raw, section_root)
+    section_root = meta["root"]
+
+    hierarchy = _find_hierarchy(frag_raw)
+    if hierarchy and TECH_FRAGMENT_PAGES != "auto":
+        return _extract_fragments_from_hierarchy(frag_raw, hierarchy, meta)
+
+    tree: dict[str, dict[str, list[dict[str, Any]]]] = defaultdict(lambda: defaultdict(list))
+    implicit: dict[str, list[tuple[list[str], dict[str, Any]]]] = defaultdict(list)
+
+    for fe in frag_raw.get("frontendAnalysis") or []:
+        if not isinstance(fe, dict):
+            continue
+        fp = str(fe.get("filePath") or "")
+        if not fp or _is_ignored_source_file(fp):
+            continue
+        cf = compact_frontend_file_v2(fe, max_functions=10)
+        if cf is None:
+            cf = {"filePath": fp, "analysis": "analysis failed" if fe.get("failed") else _NO_LOGIC_NOTE}
+
+        group = _first_str(fe, TECH_GROUP_KEYS)
+        if group:                                                   # the analyzer states the structure
+            unit = _first_str(fe, TECH_ITEM_KEYS)
+            if not unit:
+                gp, ip = _first_str(fe, TECH_GROUP_PATH_KEYS), _first_str(fe, TECH_ITEM_PATH_KEYS)
+                if gp and ip.startswith(gp + "/"):
+                    unit = ip[len(gp) + 1:].split("/")[-1]
+            if unit:
+                cf = {**cf, "fragment": unit}
+            tree[group][unit].append(cf)
+        else:                                                       # derive it from the file path
+            dirs = split_section_dirs(fp, section_root)
+            implicit[dirs[0] if dirs else "general"].append((dirs[1:], cf))
+
+    # Path-derived files: skip "pass-through" folders that every file of a group shares, so the item level is
+    # where the paths really diverge. A prefix is only skipped while EVERY file still has a folder below it.
+    for col, rows in implicit.items():
+        limit = min(len(sub) for sub, _ in rows) - 1
+        skip = 0
+        while skip < limit and len({tuple(sub[: skip + 1]) for sub, _ in rows}) == 1:
+            skip += 1
+        for sub, cf in rows:
+            unit = sub[skip] if len(sub) > skip else ""
+            tree[col][unit].append({**cf, "fragment": unit} if unit else cf)
+
+    overview_rows: list[dict[str, Any]] = []
+    page_specs: list[dict[str, Any]] = []
+    used_cols: set[str] = set()
+
+    for col in sorted(tree, key=str.lower):
+        units = tree[col]
+        unit_names = sorted(units, key=str.lower)
+        col_slug = unique_slug(slugify(col), used_cols)
+        all_files = [f for u in unit_names for f in units[u]]
+        single = len(units) <= 1 or estimate_tokens(all_files) <= TECH_SINGLE_PAGE_TOKENS
+        row: dict[str, Any] = {
             "collection": col,
-            "slug": base_slug,
-            "analyzedJsFiles": len(files),
-            "apiCallingFiles": api_calling,
-            "sampleFragments": [f["filePath"] for f in files[:8]],
-        })
-        collection_items.append({
-            "title": col,
-            "slug": base_slug,
-            "category": "fragments-detail",
-            "collection": col,
-            "fragments": files[:30],
-        })
+            "slug": col_slug,
+            "layout": "single" if single else "split",
+            "analyzedJsFiles": len(all_files),
+            "apiCallingFiles": sum(1 for f in all_files if f.get("apiInteractions")),
+            "sampleFragments": [f["filePath"] for f in all_files[:8]],
+            "fragments": [],
+        }
+
+        def _payload(title: str, fragment: str, files: list[dict[str, Any]]) -> dict[str, Any]:
+            p: dict[str, Any] = {"title": title, "category": "fragments-detail", "collection": col, "fragments": files}
+            if fragment:
+                p["fragment"] = fragment
+            return p
+
+        if single:
+            page_specs.append({"relDir": [col_slug], "slug": "index", "title": col, "payload": _payload(col, "", all_files)})
+            for u in unit_names:
+                row["fragments"].append({"name": u or "(group root)", "files": len(units[u]),
+                                         "apiCallingFiles": sum(1 for f in units[u] if f.get("apiInteractions")),
+                                         "page": "index"})
+        else:
+            used_units: set[str] = {"index", "other-fragments"}
+            small: list[dict[str, Any]] = []
+            for u in unit_names:
+                files = units[u]
+                info = {"name": u or "(group root)", "files": len(files),
+                        "apiCallingFiles": sum(1 for f in files if f.get("apiInteractions"))}
+                if u and estimate_tokens(files) >= TECH_MIN_PAGE_TOKENS:
+                    slug = unique_slug(slugify(u), used_units)
+                    page_specs.append({"relDir": [col_slug], "slug": slug, "title": u, "payload": _payload(u, u, files)})
+                    info["page"] = slug
+                else:
+                    small.extend(files)
+                    info["page"] = "other-fragments"
+                row["fragments"].append(info)
+            if small:
+                title = f"{col} - other items"
+                page_specs.append({"relDir": [col_slug], "slug": "other-fragments", "title": title,
+                                   "payload": _payload(title, "", small)})
+        overview_rows.append(row)
 
     overview = {
-        "title": "Liferay Fragments",
+        "title": meta["label"],
+        "groupName": meta["name"],
+        "sourceFile": meta["sourceFile"],
+        "sourceFolder": meta["root"],
+        "analysisSummary": meta["summary"],
         "category": "fragments-overview",
         "totalFragmentCollections": len(overview_rows),
         "totalAnalyzedFiles": sum(r["analyzedJsFiles"] for r in overview_rows),
         "collections": overview_rows,
     }
-    return overview, collection_items
+    return overview, page_specs
