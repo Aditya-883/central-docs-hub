@@ -203437,7 +203437,6 @@
       "type": "object"
     },
     "NlContact.v1.0.EnrichedContact": {
-      "description": "Array of enriched contacts for the current page",
       "properties": {
         "contactAudits": {
           "description": "Add-attempt events, oldest first; included only when includeAudit is true.",
@@ -211728,6 +211727,14 @@
     },
     "NlUserProvisioningRest.v1.0.UserCapacity": {
       "properties": {
+        "activeAdminCount": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "activeUserCount": {
+          "format": "int64",
+          "type": "integer"
+        },
         "adminSeatCount": {
           "format": "int64",
           "type": "integer"
@@ -211748,6 +211755,14 @@
           "type": "boolean"
         },
         "overageSeatCount": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "pendingAdminSeatCount": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "pendingUserSeatCount": {
           "format": "int64",
           "type": "integer"
         },

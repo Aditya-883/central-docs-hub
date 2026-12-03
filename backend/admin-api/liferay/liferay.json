@@ -8,7 +8,7 @@
     "title": "Global REST API - OpenAPI"
   },
   "documentVersion": "2.0",
-  "operationCount": 4110,
+  "operationCount": 4144,
   "parameters": {
     "path.a2": {
       "in": "path",
@@ -1066,6 +1066,14 @@
         "type": "string"
       }
     },
+    "path.loginAttemptId": {
+      "in": "path",
+      "name": "loginAttemptId",
+      "required": true,
+      "schema": {
+        "type": "string"
+      }
+    },
     "path.mappedProductId": {
       "in": "path",
       "name": "mappedProductId",
@@ -1189,6 +1197,14 @@
     "path.necessaryCookieEntryId": {
       "in": "path",
       "name": "necessaryCookieEntryId",
+      "required": true,
+      "schema": {
+        "type": "string"
+      }
+    },
+    "path.nirvanaLogicContactRequestId": {
+      "in": "path",
+      "name": "nirvanaLogicContactRequestId",
       "required": true,
       "schema": {
         "type": "string"
@@ -3217,7 +3233,7 @@
       }
     }
   },
-  "relationshipCount": 3056,
+  "relationshipCount": 3086,
   "relationships": {
     "AnalyticsSettingsRest.v1.0.Channel": [
       {
@@ -7692,6 +7708,133 @@
         "type": "POTENTIAL_RESOURCE_RELATIONSHIP"
       }
     ],
+    "CLoginattempts.AuditEvent": [
+      {
+        "confidence": "HIGH",
+        "evidence": "ARRAY_ITEM_SCHEMA_REF",
+        "property": "auditFieldChanges[]",
+        "target": "CLoginattempts.AuditFieldChange",
+        "type": "SCHEMA_DEPENDENCY"
+      },
+      {
+        "confidence": "HIGH",
+        "evidence": "PROPERTY_SCHEMA_REF",
+        "property": "creator",
+        "target": "CLoginattempts.Creator",
+        "type": "SCHEMA_DEPENDENCY"
+      }
+    ],
+    "CLoginattempts.Creator": [
+      {
+        "confidence": "HIGH",
+        "evidence": "ARRAY_ITEM_SCHEMA_REF",
+        "property": "userGroupBriefs[]",
+        "target": "CLoginattempts.UserGroupBrief",
+        "type": "SCHEMA_DEPENDENCY"
+      }
+    ],
+    "CLoginattempts.Facet": [
+      {
+        "confidence": "HIGH",
+        "evidence": "ARRAY_ITEM_SCHEMA_REF",
+        "property": "facetValues[]",
+        "target": "CLoginattempts.FacetValue",
+        "type": "SCHEMA_DEPENDENCY"
+      }
+    ],
+    "CLoginattempts.LoginAttempt": [
+      {
+        "confidence": "HIGH",
+        "evidence": "ARRAY_ITEM_SCHEMA_REF",
+        "property": "auditEvents[]",
+        "target": "CLoginattempts.AuditEvent",
+        "type": "SCHEMA_DEPENDENCY"
+      },
+      {
+        "confidence": "HIGH",
+        "evidence": "ARRAY_ITEM_SCHEMA_REF",
+        "property": "permissions[]",
+        "target": "CLoginattempts.Permission",
+        "type": "SCHEMA_DEPENDENCY"
+      },
+      {
+        "confidence": "HIGH",
+        "evidence": "PROPERTY_SCHEMA_REF",
+        "property": "authenticationMethod",
+        "target": "CLoginattempts.ListEntry",
+        "type": "SCHEMA_DEPENDENCY"
+      },
+      {
+        "confidence": "HIGH",
+        "evidence": "PROPERTY_SCHEMA_REF",
+        "property": "logoutType",
+        "target": "CLoginattempts.ListEntry",
+        "type": "SCHEMA_DEPENDENCY"
+      },
+      {
+        "confidence": "HIGH",
+        "evidence": "PROPERTY_SCHEMA_REF",
+        "property": "outcome",
+        "target": "CLoginattempts.ListEntry",
+        "type": "SCHEMA_DEPENDENCY"
+      },
+      {
+        "confidence": "LOW",
+        "evidence": "IDENTIFIER_FIELD",
+        "property": "referenceId",
+        "type": "POTENTIAL_RESOURCE_RELATIONSHIP"
+      },
+      {
+        "confidence": "LOW",
+        "evidence": "IDENTIFIER_FIELD",
+        "property": "sourceCompanyId",
+        "type": "POTENTIAL_RESOURCE_RELATIONSHIP"
+      },
+      {
+        "confidence": "LOW",
+        "evidence": "IDENTIFIER_FIELD",
+        "property": "sourceSiteId",
+        "type": "POTENTIAL_RESOURCE_RELATIONSHIP"
+      },
+      {
+        "confidence": "LOW",
+        "evidence": "IDENTIFIER_FIELD",
+        "property": "sourceUserId",
+        "type": "POTENTIAL_RESOURCE_RELATIONSHIP"
+      }
+    ],
+    "CLoginattempts.PageLoginAttempt": [
+      {
+        "confidence": "HIGH",
+        "evidence": "ARRAY_ITEM_SCHEMA_REF",
+        "property": "items[]",
+        "target": "CLoginattempts.LoginAttempt",
+        "type": "SCHEMA_DEPENDENCY"
+      },
+      {
+        "confidence": "HIGH",
+        "evidence": "ARRAY_ITEM_SCHEMA_REF",
+        "property": "facets[]",
+        "target": "CLoginattempts.Facet",
+        "type": "SCHEMA_DEPENDENCY"
+      }
+    ],
+    "CLoginattempts.PagePermission": [
+      {
+        "confidence": "HIGH",
+        "evidence": "ARRAY_ITEM_SCHEMA_REF",
+        "property": "items[]",
+        "target": "CLoginattempts.Permission",
+        "type": "SCHEMA_DEPENDENCY"
+      },
+      {
+        "confidence": "HIGH",
+        "evidence": "ARRAY_ITEM_SCHEMA_REF",
+        "property": "facets[]",
+        "target": "CLoginattempts.Facet",
+        "type": "SCHEMA_DEPENDENCY"
+      }
+    ],
     "CMessages.AuditEvent": [
       {
         "confidence": "HIGH",
@@ -7996,6 +8139,110 @@
       }
     ],
     "CModels.TaxonomyCategoryBrief": [
+      {
+        "confidence": "LOW",
+        "evidence": "IDENTIFIER_FIELD",
+        "property": "taxonomyCategoryId",
+        "type": "POTENTIAL_RESOURCE_RELATIONSHIP"
+      }
+    ],
+    "CNirvanalogiccontactrequests.AuditEvent": [
+      {
+        "confidence": "HIGH",
+        "evidence": "ARRAY_ITEM_SCHEMA_REF",
+        "property": "auditFieldChanges[]",
+        "target": "CNirvanalogiccontactrequests.AuditFieldChange",
+        "type": "SCHEMA_DEPENDENCY"
+      },
+      {
+        "confidence": "HIGH",
+        "evidence": "PROPERTY_SCHEMA_REF",
+        "property": "creator",
+        "target": "CNirvanalogiccontactrequests.Creator",
+        "type": "SCHEMA_DEPENDENCY"
+      }
+    ],
+    "CNirvanalogiccontactrequests.Creator": [
+      {
+        "confidence": "HIGH",
+        "evidence": "ARRAY_ITEM_SCHEMA_REF",
+        "property": "userGroupBriefs[]",
+        "target": "CNirvanalogiccontactrequests.UserGroupBrief",
+        "type": "SCHEMA_DEPENDENCY"
+      }
+    ],
+    "CNirvanalogiccontactrequests.Facet": [
+      {
+        "confidence": "HIGH",
+        "evidence": "ARRAY_ITEM_SCHEMA_REF",
+        "property": "facetValues[]",
+        "target": "CNirvanalogiccontactrequests.FacetValue",
+        "type": "SCHEMA_DEPENDENCY"
+      }
+    ],
+    "CNirvanalogiccontactrequests.NirvanaLogicContactRequest": [
+      {
+        "confidence": "HIGH",
+        "evidence": "ARRAY_ITEM_SCHEMA_REF",
+        "property": "auditEvents[]",
+        "target": "CNirvanalogiccontactrequests.AuditEvent",
+        "type": "SCHEMA_DEPENDENCY"
+      },
+      {
+        "confidence": "HIGH",
+        "evidence": "ARRAY_ITEM_SCHEMA_REF",
+        "property": "permissions[]",
+        "target": "CNirvanalogiccontactrequests.Permission",
+        "type": "SCHEMA_DEPENDENCY"
+      },
+      {
+        "confidence": "HIGH",
+        "evidence": "ARRAY_ITEM_SCHEMA_REF",
+        "property": "taxonomyCategoryBriefs[]",
+        "target": "CNirvanalogiccontactrequests.TaxonomyCategoryBrief",
+        "type": "SCHEMA_DEPENDENCY"
+      },
+      {
+        "confidence": "HIGH",
+        "evidence": "PROPERTY_SCHEMA_REF",
+        "property": "applicationStatus",
+        "target": "CNirvanalogiccontactrequests.ListEntry",
+        "type": "SCHEMA_DEPENDENCY"
+      }
+    ],
+    "CNirvanalogiccontactrequests.PageNirvanaLogicContactRequest": [
+      {
+        "confidence": "HIGH",
+        "evidence": "ARRAY_ITEM_SCHEMA_REF",
+        "property": "items[]",
+        "target": "CNirvanalogiccontactrequests.NirvanaLogicContactRequest",
+        "type": "SCHEMA_DEPENDENCY"
+      },
+      {
+        "confidence": "HIGH",
+        "evidence": "ARRAY_ITEM_SCHEMA_REF",
+        "property": "facets[]",
+        "target": "CNirvanalogiccontactrequests.Facet",
+        "type": "SCHEMA_DEPENDENCY"
+      }
+    ],
+    "CNirvanalogiccontactrequests.PagePermission": [
+      {
+        "confidence": "HIGH",
+        "evidence": "ARRAY_ITEM_SCHEMA_REF",
+        "property": "items[]",
+        "target": "CNirvanalogiccontactrequests.Permission",
+        "type": "SCHEMA_DEPENDENCY"
+      },
+      {
+        "confidence": "HIGH",
+        "evidence": "ARRAY_ITEM_SCHEMA_REF",
+        "property": "facets[]",
+        "target": "CNirvanalogiccontactrequests.Facet",
+        "type": "SCHEMA_DEPENDENCY"
+      }
+    ],
+    "CNirvanalogiccontactrequests.TaxonomyCategoryBrief": [
       {
         "confidence": "LOW",
         "evidence": "IDENTIFIER_FIELD",
@@ -26497,7 +26744,7 @@
       }
     ]
   },
-  "resourceCount": 445,
+  "resourceCount": 447,
   "resources": [
     {
       "apiName": "AnalyticsSettingsRest",
@@ -134674,6 +134921,515 @@
       "operations": [
         {
           "method": "GET",
+          "operationId": "CLoginattempts.getLoginAttemptsPage",
+          "parameters": [
+            "query.aggregationTerms",
+            "query.fields",
+            "query.filter",
+            "query.flatten",
+            "query.nestedFields",
+            "query.page",
+            "query.pageSize",
+            "query.restrictFields",
+            "query.search",
+            "query.sort"
+          ],
+          "path": "/c/loginattempts",
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ],
+                  "schema": {
+                    "$ref": "CLoginattempts.PageLoginAttempt"
+                  }
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "operationId": "CLoginattempts.postLoginAttempt",
+          "path": "/c/loginattempts",
+          "requestBody": {
+            "content": [
+              {
+                "mediaTypes": [
+                  "application/json",
+                  "application/xml"
+                ],
+                "schema": {
+                  "$ref": "CLoginattempts.LoginAttempt"
+                }
+              }
+            ]
+          },
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ],
+                  "schema": {
+                    "$ref": "CLoginattempts.LoginAttempt"
+                  }
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "DELETE",
+          "operationId": "CLoginattempts.deleteLoginAttemptBatch",
+          "parameters": [
+            "query.callbackURL"
+          ],
+          "path": "/c/loginattempts/batch",
+          "requestBody": {
+            "content": [
+              {
+                "mediaTypes": [
+                  "application/json"
+                ],
+                "schema": {
+                  "type": "object"
+                }
+              }
+            ]
+          },
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json"
+                  ]
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "operationId": "CLoginattempts.postLoginAttemptBatch",
+          "parameters": [
+            "query.callbackURL"
+          ],
+          "path": "/c/loginattempts/batch",
+          "requestBody": {
+            "content": [
+              {
+                "mediaTypes": [
+                  "application/json"
+                ],
+                "schema": {
+                  "type": "object"
+                }
+              }
+            ]
+          },
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json"
+                  ]
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "PUT",
+          "operationId": "CLoginattempts.putLoginAttemptBatch",
+          "parameters": [
+            "query.callbackURL"
+          ],
+          "path": "/c/loginattempts/batch",
+          "requestBody": {
+            "content": [
+              {
+                "mediaTypes": [
+                  "application/json"
+                ],
+                "schema": {
+                  "type": "object"
+                }
+              }
+            ]
+          },
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json"
+                  ]
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "DELETE",
+          "operationId": "CLoginattempts.deleteByExternalReferenceCode",
+          "parameters": [
+            "path.externalReferenceCode"
+          ],
+          "path": "/c/loginattempts/by-external-reference-code/{externalReferenceCode}",
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ]
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "operationId": "CLoginattempts.getByExternalReferenceCode",
+          "parameters": [
+            "path.externalReferenceCode",
+            "query.fields",
+            "query.nestedFields",
+            "query.restrictFields"
+          ],
+          "path": "/c/loginattempts/by-external-reference-code/{externalReferenceCode}",
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ],
+                  "schema": {
+                    "$ref": "CLoginattempts.LoginAttempt"
+                  }
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "PATCH",
+          "operationId": "CLoginattempts.patchByExternalReferenceCode",
+          "parameters": [
+            "path.externalReferenceCode"
+          ],
+          "path": "/c/loginattempts/by-external-reference-code/{externalReferenceCode}",
+          "requestBody": {
+            "content": [
+              {
+                "mediaTypes": [
+                  "application/json",
+                  "application/xml"
+                ],
+                "schema": {
+                  "$ref": "CLoginattempts.LoginAttempt"
+                }
+              }
+            ]
+          },
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ],
+                  "schema": {
+                    "$ref": "CLoginattempts.LoginAttempt"
+                  }
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "PUT",
+          "operationId": "CLoginattempts.putByExternalReferenceCode",
+          "parameters": [
+            "path.externalReferenceCode"
+          ],
+          "path": "/c/loginattempts/by-external-reference-code/{externalReferenceCode}",
+          "requestBody": {
+            "content": [
+              {
+                "mediaTypes": [
+                  "application/json",
+                  "application/xml"
+                ],
+                "schema": {
+                  "$ref": "CLoginattempts.LoginAttempt"
+                }
+              }
+            ]
+          },
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ],
+                  "schema": {
+                    "$ref": "CLoginattempts.LoginAttempt"
+                  }
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "operationId": "CLoginattempts.postLoginAttemptsPageExportBatch",
+          "parameters": [
+            "query.filter",
+            "query.search",
+            "query.sort",
+            "query.callbackURL",
+            "query.contentType",
+            "query.fieldNames"
+          ],
+          "path": "/c/loginattempts/export-batch",
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json"
+                  ]
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "DELETE",
+          "operationId": "CLoginattempts.deleteLoginAttempt",
+          "parameters": [
+            "path.loginAttemptId"
+          ],
+          "path": "/c/loginattempts/{loginAttemptId}",
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ]
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "operationId": "CLoginattempts.getLoginAttempt",
+          "parameters": [
+            "path.loginAttemptId",
+            "query.fields",
+            "query.nestedFields",
+            "query.restrictFields"
+          ],
+          "path": "/c/loginattempts/{loginAttemptId}",
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ],
+                  "schema": {
+                    "$ref": "CLoginattempts.LoginAttempt"
+                  }
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "PATCH",
+          "operationId": "CLoginattempts.patchLoginAttempt",
+          "parameters": [
+            "path.loginAttemptId"
+          ],
+          "path": "/c/loginattempts/{loginAttemptId}",
+          "requestBody": {
+            "content": [
+              {
+                "mediaTypes": [
+                  "application/json",
+                  "application/xml"
+                ],
+                "schema": {
+                  "$ref": "CLoginattempts.LoginAttempt"
+                }
+              }
+            ]
+          },
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ],
+                  "schema": {
+                    "$ref": "CLoginattempts.LoginAttempt"
+                  }
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "PUT",
+          "operationId": "CLoginattempts.putLoginAttempt",
+          "parameters": [
+            "path.loginAttemptId"
+          ],
+          "path": "/c/loginattempts/{loginAttemptId}",
+          "requestBody": {
+            "content": [
+              {
+                "mediaTypes": [
+                  "application/json",
+                  "application/xml"
+                ],
+                "schema": {
+                  "$ref": "CLoginattempts.LoginAttempt"
+                }
+              }
+            ]
+          },
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ],
+                  "schema": {
+                    "$ref": "CLoginattempts.LoginAttempt"
+                  }
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "operationId": "CLoginattempts.getLoginAttemptPermissionsPage",
+          "parameters": [
+            "path.loginAttemptId",
+            "query.fields",
+            "query.nestedFields",
+            "query.restrictFields",
+            "query.roleNames"
+          ],
+          "path": "/c/loginattempts/{loginAttemptId}/permissions",
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ],
+                  "schema": {
+                    "$ref": "CLoginattempts.PagePermission"
+                  }
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "PUT",
+          "operationId": "CLoginattempts.putLoginAttemptPermissionsPage",
+          "parameters": [
+            "path.loginAttemptId"
+          ],
+          "path": "/c/loginattempts/{loginAttemptId}/permissions",
+          "requestBody": {
+            "content": [
+              {
+                "mediaTypes": [
+                  "application/json",
+                  "application/xml"
+                ],
+                "schema": {
+                  "items": {
+                    "$ref": "CLoginattempts.Permission"
+                  },
+                  "type": "array"
+                }
+              }
+            ]
+          },
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ],
+                  "schema": {
+                    "$ref": "CLoginattempts.PagePermission"
+                  }
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        }
+      ],
+      "resourceName": "CLoginattempts.LoginAttempt",
+      "sourceTag": "CLoginattempts.LoginAttempt"
+    },
+    {
+      "apiName": "Unclassified",
+      "apiVersion": "Unknown",
+      "operationCount": 16,
+      "operations": [
+        {
+          "method": "GET",
           "operationId": "CMessages.getMessagesPage",
           "parameters": [
             "query.aggregationTerms",
@@ -135785,6 +136541,515 @@
       ],
       "resourceName": "CModels.Model",
       "sourceTag": "CModels.Model"
+    },
+    {
+      "apiName": "Unclassified",
+      "apiVersion": "Unknown",
+      "operationCount": 16,
+      "operations": [
+        {
+          "method": "GET",
+          "operationId": "CNirvanalogiccontactrequests.getNirvanaLogicContactRequestsPage",
+          "parameters": [
+            "query.aggregationTerms",
+            "query.fields",
+            "query.filter",
+            "query.flatten",
+            "query.nestedFields",
+            "query.page",
+            "query.pageSize",
+            "query.restrictFields",
+            "query.search",
+            "query.sort"
+          ],
+          "path": "/c/nirvanalogiccontactrequests",
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ],
+                  "schema": {
+                    "$ref": "CNirvanalogiccontactrequests.PageNirvanaLogicContactRequest"
+                  }
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "operationId": "CNirvanalogiccontactrequests.postNirvanaLogicContactRequest",
+          "path": "/c/nirvanalogiccontactrequests",
+          "requestBody": {
+            "content": [
+              {
+                "mediaTypes": [
+                  "application/json",
+                  "application/xml"
+                ],
+                "schema": {
+                  "$ref": "CNirvanalogiccontactrequests.NirvanaLogicContactRequest"
+                }
+              }
+            ]
+          },
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ],
+                  "schema": {
+                    "$ref": "CNirvanalogiccontactrequests.NirvanaLogicContactRequest"
+                  }
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "DELETE",
+          "operationId": "CNirvanalogiccontactrequests.deleteNirvanaLogicContactRequestBatch",
+          "parameters": [
+            "query.callbackURL"
+          ],
+          "path": "/c/nirvanalogiccontactrequests/batch",
+          "requestBody": {
+            "content": [
+              {
+                "mediaTypes": [
+                  "application/json"
+                ],
+                "schema": {
+                  "type": "object"
+                }
+              }
+            ]
+          },
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json"
+                  ]
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "operationId": "CNirvanalogiccontactrequests.postNirvanaLogicContactRequestBatch",
+          "parameters": [
+            "query.callbackURL"
+          ],
+          "path": "/c/nirvanalogiccontactrequests/batch",
+          "requestBody": {
+            "content": [
+              {
+                "mediaTypes": [
+                  "application/json"
+                ],
+                "schema": {
+                  "type": "object"
+                }
+              }
+            ]
+          },
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json"
+                  ]
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "PUT",
+          "operationId": "CNirvanalogiccontactrequests.putNirvanaLogicContactRequestBatch",
+          "parameters": [
+            "query.callbackURL"
+          ],
+          "path": "/c/nirvanalogiccontactrequests/batch",
+          "requestBody": {
+            "content": [
+              {
+                "mediaTypes": [
+                  "application/json"
+                ],
+                "schema": {
+                  "type": "object"
+                }
+              }
+            ]
+          },
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json"
+                  ]
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "DELETE",
+          "operationId": "CNirvanalogiccontactrequests.deleteByExternalReferenceCode",
+          "parameters": [
+            "path.externalReferenceCode"
+          ],
+          "path": "/c/nirvanalogiccontactrequests/by-external-reference-code/{externalReferenceCode}",
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ]
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "operationId": "CNirvanalogiccontactrequests.getByExternalReferenceCode",
+          "parameters": [
+            "path.externalReferenceCode",
+            "query.fields",
+            "query.nestedFields",
+            "query.restrictFields"
+          ],
+          "path": "/c/nirvanalogiccontactrequests/by-external-reference-code/{externalReferenceCode}",
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ],
+                  "schema": {
+                    "$ref": "CNirvanalogiccontactrequests.NirvanaLogicContactRequest"
+                  }
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "PATCH",
+          "operationId": "CNirvanalogiccontactrequests.patchByExternalReferenceCode",
+          "parameters": [
+            "path.externalReferenceCode"
+          ],
+          "path": "/c/nirvanalogiccontactrequests/by-external-reference-code/{externalReferenceCode}",
+          "requestBody": {
+            "content": [
+              {
+                "mediaTypes": [
+                  "application/json",
+                  "application/xml"
+                ],
+                "schema": {
+                  "$ref": "CNirvanalogiccontactrequests.NirvanaLogicContactRequest"
+                }
+              }
+            ]
+          },
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ],
+                  "schema": {
+                    "$ref": "CNirvanalogiccontactrequests.NirvanaLogicContactRequest"
+                  }
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "PUT",
+          "operationId": "CNirvanalogiccontactrequests.putByExternalReferenceCode",
+          "parameters": [
+            "path.externalReferenceCode"
+          ],
+          "path": "/c/nirvanalogiccontactrequests/by-external-reference-code/{externalReferenceCode}",
+          "requestBody": {
+            "content": [
+              {
+                "mediaTypes": [
+                  "application/json",
+                  "application/xml"
+                ],
+                "schema": {
+                  "$ref": "CNirvanalogiccontactrequests.NirvanaLogicContactRequest"
+                }
+              }
+            ]
+          },
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ],
+                  "schema": {
+                    "$ref": "CNirvanalogiccontactrequests.NirvanaLogicContactRequest"
+                  }
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "operationId": "CNirvanalogiccontactrequests.postNirvanaLogicContactRequestsPageExportBatch",
+          "parameters": [
+            "query.filter",
+            "query.search",
+            "query.sort",
+            "query.callbackURL",
+            "query.contentType",
+            "query.fieldNames"
+          ],
+          "path": "/c/nirvanalogiccontactrequests/export-batch",
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json"
+                  ]
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "DELETE",
+          "operationId": "CNirvanalogiccontactrequests.deleteNirvanaLogicContactRequest",
+          "parameters": [
+            "path.nirvanaLogicContactRequestId"
+          ],
+          "path": "/c/nirvanalogiccontactrequests/{nirvanaLogicContactRequestId}",
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ]
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "operationId": "CNirvanalogiccontactrequests.getNirvanaLogicContactRequest",
+          "parameters": [
+            "path.nirvanaLogicContactRequestId",
+            "query.fields",
+            "query.nestedFields",
+            "query.restrictFields"
+          ],
+          "path": "/c/nirvanalogiccontactrequests/{nirvanaLogicContactRequestId}",
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ],
+                  "schema": {
+                    "$ref": "CNirvanalogiccontactrequests.NirvanaLogicContactRequest"
+                  }
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "PATCH",
+          "operationId": "CNirvanalogiccontactrequests.patchNirvanaLogicContactRequest",
+          "parameters": [
+            "path.nirvanaLogicContactRequestId"
+          ],
+          "path": "/c/nirvanalogiccontactrequests/{nirvanaLogicContactRequestId}",
+          "requestBody": {
+            "content": [
+              {
+                "mediaTypes": [
+                  "application/json",
+                  "application/xml"
+                ],
+                "schema": {
+                  "$ref": "CNirvanalogiccontactrequests.NirvanaLogicContactRequest"
+                }
+              }
+            ]
+          },
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ],
+                  "schema": {
+                    "$ref": "CNirvanalogiccontactrequests.NirvanaLogicContactRequest"
+                  }
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "PUT",
+          "operationId": "CNirvanalogiccontactrequests.putNirvanaLogicContactRequest",
+          "parameters": [
+            "path.nirvanaLogicContactRequestId"
+          ],
+          "path": "/c/nirvanalogiccontactrequests/{nirvanaLogicContactRequestId}",
+          "requestBody": {
+            "content": [
+              {
+                "mediaTypes": [
+                  "application/json",
+                  "application/xml"
+                ],
+                "schema": {
+                  "$ref": "CNirvanalogiccontactrequests.NirvanaLogicContactRequest"
+                }
+              }
+            ]
+          },
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ],
+                  "schema": {
+                    "$ref": "CNirvanalogiccontactrequests.NirvanaLogicContactRequest"
+                  }
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "operationId": "CNirvanalogiccontactrequests.getNirvanaLogicContactRequestPermissionsPage",
+          "parameters": [
+            "path.nirvanaLogicContactRequestId",
+            "query.fields",
+            "query.nestedFields",
+            "query.restrictFields",
+            "query.roleNames"
+          ],
+          "path": "/c/nirvanalogiccontactrequests/{nirvanaLogicContactRequestId}/permissions",
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ],
+                  "schema": {
+                    "$ref": "CNirvanalogiccontactrequests.PagePermission"
+                  }
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "PUT",
+          "operationId": "CNirvanalogiccontactrequests.putNirvanaLogicContactRequestPermissionsPage",
+          "parameters": [
+            "path.nirvanaLogicContactRequestId"
+          ],
+          "path": "/c/nirvanalogiccontactrequests/{nirvanaLogicContactRequestId}/permissions",
+          "requestBody": {
+            "content": [
+              {
+                "mediaTypes": [
+                  "application/json",
+                  "application/xml"
+                ],
+                "schema": {
+                  "items": {
+                    "$ref": "CNirvanalogiccontactrequests.Permission"
+                  },
+                  "type": "array"
+                }
+              }
+            ]
+          },
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/xml"
+                  ],
+                  "schema": {
+                    "$ref": "CNirvanalogiccontactrequests.PagePermission"
+                  }
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        }
+      ],
+      "resourceName": "CNirvanalogiccontactrequests.NirvanaLogicContactRequest",
+      "sourceTag": "CNirvanalogiccontactrequests.NirvanaLogicContactRequest"
     },
     {
       "apiName": "Unclassified",
@@ -149986,7 +151251,7 @@
     {
       "apiName": "Unclassified",
       "apiVersion": "Unknown",
-      "operationCount": 122,
+      "operationCount": 124,
       "operations": [
         {
           "method": "GET",
@@ -150683,6 +151948,27 @@
         },
         {
           "method": "GET",
+          "operationId": "CLoginattempts.getOpenAPI",
+          "parameters": [
+            "path.type"
+          ],
+          "path": "/c/loginattempts/openapi.{type}",
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/yaml"
+                  ]
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "GET",
           "operationId": "CMessages.getOpenAPI",
           "parameters": [
             "path.type"
@@ -150709,6 +151995,27 @@
             "path.type"
           ],
           "path": "/c/models/openapi.{type}",
+          "responses": {
+            "default": {
+              "content": [
+                {
+                  "mediaTypes": [
+                    "application/json",
+                    "application/yaml"
+                  ]
+                }
+              ],
+              "description": "default response"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "operationId": "CNirvanalogiccontactrequests.getOpenAPI",
+          "parameters": [
+            "path.type"
+          ],
+          "path": "/c/nirvanalogiccontactrequests/openapi.{type}",
           "responses": {
             "default": {
               "content": [
@@ -152853,7 +154160,7 @@
       "resourceName": "status"
     }
   ],
-  "schemaCount": 2081,
+  "schemaCount": 2106,
   "schemas": {
     "AnalyticsSettingsRest.v1.0.Channel": {
       "properties": {
@@ -170379,6 +171686,436 @@
       },
       "type": "object"
     },
+    "CLoginattempts.AuditEvent": {
+      "description": "Optional field with the audit events associated with this object entry, can be embedded with nestedFields",
+      "properties": {
+        "auditFieldChanges": {
+          "items": {
+            "$ref": "CLoginattempts.AuditFieldChange"
+          },
+          "readOnly": true,
+          "type": "array"
+        },
+        "creator": {
+          "$ref": "CLoginattempts.Creator"
+        },
+        "dateCreated": {
+          "format": "date-time",
+          "readOnly": true,
+          "type": "string"
+        },
+        "eventType": {
+          "readOnly": true,
+          "type": "string"
+        },
+        "x-class-name": {
+          "readOnly": true,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CLoginattempts.AuditFieldChange": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "oldValue": {
+          "type": "object"
+        },
+        "x-class-name": {
+          "readOnly": true,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CLoginattempts.Creator": {
+      "properties": {
+        "additionalName": {
+          "description": "The author's additional name (e.g., middle name).",
+          "readOnly": true,
+          "type": "string"
+        },
+        "contentType": {
+          "description": "The type of the content.",
+          "readOnly": true,
+          "type": "string"
+        },
+        "externalReferenceCode": {
+          "description": "The external reference code of the author.",
+          "readOnly": true,
+          "type": "string"
+        },
+        "familyName": {
+          "description": "The author's surname.",
+          "readOnly": true,
+          "type": "string"
+        },
+        "givenName": {
+          "description": "The author's first name.",
+          "readOnly": true,
+          "type": "string"
+        },
+        "id": {
+          "description": "The author's ID.",
+          "format": "int64",
+          "readOnly": true,
+          "type": "integer"
+        },
+        "image": {
+          "description": "A relative URL to the author's profile image.",
+          "readOnly": true,
+          "type": "string"
+        },
+        "name": {
+          "description": "The author's full name.",
+          "readOnly": true,
+          "type": "string"
+        },
+        "profileURL": {
+          "description": "A relative URL to the author's user profile. Optional field, can be embedded with nestedFields.",
+          "readOnly": true,
+          "type": "string"
+        },
+        "userGroupBriefs": {
+          "description": "A list of userGroups information.",
+          "items": {
+            "$ref": "CLoginattempts.UserGroupBrief"
+          },
+          "type": "array"
+        },
+        "x-class-name": {
+          "readOnly": true,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CLoginattempts.Facet": {
+      "properties": {
+        "facetCriteria": {
+          "type": "string"
+        },
+        "facetValues": {
+          "items": {
+            "$ref": "CLoginattempts.FacetValue"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "CLoginattempts.FacetValue": {
+      "properties": {
+        "numberOfOccurrences": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "term": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CLoginattempts.ListEntry": {
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "name_i18n": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "readOnly": true,
+          "type": "object"
+        },
+        "x-class-name": {
+          "readOnly": true,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CLoginattempts.LoginAttempt": {
+      "properties": {
+        "actions": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "readOnly": true,
+          "type": "object"
+        },
+        "auditEvents": {
+          "description": "Optional field with the audit events associated with this object entry, can be embedded with nestedFields",
+          "items": {
+            "$ref": "CLoginattempts.AuditEvent"
+          },
+          "readOnly": true,
+          "type": "array"
+        },
+        "authenticationMethod": {
+          "$ref": "CLoginattempts.ListEntry"
+        },
+        "browser": {
+          "type": "string"
+        },
+        "companyName": {
+          "type": "string"
+        },
+        "creator": {
+          "readOnly": true,
+          "type": "string"
+        },
+        "dateCreated": {
+          "format": "date-time",
+          "readOnly": true,
+          "type": "string"
+        },
+        "dateModified": {
+          "format": "date-time",
+          "readOnly": true,
+          "type": "string"
+        },
+        "externalReferenceCode": {
+          "type": "string"
+        },
+        "id": {
+          "format": "int64",
+          "readOnly": true,
+          "type": "integer"
+        },
+        "ipAddress": {
+          "type": "string"
+        },
+        "loginTime": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "logoutTime": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "logoutType": {
+          "$ref": "CLoginattempts.ListEntry"
+        },
+        "outcome": {
+          "$ref": "CLoginattempts.ListEntry"
+        },
+        "permissions": {
+          "items": {
+            "$ref": "CLoginattempts.Permission"
+          },
+          "type": "array"
+        },
+        "providerName": {
+          "type": "string"
+        },
+        "referenceId": {
+          "type": "string"
+        },
+        "scopeKey": {
+          "readOnly": true,
+          "type": "string"
+        },
+        "sessionDurationSeconds": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "siteName": {
+          "type": "string"
+        },
+        "sourceCompanyId": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "sourceSiteId": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "sourceUserId": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "status": {
+          "format": "int32",
+          "readOnly": true,
+          "type": "integer"
+        },
+        "userFullName": {
+          "type": "string"
+        },
+        "x-class-name": {
+          "readOnly": true,
+          "type": "string"
+        },
+        "x-schema-name": {
+          "readOnly": true,
+          "type": "string"
+        }
+      },
+      "required": [
+        "authenticationMethod",
+        "ipAddress",
+        "loginTime",
+        "outcome",
+        "sourceCompanyId",
+        "sourceSiteId",
+        "sourceUserId"
+      ],
+      "type": "object"
+    },
+    "CLoginattempts.PageLoginAttempt": {
+      "properties": {
+        "actions": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "facets": {
+          "items": {
+            "$ref": "CLoginattempts.Facet"
+          },
+          "type": "array"
+        },
+        "items": {
+          "items": {
+            "$ref": "CLoginattempts.LoginAttempt"
+          },
+          "type": "array"
+        },
+        "lastPage": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "page": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "pageSize": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "totalCount": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "x-schema-name": {
+          "readOnly": true,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CLoginattempts.PagePermission": {
+      "properties": {
+        "actions": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "facets": {
+          "items": {
+            "$ref": "CLoginattempts.Facet"
+          },
+          "type": "array"
+        },
+        "items": {
+          "items": {
+            "$ref": "CLoginattempts.Permission"
+          },
+          "type": "array"
+        },
+        "lastPage": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "page": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "pageSize": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "totalCount": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "CLoginattempts.Permission": {
+      "properties": {
+        "actionIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "roleName": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CLoginattempts.Status": {
+      "properties": {
+        "code": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "label": {
+          "type": "string"
+        },
+        "label_i18n": {
+          "type": "string"
+        },
+        "x-class-name": {
+          "readOnly": true,
+          "type": "string"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "type": "object"
+    },
+    "CLoginattempts.UserGroupBrief": {
+      "description": "A list of userGroups information.",
+      "properties": {
+        "id": {
+          "description": "The ID of the user group.",
+          "format": "int64",
+          "readOnly": true,
+          "type": "integer"
+        },
+        "name": {
+          "description": "The name of the user group.",
+          "readOnly": true,
+          "type": "string"
+        },
+        "x-class-name": {
+          "readOnly": true,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "CMessages.AuditEvent": {
       "description": "Optional field with the audit events associated with this object entry, can be embedded with nestedFields",
       "properties": {
@@ -171556,6 +173293,456 @@
       "type": "object"
     },
     "CModels.UserGroupBrief": {
+      "description": "A list of userGroups information.",
+      "properties": {
+        "id": {
+          "description": "The ID of the user group.",
+          "format": "int64",
+          "readOnly": true,
+          "type": "integer"
+        },
+        "name": {
+          "description": "The name of the user group.",
+          "readOnly": true,
+          "type": "string"
+        },
+        "x-class-name": {
+          "readOnly": true,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CNirvanalogiccontactrequests.AuditEvent": {
+      "description": "Optional field with the audit events associated with this object entry, can be embedded with nestedFields",
+      "properties": {
+        "auditFieldChanges": {
+          "items": {
+            "$ref": "CNirvanalogiccontactrequests.AuditFieldChange"
+          },
+          "readOnly": true,
+          "type": "array"
+        },
+        "creator": {
+          "$ref": "CNirvanalogiccontactrequests.Creator"
+        },
+        "dateCreated": {
+          "format": "date-time",
+          "readOnly": true,
+          "type": "string"
+        },
+        "eventType": {
+          "readOnly": true,
+          "type": "string"
+        },
+        "x-class-name": {
+          "readOnly": true,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CNirvanalogiccontactrequests.AuditFieldChange": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "oldValue": {
+          "type": "object"
+        },
+        "x-class-name": {
+          "readOnly": true,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CNirvanalogiccontactrequests.Creator": {
+      "properties": {
+        "additionalName": {
+          "description": "The author's additional name (e.g., middle name).",
+          "readOnly": true,
+          "type": "string"
+        },
+        "contentType": {
+          "description": "The type of the content.",
+          "readOnly": true,
+          "type": "string"
+        },
+        "externalReferenceCode": {
+          "description": "The external reference code of the author.",
+          "readOnly": true,
+          "type": "string"
+        },
+        "familyName": {
+          "description": "The author's surname.",
+          "readOnly": true,
+          "type": "string"
+        },
+        "givenName": {
+          "description": "The author's first name.",
+          "readOnly": true,
+          "type": "string"
+        },
+        "id": {
+          "description": "The author's ID.",
+          "format": "int64",
+          "readOnly": true,
+          "type": "integer"
+        },
+        "image": {
+          "description": "A relative URL to the author's profile image.",
+          "readOnly": true,
+          "type": "string"
+        },
+        "name": {
+          "description": "The author's full name.",
+          "readOnly": true,
+          "type": "string"
+        },
+        "profileURL": {
+          "description": "A relative URL to the author's user profile. Optional field, can be embedded with nestedFields.",
+          "readOnly": true,
+          "type": "string"
+        },
+        "userGroupBriefs": {
+          "description": "A list of userGroups information.",
+          "items": {
+            "$ref": "CNirvanalogiccontactrequests.UserGroupBrief"
+          },
+          "type": "array"
+        },
+        "x-class-name": {
+          "readOnly": true,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CNirvanalogiccontactrequests.Facet": {
+      "properties": {
+        "facetCriteria": {
+          "type": "string"
+        },
+        "facetValues": {
+          "items": {
+            "$ref": "CNirvanalogiccontactrequests.FacetValue"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "CNirvanalogiccontactrequests.FacetValue": {
+      "properties": {
+        "numberOfOccurrences": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "term": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CNirvanalogiccontactrequests.ListEntry": {
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "name_i18n": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "readOnly": true,
+          "type": "object"
+        },
+        "x-class-name": {
+          "readOnly": true,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CNirvanalogiccontactrequests.NirvanaLogicContactRequest": {
+      "properties": {
+        "actions": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "readOnly": true,
+          "type": "object"
+        },
+        "applicationStatus": {
+          "$ref": "CNirvanalogiccontactrequests.ListEntry"
+        },
+        "auditEvents": {
+          "description": "Optional field with the audit events associated with this object entry, can be embedded with nestedFields",
+          "items": {
+            "$ref": "CNirvanalogiccontactrequests.AuditEvent"
+          },
+          "readOnly": true,
+          "type": "array"
+        },
+        "companyName": {
+          "type": "string"
+        },
+        "creator": {
+          "readOnly": true,
+          "type": "string"
+        },
+        "dateCreated": {
+          "format": "date-time",
+          "readOnly": true,
+          "type": "string"
+        },
+        "dateModified": {
+          "format": "date-time",
+          "readOnly": true,
+          "type": "string"
+        },
+        "emailAddress": {
+          "type": "string"
+        },
+        "externalReferenceCode": {
+          "type": "string"
+        },
+        "firstName": {
+          "type": "string"
+        },
+        "id": {
+          "format": "int64",
+          "readOnly": true,
+          "type": "integer"
+        },
+        "keywords": {
+          "description": "A list of keywords describing the object entry.",
+          "items": {
+            "description": "A list of keywords describing the object entry.",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "lastName": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "permissions": {
+          "items": {
+            "$ref": "CNirvanalogiccontactrequests.Permission"
+          },
+          "type": "array"
+        },
+        "phoneNumber": {
+          "type": "string"
+        },
+        "scopeKey": {
+          "readOnly": true,
+          "type": "string"
+        },
+        "status": {
+          "format": "int32",
+          "readOnly": true,
+          "type": "integer"
+        },
+        "taxonomyCategoryBriefs": {
+          "description": "The categories associated with this object entry.",
+          "items": {
+            "$ref": "CNirvanalogiccontactrequests.TaxonomyCategoryBrief"
+          },
+          "readOnly": true,
+          "type": "array"
+        },
+        "taxonomyCategoryIds": {
+          "items": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "type": "array",
+          "writeOnly": true
+        },
+        "x-class-name": {
+          "readOnly": true,
+          "type": "string"
+        },
+        "x-schema-name": {
+          "readOnly": true,
+          "type": "string"
+        }
+      },
+      "required": [
+        "applicationStatus"
+      ],
+      "type": "object"
+    },
+    "CNirvanalogiccontactrequests.PageNirvanaLogicContactRequest": {
+      "properties": {
+        "actions": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "facets": {
+          "items": {
+            "$ref": "CNirvanalogiccontactrequests.Facet"
+          },
+          "type": "array"
+        },
+        "items": {
+          "items": {
+            "$ref": "CNirvanalogiccontactrequests.NirvanaLogicContactRequest"
+          },
+          "type": "array"
+        },
+        "lastPage": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "page": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "pageSize": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "totalCount": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "x-schema-name": {
+          "readOnly": true,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CNirvanalogiccontactrequests.PagePermission": {
+      "properties": {
+        "actions": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "facets": {
+          "items": {
+            "$ref": "CNirvanalogiccontactrequests.Facet"
+          },
+          "type": "array"
+        },
+        "items": {
+          "items": {
+            "$ref": "CNirvanalogiccontactrequests.Permission"
+          },
+          "type": "array"
+        },
+        "lastPage": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "page": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "pageSize": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "totalCount": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "CNirvanalogiccontactrequests.Permission": {
+      "properties": {
+        "actionIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "roleName": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CNirvanalogiccontactrequests.Status": {
+      "properties": {
+        "code": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "label": {
+          "type": "string"
+        },
+        "label_i18n": {
+          "type": "string"
+        },
+        "x-class-name": {
+          "readOnly": true,
+          "type": "string"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "type": "object"
+    },
+    "CNirvanalogiccontactrequests.TaxonomyCategoryBrief": {
+      "description": "The categories associated with this object entry.",
+      "properties": {
+        "embeddedTaxonomyCategory": {
+          "description": "Optional field with the embedded taxonomy category, can be embedded with nestedFields",
+          "readOnly": true,
+          "type": "object"
+        },
+        "taxonomyCategoryId": {
+          "description": "The category's ID. This can be used to retrieve more information in the `TaxonomyCategory` API.",
+          "format": "int64",
+          "readOnly": true,
+          "type": "integer"
+        },
+        "taxonomyCategoryName": {
+          "description": "The category's name.",
+          "readOnly": true,
+          "type": "string"
+        },
+        "taxonomyCategoryName_i18n": {
+          "additionalProperties": {
+            "description": "The localized category's names.",
+            "type": "string"
+          },
+          "description": "The localized category's names.",
+          "readOnly": true,
+          "type": "object"
+        },
+        "x-class-name": {
+          "readOnly": true,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "CNirvanalogiccontactrequests.UserGroupBrief": {
       "description": "A list of userGroups information.",
       "properties": {
         "id": {
@@ -221916,7 +224103,6 @@
       "type": "object"
     },
     "NlContact.v1.0.EnrichedContact": {
-      "description": "Array of enriched contacts for the current page",
       "properties": {
         "contactAudits": {
           "description": "Add-attempt events, oldest first; included only when includeAudit is true.",
@@ -230207,6 +232393,14 @@
     },
     "NlUserProvisioningRest.v1.0.UserCapacity": {
       "properties": {
+        "activeAdminCount": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "activeUserCount": {
+          "format": "int64",
+          "type": "integer"
+        },
         "adminSeatCount": {
           "format": "int64",
           "type": "integer"
@@ -230227,6 +232421,14 @@
           "type": "boolean"
         },
         "overageSeatCount": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "pendingAdminSeatCount": {
+          "format": "int64",
+          "type": "integer"
+        },
+        "pendingUserSeatCount": {
           "format": "int64",
           "type": "integer"
         },

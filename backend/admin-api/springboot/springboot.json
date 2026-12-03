@@ -6,7 +6,7 @@
         "documentMetadata": {
           "apiVersion": "1.0",
           "description": "API for searching and summarizing award,vendor,solicitation,contract-vehicle data",
-          "generatedAt": "2026-12-03T08:17:19.729285132Z",
+          "generatedAt": "2026-12-03T10:41:37.865973194Z",
           "normalizedSpecificationVersion": "3.1.0",
           "projectName": "SpringBoot API",
           "servers": [
@@ -609,7 +609,7 @@
         "documentMetadata": {
           "apiVersion": "1.0",
           "description": "API for searching and summarizing award,vendor,solicitation,contract-vehicle data",
-          "generatedAt": "2026-12-03T08:17:20.037620469Z",
+          "generatedAt": "2026-12-03T10:41:38.188381719Z",
           "normalizedSpecificationVersion": "3.1.0",
           "projectName": "SpringBoot API",
           "servers": [
@@ -2144,7 +2144,7 @@
         "documentMetadata": {
           "apiVersion": "1.0",
           "description": "API for searching and summarizing award,vendor,solicitation,contract-vehicle data",
-          "generatedAt": "2026-12-03T08:17:20.194987005Z",
+          "generatedAt": "2026-12-03T10:41:38.431586563Z",
           "normalizedSpecificationVersion": "3.1.0",
           "projectName": "SpringBoot API",
           "servers": [
@@ -2926,7 +2926,7 @@
         "documentMetadata": {
           "apiVersion": "1.0",
           "description": "API for searching and summarizing award,vendor,solicitation,contract-vehicle data",
-          "generatedAt": "2026-12-03T08:17:20.467515278Z",
+          "generatedAt": "2026-12-03T10:41:41.695901347Z",
           "normalizedSpecificationVersion": "3.1.0",
           "projectName": "SpringBoot API",
           "servers": [
@@ -3042,6 +3042,26 @@
                   }
                 },
                 "summary": "Get all unique NAICS codes and descriptions"
+              },
+              {
+                "description": "Reads a free-text capabilities narrative and returns the services and technical capabilities it names as an array of short Title Case phrases (e.g. 'Generative AI', 'Cloud Migration', 'Zero Trust'). Certifications, clearances, customers and agencies are excluded. Text is limited to 8000 characters. status.message is NO_MATCH when no capability was found, INVALID_INPUT or TEXT_TOO_LONG for bad input, and LLM_UNAVAILABLE when the model is not configured.",
+                "method": "POST",
+                "operationId": "extractCapabilities",
+                "path": "/api/misc/v1/capabilities/extract",
+                "requestBody": {
+                  "required": true,
+                  "type": "CapabilityInput"
+                },
+                "responses": {
+                  "200": {
+                    "description": "Extraction attempted; check status.message and results",
+                    "type": "DataList"
+                  },
+                  "500": {
+                    "description": "Internal server error"
+                  }
+                },
+                "summary": "Extract capabilities from a capabilities narrative"
               },
               {
                 "description": "Fetches a list of all unique business types of vendors.",
@@ -3245,6 +3265,7 @@
               "DataList",
               "PscInput",
               "NaicsInput",
+              "CapabilityInput",
               "Wrapper"
             ]
           },
@@ -3842,6 +3863,21 @@
             "via": "200"
           },
           {
+            "description": "POST /api/misc/v1/capabilities/extract accepts CapabilityInput as its request body",
+            "from": "POST /api/misc/v1/capabilities/extract",
+            "required": true,
+            "to": "CapabilityInput",
+            "type": "REQUEST_BODY",
+            "via": "body"
+          },
+          {
+            "description": "POST /api/misc/v1/capabilities/extract returns DataList (200)",
+            "from": "POST /api/misc/v1/capabilities/extract",
+            "to": "DataList",
+            "type": "RESPONSE",
+            "via": "200"
+          },
+          {
             "description": "POST /api/misc/v1/business-types returns DataList (200)",
             "from": "POST /api/misc/v1/business-types",
             "to": "DataList",
@@ -4053,8 +4089,20 @@
           }
         ],
         "schemas": {
+          "CapabilityInput": {
+            "description": "Request body of POST /api/misc/v1/capabilities/extract",
+            "descriptionInferred": true,
+            "properties": {
+              "text": {
+                "description": "Free-text capabilities narrative",
+                "example": "Our capabilities include Generative AI, RAG, cloud migration, DevSecOps and Zero Trust.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
           "DataList": {
-            "description": "Returned by POST /api/misc/v1/sic, POST /api/misc/v1/psc, POST /api/misc/v1/naics/categories (+5 more)",
+            "description": "Returned by POST /api/misc/v1/sic, POST /api/misc/v1/psc, POST /api/misc/v1/naics/categories (+6 more)",
             "descriptionInferred": true,
             "properties": {
               "pagination": {
@@ -4267,10 +4315,10 @@
           }
         },
         "statistics": {
-          "totalEndpoints": 27,
+          "totalEndpoints": 28,
           "totalModules": 2,
-          "totalRelationships": 36,
-          "totalSchemas": 8
+          "totalRelationships": 38,
+          "totalSchemas": 9
         }
       },
       "name": "Misc",
@@ -4282,7 +4330,7 @@
         "documentMetadata": {
           "apiVersion": "1.0",
           "description": "API for Vendor",
-          "generatedAt": "2026-12-03T08:17:20.804048336Z",
+          "generatedAt": "2026-12-03T10:41:42.034556997Z",
           "normalizedSpecificationVersion": "3.1.0",
           "projectName": "SpringBoot API",
           "servers": [
@@ -5093,7 +5141,7 @@
     },
     "documentedApis": 5,
     "failedApis": 1,
-    "generatedAt": "2026-12-03T08:17:20.807688534Z",
+    "generatedAt": "2026-12-03T10:41:42.035211635Z",
     "projectName": "SpringBoot API",
     "sourceType": "URL",
     "sourceUrl": "https://api.nlproducts.net/opi/misc/swagger-ui/index.html",
@@ -5101,15 +5149,15 @@
   },
   "failedApis": [
     {
-      "error": "Unable to fetch specification https://api.nlproducts.net/opi/solicitation/v1/api-docs: 404 Not Found: \"{\"timestamp\":\"2026-12-03T08:17:20.601Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/opi/solicitation/v1/api-docs\"}\"",
+      "error": "Unable to fetch specification https://api.nlproducts.net/opi/solicitation/v1/api-docs: 404 Not Found: \"{\"timestamp\":\"2026-12-03T10:41:41.787Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/opi/solicitation/v1/api-docs\"}\"",
       "name": "Solicitation",
       "specificationUrl": "https://api.nlproducts.net/opi/solicitation/v1/api-docs"
     }
   ],
   "statistics": {
-    "totalEndpoints": 83,
+    "totalEndpoints": 84,
     "totalModules": 6,
-    "totalRelationships": 146,
-    "totalSchemas": 46
+    "totalRelationships": 148,
+    "totalSchemas": 47
   }
 }
