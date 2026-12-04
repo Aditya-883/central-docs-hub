@@ -2990,20 +2990,6 @@
         "type": "string"
       }
     },
-    "query.sortField": {
-      "in": "query",
-      "name": "sortField",
-      "schema": {
-        "type": "string"
-      }
-    },
-    "query.sortOrder": {
-      "in": "query",
-      "name": "sortOrder",
-      "schema": {
-        "type": "string"
-      }
-    },
     "query.sort_field": {
       "in": "query",
       "name": "sort_field",
@@ -106254,8 +106240,8 @@
             "query.accountExternalReferenceCode",
             "query.page",
             "query.pageSize",
-            "query.sortField",
-            "query.sortOrder"
+            "query.sort_field",
+            "query.sort_order"
           ],
           "path": "/nl-contact/v1.0/contacts/search",
           "requestBody": {
@@ -203418,12 +203404,28 @@
           },
           "type": "array"
         },
+        "contactPhone": {
+          "description": "Contact phone",
+          "type": "string"
+        },
         "contactType": {
           "description": "Filter by account type (exact match)",
           "type": "string"
         },
         "keyword": {
           "$ref": "NlContact.v1.0.SearchKeyword"
+        },
+        "sort_field": {
+          "description": "Enrichment or contact field to sort by. Takes precedence over the sort_field query parameter.",
+          "type": "string"
+        },
+        "sort_order": {
+          "description": "Sort direction. Takes precedence over the sort_order query parameter.",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "type": "string"
         },
         "uei": {
           "description": "Vendor UEI",
@@ -203437,6 +203439,7 @@
       "type": "object"
     },
     "NlContact.v1.0.EnrichedContact": {
+      "description": "Array of enriched contacts for the current page",
       "properties": {
         "contactAudits": {
           "description": "Add-attempt events, oldest first; included only when includeAudit is true.",

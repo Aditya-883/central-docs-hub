@@ -6,7 +6,7 @@
         "documentMetadata": {
           "apiVersion": "1.0",
           "description": "API for searching and summarizing award,vendor,solicitation,contract-vehicle data",
-          "generatedAt": "2026-12-03T10:54:56.571556125Z",
+          "generatedAt": "2026-12-04T04:41:40.303130172Z",
           "normalizedSpecificationVersion": "3.1.0",
           "projectName": "SpringBoot API",
           "servers": [
@@ -609,7 +609,7 @@
         "documentMetadata": {
           "apiVersion": "1.0",
           "description": "API for searching and summarizing award,vendor,solicitation,contract-vehicle data",
-          "generatedAt": "2026-12-03T10:54:56.931288900Z",
+          "generatedAt": "2026-12-04T04:41:40.587034946Z",
           "normalizedSpecificationVersion": "3.1.0",
           "projectName": "SpringBoot API",
           "servers": [
@@ -2144,7 +2144,7 @@
         "documentMetadata": {
           "apiVersion": "1.0",
           "description": "API for searching and summarizing award,vendor,solicitation,contract-vehicle data",
-          "generatedAt": "2026-12-03T10:54:57.162298901Z",
+          "generatedAt": "2026-12-04T04:41:40.725620451Z",
           "normalizedSpecificationVersion": "3.1.0",
           "projectName": "SpringBoot API",
           "servers": [
@@ -2926,7 +2926,7 @@
         "documentMetadata": {
           "apiVersion": "1.0",
           "description": "API for searching and summarizing award,vendor,solicitation,contract-vehicle data",
-          "generatedAt": "2026-12-03T10:54:57.367549781Z",
+          "generatedAt": "2026-12-04T04:41:44.528926970Z",
           "normalizedSpecificationVersion": "3.1.0",
           "projectName": "SpringBoot API",
           "servers": [
@@ -4330,7 +4330,7 @@
         "documentMetadata": {
           "apiVersion": "1.0",
           "description": "API for Vendor",
-          "generatedAt": "2026-12-03T10:54:57.659180538Z",
+          "generatedAt": "2026-12-04T04:41:44.792679025Z",
           "normalizedSpecificationVersion": "3.1.0",
           "projectName": "SpringBoot API",
           "servers": [
@@ -5141,7 +5141,7 @@
     },
     "documentedApis": 5,
     "failedApis": 1,
-    "generatedAt": "2026-12-03T10:54:57.660014270Z",
+    "generatedAt": "2026-12-04T04:41:44.793340562Z",
     "projectName": "SpringBoot API",
     "sourceType": "URL",
     "sourceUrl": "https://api.nlproducts.net/opi/misc/swagger-ui/index.html",
@@ -5149,7 +5149,7 @@
   },
   "failedApis": [
     {
-      "error": "Unable to fetch specification https://api.nlproducts.net/opi/solicitation/v1/api-docs: 404 Not Found: \"{\"timestamp\":\"2026-12-03T10:54:57.418Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/opi/solicitation/v1/api-docs\"}\"",
+      "error": "Unable to fetch specification https://api.nlproducts.net/opi/solicitation/v1/api-docs: 404 Not Found: \"{\"timestamp\":\"2026-12-04T04:41:44.592Z\",\"status\":404,\"error\":\"Not Found\",\"path\":\"/opi/solicitation/v1/api-docs\"}\"",
       "name": "Solicitation",
       "specificationUrl": "https://api.nlproducts.net/opi/solicitation/v1/api-docs"
     }

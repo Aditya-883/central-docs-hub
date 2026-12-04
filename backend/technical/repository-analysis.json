@@ -15,7 +15,7 @@
         "GIT": 43,
         "GRADLE": 106,
         "HTML": 1,
-        "JAVA": 1288,
+        "JAVA": 1291,
         "JAVASCRIPT": 14,
         "JSON": 274,
         "JSP": 27,
@@ -96,7 +96,7 @@
       "GIT": 46,
       "GRADLE": 113,
       "HTML": 203,
-      "JAVA": 1288,
+      "JAVA": 1291,
       "JAVASCRIPT": 539,
       "JSON": 1060,
       "JSP": 27,
@@ -387,7 +387,7 @@
       "modules/govcon360/nl-govcon-api-admin/src/main/resources/META-INF/resources/css/main.scss",
       "modules/govcon360/nl-govcon-datalake/src/main/resources/META-INF/resources/css/main.scss"
     ],
-    "totalFiles": 4593
+    "totalFiles": 4596
   },
   "frontendAnalysis": [
     {
@@ -17179,7 +17179,7 @@
     "frontendFiles": 158,
     "frontendModules": 33,
     "osgiModules": 81,
-    "totalFiles": 4593,
+    "totalFiles": 4596,
     "totalModules": 106
   },
   "schemaVersion": "1.0"

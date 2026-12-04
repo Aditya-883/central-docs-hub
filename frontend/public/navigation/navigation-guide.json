@@ -1,0 +1,13 @@
+{
+  "description": "Each page lists every observed parent and child route. A route can be available without having been traversed during the crawl.",
+  "entryRoutes": [],
+  "pages": [],
+  "pagesWithMultipleParents": [],
+  "portal": "public",
+  "source": "crawler-observations",
+  "summary": {
+    "discoveredPages": 0,
+    "pagesWithMultipleParents": 0,
+    "visitedPages": 0
+  }
+}
