@@ -244,7 +244,7 @@ const PORTAL_CONFIGS = {
       {
         title: 'Admin Documentation',
         items: [
-          {label: 'Admin User Guide', to: '/admin-user-guide/'},
+          {label: 'Admin User Guide', to: '/'},
         ],
       },
       {

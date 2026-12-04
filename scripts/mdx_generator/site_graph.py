@@ -109,8 +109,48 @@ def _title_from_slug_name(raw_name: str) -> str:
 _title_from_folder_name = _title_from_slug_name
 
 
+def _strip_parent_prefix(label: str, group_title: str) -> str:
+    """Strip a repeated parent folder prefix from a child label (e.g. 'Invoices And Payment Upload Invoice' -> 'Upload Invoice')."""
+    if not label or not group_title:
+        return label
+    g_words = [w for w in re.split(r"[\s&/_-]+", group_title.lower()) if w and w != "and"]
+    l_tokens = re.findall(r"[A-Za-z0-9]+", label)
+    if not g_words or len(l_tokens) <= len(g_words):
+        return label
+
+    # Match leading tokens of label against group_title words (allowing singular/plural & optional 'and')
+    li = 0
+    gi = 0
+    while gi < len(g_words) and li < len(l_tokens):
+        lt = l_tokens[li].lower()
+        if lt == "and":
+            li += 1
+            continue
+        gw = g_words[gi]
+        if lt == gw or lt.rstrip("s") == gw.rstrip("s"):
+            li += 1
+            gi += 1
+        else:
+            return label
+    if gi < len(g_words):
+        return label
+    # Also drop a redundant connector word like "Modal" right after the repeated parent prefix
+    if li < len(l_tokens) and l_tokens[li].lower() in ("modal", "tab", "page"):
+        li += 1
+    if li >= len(l_tokens):
+        return label
+    # Slice the original label from the start of the first remaining token
+    m = re.search(
+        r"^(?:.*?\b" + re.escape(l_tokens[li - 1]) + r"\b[\s\-–—:/]*)",
+        label,
+        flags=re.IGNORECASE,
+    )
+    remainder = label[m.end():].strip() if m else " ".join(l_tokens[li:])
+    return _normalize_acronyms(remainder) if remainder else label
+
+
 def _clean_subtab_title(raw_label: str, group_title: str) -> str:
-    """Clean sub-tab labels inside a grouped folder (e.g. 'Data Sidebar Classifications' -> 'Classifications')."""
+    """Clean sub-tab labels inside a grouped folder (e.g. 'Invoices And Payment Upload Invoice' -> 'Upload Invoice')."""
     label = _DATA_SIDEBAR_PREFIX_RE.sub("", (raw_label or "").strip()).strip()
     if not label:
         return f"{group_title} Overview"
@@ -118,7 +158,7 @@ def _clean_subtab_title(raw_label: str, group_title: str) -> str:
         return f"{group_title} Overview"
     if label.lower() == "on the same page":
         return "Section Navigation"
-    return label
+    return _strip_parent_prefix(label, group_title)
 
 
 def _is_poison_page(title: str, route: str, raw_title: str) -> bool:
@@ -429,13 +469,12 @@ def build_welcome_mdx(portal_label: str, planned_docs: list[PlannedDoc], root_sl
         "",
     ]
 
-    start_docs: list[PlannedDoc] = []
-    for key in ("Home", "Getting Started", "Getting started", "Authentication"):
-        if key in by_top:
-            start_docs.extend(by_top[key][1])
-    if not start_docs:
-        start_docs = planned_docs[:4]
-    for doc in start_docs[:6]:
+    # Keep "Start here" concise and non-redundant: link Home here (since Home is omitted from Sections below),
+    # without repeating Getting Started links that already appear right underneath.
+    start_docs: list[PlannedDoc] = list(by_top["Home"][1]) if "Home" in by_top else []
+    if not start_docs and planned_docs:
+        start_docs = planned_docs[:1]
+    for doc in start_docs:
         lines.append(f"- [{doc.title}](./{doc.rel_doc_path})")
 
     lines += ["", "## Sections", ""]
@@ -948,6 +987,7 @@ def build_site_graph_from_navigation(
                     entries.append((jp, lbl, slugify(lbl)))
 
                 rehomed_dropdowns: list[tuple[Path, str, str, str, str, int]] = []
+                modal_json_paths: set[Path] = set()
                 for it in interactions:
                     ij = str(it.get("jsonPath") or "")
                     raw_it_lbl = str(it.get("label") or "")
@@ -956,7 +996,8 @@ def build_site_graph_from_navigation(
                     jp = input_dir / Path(ij)
                     if not jp.is_file():
                         continue
-                    it_lbl = _title_from_slug_name(raw_it_lbl or jp.stem) or _title_from_slug_name(jp.stem) or "Step"
+                    folder_lbl = _title_from_slug_name(jp.parent.name)
+                    it_lbl = _title_from_slug_name(raw_it_lbl or jp.stem) or folder_lbl or _title_from_slug_name(jp.stem) or "Step"
                     if _is_dropdown_capture(raw_it_lbl, ij):
                         matched_menu = _match_menu_from_blueprint(route="", label=it_lbl, path_str=ij, menus=menus)
                         if matched_menu is not None:
@@ -967,8 +1008,14 @@ def build_site_graph_from_navigation(
                         clean_menu_lbl = re.sub(r"\s+dropdown$", "", it_lbl, flags=re.IGNORECASE).strip() or it_lbl
                         rehomed_dropdowns.append((jp, it_lbl, slugify(it_lbl), slugify(clean_menu_lbl), clean_menu_lbl, 80))
                         continue
-                    it_lbl = _clean_subtab_title(it_lbl, base_title)
-                    entries.append((jp, it_lbl, slugify(it_lbl)))
+                    # Prefer concise numbered folder name (e.g. 012-upload-invoice -> Upload Invoice) over verbose parent-prefixed label
+                    concise_lbl = folder_lbl if folder_lbl and len(folder_lbl) < len(it_lbl) else it_lbl
+                    concise_lbl = _clean_subtab_title(concise_lbl, base_title)
+                    if sub_label:
+                        concise_lbl = _strip_parent_prefix(concise_lbl, sub_label)
+                    if _is_modal_capture(raw_it_lbl, ij) or _is_modal_capture(concise_lbl, str(jp)):
+                        modal_json_paths.add(jp)
+                    entries.append((jp, concise_lbl, slugify(concise_lbl)))
 
                 if not entries and not rehomed_dropdowns:
                     continue
@@ -1120,7 +1167,7 @@ def build_site_graph_from_navigation(
                             position=pos_counter_per_folder[eff_cat_slug],
                             section_position=eff_sec_pos,
                             category_trail=list(trail),
-                            is_modal_overlay=_is_modal_capture(final_title, str(jp)),
+                            is_modal_overlay=(jp in modal_json_paths) or _is_modal_capture(final_title, str(jp)),
                         )
                     )
 
