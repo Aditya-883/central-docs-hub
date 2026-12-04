@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&display=swap');
+
 /**
  * Any CSS included here will be global. The classic template
  * bundles Infima by default. Infima is a CSS framework designed to
@@ -6,25 +8,565 @@
 
 /* You can override the default Infima variables here. */
 :root {
-  --ifm-color-primary: #2e8555;
-  --ifm-color-primary-dark: #29784c;
-  --ifm-color-primary-darker: #277148;
-  --ifm-color-primary-darkest: #205d3b;
-  --ifm-color-primary-light: #33925d;
-  --ifm-color-primary-lighter: #359962;
-  --ifm-color-primary-lightest: #3cad6e;
+  --ifm-color-primary: #326fe8;
+  --ifm-color-primary-dark: #2862d2;
+  --ifm-color-primary-darker: #255bc4;
+  --ifm-color-primary-darkest: #1e4ba1;
+  --ifm-color-primary-light: #4a7fea;
+  --ifm-color-primary-lighter: #668ff0;
+  --ifm-color-primary-lightest: #91aff7;
   --ifm-code-font-size: 95%;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+  --ifm-font-family-base: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ifm-heading-font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --doc-sidebar-width: 250px;
 }
 
 /* For readability concerns, you should choose a lighter palette in dark mode. */
 [data-theme='dark'] {
-  --ifm-color-primary: #25c2a0;
-  --ifm-color-primary-dark: #21af90;
-  --ifm-color-primary-darker: #1fa588;
-  --ifm-color-primary-darkest: #1a8870;
-  --ifm-color-primary-light: #29d5b0;
-  --ifm-color-primary-lighter: #32d8b4;
-  --ifm-color-primary-lightest: #4fddbf;
+  --ifm-color-primary: #5d8ff0;
+  --ifm-color-primary-dark: #326fe8;
+  --ifm-color-primary-darker: #2862d2;
+  --ifm-color-primary-darkest: #1e4ba1;
+  --ifm-color-primary-light: #739ff3;
+  --ifm-color-primary-lighter: #91b3f6;
+  --ifm-color-primary-lightest: #b5caf9;
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+}
+
+/* Compact documentation chrome, matching the GovCon360 docs layout. */
+.navbar {
+  height: 68px;
+  min-height: 68px;
+  padding: 0 28px 0 12px;
+  background: #fff;
+  border: 0;
+  border-bottom: 1px solid #d6e4ff;
+  box-shadow: none;
+  color: #111827;
+}
+
+.navbar__inner {
+  max-width: none;
+  height: 67px;
+  align-items: center;
+}
+
+.navbar__brand {
+  position: relative;
+  height: 67px;
+  display: flex;
+  align-items: center;
+  margin-right: 36px;
+  color: #111827;
+}
+
+.navbar__brand:hover {
+  color: #111827;
+  text-decoration: none;
+}
+
+/* Logo (hexagon badge, not cropped) */
+.navbar__logo {
+  height: 42px;
+  width: auto;
+  margin-right: 9px;
+  background: transparent;
+  border-radius: 0;
+  object-fit: contain;
+  padding: 0;
+}
+
+.navbar__logo img {
+  height: 42px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* GovCon360 wordmark: dark navy "GovCon" + blue gradient "360", extra bold */
+.navbar__title {
+  position: relative;
+  display: inline-block;
+  font-family: "Plus Jakarta Sans", Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 22px;
+  line-height: 23px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  transform: translateY(-7px);
+  color: transparent;
+  background: linear-gradient(
+    90deg,
+    #0b1530 0%,
+    #0b1530 66.67%,
+    #2a46bd 66.67%,
+    #4d90f9 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* "Docs" pill: right of the text block, vertically centered with the logo */
+.navbar__brand::after {
+  content: "Docs";
+  display: inline-block;
+  align-self: center;
+  margin-left: 14px;
+  padding: 4px 11px;
+  border-radius: 7px;
+  background: #eef4ff;
+  color: #3c6de5;
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  -webkit-text-fill-color: #3c6de5;
+}
+
+/* "Powered by Nirvana Logic": directly under the title; title + this line = logo height (42px) */
+.navbar__brand::before {
+  content: "Powered by Nirvana Logic";
+  position: absolute;
+  left: 51px;
+  bottom: 14px;
+  white-space: nowrap;
+  color: #6b7a99;
+  font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 11px;
+  line-height: 15px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+}
+
+.navbar-wordmark {
+  position: absolute;
+  left: 72px;
+  top: 20px;
+  height: 64px;
+  display: inline-flex;
+  align-items: center;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: -1.8px;
+  white-space: nowrap;
+}
+
+.navbar-wordmark__gov {
+  color: #111827;
+}
+
+.navbar-wordmark__360 {
+  color: #4f7fe8;
+}
+
+.navbar-docs-badge {
+  height: 36px;
+  min-width: 70px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 8px;
+  padding: 0 13px;
+  border-radius: 7px;
+  background: #5580ec;
+  color: #fff;
+  font-size: 16px;
+  line-height: 36px;
+  font-weight: 700;
+}
+
+.navbar-public-links {
+  position: absolute;
+  left: 34%;
+  top: 0;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  gap: 38px;
+  white-space: nowrap;
+}
+
+.navbar-public-link {
+  position: relative;
+  height: 112px;
+  display: inline-flex;
+  align-items: center;
+  color: #111827;
+  font-size: 18px;
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.navbar-public-link:hover {
+  color: #111827;
+  text-decoration: none;
+}
+
+.navbar-public-link--active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  height: 3px;
+  background: #3c6de5;
+}
+
+.navbar__items--right {
+  position: absolute;
+  left: 190px;
+  top: 72px;
+  height: 40px;
+  margin-left: 0;
+}
+
+.navbar-login {
+  height: 42px;
+  min-width: 100px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: #3c6de5;
+  box-shadow: 6px 7px 0 #111827;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.navbar-login:hover {
+  color: #fff;
+  text-decoration: none;
+}
+
+.navbar__items {
+  height: 67px;
+  align-items: center;
+}
+
+.navbar__item {
+  height: 67px;
+  display: flex;
+  align-items: center;
+  padding: 0 26px;
+  color: #111827;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.navbar__link {
+  color: #111827;
+  position: relative;
+  height: 67px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 500;
+}
+
+.navbar__link {
+  transition: color 0.2s ease;
+}
+
+/* Hovered / active tab text turns a soft blue */
+.navbar__link:hover,
+.navbar__link--active {
+  color: #4a7fea;
+  opacity: 1;
+  text-decoration: none;
+}
+
+/* Underline at the bottom edge of the header (as before). It grows from the centre
+   on hover / when a tab is active. (a.navbar__item only, so the "More" caret keeps working) */
+a.navbar__item.navbar__link::after {
+  content: "";
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px;
+  background: #3c6de5;
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.28s ease, opacity 0.28s ease;
+}
+
+a.navbar__item.navbar__link:hover::after {
+  opacity: 0.45;
+  transform: scaleX(1);
+}
+
+a.navbar__item.navbar__link.navbar__link--active::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.navbar__toggle {
+  color: #111827;
+}
+
+.navbar__items--right {
+  position: static;
+  left: auto;
+  top: auto;
+  height: 67px;
+  align-items: center;
+  margin-left: auto;
+}
+
+/* Compact dropdown menu */
+.navbar .dropdown__menu {
+  min-width: 160px;
+  max-width: min(220px, calc(100vw - 32px));
+  margin-top: 4px;
+  padding: 4px;
+  border: 1px solid #e3ebfb;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(30, 60, 130, 0.12), 0 2px 6px rgba(30, 60, 130, 0.06);
+}
+
+.navbar .dropdown__menu li + li {
+  margin-top: 2px;
+}
+
+.navbar .dropdown__link {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 7px;
+  color: #1f2937;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: normal;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.navbar .dropdown__link:hover {
+  background: #f1f5ff;
+  color: #2f5fd0;
+  text-decoration: none;
+}
+
+.navbar .dropdown__link--active {
+  background: #eaf1ff;
+  color: #2f5fd0;
+}
+
+.theme-layout-navbar-sidebar,
+.navbar-sidebar {
+  background: #fff;
+}
+
+/* Mobile slide-out menu: plain brand, no extra text/badge */
+.navbar-sidebar__brand .navbar__title {
+  transform: none;
+}
+
+.navbar-sidebar__brand .navbar__brand::before,
+.navbar-sidebar__brand .navbar__brand::after {
+  display: none;
+}
+
+.main-wrapper {
+  background: #fff;
+}
+
+.theme-doc-sidebar-container {
+  width: var(--doc-sidebar-width);
+  border-right: 1px solid #edf0f4;
+  margin-right: 0;
+  background: #fff;
+}
+
+.sidebarViewport_aRkj,
+.theme-doc-sidebar-menu {
+  padding-top: 18px;
+}
+
+.menu {
+  padding: 0 0 24px 0;
+  font-size: 14px;
+}
+
+.menu__list {
+  margin: 0;
+  padding: 0;
+}
+
+.menu__list-item {
+  margin: 0;
+}
+
+.menu__link {
+  min-height: 38px;
+  border-radius: 0 4px 4px 0;
+  padding: 10px 16px 10px 48px;
+  color: #5f6d82;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.menu__list-item-collapsible > .menu__link {
+  padding-left: 48px;
+  font-weight: 700;
+  color: #6a7588;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+  font-size: 11px;
+}
+
+.menu__link--active:not(.menu__link--sublist) {
+  background: #eef4ff;
+  color: #2f67cf;
+  font-weight: 700;
+}
+
+.menu__link:hover {
+  background: #f5f7fa;
+  color: #315fbb;
+}
+
+.menu__caret,
+.menu__link--sublist-caret:after {
+  width: 8px;
+  height: 8px;
+  filter: opacity(0.45);
+}
+
+.theme-doc-breadcrumbs {
+  margin: 16px 0 10px;
+  font-size: 12px;
+}
+
+.breadcrumbs__link {
+  color: #6a7890;
+  font-size: 12px;
+  padding: 0;
+}
+
+.theme-doc-markdown {
+  max-width: 980px;
+  color: #20293a;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.theme-doc-markdown h1 {
+  margin: 0 0 16px;
+  color: #1e293b;
+  font-size: 36px;
+  line-height: 1.25;
+  letter-spacing: -0.7px;
+  font-weight: 750;
+}
+
+.theme-doc-markdown h2 {
+  margin: 24px 0 10px;
+  color: #1e293b;
+  font-size: 22px;
+  line-height: 1.35;
+  letter-spacing: -0.2px;
+  font-weight: 750;
+}
+
+.theme-doc-markdown h3 {
+  font-size: 18px;
+}
+
+.theme-doc-markdown p {
+  margin-bottom: 14px;
+}
+
+.theme-doc-markdown a {
+  color: #3471d8;
+  text-decoration: none;
+}
+
+.theme-doc-markdown div[class*="codeBlockContainer"] {
+  border: 1px solid #17233a;
+  border-radius: 7px;
+  background: #111827;
+  box-shadow: none;
+}
+
+.theme-doc-markdown pre {
+  background: #111827;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.theme-doc-markdown code {
+  font-size: 0.9em;
+}
+
+.theme-doc-markdown table {
+  font-size: 14px;
+}
+
+.theme-doc-toc-desktop {
+  width: 220px;
+  border-left: 0;
+  padding-left: 24px;
+  font-size: 12px;
+}
+
+.table-of-contents {
+  border-left: 0;
+  font-size: 12px;
+}
+
+.table-of-contents__link {
+  color: #68758a;
+  display: block;
+  padding: 5px 0;
+  line-height: 18px;
+}
+
+.table-of-contents__link--active {
+  color: #326fe8;
+  font-weight: 700;
+}
+
+.theme-doc-footer,
+.pagination-nav,
+.footer {
+  display: none;
+}
+
+.container {
+  max-width: 1480px;
+}
+
+.docItemCol_VOVn,
+.theme-doc-markdown + .theme-doc-footer {
+  max-width: none;
+}
+
+@media (min-width: 997px) {
+  .docItemCol_VOVn {
+    max-width: 980px;
+  }
+}
+
+@media (max-width: 996px) {
+  .navbar {
+    padding: 0 16px;
+  }
+
+  .navbar__items--left .navbar__link {
+    display: none;
+  }
+
+  .theme-doc-sidebar-container {
+    width: auto;
+  }
 }
